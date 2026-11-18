@@ -1,0 +1,54 @@
+"use client";
+
+import { ArrowUp, Square } from "lucide-react";
+import type { FormEvent, KeyboardEvent } from "react";
+import { Button } from "@/components/ui/button";
+
+export interface ChatInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  onStop: () => void;
+  busy: boolean;
+  placeholder?: string;
+}
+
+/** Campo de pergunta: Enter envia, Shift+Enter quebra linha; enquanto responde, o botão vira "Parar". */
+export function ChatInput({ value, onChange, onSubmit, onStop, busy, placeholder }: ChatInputProps) {
+  const canSend = value.trim() !== "" && !busy;
+
+  function submit(e?: FormEvent) {
+    e?.preventDefault();
+    if (canSend) onSubmit();
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      submit();
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="flex items-end gap-2">
+      <textarea
+        aria-label="Sua pergunta"
+        rows={1}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        placeholder={placeholder}
+        className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-xl border border-input bg-muted px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+      />
+      {busy ? (
+        <Button type="button" variant="outline" size="icon" onClick={onStop} aria-label="Parar">
+          <Square className="size-4 fill-current" />
+        </Button>
+      ) : (
+        <Button type="submit" size="icon" disabled={!canSend} aria-label="Enviar">
+          <ArrowUp className="size-5" />
+        </Button>
+      )}
+    </form>
+  );
+}

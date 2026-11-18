@@ -1,0 +1,130 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowLeft, BookOpen } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ErrorState } from "@/components/feedback/error-state";
+import { ChatBubble } from "./chat-bubble";
+import { ChatInput } from "./chat-input";
+import { DEFAULT_SUGGESTIONS, SuggestionChips } from "./suggestion-chips";
+import { shouldFollowScroll } from "./auto-scroll";
+
+export interface ChatViewMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface ChatViewProps {
+  game: { name: string; manualVersion: string };
+  messages: ChatViewMessage[];
+  status: "ready" | "submitted" | "streaming" | "error";
+  errorMessage?: string;
+  input: string;
+  onInputChange: (value: string) => void;
+  onSubmit: () => void;
+  onStop: () => void;
+  onPick: (text: string) => void;
+  onRetry: () => void;
+}
+
+/**
+ * Tela do chat, só apresentação (o useChat fica no ChatScreen).
+ * Celular: tela cheia, cabeçalho fino, mensagens rolando e campo fixo embaixo.
+ * Tablet/desktop: mesma estrutura com a coluna de conversa centralizada.
+ */
+export function ChatView(props: ChatViewProps) {
+  const { game, messages, status, errorMessage, input } = props;
+  const busy = status === "submitted" || status === "streaming";
+  const last = messages.at(-1);
+  const waitingFirstToken = status === "submitted" || (status === "streaming" && last?.role !== "assistant");
+
+  const logRef = useRef<HTMLDivElement>(null);
+  const followRef = useRef(true);
+
+  // Decide, a cada rolagem do usuário, se a tela deve continuar acompanhando a resposta.
+  function onScroll() {
+    const el = logRef.current;
+    if (el) followRef.current = shouldFollowScroll(el);
+  }
+
+  // Texto novo chegando: desce até o fim só se o usuário estava acompanhando.
+  useEffect(() => {
+    const el = logRef.current;
+    if (el && followRef.current) el.scrollTop = el.scrollHeight;
+  }, [messages, status]);
+
+  return (
+    <div data-slot="chat-view" className="flex h-dvh flex-col bg-background">
+      <header className="shrink-0 border-b border-border/60 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-2 md:px-4">
+          <Link
+            href="/"
+            aria-label="Voltar ao catálogo"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          >
+            <ArrowLeft aria-hidden className="size-5" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="truncate text-base font-semibold leading-tight">{game.name}</h1>
+            <p className="truncate text-xs text-muted-foreground">Manual: {game.manualVersion}</p>
+          </div>
+        </div>
+      </header>
+
+      <div
+        ref={logRef}
+        onScroll={onScroll}
+        role="log"
+        aria-label="Conversa"
+        aria-live="polite"
+        className="flex-1 overflow-y-auto overscroll-contain"
+      >
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-3 px-4 py-4 md:px-6">
+          {messages.length === 0 ? (
+            <div className="m-auto flex max-w-md flex-col items-center gap-4 py-8 text-center">
+              <BookOpen aria-hidden className="size-10 text-accent" />
+              <div className="space-y-1">
+                <h2 className="text-lg font-semibold">Pergunte qualquer regra de {game.name}</h2>
+                <p className="text-sm text-muted-foreground">
+                  Respondo só com o que está no manual e mostro a seção e a página de onde tirei.
+                </p>
+              </div>
+              <SuggestionChips suggestions={DEFAULT_SUGGESTIONS} onPick={props.onPick} />
+            </div>
+          ) : (
+            messages.map((m) => (
+              <ChatBubble
+                key={m.id}
+                role={m.role}
+                text={m.text}
+                pending={busy && m === last && m.role === "assistant"}
+              />
+            ))
+          )}
+          {waitingFirstToken && <ChatBubble role="assistant" text="" pending />}
+          {status === "error" && (
+            <ErrorState
+              title="Não consegui responder"
+              description={errorMessage}
+              onRetry={props.onRetry}
+            />
+          )}
+        </div>
+      </div>
+
+      <footer className="shrink-0 border-t border-border/60 bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+        <div className="mx-auto max-w-3xl">
+          <ChatInput
+            value={input}
+            onChange={props.onInputChange}
+            onSubmit={props.onSubmit}
+            onStop={props.onStop}
+            busy={busy}
+            placeholder="Pergunte uma regra…"
+          />
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,51 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
+import { FRIENDLY_ERRORS } from "@/lib/llm/friendly-errors";
+import { ChatView, type ChatViewMessage } from "./chat-view";
+
+const CONVERSA: ChatViewMessage[] = [
+  { id: "u1", role: "user", text: "posso comprar duas cartas no mesmo turno?" },
+  {
+    id: "a1",
+    role: "assistant",
+    text:
+      "**Sim.** A ação **Comprar** consiste em comprar 2 cartas do baralho (Fonte: 3. Turno, 3.1 Comprar, p. 3).\n\n" +
+      "**Restrições:**\n" +
+      "- Você faz **exatamente uma ação** por turno (Fonte: 3. Turno, p. 3).\n" +
+      "- Se escolher Comprar, **não pode jogar uma carta** no mesmo turno (Fonte: 3. Turno, p. 3).",
+  },
+];
+
+const meta = {
+  title: "Telas/ChatView",
+  component: ChatView,
+  parameters: { layout: "fullscreen" },
+  args: {
+    game: { name: "Jogo de Exemplo", manualVersion: "1ª edição (fictício)" },
+    messages: [],
+    status: "ready",
+    input: "",
+    onInputChange: fn(),
+    onSubmit: fn(),
+    onStop: fn(),
+    onPick: fn(),
+    onRetry: fn(),
+  },
+} satisfies Meta<typeof ChatView>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Vazio: Story = {};
+export const Conversa: Story = { args: { messages: CONVERSA } };
+export const Consultando: Story = {
+  args: { messages: [CONVERSA[0]!], status: "submitted" },
+};
+export const Respondendo: Story = {
+  args: {
+    messages: [CONVERSA[0]!, { id: "a1", role: "assistant", text: "**Sim.** A ação **Comprar**" }],
+    status: "streaming",
+  },
+};
+export const Erro: Story = {
+  args: { messages: [CONVERSA[0]!], status: "error", errorMessage: FRIENDLY_ERRORS.overloaded },
+};

@@ -1,0 +1,268 @@
+# RuleBot
+
+Chat que tira dúvidas de regras de board games usando **só** o manual oficial do jogo.
+Os manuais são pré-carregados no repositório (`manuais/`). O usuário abre o catálogo,
+escolhe um jogo e conversa com um bot que já tem o manual inteiro no contexto.
+
+> **Status:** MVP funcional: backend testado (catálogo, manuais, contexto, rota com cache e erros
+> amigáveis), UI EasyBoardGame (tema escuro, responsiva, Markdown e selos de citação) e
+> runner de evals testado. Próximo: primeira rodada real dos evals e manuais reais (F8).
+> Ver [PLANO.md](PLANO.md).
+
+## Como rodar
+
+Requisitos: Node 20+.
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Abra `.env.local` e preencha **`ANTHROPIC_API_KEY`** com a sua chave do Claude
+(gere em https://console.anthropic.com → *API Keys*). O `.env.local` está no
+`.gitignore`; nunca commite a chave. Em produção (Vercel), cadastre a mesma variável
+em *Project Settings → Environment Variables*.
+
+```bash
+npm run dev        # http://localhost:3000
+npm test           # Vitest (projetos "unit" e "components")
+npm run typecheck  # tsc --noEmit (strict)
+npm run storybook  # catálogo de componentes em http://localhost:6006
+npm run eval       # evals contra o /api/chat rodando (gasta tokens)
+```
+
+Evals: com o `npm run dev` rodando, `npm run eval` faz cada pergunta do gabarito pela rota real,
+corrige, imprime ✓/✗ por caso e grava `evals/results/<data>.json`. Outra porta:
+`EVAL_BASE_URL=http://localhost:3100 npm run eval`. `EVAL_CONCURRENCY` (padrão 2) limita as
+perguntas simultâneas. Sai com código 1 se algum caso falhar.
+Mudou a correção ou o gabarito? `npm run eval:regrade` recorrige a última rodada salva sem gastar
+tokens (ou `npm run eval:regrade -- evals/results/<arquivo>.json` para uma específica).
+
+## Adicionar um board game
+
+Cada jogo é uma pasta em `manuais/` com dois arquivos. Não há upload nem banco: o jogo
+entra no catálogo assim que a pasta é commitada e o app é publicado de novo.
+
+```
+manuais/<game-id>/
+  meta.json   # metadados do catálogo (validados com Zod)
+  clean.md    # o manual inteiro, em Markdown, no formato descrito abaixo
+```
+
+### Passo a passo
+1. **Escolha o `<game-id>`:** um slug com `a-z`, `0-9` e hífen (ex.: `ticket-to-ride`).
+   Ele vira a URL `/jogo/<game-id>`.
+2. **Crie `manuais/<game-id>/meta.json`** (o `id` precisa ser **igual** ao nome da pasta).
+3. **Crie `manuais/<game-id>/clean.md`** seguindo a estrutura abaixo.
+4. **Confira no app:** `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer,
+   o terminal mostra um aviso `[catalog] jogo "<game-id>" ignorado: <motivo>`.
+5. **Escreva perguntas-gabarito** em `evals/gabarito.ts`, incluindo pelo menos 1/3 de
+   perguntas cuja resposta **não** está no manual.
+
+### `meta.json`
+
+```json
+{
+  "id": "ticket-to-ride",
+  "name": "Ticket to Ride",
+  "manualVersion": "Edição brasileira, rev. 2015",
+  "language": "pt-BR",
+  "description": "Construa rotas de trem pelo mapa.",
+  "minPlayers": 2,
+  "maxPlayers": 5,
+  "playTimeMinutes": 60
+}
+```
+
+| Campo | Obrigatório | Observação |
+|---|---|---|
+| `id` | sim | igual ao nome da pasta |
+| `name` | sim | nome exibido no catálogo |
+| `manualVersion` | sim | edição/revisão do manual; regras mudam entre edições |
+| `language` | sim | idioma do manual (`pt-BR`, `en`…). O bot responde em português mesmo se o manual for em outro idioma |
+| `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | não | aparecem no card do catálogo |
+
+Campos fora dessa lista são descartados.
+
+### Estrutura do `clean.md`
+
+O bot **só sabe o que está neste arquivo** e cita as seções e páginas dele. Então:
+transcreva o manual inteiro, sem resumir, e preserve a numeração original.
+
+````markdown
+# <Nome do jogo> — Manual de Regras (<edição>)
+
+## Glossário de símbolos
+- **[moeda]**: círculo dourado com "$". Recurso usado para pagar cartas. (p. 2)
+- **[ação]**: seta circular branca. Indica uma ação extra no turno. (p. 3)
+
+## 1. Objetivo (p. 2)
+Texto da regra, como está no manual...
+
+## 2. Preparação (p. 2)
+### 2.1 Componentes (p. 2)
+...
+
+## 3. Turno (p. 3)
+Pague 2 [moeda] para jogar uma carta...
+
+## Perguntas frequentes / Errata (p. 12)
+...
+````
+
+**Regras do formato:**
+
+1. **Glossário de símbolos logo no topo.** Todo ícone que o manual usa (dados, recursos, cartas,
+   tokens, marcadores do tabuleiro) ganha uma entrada com:
+   - um nome curto entre colchetes;
+   - uma descrição visual breve (forma, cor, desenho), para o usuário reconhecer o ícone na mesa;
+   - o significado;
+   - a página onde aparece.
+
+   Sem o glossário, uma frase como "pague 2 [ícone]" vira "pague 2" e a regra perde o sentido.
+2. **Marcador no lugar de cada ícone.** No texto, substitua todo ícone pelo nome dele no
+   glossário, entre colchetes, sempre com o mesmo nome: `[moeda]`, nunca `[moedas]` ou `[dinheiro]`.
+3. **Títulos com o número de seção e a página do manual original:** `## 3. Turno (p. 3)`.
+   Use `##` para seções e `###` para subseções. Se o manual não tiver numeração de página,
+   omita o `(p. N)`; não invente.
+4. **Texto fiel.** Transcreva sem resumir, reinterpretar ou acrescentar regras da casa.
+   Exemplos e casos especiais do manual entram, porque são onde as dúvidas aparecem.
+5. **Tabelas, listas e exemplos** viram Markdown simples (tabela ou lista).
+6. **FAQ e erratas oficiais** entram no fim, numa seção própria com a fonte (página ou
+   documento oficial e data).
+7. **Fica de fora:** capa, créditos, índice, propaganda e textos de ambientação sem regra.
+
+> Dica: o modelo lê bem páginas de PDF e pode ajudar a propor o glossário e a transcrição.
+> Revise tudo à mão antes de commitar: ícones pequenos e parecidos são onde ele erra.
+
+Veja um exemplo completo em `manuais/exemplo/`.
+
+## Estrutura
+
+```
+app/
+  layout.tsx                 casca HTML, fonte Inter, tema escuro
+  globals.css                Tailwind + tokens do tema (validados por tests/ui/theme.test.ts)
+  page.tsx                   catálogo estático (listGames no build)
+  jogo/[id]/page.tsx         página do jogo, pré-gerada por jogo; id desconhecido → 404
+  not-found.tsx              404
+components/                  UI (marca EasyBoardGame); cada componente tem *.stories.tsx
+  ui/ brand/ catalog/ feedback/
+  chat/chat-screen.tsx       liga o useChat ao ChatView (envia gameId no body)
+  chat/chat-view.tsx         tela do chat (apresentação pura, testada pelas stories)
+  chat/markdown.tsx          Markdown das respostas + selos de citação
+  api/chat/route.ts          adaptador do Next: lê o JSON e chama handleChat
+lib/
+  core/                      DOMÍNIO PURO (sem React, Next ou SDK de LLM)
+    types.ts                 GameMeta, ContextChunk, Message, Config, AnswerMode...
+    schemas.ts               Zod: GameId, GameMeta, Config, ChatRequest
+    ports.ts                 ManualStore (porta de leitura dos manuais) + nomes de arquivo
+    errors.ts                GameNotFoundError, ManualInvalidError, NotImplementedError
+    retriever.ts             interface Retriever
+    retrievers/full-text.ts  MVP: devolve o clean.md inteiro (ignora a pergunta)
+    retrievers/vector.ts     v2 (RAG): stub com TODOs
+    catalog.ts               listGames / getGame a partir de meta.json
+    context.ts               formatManualBlock (chunks → <manual>) e lastUserQuestion
+    prompt.ts                SYSTEM_PROMPT, NOT_FOUND_ANSWER, PROMPT_VERSION
+  infra/fs-manual-store.ts   ManualStore sobre node:fs
+  llm/provider.ts            ÚNICO ponto que conhece o SDK do provedor (modelo + cache)
+  llm/errors.ts              erros do provedor (429, 529…) → mensagens amigáveis
+  server/chat-handler.ts     orquestra: Zod → Retriever → system + manual (cacheado) → streamText
+  server/container.ts        composition root: escolhe Retriever/Store pela Config
+  env.ts                     Zod das env vars (falha cedo sem API key)
+  config.ts                  env → Config do domínio
+manuais/exemplo/             jogo fictício para dev e evals
+tests/
+  helpers/memory-manual-store.ts   fake de ManualStore em memória
+  helpers/render-story.tsx         renderiza uma story com os decorators do Storybook
+  lib/**.test.ts                   espelha lib/ (projeto "unit", Node)
+  ui/**.test.ts                    contraste do tema, citações, mensagens de erro, auto-scroll
+  evals/**.test.ts                 grade, askBot (contra o handler real), relatório
+  components/**.test.tsx           testes das stories (projeto "components", jsdom)
+evals/
+  types.ts                   EvalCase, EvalResult
+  gabarito.ts                perguntas-gabarito (inclui casos "not_found")
+  grade.ts                   corrige uma resposta (frase de not_found, termos, citação)
+  ask-bot.ts                 POST /api/chat e leitura do stream SSE
+  report.ts                  concorrência, resumo, tabela e JSON do relatório
+  runner.ts                  liga tudo: `npm run eval`
+  regrade.ts                 recorrige uma rodada salva: `npm run eval:regrade`
+  results/                   relatórios JSON de cada rodada
+```
+
+## Como o manual entra no prompt (e por que é cacheado)
+
+Em `lib/server/chat-handler.ts` (chamado pela rota `app/api/chat/route.ts`):
+
+```ts
+const messages: ModelMessage[] = [
+  { role: "system", content: buildSystemPrompt() },          // estático
+  cacheableSystemMessage(manualBlock, deps.llm.provider),    // manual + cache_control
+  ...convertToModelMessages(uiMessages),                     // histórico (muda a cada turno)
+];
+```
+
+Na Anthropic, `cacheableSystemMessage` adiciona
+`providerOptions.anthropic.cacheControl = { type: "ephemeral" }`, que vira um
+breakpoint `cache_control` no bloco de system. O provedor cacheia **todo o prefixo
+até ali** (system prompt + manual). A primeira pergunta sobre um jogo paga a escrita no
+cache; as seguintes, dentro do TTL (~5 min, renovado a cada acerto), pagam ~10% do
+preço de input pelo manual e respondem mais rápido.
+
+Para o cache funcionar, o prefixo tem de ser **idêntico byte a byte**: nada de data,
+id de request ou score dentro de `SYSTEM_PROMPT` ou de `formatManualBlock`.
+
+Para conferir, cada resposta loga no terminal do `npm run dev`:
+
+```
+[api/chat] uso { gameId: 'exemplo', model: 'claude-opus-5-5', inputTokens: 25,
+  outputTokens: 180, cacheReadTokens: 0, cacheWriteTokens: 1900 }
+```
+
+Na 1ª pergunta de um jogo, `cacheWriteTokens > 0`; nas seguintes (dentro do TTL),
+`cacheReadTokens > 0`. Se `cacheReadTokens` ficar 0 entre perguntas do mesmo jogo, algo no
+prefixo está variando. O log nunca inclui o conteúdo da conversa.
+
+## Decisões de arquitetura
+
+### (a) Trocar de provedor de LLM sem reescrever o app
+
+- **Um único adaptador:** `lib/llm/provider.ts` é o único arquivo que importa um SDK
+  de provedor. Ele expõe três coisas: `getLanguageModel(config)`,
+  `cacheableSystemMessage(text, provider)` e `generationProviderOptions(provider)`.
+- **AI SDK como contrato comum:** a rota usa `streamText` e `ModelMessage`, que já são
+  agnósticos de provedor. A UI usa `useChat`, que nem sabe qual modelo está do outro lado.
+- **Cache como detalhe do provedor:** a rota só diz "esta mensagem é cacheável"; quem
+  traduz isso para `cache_control` (Anthropic) ou para nada (OpenAI, cache automático
+  por prefixo) é o adaptador.
+- **Config validada:** `LLM_PROVIDER` e `LLM_MODEL` vêm do ambiente via Zod
+  (`lib/env.ts` → `lib/config.ts`). Trocar de provedor é instalar o pacote
+  `@ai-sdk/<provedor>`, adicionar um `case` no adaptador e mudar duas env vars.
+- **Prompt neutro:** o system prompt não usa sintaxe específica de um modelo, e os
+  evals chamam a rota HTTP. Dá para comparar provedores com o mesmo gabarito.
+
+### (b) Migrar para RAG sem reescrever o app
+
+- **`Retriever` é a costura:** a rota só chama `retriever.getContext(question, gameId)`
+  e recebe `ContextChunk[]`. Hoje é 1 chunk com o manual inteiro; no RAG serão N
+  chunks com `score` e `source` (seção), o mesmo tipo.
+- **`formatManualBlock` já aceita N chunks**, cada um com `origem`. As citações
+  continuam funcionando porque a seção viaja em `ContextChunk.source`.
+- **Composition root:** `lib/server/container.ts` escolhe a implementação por
+  `RETRIEVER=full-text|vector`. Migrar é implementar `VectorRetriever` (com portas
+  `Embedder`/`VectorIndex` injetadas) e mudar a env var.
+- **Ajuste de cache no RAG:** com chunks variando a cada pergunta, o bloco do manual
+  deixa de ser estável. O breakpoint vai para o `SYSTEM_PROMPT`, e os chunks entram
+  junto da pergunta. A mudança fica restrita ao `handleChat` (há uma nota no código).
+- **Domínio puro e testável:** `lib/core/` não depende de Node, Next nem SDK. O acesso
+  a disco entra pela porta `ManualStore`, e os testes usam um fake em memória.
+
+## Próximos passos (TODOs principais)
+
+Roadmap completo e status em [PLANO.md](PLANO.md). Em resumo:
+
+1. Rodar os evals contra o modelo real e escrever o gabarito dos manuais reais.
+4. Avaliar `effort` (o default do `claude-opus-5-5` é `medium`; `low` pode bastar para
+   consultas pontuais) e o fallback de recusa do lado do servidor, conferindo se a
+   versão instalada do `@ai-sdk/anthropic` expõe essas opções.
+5. Renderizar Markdown nas respostas e aplicar o design final.

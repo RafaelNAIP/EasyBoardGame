@@ -1,0 +1,80 @@
+# Design do RuleBot — decisões
+
+Decidido em 2026-11-12. Mudanças aqui precisam de aprovação do dono do projeto.
+
+## Decisões
+| Tema | Decisão |
+|---|---|
+| Modo de cor | **Só escuro** (sem tema claro) |
+| Estilo | **Tailwind + shadcn/ui** (componentes Radix copiados para `components/ui/`, editáveis) |
+| Catálogo de componentes | **Storybook** com integração Vitest (stories = testes de interação) |
+| Tipografia | **Inter** em tudo, via `next/font` |
+| Layout | **Mobile first** (o uso típico é o celular na mesa de jogo) |
+| Acessibilidade | Contraste **WCAG AA**: texto ≥ 4,5:1, texto grande e bordas/foco ≥ 3:1 |
+| Marca (UI) | **EasyBoardGame**. O código, o repositório e os docs técnicos continuam "RuleBot" |
+| Responsivo | Celular (base), tablet (`md`, ≥ 768px) e desktop (`lg`, ≥ 1024px) |
+| Chat no celular | **Tela cheia**: cabeçalho fino no topo, mensagens rolando, campo de pergunta fixo embaixo |
+| Respostas | **Markdown renderizado** (negrito, itálico, listas, tabelas); HTML cru é ignorado |
+| Citações | **Selo inline** em `--accent`: `(Fonte: 3. Turno, 3.1 Comprar, p. 3)` vira `§3.1 · p. 3`; texto completo no `title`/leitor de tela |
+| Chat vazio | **Sugestões clicáveis** ("Me ensina a jogar do zero", "Como funciona um turno?", "Como se vence?"); um toque envia |
+| Testes de componente | Vitest + Testing Library (jsdom) rodando as **próprias stories** (`composeStories`); sem navegador real |
+
+## Paleta base
+| Nome | Hex |
+|---|---|
+| vanilla-custard | `#d0db97` |
+| emerald | `#69b578` |
+| fern | `#3a7d44` |
+| dark-spruce | `#254d32` |
+| shadow-grey | `#181d27` |
+
+## Tokens semânticos (regra central)
+Componentes **nunca** usam o nome da cor (`fern`, `#3a7d44`). Usam só os tokens
+semânticos do shadcn/ui, definidos como variáveis CSS. A paleta preenche os tokens:
+
+| Token | Cor | Uso |
+|---|---|---|
+| `--background` | shadow-grey | fundo da página |
+| `--foreground` | `#f1f4e8` (branco-gelo) | texto principal (15,2 sobre o fundo; 8,6 sobre o card) |
+| `--card` / `--popover` | dark-spruce | cards, balão do assistente |
+| `--primary` | emerald | botão principal, links e destaques sobre o fundo |
+| `--primary-foreground` | shadow-grey | texto sobre `--primary` |
+| `--secondary` | fern | balão do usuário, botão secundário |
+| `--secondary-foreground` | branco | texto sobre fern |
+| `--accent` | vanilla-custard | citações `(Fonte: …)`, realces, hover do botão principal |
+| `--accent-foreground` | shadow-grey | texto sobre vanilla |
+| `--ring` | emerald | anel de foco |
+| `--border` / `--input` | fern | bordas e campos (só como borda, não como texto) |
+| `--muted-foreground` | `#b3bfa3` | texto secundário (8,8 sobre o fundo; 5,0 sobre o card) |
+| `--destructive` | `#f87171` | mensagens de erro (6,1 sobre o fundo) |
+
+Os valores vivem em `app/globals.css` e são conferidos por `tests/ui/theme.test.ts`
+(paleta + todos os pares de contraste). Trocar uma cor sem passar no AA quebra o teste.
+
+### Contraste medido (WCAG)
+| Par | Razão | Uso permitido |
+|---|---|---|
+| vanilla sobre shadow-grey | 11,47 | qualquer texto |
+| vanilla sobre dark-spruce | 6,52 | qualquer texto (citações dentro do balão) |
+| emerald sobre shadow-grey | 6,82 | qualquer texto |
+| shadow-grey sobre emerald | 6,82 | texto do botão principal |
+| branco sobre fern | 5,00 | texto do balão do usuário / botão secundário |
+| branco sobre dark-spruce | 9,61 | texto do balão do assistente |
+| emerald sobre dark-spruce | **3,88** | ❌ texto normal; ok só para ícone/borda/texto grande |
+| fern sobre shadow-grey | **3,37** | ❌ texto; ok só para borda e foco |
+| vanilla sobre fern | **3,40** | ❌ texto normal |
+
+Links dentro de cards/balões usam `--accent` (vanilla), não emerald.
+
+## Tema por jogo (pós-MVP)
+- `meta.json` ganha um campo opcional `theme` com os valores dos tokens do jogo.
+- O container da página `/jogo/[id]` aplica esses valores como variáveis CSS, sobrescrevendo
+  o tema base só dentro do chat. Nenhum componente muda.
+- Os pares de contraste da tabela acima são validados (teste automatizado) ao carregar o
+  catálogo; tema que não passa no AA é rejeitado e o jogo usa o tema base.
+- O Storybook mostra cada componente com o tema base e com o tema de cada jogo.
+
+## Componentes padrão (MVP)
+Button, Card (do catálogo), ChatBubble (usuário/assistente), Citation, ChatInput,
+GameGrid (grid responsivo do catálogo), EmptyState/ErrorState.
+Cada componente tem story no Storybook e teste escrito **antes** do componente (ver CLAUDE.md).

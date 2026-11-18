@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+.env
+evals/results/
+
+# Manuais de editoras são só para uso local (ver "Direitos autorais" no PLANO.md).
+# Só entram no repositório os manuais liberados, listados um a um abaixo.
+manuais/*
+!manuais/exemplo/
+storybook-static/
+*.log

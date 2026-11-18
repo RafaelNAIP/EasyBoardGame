@@ -1,0 +1,10 @@
+{
+  "id": "exemplo",
+  "name": "Jogo de Exemplo",
+  "manualVersion": "1ª edição (fictício)",
+  "language": "pt-BR",
+  "description": "Manual fictício para desenvolvimento e evals. Substitua pelos manuais reais.",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "playTimeMinutes": 30
+}

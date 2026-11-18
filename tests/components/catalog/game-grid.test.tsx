@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import meta, * as S from "@/components/catalog/game-grid.stories";
+import { renderStory } from "../../helpers/render-story";
+
+describe("GameGrid", () => {
+  it("lista um item por jogo, na ordem recebida", async () => {
+    await renderStory(S.TresJogos, meta);
+    const list = screen.getByRole("list", { name: "Jogos disponíveis" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    expect(items.map((li) => within(li).getByRole("heading").textContent)).toEqual([
+      "Azul",
+      "Catan",
+      "Jogo de Exemplo",
+    ]);
+  });
+
+  it("grid responsivo: 1 coluna no celular, 2 no tablet, 3 no desktop", async () => {
+    await renderStory(S.TresJogos, meta);
+    expect(screen.getByRole("list")).toHaveClass("grid", "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-3");
+  });
+
+  it("sem jogos → estado vazio, sem lista", async () => {
+    await renderStory(S.Vazio, meta);
+    expect(screen.queryByRole("list")).toBeNull();
+    expect(screen.getByText("Nenhum jogo no catálogo ainda")).toBeInTheDocument();
+  });
+});
