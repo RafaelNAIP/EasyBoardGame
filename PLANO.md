@@ -13,17 +13,18 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
   Jogo novo com licença liberada: adicionar `!manuais/<id>/` no `.gitignore` no mesmo commit.
 - Nunca versionar `.env.local`, chaves ou `evals/results/` (as respostas citam o manual).
 
-## Direitos autorais: uso local × versão pública (decidido em 2026-11-18)
-O código é do projeto; o **texto, os ícones e as imagens dos manuais são das editoras**. As regras
-em si não são protegidas (LDA art. 8º, II), mas o `clean.md` é quase uma cópia literal do texto.
-- **Uso local (agora):** qualquer manual, só na máquina do usuário, para jogar com os amigos
-  (dividindo o custo dos tokens). Ex.: 6: Siege. Nunca entra em repositório público nem em deploy.
-- **Versão pública:** só jogos cujo manual pode ser redistribuído: domínio público, licença aberta
-  (ex.: Creative Commons) ou **autorização por escrito** da editora/designer. "PDF grátis no site"
-  **não** é licença. Se a licença for NC (não comercial), anotar: bloqueia comercializar depois.
-- Nada de logo ou arte do jogo na UI pública; o nome só para identificar o jogo.
-- Comercializar fica para depois (ex.: parceria com editoras). Pesquisa de jogos com manual
-  liberado: **pendência do usuário**.
+## Rumo do projeto e direitos autorais (revisto em 2026-12-01)
+- **Código aberto, portfólio e uso próprio**, sem fins lucrativos. Cada pessoa usa a **própria
+  chave** da Anthropic ("traga sua chave", F10); no máximo um link de doação no rodapé.
+- O código é do projeto; o **texto, os ícones e as imagens dos manuais são das editoras** (as
+  regras em si não são protegidas, LDA art. 8º, II, mas o `clean.md` é quase cópia literal).
+- **Decisão do usuário:** publicar no Vercel os jogos que ele adicionar (ex.: 6: Siege), ciente do
+  risco. Se chegar qualquer aviso de editora: **tirar o deploy do ar e remover o jogo**.
+- Mesmo assim, os manuais de editoras **não vão para o repositório público** (lá qualquer um baixaria
+  o texto inteiro). Como eles chegam ao deploy é decisão da F11.
+- Nada de logo ou arte do jogo na UI; o nome só para identificar o jogo; crédito à editora.
+- Preferir jogos com manual liberado (domínio público, Creative Commons ou autorização por escrito;
+  "PDF grátis no site" não é licença).
 
 ## F0 · Fundação ✅
 - [x] Esqueleto, tipos, schemas, prompt, rota, UI provisória, stubs, Vitest, evals stub
@@ -166,33 +167,37 @@ em si não são protegidas (LDA art. 8º, II), mas o `clean.md` é quase uma có
 - [ ] Fallback de recusa: o Haiku 5.5 não tem fallback no servidor; tratar `refusal` como erro
       amigável se aparecer nos logs
 
-## F10 · Limite de uso e custos (MVP; desenho em [docs/LIMITES.md](docs/LIMITES.md))
-Objetivo: sem lucro e sem prejuízo. 10 perguntas grátis por mês, depois créditos a preço de custo.
-- [ ] `costOf(model, usage)` (`lib/core/usage/pricing.ts`): custo em micro-dólares a partir do
-      `usageMetrics`; tabela de preços por modelo (entrada, saída, leitura e escrita de cache)
-- [ ] `monthKey` + `decide()` (`lib/core/usage/quota.ts`): 10/mês por sujeito, teto por IP,
-      teto global; renova dia 1 no fuso de SP; motivos `free_exhausted` / `no_credits` / `global_budget`
-- [ ] Porta `UsageStore` + fake em memória; incrementos atômicos e reserva/devolução
-- [ ] Identidade anônima (`lib/server/subject.ts`): cookie `ebg_id` assinado (HMAC) e hash do IP com sal
-- [ ] `handleChat`: checa antes do modelo (429 + `code`, modelo nunca chamado), devolve a reserva
-      se o provedor falhar antes do 1º token, registra o custo no `onFinish`
+## F10 · Traga sua chave (BYOK)
+Objetivo: quem usa paga os próprios tokens; o dono do site não paga nada pelos outros.
+Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md](docs/LIMITES.md)).
+- [ ] Contrato da rota: a chave vem em um header (ex.: `x-anthropic-key`), nunca no corpo nem na URL;
+      sem chave e sem chave do servidor → 401 com `code` amigável, **modelo nunca chamado**
+- [ ] O modelo é criado por requisição com a chave recebida (`lib/llm/provider.ts`); a chave
+      **nunca aparece em log, erro ou resposta** (teste: o log de uso e os erros não contêm a chave)
+- [ ] Erros da Anthropic viram mensagens claras: chave inválida (401), sem saldo/limite (403/429),
+      sobrecarga (529), no esquema das `FRIENDLY_ERRORS`
+- [ ] Modelo escolhido pela pessoa, só de uma **lista permitida** no servidor (Haiku 5.5 padrão,
+      Sonnet 5.5, Opus 5.5); valor fora da lista → 400
 - [ ] Limites por requisição: tamanho da pergunta e do histórico enviado ao modelo
-- [ ] Modelo por plano no config (`llm.byPlan`): grátis = Haiku 5.5 · low, sem escolha (F9);
-      créditos = modelo escolhido pela pessoa, com o custo de cada um (`costOf`) descontado
-- [ ] UI: "Restam N de 10 perguntas grátis este mês"; cota acabou → aviso + "Adicionar créditos"
-      (em breve); teto global → aviso honesto
-- [ ] Implementação real do `UsageStore` (Redis) e `SUBJECT_SECRET` / `FREE_MONTHLY_BUDGET_USD` no env
-- [ ] Fora do código: limite de gasto mensal e alertas no Console da Anthropic
+- [ ] Limite de requisições por IP (contra abuso do servidor, não de tokens)
+- [ ] Modo local: sem chave no header, usa a `ANTHROPIC_API_KEY` do `.env.local`. **No deploy,
+      a chave do servidor fica desligada** (env `ALLOW_SERVER_KEY=false`), senão você paga por todos
+- [ ] UI: campo "Sua chave da Anthropic" (salva só neste navegador, botão "esquecer chave"), link
+      para criar a chave, aviso curto de onde ela fica; seletor de modelo com custo aproximado
+      por pergunta (números da F9)
+- [ ] Rodapé: "Código aberto" (link do GitHub) + "Apoie o projeto" (link de doação, opcional)
 
 ## F11 · Deploy
-- [ ] Campo `license` no `meta.json` (Zod): `"local"` ou o tipo de licença liberada
-      (ex.: `"domínio público"`, `"CC BY 4.0"`, `"autorização por escrito"`) + `licenseUrl`
-- [ ] O build público só inclui jogos com licença liberada; um jogo `"local"` (ou sem `license`)
-      nunca entra no deploy. Teste primeiro: catálogo de deploy sem o 6: Siege
-- [ ] Rodapé/página do jogo mostra a licença e o crédito da editora/designer
-- [ ] Vercel: env vars, `manuais/` liberados incluídos no bundle, smoke test
+- [ ] Licença do código no repositório (`LICENSE`; decisão do usuário: MIT ou AGPL-3.0)
+- [ ] Campos `publisher` e `license` no `meta.json` (Zod); a página do jogo mostra o crédito da
+      editora e a licença do manual (ou "uso sob responsabilidade do mantenedor")
+- [ ] Decidir como os manuais de editoras chegam ao Vercel **sem ir para o repositório público**
+      (ex.: deploy pela CLI do Vercel a partir da máquina local, conferindo antes o que sobe; ou um
+      repositório privado só com os manuais). Conferir na documentação do Vercel, não supor
+- [ ] Vercel: env vars (`ALLOW_SERVER_KEY=false`), manuais incluídos no bundle, smoke test
+- [ ] Plano de retirada: se chegar aviso, tirar o deploy do ar e remover o jogo (passo a passo no README)
 
-## Pós-MVP · Conta, favoritos e créditos (planejado; telas ainda não)
+## Pós-MVP · Conta e favoritos (planejado; telas ainda não)
 Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los rápido no catálogo.
 - [ ] Decisões (perguntar antes): provedor de login (ex.: Auth.js com Google / link por e-mail)
       e banco para os favoritos (ex.: Postgres na Vercel); registrar em `docs/DESIGN.md`
@@ -200,15 +205,12 @@ Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los r�
       fake em memória para os testes; implementação real em `lib/infra/`
 - [ ] Regras em `lib/core/favorites.ts`: só ids do catálogo, sem duplicar, ordem estável
 - [ ] Rotas protegidas (`/api/favoritos`): 401 sem sessão, 404 para jogo fora do catálogo
-- [ ] Com créditos: seletor de modelo (Haiku / Sonnet / Opus) mostrando "≈ N perguntas" com o
-      saldo em cada um; o servidor só aceita modelos da lista do plano (nunca confia no cliente)
 - [ ] UI: "Entrar"/avatar no `actions` do `SiteHeader`; estrela no `GameCard`;
       seção "Seus favoritos" no topo do catálogo (o catálogo deixa de ser 100% estático:
       a lista de jogos continua estática, os favoritos carregam no cliente)
 - [ ] Chat continua funcionando sem login (favoritos são opcionais)
-- [ ] Créditos pré-pagos presos à conta (ver [docs/LIMITES.md](docs/LIMITES.md)): recarga mínima,
-      preço = custo + taxa do pagamento, webhook idempotente, saldo como "≈ N perguntas";
-      a cota grátis do anônimo passa para a conta ao entrar
+- [ ] (Opcional) guardar a chave na conta, criptografada, para usar em outros aparelhos
+- ~~Créditos pré-pagos~~: descartado em 2026-12-01 (substituído pelo "traga sua chave", F10)
 
 ## Pós-MVP · Tutorial "Adicionar um jogo" (planejado; telas ainda não)
 Objetivo: uma aba/página que ensina quem quer colocar um jogo novo no EasyBoardGame.

@@ -1,5 +1,9 @@
 # Limite de uso e custos (desenho)
 
+> **Substituído em 2026-12-01** pelo "traga sua chave" (F10 no PLANO.md): cada pessoa usa a própria
+> chave, então cota grátis, créditos e pagamento saíram do plano. As **medições de custo** e a
+> **comparação de modelos** abaixo continuam valendo (servem para o seletor de modelo).
+
 Objetivo: o EasyBoardGame fica no ar **sem lucro e sem prejuízo**. Quem usa pouco não paga;
 quem usa muito paga só o custo dos tokens. Decisões tomadas em 2026-11-18.
 
