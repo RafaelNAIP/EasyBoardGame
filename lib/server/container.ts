@@ -1,5 +1,6 @@
 import "server-only";
 import { loadConfig } from "../config";
+import { getEnv, serverApiKey } from "../env";
 import { FsManualStore } from "../infra/fs-manual-store";
 import { FullTextRetriever } from "../core/retrievers/full-text";
 import { VectorRetriever } from "../core/retrievers/vector";
@@ -15,6 +16,8 @@ export interface Container {
   config: Config;
   store: ManualStore;
   retriever: Retriever;
+  /** Só com ALLOW_SERVER_KEY=true (modo local). No deploy fica undefined. */
+  serverApiKey?: string;
 }
 
 let container: Container | undefined;
@@ -29,6 +32,6 @@ export function getContainer(): Container {
       ? new VectorRetriever({ topK: config.retriever.topK ?? 8 }) // TODO v2: injetar embedder + índice
       : new FullTextRetriever(store);
 
-  container = { config, store, retriever };
+  container = { config, store, retriever, serverApiKey: serverApiKey(getEnv()) };
   return container;
 }

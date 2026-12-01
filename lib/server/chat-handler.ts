@@ -15,15 +15,50 @@ import { formatManualBlock, lastUserQuestion } from "../core/context";
 import { buildSystemPrompt } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { cacheableSystemMessage, generationProviderOptions } from "../llm/provider";
-import { friendlyErrorMessage } from "../llm/errors";
+import { FRIENDLY_ERRORS, friendlyErrorMessage } from "../llm/errors";
 import { usageMetrics } from "../llm/usage";
 
 /** Dependências do chat: injetadas pela rota (produção) ou pelos testes (fakes + mock do modelo). */
 export interface ChatDeps {
   store: ManualStore;
   retriever: Retriever;
-  model: LanguageModel;
+  /** Cria o modelo com a chave desta requisição (F10 · traga sua chave). */
+  modelFor: (apiKey: string) => LanguageModel;
+  /** Chave do servidor, usada só quando não vem chave no header. Ausente no deploy. */
+  serverApiKey?: string;
   llm: Config["llm"];
+}
+
+/** Header em que o navegador manda a chave da pessoa. Nunca no corpo nem na URL. */
+export const API_KEY_HEADER = "x-anthropic-key";
+
+/** Caracteres visíveis do ASCII, sem espaço, até 256: barra quebra de linha e lixo colado. */
+const KEY_FORMAT = /^[\x21-\x7E]{1,256}$/;
+
+type KeyResult = { ok: true; key: string } | { ok: false; code: "missing_key" | "invalid_key" };
+
+function resolveApiKey(header: string | null | undefined, serverKey: string | undefined): KeyResult {
+  const trimmed = header?.trim();
+  if (trimmed) {
+    // Chave malformada nunca cai na do servidor: a pessoa precisa saber que errou.
+    return KEY_FORMAT.test(trimmed) ? { ok: true, key: trimmed } : { ok: false, code: "invalid_key" };
+  }
+  return serverKey ? { ok: true, key: serverKey } : { ok: false, code: "missing_key" };
+}
+
+/** Troca a chave por "[chave]" em qualquer texto que vá para o log. */
+function redact(text: string, key: string): string {
+  return text.split(key).join("[chave]");
+}
+
+/** Versão do erro que pode ir para o log: só nome, status e mensagem, sem a chave. */
+function loggableError(error: unknown, key: string): string {
+  if (error instanceof Error) {
+    const status = (error as { statusCode?: unknown }).statusCode;
+    const parts = [error.name, status === undefined ? "" : `status ${String(status)}`, error.message];
+    return redact(parts.filter(Boolean).join(" · "), key);
+  }
+  return redact(String(error), key);
 }
 
 /**
@@ -37,7 +72,19 @@ export interface ChatDeps {
  *        [user/assistant…] histórico       (volátil, depois do breakpoint)
  *   5. streamText → stream para o useChat; erros do provedor viram mensagem amigável
  */
-export async function handleChat(deps: ChatDeps, body: unknown): Promise<Response> {
+export async function handleChat(
+  deps: ChatDeps,
+  body: unknown,
+  apiKeyHeader?: string | null,
+): Promise<Response> {
+  // 0. Chave: antes de tudo. Sem chave, nada roda e o modelo nunca é criado.
+  const auth = resolveApiKey(apiKeyHeader, deps.serverApiKey);
+  if (!auth.ok) {
+    const error = auth.code === "missing_key" ? FRIENDLY_ERRORS.missingKey : FRIENDLY_ERRORS.invalidKey;
+    return Response.json({ code: auth.code, error }, { status: 401 });
+  }
+  const apiKey = auth.key;
+
   // 1. Validação na borda
   const parsed = ChatRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -75,7 +122,7 @@ export async function handleChat(deps: ChatDeps, body: unknown): Promise<Respons
 
     // 5. Geração em streaming
     const result = streamText({
-      model: deps.model,
+      model: deps.modelFor(apiKey),
       messages,
       maxOutputTokens: deps.llm.maxOutputTokens,
       providerOptions: generationProviderOptions(deps.llm),
@@ -92,7 +139,8 @@ export async function handleChat(deps: ChatDeps, body: unknown): Promise<Respons
       },
       onError: ({ error }) => {
         // TODO: logger estruturado (sem conteúdo da conversa em produção).
-        console.error("[api/chat] erro no stream", error);
+        // O erro do provedor pode repetir a chave: só vai para o log a versão limpa.
+        console.error("[api/chat] erro no stream", loggableError(error, apiKey));
       },
     });
 
@@ -104,10 +152,10 @@ export async function handleChat(deps: ChatDeps, body: unknown): Promise<Respons
       return Response.json({ error: err.message }, { status: 404 });
     }
     if (err instanceof ManualInvalidError) {
-      console.error("[api/chat] manual inválido", err);
+      console.error("[api/chat] manual inválido", loggableError(err, apiKey));
       return Response.json({ error: "Manual indisponível" }, { status: 500 });
     }
-    console.error("[api/chat] erro", err);
+    console.error("[api/chat] erro", loggableError(err, apiKey));
     return Response.json({ error: "Erro interno" }, { status: 500 });
   }
 }

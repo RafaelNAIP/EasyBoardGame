@@ -169,18 +169,24 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
 ## F10 · Traga sua chave (BYOK)
 Objetivo: quem usa paga os próprios tokens; o dono do site não paga nada pelos outros.
 Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md](docs/LIMITES.md)).
-- [ ] Contrato da rota: a chave vem em um header (ex.: `x-anthropic-key`), nunca no corpo nem na URL;
-      sem chave e sem chave do servidor → 401 com `code` amigável, **modelo nunca chamado**
-- [ ] O modelo é criado por requisição com a chave recebida (`lib/llm/provider.ts`); a chave
-      **nunca aparece em log, erro ou resposta** (teste: o log de uso e os erros não contêm a chave)
+- [x] Contrato da rota: a chave vem no header `x-anthropic-key`, nunca no corpo nem na URL;
+      sem chave e sem chave do servidor → 401 `missing_key`, **modelo nunca criado**. A chave é
+      conferida antes do corpo. Header malformado (espaço, quebra de linha, fora do ASCII,
+      > 256 caracteres) → 401 `invalid_key`, sem cair na chave do servidor. +17 testes
+- [x] O modelo é criado por requisição com a chave recebida (`createAnthropic({ apiKey })` em
+      `lib/llm/provider.ts`, via `deps.modelFor`); a chave **nunca aparece em log, erro ou
+      resposta**: os `console.error` passam por `loggableError`, que troca a chave por `[chave]`.
+      9 mutações injetadas, todas pegas pelos testes
 - [ ] Erros da Anthropic viram mensagens claras: chave inválida (401), sem saldo/limite (403/429),
       sobrecarga (529), no esquema das `FRIENDLY_ERRORS`
 - [ ] Modelo escolhido pela pessoa, só de uma **lista permitida** no servidor (Haiku 5.5 padrão,
       Sonnet 5.5, Opus 5.5); valor fora da lista → 400
 - [ ] Limites por requisição: tamanho da pergunta e do histórico enviado ao modelo
 - [ ] Limite de requisições por IP (contra abuso do servidor, não de tokens)
-- [ ] Modo local: sem chave no header, usa a `ANTHROPIC_API_KEY` do `.env.local`. **No deploy,
-      a chave do servidor fica desligada** (env `ALLOW_SERVER_KEY=false`), senão você paga por todos
+- [x] Modo local: sem chave no header, usa a `ANTHROPIC_API_KEY` do `.env.local`. **No deploy,
+      a chave do servidor fica desligada**: `ALLOW_SERVER_KEY` só aceita `"true"`/`"false"`, o
+      padrão é `false`, e a `ANTHROPIC_API_KEY` só é obrigatória com ela ligada (+12 testes em
+      `tests/lib/env.test.ts`). Os servidores de eval do `launch.json` ligam a flag
 - [ ] UI: campo "Sua chave da Anthropic" (salva só neste navegador, botão "esquecer chave"), link
       para criar a chave, aviso curto de onde ela fica; seletor de modelo com custo aproximado
       por pergunta (números da F9)

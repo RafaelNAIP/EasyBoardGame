@@ -1,5 +1,5 @@
 import "server-only";
-import { anthropic } from "@ai-sdk/anthropic";
+import { createAnthropic } from "@ai-sdk/anthropic";
 import type { LanguageModel, ModelMessage, streamText } from "ai";
 import type { Config, LlmProviderId } from "../core/types";
 import { NotImplementedError } from "../core/errors";
@@ -8,11 +8,11 @@ import { NotImplementedError } from "../core/errors";
  * ADAPTADOR DE PROVEDOR — o único arquivo do app que importa SDK de provedor.
  * Trocar de LLM = adicionar um `case` aqui + env vars. Rota, core e UI não mudam.
  */
-export function getLanguageModel(llm: Config["llm"]): LanguageModel {
+export function getLanguageModel(llm: Config["llm"], apiKey: string): LanguageModel {
   switch (llm.provider) {
     case "anthropic":
-      // Lê ANTHROPIC_API_KEY do ambiente automaticamente.
-      return anthropic(llm.model);
+      // Criado por requisição com a chave dela (F10). Nunca lê a chave do ambiente aqui.
+      return createAnthropic({ apiKey })(llm.model);
     case "openai":
       // TODO: npm i @ai-sdk/openai → `return openai(llm.model);`
       throw new NotImplementedError("provedor openai");

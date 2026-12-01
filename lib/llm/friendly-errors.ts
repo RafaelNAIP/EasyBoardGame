@@ -6,4 +6,6 @@ export const FRIENDLY_ERRORS = {
   rateLimited: "Muitas perguntas em pouco tempo. Espere alguns segundos e tente de novo.",
   overloaded: "O serviço de IA está sobrecarregado agora. Tente de novo em instantes.",
   generic: "Não consegui responder agora. Tente de novo.",
+  missingKey: "Para usar o chat, informe sua chave da Anthropic.",
+  invalidKey: "Essa chave da Anthropic não parece válida. Confira e cole de novo.",
 } as const;

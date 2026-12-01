@@ -28,11 +28,18 @@ function model(parts: string[][]) {
   return new MockLanguageModelV2({ doStream: async () => ({ stream: simulateReadableStream({ chunks }) }) });
 }
 
-function deps(m: ChatDeps["model"]): ChatDeps {
+// Os evals rodam contra o servidor local, que usa a chave do servidor (ALLOW_SERVER_KEY=true).
+function deps(m: MockLanguageModelV2): ChatDeps {
   const store = new MemoryManualStore({
     azul: { "meta.json": JSON.stringify(AZUL), "clean.md": "# Azul\n" },
   });
-  return { store, retriever: new FullTextRetriever(store), model: m, llm: { provider: "anthropic", model: "mock", maxOutputTokens: 100 } };
+  return {
+    store,
+    retriever: new FullTextRetriever(store),
+    modelFor: () => m,
+    serverApiKey: "sk-ant-teste",
+    llm: { provider: "anthropic", model: "mock", maxOutputTokens: 100 },
+  };
 }
 
 /** fetch que entrega a requisição ao handler REAL da rota (mesmo formato SSE da produção). */

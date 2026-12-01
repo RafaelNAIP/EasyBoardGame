@@ -80,13 +80,32 @@ function failingModel(error: unknown) {
   });
 }
 
-function deps(over: Partial<ChatDeps> = {}): ChatDeps & { model: MockLanguageModelV2 } {
+const SERVER_KEY = "sk-ant-servidor-0000";
+const USER_KEY = "sk-ant-usuario-1111";
+
+type TestDeps = ChatDeps & { model: MockLanguageModelV2; keysUsed: string[] };
+
+/**
+ * Por padrão simula o modo local (chave do servidor ligada), para os testes que não
+ * são sobre a chave. `serverApiKey: undefined` simula o deploy (chave do servidor desligada).
+ */
+function deps(
+  over: Partial<Omit<ChatDeps, "modelFor">> & { model?: MockLanguageModelV2 } = {},
+): TestDeps {
   const s = over.store ?? store();
+  const model = over.model ?? okModel();
+  const keysUsed: string[] = [];
   return {
     store: s,
     retriever: over.retriever ?? new FullTextRetriever(s),
-    model: (over.model as MockLanguageModelV2 | undefined) ?? okModel(),
     llm: over.llm ?? LLM,
+    serverApiKey: "serverApiKey" in over ? over.serverApiKey : SERVER_KEY,
+    model,
+    keysUsed,
+    modelFor: (apiKey) => {
+      keysUsed.push(apiKey);
+      return model;
+    },
   };
 }
 
@@ -129,6 +148,156 @@ beforeEach(() => {
 });
 afterEach(() => {
   errorSpy.mockRestore();
+});
+
+// ---------- chave da Anthropic (F10 · traga sua chave) ----------
+
+describe("handleChat · chave da Anthropic", () => {
+  it("sem chave no header e sem chave do servidor → 401 missing_key, modelo nunca criado", async () => {
+    const d = deps({ serverApiKey: undefined });
+    const res = await handleChat(d, body(), null);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ code: "missing_key", error: FRIENDLY_ERRORS.missingKey });
+    await flush();
+    expect(d.keysUsed).toEqual([]);
+    expect(d.model.doStreamCalls).toHaveLength(0);
+  });
+
+  it.each([
+    ["vazio", ""],
+    ["só espaços", "   "],
+  ])("header %s sem chave do servidor → 401 missing_key", async (_n, header) => {
+    const d = deps({ serverApiKey: undefined });
+    const res = await handleChat(d, body(), header);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ code: "missing_key" });
+    expect(d.keysUsed).toEqual([]);
+  });
+
+  it("a chave é conferida antes do corpo: sem chave, até corpo inválido dá 401", async () => {
+    const d = deps({ serverApiKey: undefined });
+    const res = await handleChat(d, null, null);
+    expect(res.status).toBe(401);
+  });
+
+  it("com chave no header → o modelo é criado com ela (sem espaços nas pontas)", async () => {
+    const d = deps({ serverApiKey: undefined });
+    const res = await handleChat(d, body(), `  ${USER_KEY}  `);
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(d.keysUsed).toEqual([USER_KEY]);
+    expect(d.model.doStreamCalls).toHaveLength(1);
+  });
+
+  it("a chave do header tem prioridade sobre a do servidor", async () => {
+    const d = deps();
+    await (await handleChat(d, body(), USER_KEY)).text();
+    expect(d.keysUsed).toEqual([USER_KEY]);
+  });
+
+  it("modo local: sem header, usa a chave do servidor", async () => {
+    const d = deps();
+    await (await handleChat(d, body(), null)).text();
+    expect(d.keysUsed).toEqual([SERVER_KEY]);
+  });
+
+  it("cada requisição cria o modelo com a própria chave", async () => {
+    const d = deps({ serverApiKey: undefined });
+    await (await handleChat(d, body(), "sk-ant-a")).text();
+    await (await handleChat(d, body(), "sk-ant-b")).text();
+    expect(d.keysUsed).toEqual(["sk-ant-a", "sk-ant-b"]);
+  });
+
+  it.each([
+    ["espaço no meio", "sk-ant abc"],
+    ["quebra de linha", "sk-ant-abc\nX-Outro: 1"],
+    ["caractere fora do ASCII", "sk-ant-ção"],
+    ["longa demais (257)", "k".repeat(257)],
+  ])("header malformado (%s) → 401 invalid_key, sem cair na chave do servidor", async (_n, header) => {
+    const d = deps(); // chave do servidor ligada: mesmo assim não pode ser usada
+    const res = await handleChat(d, body(), header);
+    expect(res.status).toBe(401);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ code: "invalid_key", error: FRIENDLY_ERRORS.invalidKey });
+    expect(text).not.toContain(header.trim());
+    await flush();
+    expect(d.keysUsed).toEqual([]);
+    expect(d.model.doStreamCalls).toHaveLength(0);
+  });
+
+  it("chave de 256 caracteres ainda é aceita", async () => {
+    const d = deps({ serverApiKey: undefined });
+    const key = "k".repeat(256);
+    await (await handleChat(d, body(), key)).text();
+    expect(d.keysUsed).toEqual([key]);
+  });
+});
+
+describe("handleChat · a chave nunca vaza", () => {
+  let infoSpy: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    infoSpy.mockRestore();
+  });
+
+  /** Erro do provedor que repete a chave (ex.: "invalid x-api-key: sk-ant-…"). */
+  const keyError = (key: string) =>
+    new APICallError({
+      message: `invalid x-api-key: ${key}`,
+      url: "https://api.example/v1/messages",
+      requestBodyValues: { apiKey: key },
+      statusCode: 400,
+      responseBody: `{"error":"bad key ${key}"}`,
+      isRetryable: false,
+    });
+
+  it("erro do provedor com a chave na mensagem: nem a resposta nem o console.error têm a chave", async () => {
+    const d = deps({ model: failingModel(keyError(USER_KEY)) });
+    const res = await handleChat(d, body(), USER_KEY);
+    const raw = await res.text();
+    await flush();
+    expect(raw).not.toContain(USER_KEY);
+    expect(errorSpy).toHaveBeenCalled(); // o erro é logado…
+    const logged = errorSpy.mock.calls.map((c) => c.map(String).join(" ")).join("\n");
+    expect(logged).toContain("invalid x-api-key"); // …com a mensagem útil…
+    expect(logged).not.toContain(USER_KEY); // …mas sem a chave
+    expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(USER_KEY);
+  });
+
+  it("o mesmo vale para a chave do servidor", async () => {
+    const d = deps({ model: failingModel(keyError(SERVER_KEY)) });
+    await (await handleChat(d, body(), null)).text();
+    await flush();
+    const logged = errorSpy.mock.calls.map((c) => c.map(String).join(" ")).join("\n");
+    expect(logged).not.toContain(SERVER_KEY);
+    expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(SERVER_KEY);
+  });
+
+  it("o log de uso não tem a chave", async () => {
+    const d = deps({ model: cachingModel(1, 1) });
+    await (await handleChat(d, body(), USER_KEY)).text();
+    await flush();
+    expect(infoSpy).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(infoSpy.mock.calls)).not.toContain(USER_KEY);
+  });
+
+  it("erro inesperado com a chave na mensagem: o console.error não tem a chave", async () => {
+    const retriever: Retriever = {
+      getContext: async () => {
+        throw new Error(`falhou com ${USER_KEY}`);
+      },
+    };
+    const d = deps({ retriever });
+    const res = await handleChat(d, body(), USER_KEY);
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toContain(USER_KEY);
+    const logged = errorSpy.mock.calls.map((c) => c.map(String).join(" ")).join("\n");
+    expect(logged).toContain("falhou com");
+    expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(USER_KEY);
+    expect(logged).not.toContain(USER_KEY);
+  });
 });
 
 // ---------- 400 ----------

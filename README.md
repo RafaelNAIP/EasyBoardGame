@@ -19,9 +19,14 @@ cp .env.example .env.local
 ```
 
 Abra `.env.local` e preencha **`ANTHROPIC_API_KEY`** com a sua chave do Claude
-(gere em https://console.anthropic.com → *API Keys*). O `.env.local` está no
-`.gitignore`; nunca commite a chave. Em produção (Vercel), cadastre a mesma variável
-em *Project Settings → Environment Variables*.
+(gere em https://console.anthropic.com → *API Keys*) e deixe **`ALLOW_SERVER_KEY=true`**.
+O `.env.local` está no `.gitignore`; nunca commite a chave.
+
+**Traga sua chave.** O site não paga as perguntas de ninguém: cada pessoa manda a própria
+chave no header `x-anthropic-key`. Sem chave, a rota responde 401 e o modelo nem é chamado.
+Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a `ANTHROPIC_API_KEY` do servidor
+(uso local e evals). **Em produção (Vercel) não defina `ALLOW_SERVER_KEY`** (o padrão é
+`false`) nem a `ANTHROPIC_API_KEY`.
 
 ```bash
 npm run dev        # http://localhost:3000
