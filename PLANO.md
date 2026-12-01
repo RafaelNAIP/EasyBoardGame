@@ -142,9 +142,8 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
   missões, Resistência/armas de cada agente). Perguntas sobre isso caem em "não encontrei"
 - Observação: o próprio manual tem referências de página trocadas (ex.: "ver Contestar, p. 28",
   mas Contestar está na p. 24). A transcrição está fiel; o bot pode repetir a página errada
-- [ ] **Pendência do usuário (dentro do MVP):** completar o "Glossário de símbolos" no topo do
-      `clean.md` do Rainbow Six Siege (veio sem). Até lá, perguntas sobre ícones podem falhar.
-      Lista dos 30 marcadores e dos conflitos: [docs/GLOSSARIO-R6-PENDENTE.md](docs/GLOSSARIO-R6-PENDENTE.md)
+- [x] Glossário de símbolos do 6: Siege (2026-12-01): 22 entradas descritas pelo usuário, conflitos
+      resolvidos e texto com marcadores únicos `[nome]`. Mudanças: [docs/GLOSSARIO-R6-PENDENTE.md](docs/GLOSSARIO-R6-PENDENTE.md)
 - [x] Licença do 6: Siege: **só uso local** (ver "Direitos autorais" no topo)
 - [ ] Converter os manuais para `clean.md` no formato do README (glossário de símbolos no topo,
       marcadores `[nome]` no texto, seções e páginas originais)
@@ -212,11 +211,31 @@ Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los r�
 - [ ] (Opcional) guardar a chave na conta, criptografada, para usar em outros aparelhos
 - ~~Créditos pré-pagos~~: descartado em 2026-12-01 (substituído pelo "traga sua chave", F10)
 
+## Pós-MVP · App Android nativo (começa depois da "Conta e favoritos")
+Objetivo: um app Android nativo que faz o mesmo que o site: catálogo, chat com o manual,
+"traga sua chave", conta e favoritos. Ordem decidida em 2026-12-01: o site vai até a fase de
+conta; depois disso começa o nativo.
+- [ ] Decisões (perguntar antes): Kotlin + Jetpack Compose? Versão mínima do Android?
+      Repositório próprio ou pasta neste? Publicar na Play Store ou só APK?
+      Registrar em `docs/DESIGN.md`
+- [ ] O app usa o mesmo servidor: o manual nunca vai para o aparelho, só as respostas
+- [ ] API para o app (com testes antes): `GET /api/jogos` (catálogo em JSON) e o `/api/chat` atual,
+      com o contrato da F10 (chave no cabeçalho `x-anthropic-key`, mesmos erros amigáveis)
+- [ ] Chave da Anthropic guardada só no aparelho, cifrada pelo Android Keystore; botão "esquecer chave"
+- [ ] Chat com a resposta chegando em partes (stream), Markdown e destaque de `(Fonte: …)`, como no site
+- [ ] Login com o mesmo provedor da "Conta e favoritos"; favoritos sincronizados com o site
+- [ ] Mesmo tema escuro e tokens do `docs/DESIGN.md`, contraste AA
+- [ ] Mesma regra de TDD: testes de unidade e de tela (Compose) escritos e vistos falhando antes
+
 ## Pós-MVP · Tutorial "Adicionar um jogo" (planejado; telas ainda não)
 Objetivo: uma aba/página que ensina quem quer colocar um jogo novo no EasyBoardGame.
 - [ ] Página `/tutorial` (link no cabeçalho) com o passo a passo: pasta `manuais/<id>/`,
       `meta.json`, `clean.md` com glossário de símbolos, seções e `(p. N)`, gabarito de evals
 - [ ] Conteúdo gerado a partir da seção "Adicionar um board game" do README (uma fonte só)
+- [ ] Seção "Criar o `clean.md` com uma IA": o prompt de [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md)
+      com botão "Copiar prompt" e um resumo das etapas: levantamento de ícones, perguntas sobre
+      conflitos, glossário aprovado, transcrição em partes, conferência, `meta.json` e
+      perguntas de teste. O site lê o mesmo arquivo, para o prompt não ficar duplicado
 - [ ] Validador para quem contribui: script que confere `meta.json` (Zod), glossário no topo,
       marcadores `[nome]` definidos e páginas presentes, com mensagens de erro claras
 - [ ] (Depois) envio de jogo pela própria página, revisado antes de entrar no catálogo

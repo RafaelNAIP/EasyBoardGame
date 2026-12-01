@@ -1,53 +1,38 @@
 # 6: Siege — ícones para o Glossário de símbolos (pendente)
 
-Levantado de `manuais/rainbow-six-siege/clean.md` em 2026-11-18. Ele usa 30 marcadores diferentes
-entre colchetes. Para cada um falta a entrada no glossário: nome, como o ícone é, o que significa
-e a página. Depois de completar, o texto do manual deve usar sempre o mesmo marcador `[nome]`
-para cada ícone.
+O `manuais/rainbow-six-siege/clean.md` já começa com um "Glossário de símbolos". Páginas = número
+impresso no manual.
 
-## Conflitos (resolver primeiro)
+## Resolvido (2026-12-01)
 
-Nestes casos o mesmo marcador tem dois significados, ou um ícone aparece escrito de vários jeitos.
-Isso confunde o modelo.
+Os 9 conflitos foram respondidos e aplicados no glossário e no texto. Regra das formas:
+- **triângulo = amarelo, quadrado = laranja, pentágono = vermelho**;
+- forma lisa = resistência, forma com explosão = destruição;
+- hexágono colorido = dano (dado Impacto).
 
-| Marcador | Problema | Linhas |
-|---|---|---|
-| `[⚠]` | Sozinho quer dizer **+1 ponto de movimento**; com cor (`[⚠ amarelo]`) quer dizer **nível de destruição amarelo** | 254, 290, 296, 673, 677, 681, 764 / 440, 983–989, 1108, 1111 |
-| `[⚡]` | Marca o **dado que não é lançado contra proteção** e também a característica **Eletrônico** | 424, 770 / 1222 (`[⚡/circuito]` na 1106) |
-| Destruição amarela | 3 grafias: `[⚠ amarelo]`, `[amarelo ⚠]` e `[amarelo]` | 440, 282 … |
-| Destruição laranja | 4 grafias: `[⬇ laranja]`, `[laranja ⬇]`, `[⬇]` e `[laranja]` | 440, 1011, 274 … |
-| `[laranja]`, `[vermelho]`, `[amarelo]` sozinhos | Às vezes é nível de destruição (273–282), às vezes é **cor de dado Impacto** (C4, 1249) | 273–282, 1249 |
-| Blindado | `[hexágono]` e `[Blindado]` | 1105, 1221, 1231–1245 |
-| Eletrônico | `[Eletrônico]`, `[⚡]` e `[⚡/circuito]` | 1106, 1222, 1239 |
-| Sala vertical | `[⤢]` e `[ícone Vertical ⤢]` | 236, 238 |
-| `[AÇÃO]` | A linha 953 cita versões diferentes do ícone para Atacante e Defensor, mas as duas viraram `[AÇÃO]` | 953 |
+| Antes | Agora |
+|---|---|
+| `[⚠]` | `[+1 movimento]` |
+| `[⚠ amarelo]`, `[amarelo ⚠]`, `[amarelo]` (p. 8) | `[destruição amarela]` |
+| `[⬇ laranja]`, `[laranja ⬇]`, `[⬇]`, `[laranja]` (p. 8) | `[destruição laranja]` |
+| `[❤ vermelho]`, `[vermelho]` (p. 8) | `[destruição vermelha]` |
+| `[△ amarelo]` / `[■ laranja]` / `[⬠ vermelho]` | `[resistência amarela]` / `[resistência laranja]` / `[resistência vermelha]` |
+| `[amarelo]`, `[laranja]`, `[vermelho]` nos gadgets (p. 28) | `[dano dado amarelo]` / `[dano dado laranja]` / `[dano dado vermelho]` |
+| `[⚡]` no dado (p. 11, 18) | `[raio]` |
+| `[⚡]`, `[⚡/circuito]`, `[Eletrônico]` | `[eletrônico]` |
+| `[hexágono]`, `[Blindado]` | `[blindado]` |
+| `[⤢]`, `[ícone Vertical ⤢]` | `[vertical]` |
+| `[AÇÃO]` | continua `[AÇÃO]` (Atacante e Defensor seguem a mesma regra) |
 
-## Todos os marcadores (quantas vezes aparecem)
+**Para conferir:**
+- A destruição vermelha ficou descrita como **pentágono vermelho com explosão**, seguindo a regra das formas.
+- Os hexágonos de dano amarelo e vermelho seguem o nome que você deu ao laranja.
 
-| Marcador | Vezes | O que o texto sugere (conferir) |
-|---|---|---|
-| `[AÇÃO]` | 17 | efeito que gasta 1 ação |
-| `[REAÇÃO]` | 7 | efeito usado no turno do adversário |
-| `[▨]` | 2 | espaço de cubo de Carga riscado (gasta 1 cubo) |
-| `[cubo bônus]` | 2 | evolução do Recruta dá Carga extra |
-| `[◆]` | 9 | célula de acesso |
-| `[⤢]` / `[ícone Vertical ⤢]` | 6 / 1 | sala alcançável por gadget Vertical |
-| `[⚠]` | 8 | +1 ponto de movimento (janela, brecha, obstáculo) |
-| `[⚠ amarelo]` / `[amarelo ⚠]` / `[amarelo]` | 7 / 1 / 4 | destruição amarela (ou cor de dado) |
-| `[⬇ laranja]` / `[laranja ⬇]` / `[⬇]` / `[laranja]` | 7 / 1 / 1 / 6 | destruição laranja (ou cor de dado) |
-| `[❤ vermelho]` / `[vermelho]` | 9 / 6 | destruição vermelha (só gadget) |
-| `[△ amarelo]` | 13 | resistência amarela |
-| `[■ laranja]` | 9 | resistência laranja |
-| `[⬠ vermelho]` | 6 | resistência vermelha (também Acesso fortalecido) |
-| `[hexágono]` / `[Blindado]` | 4 / 3 | Blindado |
-| `[Eletrônico]` / `[⚡]` / `[⚡/circuito]` | 4 / 3 / 1 | Eletrônico / dado com raio |
-| `[olho]` | 4 | sempre visível |
-| `[🛡]` | 2 | escudo no perfil (proteção leve) |
-| `[virar ficha]` | 1 | vira gadget ativável para "Ativado" |
-| `[play]` / `[pausa]` | 4 / 2 | botões do cronômetro do aplicativo |
+Segunda rodada, também em 2026-12-01:
+- **Renomeados:** `[▨]` virou `[carga]`, `[◆]` virou `[acesso]` e `[🛡]` virou `[escudo]`.
+- **Ganharam entrada no glossário:** `[REAÇÃO]`, `[olho]`, `[virar ficha]`, `[play]`/`[pausa]` e `[impacto]`. O `[impacto]` é o buraco de bala na face do dado, e cada buraco vale 1 impacto.
+- **Fora por enquanto:** os "ícones relacionados" ao nome do gadget (p. 11). Eles vêm da ficha do personagem, que não está no contexto.
 
-## Ícones citados sem marcador
+- **Cubo bônus:** `[cubo bônus]` (hexágono cinza com seta preta para a direita, p. 32) também entrou.
 
-- Linha 774: "símbolos Impacto" das faces dos dados (quantos impactos cada face vale?).
-- Linha 438: "ícone de escudo" (é o mesmo `[🛡]`?).
-- Linha 434: "ícones relacionados" ao nome do gadget.
+**Glossário completo.** Não falta nenhum ícone conhecido.

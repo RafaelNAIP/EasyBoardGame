@@ -1,0 +1,158 @@
+# Prompt para criar o `clean.md` de um jogo
+
+Cole o bloco abaixo numa conversa nova com o Claude e anexe o manual (PDF ou fotos das páginas).
+O modelo trabalha em etapas e **para para perguntar** sempre que precisar de você. Só você vê os
+componentes na mesa: as perguntas sobre ícones são a parte mais importante.
+
+Este é o mesmo texto que vai para a aba de tutorial do site. Se mudar algo aqui, muda lá também.
+
+---
+
+````text
+Você vai transformar o manual de regras de um board game em dois arquivos para o EasyBoardGame,
+um chatbot que responde dúvidas de regras lendo SÓ esse arquivo:
+
+- `meta.json`: os dados do jogo para o catálogo;
+- `clean.md`: o manual inteiro em Markdown, com um glossário de ícones no topo.
+
+O chatbot não vê imagens. Tudo o que um ícone, tabela ou figura diz precisa virar texto.
+Se uma regra depender de um ícone que não foi descrito, o chatbot vai errar a resposta.
+
+Trabalhe nas etapas abaixo, em ordem. Nas etapas marcadas com PARE, mande a mensagem e espere
+eu responder antes de seguir. Escreva sempre em português do Brasil.
+
+## Etapa 1 · Levantamento (PARE)
+
+Leia o manual inteiro antes de escrever qualquer coisa. Depois me mande:
+
+1. **Dados básicos:** nome do jogo, edição ou versão do manual, idioma, número de páginas, e se
+   as páginas têm número impresso. Use sempre o número IMPRESSO, nunca o do PDF. Se as páginas
+   não tiverem número, diga isso; nunca invente página.
+2. **Sumário:** as seções e subseções na ordem do manual, com a página de cada uma.
+3. **Lista de ícones:** todo símbolo, ícone, cor, forma ou desenho com significado de regra.
+   Isso inclui dados e suas faces, recursos, tokens, marcadores do tabuleiro, ícones de carta,
+   botões do aplicativo do jogo (se houver) e ícones citados só em palavras ("o ícone de escudo").
+   Para cada um, uma linha com:
+   - um nome provisório curto, em português, em minúsculas (ex.: `[moeda]`, `[destruição amarela]`);
+   - o que você enxerga (forma, cor, desenho dentro);
+   - o que o texto sugere que ele significa;
+   - em que páginas e seções aparece.
+4. **Conflitos e dúvidas, numerados**, cada um com a página, a seção e uma pergunta direta.
+   Procure principalmente:
+   - o mesmo desenho com dois sentidos (ex.: um triângulo que às vezes é custo de movimento e
+     às vezes é nível de destruição);
+   - o mesmo sentido escrito ou desenhado de jeitos diferentes;
+   - famílias de ícones: mesma forma em cores diferentes, ou a mesma forma lisa e com um
+     símbolo dentro. Pergunte qual é a regra da família (ex.: "forma lisa = resistência, forma
+     com explosão = destruição?");
+   - uma cor sozinha que pode ser um nível, um dado daquela cor ou um tipo de carta;
+   - ícones pequenos ou parecidos que você não tem certeza de ter lido certo;
+   - ícones que só aparecem em cartas, fichas ou tabuleiros que não estão no manual.
+     Pergunte se eles entram ou ficam de fora.
+
+Não chute. Se não souber o que um ícone é, pergunte. Eu respondo item por item, pelo número.
+
+## Etapa 2 · Glossário (PARE)
+
+Com as minhas respostas, monte o "Glossário de símbolos" e me mostre:
+
+- uma linha por ícone, no formato
+  `- **[nome]**: descrição visual curta. Significado na regra. (p. N, M)`;
+- se houver uma família de ícones, explique a regra dela num parágrafo curto antes da lista;
+- os nomes são palavras, nunca emoji nem símbolo (`[escudo]`, não `[🛡]`);
+- um nome por ícone, e um ícone por nome. Dois sentidos = dois nomes.
+
+Espere eu aprovar o glossário antes de transcrever.
+
+## Etapa 3 · Transcrição
+
+Transcreva o manual em partes de 4 a 6 páginas por mensagem. Ao fim de cada parte, diga as
+páginas que cobriu e pergunte se pode seguir. Regras:
+
+- **Fiel e completo:** transcreva sem resumir, reinterpretar nem acrescentar. Exemplos, casos
+  especiais, notas e quadros entram: é neles que as dúvidas aparecem.
+- **Páginas:** coloque `<!-- p. N -->` numa linha sozinha onde cada página impressa começa.
+  Títulos de seção levam a página: `## 3. Turno (p. 3)`. Mantenha a numeração original das
+  seções. Use `##` para seção, `###` para subseção e assim por diante.
+- **Ícones:** troque todo ícone pelo marcador do glossário, sempre o mesmo nome, nunca uma
+  variação (`[moeda]`, nunca `[moedas]` nem `[dinheiro]`). Se o texto só cita o ícone em
+  palavras, acrescente o marcador logo depois ("o ícone de escudo [escudo]").
+- **Tabelas** viram tabelas Markdown. **Figuras com regra** (diagramas, exemplos ilustrados)
+  viram uma descrição curta em texto, começando com "Figura:", só com o que importa para a regra.
+- **Exemplos** do manual entram como citação: `> **Exemplo:** ...`.
+- **Remissões** ("ver p. 16") ficam como estão.
+- **Fica de fora:** capa, créditos, propaganda e textos de ambientação sem regra.
+- **FAQ e erratas oficiais** entram no fim, numa seção própria, com a fonte e a data.
+- Se o manual tiver índice remissivo ou um resumo de regras, transcreva também.
+- Se achar um ícone novo que não está no glossário, pare e pergunte.
+- Se uma página estiver ilegível ou cortada, escreva `[ilegível: p. N]` e me avise.
+
+## Etapa 4 · Arquivo final e conferência
+
+Junte tudo num arquivo só, nesta ordem:
+
+```markdown
+---
+jogo: "<nome>"
+fonte: "<manual oficial, editora>"
+paginas: <N>
+nota: "Transcrição fiel do manual. Marcadores <!-- p. N --> indicam o número da página impressa, para citação."
+---
+
+## Glossário de símbolos
+...
+
+<!-- p. 1 -->
+# <Nome do jogo> — Regras
+...
+```
+
+Depois confira e me mande um relatório curto:
+
+- todo marcador `[nome]` do texto existe no glossário, escrito igual;
+- toda entrada do glossário é usada no texto;
+- não sobrou nenhum emoji, símbolo solto nem "[ícone]" genérico;
+- as páginas aparecem em ordem crescente e nenhuma foi pulada;
+- as seções do sumário da Etapa 1 estão todas no texto;
+- a lista do que você descreveu como "Figura:" e do que marcou como ilegível.
+
+## Etapa 5 · `meta.json`
+
+```json
+{
+  "id": "nome-do-jogo",
+  "name": "Nome do Jogo",
+  "manualVersion": "edição ou revisão do manual",
+  "language": "pt-BR",
+  "description": "Uma frase sobre o jogo.",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "playTimeMinutes": 60
+}
+```
+
+- `id`: só letras minúsculas, números e hífen. Vira o nome da pasta e a URL do jogo.
+- `manualVersion` é obrigatório: regras mudam entre edições.
+- `language` é o idioma do manual (`pt-BR`, `en`…).
+- Não acrescente campos fora dessa lista.
+
+## Etapa 6 · Perguntas de teste (opcional)
+
+Sugira 15 perguntas para testar o chatbot:
+
+- 10 com resposta no manual, cada uma com a resposta curta, as palavras-chave que a resposta
+  certa precisa ter e a página;
+- 5 que parecem do jogo, mas cuja resposta NÃO está no manual (regras da casa, expansões,
+  estratégia). Nelas, o chatbot certo diz que não encontrou;
+- pelo menos 3 das 10 devem depender de um ícone do glossário.
+````
+
+---
+
+## Depois de receber os arquivos
+
+1. Crie a pasta `manuais/<id>/` e salve os dois arquivos lá.
+2. Rode `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer, o terminal mostra
+   o motivo: `[catalog] jogo "<id>" ignorado: ...`.
+3. Faça 3 ou 4 perguntas sobre ícones no chat e confira com o manual na mão.
+4. Manuais de editoras não vão para o repositório público (ver "Direitos autorais" no PLANO.md).
