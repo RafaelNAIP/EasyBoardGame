@@ -33,7 +33,7 @@ export function buildGameCases(input: {
 
   const meta = GameMetaSchema.parse(JSON.parse(metaJson)); // o validador já garantiu que é válido
   const cases = [
-    ...standardCases(meta, report.stats.entries),
+    ...standardCases(meta, report.stats.entries, cleanMd),
     ...(gabaritoJson === undefined ? [] : parseGabarito(gameId, gabaritoJson)),
   ];
 

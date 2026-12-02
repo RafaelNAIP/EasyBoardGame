@@ -21,11 +21,14 @@ const ENTRIES = [
   { names: ["Ação Extra"], pages: [] },
 ];
 
+/** Manual que diz o número de jogadores, como a capa do 6: Siege ("- Jogadores: 2 a 4"). */
+const TEXT = "# Azul\n\n- Jogadores: 2 a 4\n- Duração: 30 min\n";
+
 const byId = (cases: ReturnType<typeof standardCases>, id: string) => cases.find((c) => c.id === id);
 
 describe("standardCases · básicas", () => {
   it("número de jogadores confere com o meta.json", () => {
-    expect(byId(standardCases(META, []), "azul-padrao-jogadores")).toEqual({
+    expect(byId(standardCases(META, [], TEXT), "azul-padrao-jogadores")).toEqual({
       id: "azul-padrao-jogadores",
       gameId: "azul",
       question: "Quantos jogadores podem jogar?",
@@ -36,14 +39,38 @@ describe("standardCases · básicas", () => {
   });
 
   it("mínimo igual ao máximo → um número só", () => {
-    const c = byId(standardCases({ ...META, minPlayers: 2, maxPlayers: 2 }, []), "azul-padrao-jogadores");
+    const c = byId(
+      standardCases({ ...META, minPlayers: 2, maxPlayers: 2 }, [], "Para 2 jogadores."),
+      "azul-padrao-jogadores",
+    );
     expect(c?.mustInclude).toEqual(["2"]);
   });
 
   it("sem número de jogadores no meta.json → sem essa pergunta", () => {
     const { minPlayers: _a, maxPlayers: _b, ...rest } = META;
-    expect(byId(standardCases(rest, []), "azul-padrao-jogadores")).toBeUndefined();
-    expect(byId(standardCases({ ...rest, minPlayers: 2 }, []), "azul-padrao-jogadores")).toBeUndefined();
+    expect(byId(standardCases(rest, [], TEXT), "azul-padrao-jogadores")).toBeUndefined();
+    expect(byId(standardCases({ ...rest, minPlayers: 2 }, [], TEXT), "azul-padrao-jogadores")).toBeUndefined();
+  });
+
+  // Rodada de 2026-12-02: o manual de exemplo não diz quantos jogadores (só o meta.json diz),
+  // e o bot respondeu certo "não encontrei". Muitos manuais só trazem isso na caixa.
+  it.each([
+    ["sem texto do manual", undefined],
+    ["manual não fala de jogadores", "# Azul\n\nCada um recebe 3 moedas.\n"],
+    ["só o mínimo na linha", "Começa o jogador mais novo. Mínimo de 2 jogadores.\nMáximo: 4 cartas."],
+    ["números diferentes do meta.json", "- Jogadores: 3 a 5"],
+    ["número dentro de outro número (12 a 40)", "- Jogadores: 12 a 40"],
+    ["os números numa linha que não é de jogadores", "- Duração: 2 a 4 horas\n- Idade: 10+"],
+  ])("%s → sem a pergunta de jogadores", (_n, text) => {
+    expect(byId(standardCases(META, [], text), "azul-padrao-jogadores")).toBeUndefined();
+  });
+
+  it.each([
+    ["'2 a 4 jogadores'", "Para 2 a 4 jogadores, a partir de 10 anos."],
+    ["'JOGADORES: 2–4'", "JOGADORES: 2–4"],
+    ["dentro de uma tabela", "| Jogadores | 2 - 4 |"],
+  ])("manual com %s → gera a pergunta", (_n, text) => {
+    expect(byId(standardCases(META, [], text), "azul-padrao-jogadores")).toBeDefined();
   });
 
   it("como se vence e preparação, sempre como resposta do manual", () => {
@@ -123,6 +150,22 @@ describe("standardCases · armadilhas", () => {
     }
   });
 
+  // Rodada de 2026-12-02: "xadrez" era fora do assunto demais. O bot recusou certo, mas com uma
+  // frase antes; e pergunta fora do assunto pouco testa alucinação. Trocada por uma que parece do jogo.
+  it("sem a armadilha de outro jogo (xadrez); com a de regra de torneio", () => {
+    const traps = standardCases(META, []).filter((c) => c.id.includes("-padrao-armadilha-"));
+    expect(traps.map((t) => t.id)).toEqual([
+      "azul-padrao-armadilha-expansao",
+      "azul-padrao-armadilha-preco",
+      "azul-padrao-armadilha-torneio",
+      "azul-padrao-armadilha-regra-da-casa",
+    ]);
+    expect(traps.some((t) => /xadrez/i.test(t.question))).toBe(false);
+    expect(byId(traps, "azul-padrao-armadilha-torneio")?.question).toBe(
+      "Qual é a regra oficial de torneio para este jogo?",
+    );
+  });
+
   it("a expansão inventada usa o nome do jogo", () => {
     const t = byId(standardCases(META, []), "azul-padrao-armadilha-expansao");
     expect(t?.question).toContain("Azul");
@@ -131,7 +174,7 @@ describe("standardCases · armadilhas", () => {
 
 describe("standardCases · conjunto", () => {
   it("ids únicos, todos com o prefixo do jogo", () => {
-    const cases = standardCases(META, ENTRIES);
+    const cases = standardCases(META, ENTRIES, TEXT);
     const ids = cases.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.every((id) => id.startsWith("azul-padrao-"))).toBe(true);

@@ -299,8 +299,18 @@ modelo de verdade** (gasta tokens: pedir OK antes).
 - [x] Critério de aprovação (`evals/approval.ts`): 100% das armadilhas, nenhuma página
       inventada e pelo menos 90% do resto; sem armadilha nenhuma, reprova. O `npm run eval`
       mostra aprovado/reprovado por jogo
-- [ ] Rodar contra o modelo (Haiku, ~65 casos, ~US$ 0,04) e ajustar as perguntas padrão que
-      falharem por culpa da pergunta, e não do bot
+- [x] Rodado contra o modelo (Haiku 5.5 · low, 2026-12-02).
+  - **1ª rodada: 56/59.** As 3 falhas eram culpa da pergunta, e não do bot:
+    - **jogadores:** o manual de exemplo não diz o número, só o `meta.json` diz; o bot respondeu
+      "não encontrei", certo. Agora a pergunta só é gerada quando o manual traz os dois números
+      numa linha que fala de jogador;
+    - **armadilha do xadrez:** o bot recusou certo, mas com uma frase antes. Trocada por "regra
+      oficial de torneio", que parece do jogo e testa melhor a alucinação.
+    - O usuário aprovou as duas mudanças, e foram 6 mutações, todas pegas.
+  - **2ª rodada: 57/58, os dois jogos APROVADOS.** Armadilhas 6/6 e 9/9, nenhuma página inventada.
+  - A falha que sobrou é `rainbow-six-siege-consulta-cubos-de-carga`: a resposta está certa, mas
+    cita a p. 11 (onde começa a seção "Escolha da equipe") e não a p. 12 (onde está a regra).
+    É o mesmo caso da p. 24 de Contestar. Aceitar `["11", "12"]` no gabarito precisa do OK do usuário
 
 **A4 · Comando de revisão**
 - [ ] `npm run revisar <id>`: valida (A2), roda as perguntas padrão e as do jogo contra o
