@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "eval": "tsx evals/runner.ts",
     "eval:regrade": "tsx evals/regrade.ts",
+    "validar": "tsx scripts/validar.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

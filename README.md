@@ -59,9 +59,18 @@ manuais/<game-id>/
    Ele vira a URL `/jogo/<game-id>`.
 2. **Crie `manuais/<game-id>/meta.json`** (o `id` precisa ser **igual** ao nome da pasta).
 3. **Crie `manuais/<game-id>/clean.md`** seguindo a estrutura abaixo.
-4. **Confira no app:** `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer,
+4. **Valide:** `npm run validar <game-id>` confere o formato sem gastar tokens:
+   - glossário no topo;
+   - todo `[marcador]` definido no glossário;
+   - nenhum símbolo solto nem nota entre colchetes;
+   - páginas em ordem;
+   - `meta.json` válido.
+
+   Mostra também o tamanho estimado e o custo do cache. O `npm test` roda o mesmo validador
+   em todos os jogos.
+5. **Confira no app:** `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer,
    o terminal mostra um aviso `[catalog] jogo "<game-id>" ignorado: <motivo>`.
-5. **Escreva perguntas-gabarito** em `evals/gabarito.ts`, incluindo pelo menos 1/3 de
+6. **Escreva perguntas-gabarito** em `evals/gabarito.ts`, incluindo pelo menos 1/3 de
    perguntas cuja resposta **não** está no manual.
 
 ### `meta.json`

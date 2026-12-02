@@ -80,6 +80,8 @@ páginas que cobriu e pergunte se pode seguir. Regras:
 - **Tabelas** viram tabelas Markdown. **Figuras com regra** (diagramas, exemplos ilustrados)
   viram uma descrição curta em texto, começando com "Figura:", só com o que importa para a regra.
 - **Exemplos** do manual entram como citação: `> **Exemplo:** ...`.
+- **Colchetes são só para ícones.** Notas suas (imagem, trecho encoberto, observação) nunca vão
+  entre colchetes: use `> Figura: ...` ou `(Nota: ...)`.
 - **Remissões** ("ver p. 16") ficam como estão.
 - **Fica de fora:** capa, créditos, propaganda e textos de ambientação sem regra.
 - **FAQ e erratas oficiais** entram no fim, numa seção própria, com a fonte e a data.
@@ -152,7 +154,9 @@ Sugira 15 perguntas para testar o chatbot:
 ## Depois de receber os arquivos
 
 1. Crie a pasta `manuais/<id>/` e salve os dois arquivos lá.
-2. Rode `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer, o terminal mostra
+2. Rode `npm run validar <id>` e corrija o que ele apontar. Se precisar, cole os erros na mesma
+   conversa e peça para o Claude corrigir.
+3. Rode `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer, o terminal mostra
    o motivo: `[catalog] jogo "<id>" ignorado: ...`.
-3. Faça 3 ou 4 perguntas sobre ícones no chat e confira com o manual na mão.
-4. Manuais de editoras não vão para o repositório público (ver "Direitos autorais" no PLANO.md).
+4. Faça 3 ou 4 perguntas sobre ícones no chat e confira com o manual na mão.
+5. Manuais de editoras não vão para o repositório público (ver "Direitos autorais" no PLANO.md).

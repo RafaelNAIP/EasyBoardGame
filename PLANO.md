@@ -233,18 +233,76 @@ conta; depois disso começa o nativo.
 - [ ] Mesmo tema escuro e tokens do `docs/DESIGN.md`, contraste AA
 - [ ] Mesma regra de TDD: testes de unidade e de tela (Compose) escritos e vistos falhando antes
 
-## Pós-MVP · Tutorial "Adicionar um jogo" (planejado; telas ainda não)
-Objetivo: uma aba/página que ensina quem quer colocar um jogo novo no EasyBoardGame.
-- [ ] Página `/tutorial` (link no cabeçalho) com o passo a passo: pasta `manuais/<id>/`,
-      `meta.json`, `clean.md` com glossário de símbolos, seções e `(p. N)`, gabarito de evals
-- [ ] Conteúdo gerado a partir da seção "Adicionar um board game" do README (uma fonte só)
-- [ ] Seção "Criar o `clean.md` com uma IA": o prompt de [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md)
-      com botão "Copiar prompt" e um resumo das etapas: levantamento de ícones, perguntas sobre
-      conflitos, glossário aprovado, transcrição em partes, conferência, `meta.json` e
-      perguntas de teste. O site lê o mesmo arquivo, para o prompt não ficar duplicado
-- [ ] Validador para quem contribui: script que confere `meta.json` (Zod), glossário no topo,
-      marcadores `[nome]` definidos e páginas presentes, com mensagens de erro claras
-- [ ] (Depois) envio de jogo pela própria página, revisado antes de entrar no catálogo
+## Fase A · Adicionar jogos: tutorial, revisão e contribuição (antecipada em 2026-12-01)
+Objetivo: qualquer pessoa consegue preparar um jogo, provar que o bot responde bem com ele e
+mandar para o EasyBoardGame. Hoje só o mantenedor adiciona jogos: cria a pasta em `manuais/`
+no próprio computador e publica de novo.
+
+Escolhida pelo usuário antes do fim da F10. Ainda faltam na F10: erros da Anthropic, lista de
+modelos, limites e o campo da chave na tela.
+
+**Como vai funcionar para quem é de fora**
+1. A pessoa escolhe um jogo cujo manual pode ser publicado (licença livre ou autorização da
+   editora). Manual de editora sem licença não entra no repositório público.
+2. Gera o `clean.md` com o prompt do tutorial, numa conversa com o Claude.
+3. Escreve as perguntas de teste do jogo e roda a **revisão** no próprio computador, com a
+   própria chave. No Haiku custa cerca de US$ 0,02.
+4. Manda por **Pull Request no GitHub**, com o relatório da revisão. O GitHub confere o
+   formato sozinho, sem gastar tokens, e o mantenedor aprova.
+5. Envio pelo próprio site (upload e fila de revisão) só depois da "Conta e favoritos" (A6).
+
+**A1 · Tela `/tutorial`**
+- [ ] Link "Adicionar um jogo" no `SiteHeader` e página `/tutorial` estática
+- [ ] Passo a passo em cartões numerados, cada um com o que fazer e como saber que deu certo:
+      escolher o jogo e conferir a licença → gerar o `clean.md` com IA → `meta.json` →
+      perguntas de teste → validar e revisar → enviar
+- [ ] Bloco do prompt com botão "Copiar prompt". O texto vem de
+      [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md), lido no build, para não ficar duplicado
+- [ ] Componentes novos (`TutorialStep`, `CopyButton`) com teste e story antes, tokens semânticos, AA
+
+**A2 · Validador do manual (sem tokens)**
+- [x] Regra pura `lib/core/manual-lint.ts` + `npm run validar <id>`, com mensagem clara por problema
+      (feito em 2026-12-02: 49 testes, 12 mutações pegas, 1 equivalente). Também acusa nota de
+      transcrição entre colchetes (`[Imagem: …]`), que o modelo confunde com ícone; as duas
+      do 6: Siege viraram `> Figura: …` e `(Nota: …)`. Os dois jogos passam sem erro nem aviso:
+  - `meta.json` válido (Zod) e `id` igual à pasta;
+  - glossário de símbolos antes da primeira página;
+  - todo `[marcador]` do texto está no glossário, escrito igual, e toda entrada é usada;
+  - nenhum emoji nem símbolo solto entre colchetes;
+  - `<!-- p. N -->` em ordem crescente, sem pular página;
+  - nenhum `[ilegível]` sobrando;
+  - tamanho do manual em tokens (estimado) e custo da escrita do cache
+- [x] Rodar o validador em `npm test` para todos os jogos de `manuais/`
+      (`tests/manuais/validador.test.ts`; conferido que falha com um jogo quebrado)
+
+**A3 · Perguntas padrão (contra alucinação)**
+- [ ] Gabarito por jogo em `manuais/<id>/gabarito.json` (Zod), para quem é de fora não mexer
+      em TypeScript. O `evals/gabarito.ts` passa a ler esses arquivos
+- [ ] Perguntas geradas automaticamente para todo jogo, sem ninguém escrever:
+  - **básicas:** número de jogadores (confere com o `meta.json`), como se vence, preparação;
+  - **ícones:** "o que significa o [x]?" para cada entrada do glossário, que precisa citar a
+    página da entrada;
+  - **armadilhas** (sempre "não encontrei"): expansão inventada, regra da casa, melhor
+    estratégia, preço do jogo, outro jogo com nome parecido
+- [ ] Nova checagem no `grade()`: **toda página citada existe no manual**, para pegar página inventada
+- [ ] A Etapa 6 do prompt (docs/PROMPT-CLEAN-MD.md) passa a entregar o `gabarito.json` pronto
+- [ ] Critério de aprovação: 100% das armadilhas, 100% das páginas citadas existentes e pelo
+      menos 90% do resto
+
+**A4 · Comando de revisão**
+- [ ] `npm run revisar <id>`: valida (A2), roda as perguntas padrão e as do jogo contra o
+      servidor local e gera o relatório em Markdown com aprovado/reprovado, para anexar ao PR
+- [ ] Mostrar o custo estimado e pedir confirmação antes de gastar tokens
+
+**A5 · Contribuição por Pull Request**
+- [ ] `CONTRIBUTING.md` + modelo de PR (licença do manual, relatório da revisão, checklist)
+- [ ] GitHub Actions: `npm test`, `typecheck` e validador em todo PR (sem chave, sem tokens)
+- [ ] Campos `publisher` e `license` no `meta.json` obrigatórios para jogo novo (junto com a F11)
+
+**A6 · Envio pelo site (depois da "Conta e favoritos")**
+- [ ] Upload do `clean.md` + `meta.json` + gabarito por quem está logado; validador no servidor
+- [ ] Fila "em revisão" visível só para o mantenedor; aprovar publica o jogo
+- [ ] Decidir antes onde ficam os arquivos enviados e quem responde pelos direitos (perguntar ao usuário)
 
 ## Pós-MVP · Tema por jogo
 - [ ] Campo `theme` no `meta.json` (Zod) + validação de contraste AA com fallback para o tema base
