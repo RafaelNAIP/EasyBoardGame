@@ -177,8 +177,11 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       `lib/llm/provider.ts`, via `deps.modelFor`); a chave **nunca aparece em log, erro ou
       resposta**: os `console.error` passam por `loggableError`, que troca a chave por `[chave]`.
       9 mutações injetadas, todas pegas pelos testes
-- [ ] Erros da Anthropic viram mensagens claras: chave inválida (401), sem saldo/limite (403/429),
-      sobrecarga (529), no esquema das `FRIENDLY_ERRORS`
+- [x] Erros da Anthropic viram mensagens claras (`FRIENDLY_ERRORS`): 401 → chave recusada,
+      402 ou 400 com "credit balance" → sem saldo, 403 → sem permissão, 429 → limite, 529/503 →
+      sobrecarga; o mesmo para os `type` no meio do stream. A tela mostra o texto do 401 da nossa
+      rota (`missing_key`/`invalid_key`) em vez da genérica. O teste antigo "401 → genérica" mudou:
+      com a chave sendo da pessoa, ela precisa saber que a chave foi recusada. 10 mutações, todas pegas
 - [ ] Modelo escolhido pela pessoa, só de uma **lista permitida** no servidor (Haiku 5.5 padrão,
       Sonnet 5.5, Opus 5.5); valor fora da lista → 400
 - [ ] Limites por requisição: tamanho da pergunta e do histórico enviado ao modelo

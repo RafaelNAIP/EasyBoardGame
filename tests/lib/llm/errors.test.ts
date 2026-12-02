@@ -27,10 +27,76 @@ describe("friendlyErrorMessage", () => {
     expect(friendlyErrorMessage(apiError(503))).toBe(FRIENDLY_ERRORS.overloaded);
   });
 
-  it("outros status (500, 401, sem status) → mensagem genérica", () => {
+  // F10 (BYOK): antes o 401 caía na genérica porque a chave era do servidor. Agora a chave é
+  // da pessoa, e "a Anthropic recusou sua chave" é a informação que ela precisa ver.
+  it("outros status (500, 400, 404, sem status) → mensagem genérica", () => {
     expect(friendlyErrorMessage(apiError(500))).toBe(FRIENDLY_ERRORS.generic);
-    expect(friendlyErrorMessage(apiError(401))).toBe(FRIENDLY_ERRORS.generic);
+    expect(friendlyErrorMessage(apiError(400))).toBe(FRIENDLY_ERRORS.generic);
+    expect(friendlyErrorMessage(apiError(404))).toBe(FRIENDLY_ERRORS.generic);
     expect(friendlyErrorMessage(apiError(undefined))).toBe(FRIENDLY_ERRORS.generic);
+  });
+
+  it("401 (chave recusada pela Anthropic) → mensagem de chave recusada", () => {
+    expect(friendlyErrorMessage(apiError(401))).toBe(FRIENDLY_ERRORS.keyRejected);
+  });
+
+  it("403 (chave sem permissão) → mensagem de permissão", () => {
+    expect(friendlyErrorMessage(apiError(403))).toBe(FRIENDLY_ERRORS.forbidden);
+  });
+
+  it("402 (cobrança) → mensagem de sem saldo", () => {
+    expect(friendlyErrorMessage(apiError(402))).toBe(FRIENDLY_ERRORS.noCredit);
+  });
+
+  it("400 com 'credit balance is too low' no corpo → sem saldo", () => {
+    const err = new APICallError({
+      message: "Bad Request",
+      url: "https://api.example/v1/messages",
+      requestBodyValues: {},
+      statusCode: 400,
+      responseBody:
+        '{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+    });
+    expect(friendlyErrorMessage(err)).toBe(FRIENDLY_ERRORS.noCredit);
+  });
+
+  it("'credit balance' só no corpo de um 400; 500 com o mesmo texto continua genérica", () => {
+    const err = new APICallError({
+      message: "x",
+      url: "https://api.example/v1/messages",
+      requestBodyValues: {},
+      statusCode: 500,
+      responseBody: "credit balance is too low",
+    });
+    expect(friendlyErrorMessage(err)).toBe(FRIENDLY_ERRORS.generic);
+  });
+
+  it("401 dentro do RetryError também vira chave recusada", () => {
+    const retry = new RetryError({
+      message: "Failed",
+      reason: "maxRetriesExceeded",
+      errors: [apiError(500), apiError(401)],
+    });
+    expect(friendlyErrorMessage(retry)).toBe(FRIENDLY_ERRORS.keyRejected);
+  });
+
+  it.each([
+    ["authentication_error", "keyRejected"],
+    ["permission_error", "forbidden"],
+    ["billing_error", "noCredit"],
+  ] as const)("erro no meio do stream ({ type: '%s' }) → %s", (type, key) => {
+    expect(friendlyErrorMessage({ type, message: SECRET })).toBe(FRIENDLY_ERRORS[key]);
+  });
+
+  it("erro no meio do stream com outro type (api_error, invalid_request_error) → genérica", () => {
+    for (const type of ["api_error", "invalid_request_error", ""]) {
+      expect(friendlyErrorMessage({ type, message: SECRET })).toBe(FRIENDLY_ERRORS.generic);
+    }
+  });
+
+  it("as mensagens novas são distintas entre si e das antigas", () => {
+    const all = Object.values(FRIENDLY_ERRORS);
+    expect(new Set(all).size).toBe(all.length);
   });
 
   it("desembrulha o RetryError (o SDK embrulha após esgotar os retries)", () => {

@@ -8,4 +8,7 @@ export const FRIENDLY_ERRORS = {
   generic: "Não consegui responder agora. Tente de novo.",
   missingKey: "Para usar o chat, informe sua chave da Anthropic.",
   invalidKey: "Essa chave da Anthropic não parece válida. Confira e cole de novo.",
+  keyRejected: "A Anthropic não aceitou essa chave. Confira se ela está certa e ativa.",
+  forbidden: "Essa chave da Anthropic não tem permissão para este modelo.",
+  noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
 } as const;

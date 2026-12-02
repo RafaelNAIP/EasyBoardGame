@@ -12,6 +12,25 @@ describe("chatErrorMessage", () => {
     expect(msg).toBe(FRIENDLY_ERRORS.generic);
   });
 
+  // F10: o 401 da nossa rota (sem chave / chave malformada) traz a mensagem amigável no JSON.
+  it.each([
+    ["missing_key", FRIENDLY_ERRORS.missingKey],
+    ["invalid_key", FRIENDLY_ERRORS.invalidKey],
+  ])("corpo JSON do 401 (%s) → a mensagem amigável que veio nele", (code, error) => {
+    expect(chatErrorMessage(new Error(JSON.stringify({ code, error })))).toBe(error);
+  });
+
+  it("corpo JSON com texto que não é das FRIENDLY_ERRORS → genérica", () => {
+    const msg = chatErrorMessage(new Error(JSON.stringify({ code: "missing_key", error: "sk-ant-vazou" })));
+    expect(msg).toBe(FRIENDLY_ERRORS.generic);
+  });
+
+  it("JSON que não é objeto ou sem campo error → genérica", () => {
+    for (const raw of ["[]", "null", '"texto"', '{"code":"missing_key"}', '{"error":42}']) {
+      expect(chatErrorMessage(new Error(raw))).toBe(FRIENDLY_ERRORS.generic);
+    }
+  });
+
   it("erro de rede do navegador → genérica", () => {
     expect(chatErrorMessage(new TypeError("Failed to fetch"))).toBe(FRIENDLY_ERRORS.generic);
   });
