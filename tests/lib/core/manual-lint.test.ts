@@ -153,6 +153,16 @@ describe("lintManual · glossário", () => {
     expect(errors(lint(manual(BODY, glossary)))).toEqual(["glossary_duplicate"]);
   });
 
+  it("stats.entries lista cada entrada com os nomes e as páginas (para as perguntas padrão)", () => {
+    const glossary = `${GLOSSARY}\n- **[play]** / **[pausa]**: botões. Cronômetro. (p. 1, 2)`;
+    const body = `${BODY}\nToque em [play] e [pausa].`;
+    expect(lint(manual(body, glossary)).stats.entries).toEqual([
+      { names: ["moeda"], pages: [1] },
+      { names: ["PV"], pages: [2] },
+      { names: ["play", "pausa"], pages: [1, 2] },
+    ]);
+  });
+
   it("uma entrada pode definir vários nomes (vírgula e barra)", () => {
     const glossary = [
       GLOSSARY,

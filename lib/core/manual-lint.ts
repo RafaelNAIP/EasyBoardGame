@@ -42,6 +42,8 @@ export interface LintReport {
   ok: boolean;
   stats: {
     glossaryEntries: number;
+    /** Entradas do glossário em ordem (nomes e páginas), para gerar as perguntas padrão. */
+    entries: Array<{ names: string[]; pages: number[] }>;
     /** Páginas impressas encontradas, na ordem do texto, sem repetir. */
     pages: number[];
     /** Tamanho estimado do manual em tokens (~2,3 caracteres por token, medido no 6: Siege). */
@@ -213,6 +215,7 @@ export function lintManual({ dir, metaJson, cleanMd }: LintInput): LintReport {
     ok: !issues.some((i) => i.level === "error"),
     stats: {
       glossaryEntries: defined.size,
+      entries: entries.map((e) => ({ names: e.names, pages: e.pages })),
       pages,
       tokensEstimate: Math.ceil((cleanMd.length * 10) / 23),
     },

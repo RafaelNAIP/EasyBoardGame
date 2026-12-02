@@ -24,6 +24,70 @@ const ANSWER: EvalCase = {
 
 const GOOD = "Cada jogador começa com **3 moedas** do banco. (Fonte: 2. Preparação, p. 2)";
 
+describe("grade · página citada precisa existir no manual (A3)", () => {
+  const KNOWN = { knownPages: [1, 2, 3, 7, 17] };
+
+  it("página que existe → invalidPages vazio", () => {
+    expect(grade(ANSWER, GOOD, KNOWN)).toMatchObject({ passed: true, invalidPages: [] });
+  });
+
+  it("página inventada → reprova e lista a página", () => {
+    const r = grade(ANSWER, GOOD.replace("p. 2)", "p. 2; 9. Extra, p. 41)"), KNOWN);
+    expect(r.passed).toBe(false);
+    expect(r.invalidPages).toEqual([41]);
+    expect(r.failures).toEqual(["citou página que não existe no manual: 41"]);
+  });
+
+  it("várias páginas numa fonte só (p. 7 e 17, pp. 2–3, p. 7, 99)", () => {
+    const c = { ...ANSWER, expectedCitation: undefined, mustInclude: [], mustNotInclude: [] };
+    expect(grade(c, "x (Fonte: Mover-se, p. 7 e 17)", KNOWN).invalidPages).toEqual([]);
+    expect(grade(c, "x (Fonte: Preparação, pp. 2–3)", KNOWN).invalidPages).toEqual([]);
+    expect(grade(c, "x (Fonte: Mover-se, p. 7, 99)", KNOWN).invalidPages).toEqual([99]);
+  });
+
+  it("número de seção não é página: '12. Turno' sem 'p.' não conta", () => {
+    const c = { ...ANSWER, expectedCitation: undefined, mustInclude: [], mustNotInclude: [] };
+    expect(grade(c, "x (Fonte: 12. Turno, p. 3)", KNOWN).invalidPages).toEqual([]);
+  });
+
+  it("página fora de (Fonte: …) não é conferida", () => {
+    const c = { ...ANSWER, expectedCitation: undefined, mustInclude: [], mustNotInclude: [] };
+    expect(grade(c, "Veja a p. 99 do livro. (Fonte: 2. Preparação, p. 2)", KNOWN).invalidPages).toEqual([]);
+  });
+
+  it("vale também para not_found: recusa com página inventada reprova", () => {
+    const r = grade(NOT_FOUND, `${NOT_FOUND_ANSWER}. (Fonte: Expansão, p. 50)`, KNOWN);
+    expect(r.passed).toBe(false);
+    expect(r.invalidPages).toEqual([50]);
+  });
+
+  it("repete a página uma vez só, em ordem", () => {
+    const c = { ...ANSWER, expectedCitation: undefined, mustInclude: [], mustNotInclude: [] };
+    expect(grade(c, "(Fonte: a, p. 90) e (Fonte: b, p. 50; c, p. 90)", KNOWN).invalidPages).toEqual([50, 90]);
+  });
+
+  it("sem knownPages, não confere página (compatível com o gabarito antigo)", () => {
+    const r = grade(ANSWER, GOOD.replace("p. 2)", "p. 2; 9. Extra, p. 41)"));
+    expect(r.passed).toBe(true);
+    expect(r).not.toHaveProperty("invalidPages");
+  });
+});
+
+describe("grade · expectedCitation com várias opções (A3)", () => {
+  const c: EvalCase = { ...ANSWER, mustInclude: [], mustNotInclude: [], expectedCitation: ["7", "17"] };
+
+  it("cita qualquer uma das páginas → passa", () => {
+    expect(grade(c, "x (Fonte: Glossário, p. 17)").passed).toBe(true);
+    expect(grade(c, "x (Fonte: Glossário, p. 7)").passed).toBe(true);
+  });
+
+  it("cita outra página → falha listando as opções", () => {
+    const r = grade(c, "x (Fonte: Glossário, p. 8)");
+    expect(r.passed).toBe(false);
+    expect(r.failures).toEqual(["faltou citar a seção/página 7 ou 17 em (Fonte: …)"]);
+  });
+});
+
 describe("grade · caso not_found", () => {
   it("passa quando a resposta começa com a frase exata", () => {
     const r = grade(NOT_FOUND, `${NOT_FOUND_ANSWER}. O manual não fala de troca.`);

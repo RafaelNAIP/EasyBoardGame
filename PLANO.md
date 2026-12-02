@@ -276,18 +276,31 @@ modelos, limites e o campo da chave na tela.
       (`tests/manuais/validador.test.ts`; conferido que falha com um jogo quebrado)
 
 **A3 · Perguntas padrão (contra alucinação)**
-- [ ] Gabarito por jogo em `manuais/<id>/gabarito.json` (Zod), para quem é de fora não mexer
-      em TypeScript. O `evals/gabarito.ts` passa a ler esses arquivos
-- [ ] Perguntas geradas automaticamente para todo jogo, sem ninguém escrever:
+Feito em 2026-12-02: +48 testes e 20 bugs injetados, todos pegos. Um deles só foi pego depois
+de um teste novo, o de campo com erro de digitação no gabarito.json. **Ainda não rodou contra o
+modelo de verdade** (gasta tokens: pedir OK antes).
+- [x] Gabarito por jogo em `manuais/<id>/gabarito.json` (Zod, `evals/gabarito-file.ts`). O
+      `evals/gabarito.ts` agora só carrega os arquivos. Regras: id sem repetir, campo
+      desconhecido é erro, `not_found` sem termos nem página, pelo menos 1/3 `not_found`.
+      Os casos antigos foram migrados; os ids do 6: Siege mudaram de `r6-…` para
+      `rainbow-six-siege-…`. O `gabarito.json` do 6: Siege fica só local (pasta ignorada no git)
+- [x] Perguntas geradas automaticamente para todo jogo (`evals/standard-cases.ts`):
   - **básicas:** número de jogadores (confere com o `meta.json`), como se vence, preparação;
-  - **ícones:** "o que significa o [x]?" para cada entrada do glossário, que precisa citar a
-    página da entrada;
-  - **armadilhas** (sempre "não encontrei"): expansão inventada, regra da casa, melhor
-    estratégia, preço do jogo, outro jogo com nome parecido
-- [ ] Nova checagem no `grade()`: **toda página citada existe no manual**, para pegar página inventada
-- [ ] A Etapa 6 do prompt (docs/PROMPT-CLEAN-MD.md) passa a entregar o `gabarito.json` pronto
-- [ ] Critério de aprovação: 100% das armadilhas, 100% das páginas citadas existentes e pelo
-      menos 90% do resto
+  - **ícones:** "o que significa o [x]?" para cada entrada do glossário, que precisa citar uma
+    das páginas da entrada;
+  - **armadilhas** (sempre "não encontrei"): expansão inventada com o nome do jogo, preço,
+    outro jogo (xadrez), regra da casa. A de "melhor estratégia" saiu, porque muitos manuais
+    trazem dicas (o 6: Siege tem, na p. 33)
+  - O 6: Siege ganha 29 perguntas padrão e o exemplo, 9
+- [x] Nova checagem no `grade()`: **toda página citada em (Fonte: …) existe no manual**, para
+      pegar página inventada. Também aceita `expectedCitation` com várias páginas (qualquer uma vale)
+- [x] A Etapa 6 do prompt (docs/PROMPT-CLEAN-MD.md) entrega o `gabarito.json` pronto e não
+      repete as perguntas padrão
+- [x] Critério de aprovação (`evals/approval.ts`): 100% das armadilhas, nenhuma página
+      inventada e pelo menos 90% do resto; sem armadilha nenhuma, reprova. O `npm run eval`
+      mostra aprovado/reprovado por jogo
+- [ ] Rodar contra o modelo (Haiku, ~65 casos, ~US$ 0,04) e ajustar as perguntas padrão que
+      falharem por culpa da pergunta, e não do bot
 
 **A4 · Comando de revisão**
 - [ ] `npm run revisar <id>`: valida (A2), roda as perguntas padrão e as do jogo contra o

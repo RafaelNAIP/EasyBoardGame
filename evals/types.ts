@@ -12,8 +12,8 @@ export interface EvalCase {
   mustInclude?: string[];
   /** Coisas que NÃO podem aparecer (alucinações conhecidas). */
   mustNotInclude?: string[];
-  /** Seção/página que deve ser citada (ex.: "3"). */
-  expectedCitation?: string;
+  /** Seção/página que deve ser citada (ex.: "3"); lista = qualquer uma delas serve. */
+  expectedCitation?: string | string[];
 }
 
 export interface EvalResult {
@@ -21,6 +21,8 @@ export interface EvalResult {
   passed: boolean;
   answer: string;
   failures: string[];
+  /** Páginas citadas em (Fonte: …) que não existem no manual. Só quando o grade() conhece as páginas. */
+  invalidPages?: number[];
   /** Tokens lidos do cache — valida que o prompt caching está funcionando. */
   cachedInputTokens?: number;
 }

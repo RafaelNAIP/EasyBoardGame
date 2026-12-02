@@ -9,7 +9,12 @@ import type { EvalCase, EvalResult } from "./types";
  *   maiúsculas; a seção/página esperada tem que aparecer dentro de um `(Fonte: …)`.
  * TODO (v2): grader LLM para o modo "ensino" (ordem dos passos, completude).
  */
-export function grade(c: EvalCase, answer: string): EvalResult {
+export interface GradeOptions {
+  /** Páginas que existem no manual (stats.pages do validador). Com elas, página inventada reprova. */
+  knownPages?: number[];
+}
+
+export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): EvalResult {
   const failures: string[] = [];
   const lower = answer.toLowerCase();
   // Início da resposta sem espaços e negrito/itálico ("**Não encontrei…**").
@@ -31,12 +36,33 @@ export function grade(c: EvalCase, answer: string): EvalResult {
     for (const term of c.mustNotInclude ?? []) {
       if (lower.includes(term.toLowerCase())) failures.push(`não podia conter: "${term}"`);
     }
-    if (c.expectedCitation && !citesSection(answer, c.expectedCitation)) {
-      failures.push(`faltou citar a seção/página ${c.expectedCitation} em (Fonte: …)`);
+    const expected = c.expectedCitation === undefined ? [] : [c.expectedCitation].flat();
+    if (expected.length > 0 && !expected.some((e) => citesSection(answer, e))) {
+      failures.push(`faltou citar a seção/página ${expected.join(" ou ")} em (Fonte: …)`);
     }
   }
 
-  return { caseId: c.id, passed: failures.length === 0, answer, failures };
+  if (!opts.knownPages) return { caseId: c.id, passed: failures.length === 0, answer, failures };
+
+  // Vale para qualquer resposta: citar página que não existe é alucinação, até numa recusa.
+  const known = new Set(opts.knownPages);
+  const invalidPages = citedPages(answer).filter((p) => !known.has(p));
+  if (invalidPages.length > 0) {
+    failures.push(`citou página que não existe no manual: ${invalidPages.join(", ")}`);
+  }
+  return { caseId: c.id, passed: failures.length === 0, answer, failures, invalidPages };
+}
+
+/** Páginas citadas dentro de (Fonte: …): "p. 7", "p. 7 e 17", "pp. 2–3", "p. 7, 99". Sem repetir, em ordem. */
+function citedPages(answer: string): number[] {
+  const pages = new Set<number>();
+  for (const s of parseCitations(answer)) {
+    if (s.type !== "citation") continue;
+    for (const m of s.source.matchAll(/\bpp?\.\s*(\d+(?:\s*(?:,|e|a|–|-)\s*\d+)*)/g)) {
+      for (const n of m[1]!.matchAll(/\d+/g)) pages.add(Number(n[0]));
+    }
+  }
+  return [...pages].sort((a, b) => a - b);
 }
 
 /**

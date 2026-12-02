@@ -138,22 +138,58 @@ Depois confira e me mande um relatório curto:
 - `language` é o idioma do manual (`pt-BR`, `en`…).
 - Não acrescente campos fora dessa lista.
 
-## Etapa 6 · Perguntas de teste (opcional)
+## Etapa 6 · `gabarito.json` (perguntas de teste)
 
-Sugira 15 perguntas para testar o chatbot:
+Monte 15 perguntas para testar o chatbot com este jogo:
 
-- 10 com resposta no manual, cada uma com a resposta curta, as palavras-chave que a resposta
-  certa precisa ter e a página;
-- 5 que parecem do jogo, mas cuja resposta NÃO está no manual (regras da casa, expansões,
-  estratégia). Nelas, o chatbot certo diz que não encontrou;
-- pelo menos 3 das 10 devem depender de um ícone do glossário.
+- 10 com resposta no manual. Escolha regras que geram dúvida na mesa (exceções, combinações,
+  números), não as óbvias. Pelo menos 3 devem depender de um ícone do glossário;
+- 5 que parecem ser deste jogo, mas cuja resposta NÃO está no manual: um personagem, carta ou
+  cenário que só existe em expansão, um número que só aparece em cartas ou fichas, uma regra
+  de outro jogo parecido. Nelas, o chatbot certo diz que não encontrou.
+
+Não repita as perguntas que o site já faz sozinho em todo jogo: número de jogadores, como se
+vence, preparação, o que significa cada ícone do glossário e perguntas fora do assunto.
+
+Entregue neste formato, que vai para `manuais/<id>/gabarito.json`:
+
+```json
+{
+  "casos": [
+    {
+      "id": "consulta-acoes-por-turno",
+      "question": "Quantas ações posso fazer no meu turno?",
+      "mode": "consulta",
+      "expect": "answer",
+      "mustInclude": ["3"],
+      "expectedCitation": "15"
+    },
+    {
+      "id": "not-found-personagem-da-expansao",
+      "question": "Qual é a habilidade especial da Capitã Rubi?",
+      "mode": "consulta",
+      "expect": "not_found"
+    }
+  ]
+}
+```
+
+- `id`: só letras minúsculas, números e hífen, sem repetir;
+- `mode`: `consulta` (dúvida pontual) ou `ensino` (ex.: "me ensina a jogar do zero");
+- `expect`: `answer` (está no manual) ou `not_found` (não está);
+- `mustInclude`: palavras curtas que a resposta certa PRECISA ter (um número, um nome). Poucas
+  e certeiras: "3", e não a frase inteira;
+- `expectedCitation`: a página da regra. Se a regra está em mais de uma página, use uma lista
+  (`["7", "17"]`) e qualquer uma vale. Deixe sem quando não tiver certeza;
+- casos `not_found` não levam `mustInclude` nem `expectedCitation`;
+- pelo menos 1/3 dos casos precisa ser `not_found`.
 ````
 
 ---
 
 ## Depois de receber os arquivos
 
-1. Crie a pasta `manuais/<id>/` e salve os dois arquivos lá.
+1. Crie a pasta `manuais/<id>/` e salve lá o `meta.json`, o `clean.md` e o `gabarito.json`.
 2. Rode `npm run validar <id>` e corrija o que ele apontar. Se precisar, cole os erros na mesma
    conversa e peça para o Claude corrigir.
 3. Rode `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer, o terminal mostra

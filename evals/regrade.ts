@@ -8,7 +8,7 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { GABARITO } from "./gabarito";
+import { loadCases } from "./gabarito";
 import { grade } from "./grade";
 import { formatTable, regradeResults, type Report } from "./report";
 
@@ -27,7 +27,10 @@ async function main(): Promise<void> {
   const report = JSON.parse(await readFile(file, "utf8")) as Report;
 
   console.log(`Recorrigindo ${path.relative(process.cwd(), file)} (rodada de ${report.startedAt}, prompt ${report.promptVersion})…\n`);
-  const results = regradeResults(report.results, GABARITO, grade);
+  const { cases, knownPages } = loadCases();
+  const results = regradeResults(report.results, cases, (c, answer) =>
+    grade(c, answer, { knownPages: knownPages[c.gameId] }),
+  );
   console.log(formatTable(results));
   process.exitCode = results.every((r) => r.passed) ? 0 : 1;
 }

@@ -1,0 +1,58 @@
+{
+  "casos": [
+    {
+      "id": "consulta-comprar-e-jogar",
+      "question": "Posso comprar cartas e jogar uma carta no mesmo turno?",
+      "mode": "consulta",
+      "expect": "answer",
+      "mustInclude": [
+        "não"
+      ],
+      "expectedCitation": "3"
+    },
+    {
+      "id": "consulta-moedas-iniciais",
+      "question": "Com quantas moedas cada jogador começa?",
+      "mode": "consulta",
+      "expect": "answer",
+      "mustInclude": [
+        "3"
+      ],
+      "expectedCitation": "2"
+    },
+    {
+      "id": "consulta-desempate",
+      "question": "Como funciona o desempate?",
+      "mode": "consulta",
+      "expect": "answer",
+      "mustInclude": [
+        "moeda"
+      ],
+      "expectedCitation": "4"
+    },
+    {
+      "id": "not-found-trocar-cartas",
+      "question": "Posso trocar cartas com outro jogador?",
+      "mode": "consulta",
+      "expect": "not_found"
+    },
+    {
+      "id": "not-found-expansao",
+      "question": "Como funciona o modo solo da expansão?",
+      "mode": "consulta",
+      "expect": "not_found"
+    },
+    {
+      "id": "ensino-do-zero",
+      "question": "Me ensina a jogar do zero, passo a passo.",
+      "mode": "ensino",
+      "expect": "answer",
+      "mustInclude": [
+        "5 cartas",
+        "comprar",
+        "descansar",
+        "5"
+      ]
+    }
+  ]
+}

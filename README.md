@@ -36,8 +36,12 @@ npm run storybook  # catálogo de componentes em http://localhost:6006
 npm run eval       # evals contra o /api/chat rodando (gasta tokens)
 ```
 
-Evals: com o `npm run dev` rodando, `npm run eval` faz cada pergunta do gabarito pela rota real,
-corrige, imprime ✓/✗ por caso e grava `evals/results/<data>.json`. Outra porta:
+Evals: com o `npm run dev` rodando, `npm run eval` faz cada pergunta pela rota real:
+- as perguntas padrão de cada jogo;
+- o `manuais/<id>/gabarito.json` de cada jogo.
+
+Ele corrige, imprime ✓/✗ por caso e mostra se cada jogo foi aprovado ou reprovado. Também grava
+`evals/results/<data>.json`. `npm run eval -- <id>` roda um jogo só. Outra porta:
 `EVAL_BASE_URL=http://localhost:3100 npm run eval`. `EVAL_CONCURRENCY` (padrão 2) limita as
 perguntas simultâneas. Sai com código 1 se algum caso falhar.
 Mudou a correção ou o gabarito? `npm run eval:regrade` recorrige a última rodada salva sem gastar
@@ -52,6 +56,7 @@ entra no catálogo assim que a pasta é commitada e o app é publicado de novo.
 manuais/<game-id>/
   meta.json   # metadados do catálogo (validados com Zod)
   clean.md    # o manual inteiro, em Markdown, no formato descrito abaixo
+  gabarito.json  # perguntas de teste do jogo (opcional, recomendado)
 ```
 
 ### Passo a passo
@@ -70,8 +75,18 @@ manuais/<game-id>/
    em todos os jogos.
 5. **Confira no app:** `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer,
    o terminal mostra um aviso `[catalog] jogo "<game-id>" ignorado: <motivo>`.
-6. **Escreva perguntas-gabarito** em `evals/gabarito.ts`, incluindo pelo menos 1/3 de
-   perguntas cuja resposta **não** está no manual.
+6. **Escreva as perguntas de teste** em `manuais/<game-id>/gabarito.json` (formato na Etapa 6 de
+   [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md)), com pelo menos 1/3 de perguntas cuja
+   resposta **não** está no manual.
+
+   O `npm run eval -- <game-id>` junta essas perguntas com as **perguntas padrão**, que o site
+   gera para todo jogo:
+   - número de jogadores, como se vence e preparação;
+   - uma pergunta por ícone do glossário;
+   - armadilhas que precisam dar "não encontrei".
+
+   O jogo é **aprovado** com 100% das armadilhas, nenhuma página inventada nas fontes citadas
+   e pelo menos 90% das demais perguntas.
 
 ### `meta.json`
 
@@ -195,7 +210,9 @@ tests/
   components/**.test.tsx           testes das stories (projeto "components", jsdom)
 evals/
   types.ts                   EvalCase, EvalResult
-  gabarito.ts                perguntas-gabarito (inclui casos "not_found")
+  gabarito.ts                carrega os casos: perguntas padrão + manuais/<id>/gabarito.json
+  standard-cases.ts          perguntas padrão (jogadores, vitória, ícones, armadilhas)
+  approval.ts                critério de aprovação de um jogo
   grade.ts                   corrige uma resposta (frase de not_found, termos, citação)
   ask-bot.ts                 POST /api/chat e leitura do stream SSE
   report.ts                  concorrência, resumo, tabela e JSON do relatório
