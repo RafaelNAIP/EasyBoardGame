@@ -5,13 +5,13 @@ import type { Config, LlmProviderId } from "../core/types";
 import { NotImplementedError } from "../core/errors";
 
 /**
- * ADAPTADOR DE PROVEDOR — o único arquivo do app que importa SDK de provedor.
- * Trocar de LLM = adicionar um `case` aqui + env vars. Rota, core e UI não mudam.
+ * PROVIDER ADAPTER: the only file in the app that imports a provider SDK.
+ * Switching LLMs = adding a `case` here + env vars. Route, core and UI don't change.
  */
 export function getLanguageModel(llm: Config["llm"], apiKey: string, model: string): LanguageModel {
   switch (llm.provider) {
     case "anthropic":
-      // Criado por requisição com a chave e o modelo dela (F10). Nunca lê a chave do ambiente aqui.
+      // Created per request with that request's key and model (F10). Never reads the key from the environment here.
       return createAnthropic({ apiKey })(model);
     case "openai":
       // TODO: npm i @ai-sdk/openai → `return openai(model);`
@@ -20,10 +20,10 @@ export function getLanguageModel(llm: Config["llm"], apiKey: string, model: stri
 }
 
 /**
- * Opções por provedor para marcar uma mensagem como ponto de cache.
- * - Anthropic: cache explícito via cache_control (breakpoint). Tudo ANTES e
- *   INCLUINDO a mensagem marcada vira prefixo cacheado (system prompt + manual).
- * - OpenAI: cache automático por prefixo — nada a marcar.
+ * Per-provider options to mark a message as a cache point.
+ * - Anthropic: explicit cache via cache_control (breakpoint). Everything BEFORE and
+ *   INCLUDING the marked message becomes the cached prefix (system prompt + manual).
+ * - OpenAI: automatic prefix cache: nothing to mark.
  */
 function cacheProviderOptions(provider: LlmProviderId): ModelMessage["providerOptions"] {
   switch (provider) {
@@ -34,16 +34,16 @@ function cacheProviderOptions(provider: LlmProviderId): ModelMessage["providerOp
   }
 }
 
-/** Mensagem de sistema marcada como cacheável no provedor atual. */
+/** System message marked as cacheable for the current provider. */
 export function cacheableSystemMessage(content: string, provider: LlmProviderId): ModelMessage {
   const providerOptions = cacheProviderOptions(provider);
   return providerOptions ? { role: "system", content, providerOptions } : { role: "system", content };
 }
 
 /**
- * Opções de geração específicas do provedor, passadas ao streamText.
- * Anthropic: `effort` controla quanto o modelo pensa (e quantos tokens de saída gasta).
- * Ausente = padrão do modelo (Opus/Haiku 5.5: medium; Sonnet 5.5: high).
+ * Provider-specific generation options, passed to streamText.
+ * Anthropic: `effort` controls how much the model thinks (and how many output tokens it spends).
+ * Absent = the model's default (Opus/Haiku 5.5: medium; Sonnet 5.5: high).
  */
 export function generationProviderOptions(
   llm: Pick<Config["llm"], "provider" | "effort">,

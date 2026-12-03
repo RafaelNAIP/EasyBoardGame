@@ -6,14 +6,14 @@ import type { EvalCase } from "./types";
 
 export interface GameCases {
   cases: EvalCase[];
-  /** Páginas que existem no manual: o grade() reprova página citada fora desta lista. */
+  /** Pages that exist in the manual: grade() fails any cited page outside this list. */
   knownPages: number[];
 }
 
 /**
- * Casos de teste de um jogo: perguntas padrão (meta.json + glossário) e, se existir,
- * o gabarito.json do jogo. Lança se o manual não passa no validador ou se o gabarito
- * estiver inválido: melhor parar antes de gastar tokens.
+ * Test cases for one game: standard questions (meta.json + glossary) and, if present,
+ * the game's gabarito.json. Throws if the manual fails the validator or if the gabarito
+ * is invalid: better to stop before spending tokens.
  */
 export function buildGameCases(input: {
   gameId: string;
@@ -31,7 +31,7 @@ export function buildGameCases(input: {
     throw new Error(`O manual de "${gameId}" não passa no validador (npm run validar ${gameId}):\n${errors}`);
   }
 
-  const meta = GameMetaSchema.parse(JSON.parse(metaJson)); // o validador já garantiu que é válido
+  const meta = GameMetaSchema.parse(JSON.parse(metaJson)); // the validator already made sure it's valid
   const cases = [
     ...standardCases(meta, report.stats.entries, cleanMd),
     ...(gabaritoJson === undefined ? [] : parseGabarito(gameId, gabaritoJson)),

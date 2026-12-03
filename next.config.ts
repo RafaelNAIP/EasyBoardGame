@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Os manuais são lidos do disco em runtime pela rota /api/chat.
-  // Garante que a pasta manuais/ seja empacotada no deploy (ex.: Vercel).
+  // The manuals are read from disk at runtime by the /api/chat route.
+  // Makes sure the manuais/ folder is bundled on deploy (e.g. Vercel).
   outputFileTracingIncludes: {
     "/api/chat": ["./manuais/**/*"],
     "/": ["./manuais/**/*"],

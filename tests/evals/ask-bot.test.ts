@@ -10,7 +10,7 @@ import { MemoryManualStore } from "../helpers/memory-manual-store";
 
 const AZUL: GameMeta = { id: "azul", name: "Azul", manualVersion: "2ª ed.", language: "pt-BR" };
 
-/** Modelo falso que devolve a resposta em vários pedaços (como o stream real). */
+/** Fake model that returns the answer in several pieces (like the real stream). */
 function model(parts: string[][]) {
   const chunks = [
     { type: "stream-start" as const, warnings: [] },
@@ -28,7 +28,7 @@ function model(parts: string[][]) {
   return new MockLanguageModelV2({ doStream: async () => ({ stream: simulateReadableStream({ chunks }) }) });
 }
 
-// Os evals rodam contra o servidor local, que usa a chave do servidor (ALLOW_SERVER_KEY=true).
+// The evals run against the local server, which uses the server key (ALLOW_SERVER_KEY=true).
 function deps(m: MockLanguageModelV2): ChatDeps {
   const store = new MemoryManualStore({
     azul: { "meta.json": JSON.stringify(AZUL), "clean.md": "# Azul\n" },
@@ -42,7 +42,7 @@ function deps(m: MockLanguageModelV2): ChatDeps {
   };
 }
 
-/** fetch que entrega a requisição ao handler REAL da rota (mesmo formato SSE da produção). */
+/** fetch that hands the request to the route's REAL handler (same SSE format as production). */
 function routeFetch(d: ChatDeps) {
   const calls: Array<{ url: string; init: RequestInit }> = [];
   const f = (async (url: string, init: RequestInit) => {

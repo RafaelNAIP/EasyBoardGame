@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { EvalCase } from "./types";
 
 /**
- * `manuais/<id>/gabarito.json`: as perguntas de teste de um jogo, em JSON.
- * O gameId vem da pasta; o id de cada caso ganha o prefixo do jogo ("a1" → "azul-a1").
+ * `manuais/<id>/gabarito.json`: a game's test questions, in JSON.
+ * The gameId comes from the folder; each case id gets the game prefix ("a1" → "azul-a1").
  */
 export class GabaritoError extends Error {
   constructor(gameId: string, detail: string) {

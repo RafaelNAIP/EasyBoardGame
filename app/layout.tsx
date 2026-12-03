@@ -14,10 +14,10 @@ export const viewport: Viewport = {
   themeColor: "#181d27", // = --background (barra do navegador no celular)
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover", // permite usar env(safe-area-inset-*) no iPhone
+  viewportFit: "cover", // allows env(safe-area-inset-*) on iPhone
 };
 
-/** Cada página monta o próprio cabeçalho: o catálogo usa o SiteHeader; o chat, um cabeçalho de tela cheia. */
+/** Each page renders its own header: the catalog uses SiteHeader; the chat, a full-screen header. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={`dark ${inter.variable}`}>

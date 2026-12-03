@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseEnv, serverApiKey } from "@/lib/env";
 
-// F10 · traga sua chave: a chave do servidor só é usada quando ALLOW_SERVER_KEY=true.
-// Padrão desligado: se esquecer a variável no deploy, ninguém usa a sua chave.
+// F10 · bring your own key: the server key is only used when ALLOW_SERVER_KEY=true.
+// Off by default: if you forget the variable on deploy, nobody uses your key.
 
 describe("parseEnv · ALLOW_SERVER_KEY", () => {
   it("ausente → false (padrão seguro para o deploy)", () => {
@@ -37,9 +37,9 @@ describe("parseEnv · ALLOW_SERVER_KEY", () => {
   });
 });
 
-// Trava de produção (2026-12-03): sem teste grátis. Mesmo que alguém ligue a flag na Vercel
-// por engano, o servidor não sobe: a chave do dono nunca atende visitante.
-// A Vercel define VERCEL=1 e VERCEL_ENV (production | preview | development) sozinha.
+// Production lock (2026-12-03): no free trial. Even if someone turns the flag on in Vercel
+// by mistake, the server won't start: the owner's key never serves visitors.
+// Vercel sets VERCEL=1 and VERCEL_ENV (production | preview | development) on its own.
 describe("parseEnv · trava de produção", () => {
   const ON = { ALLOW_SERVER_KEY: "true", ANTHROPIC_API_KEY: "sk-ant-x" };
 

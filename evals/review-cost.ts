@@ -1,6 +1,6 @@
 import type { EvalCase } from "./types";
 
-/** Preço em US$ por milhão de tokens. */
+/** Price in US$ per million tokens. */
 export interface ModelPrice {
   input: number;
   output: number;
@@ -9,9 +9,9 @@ export interface ModelPrice {
 }
 
 /**
- * Preços de 2026-11 (docs/LIMITES.md). A escrita do cache é 1,25× a entrada; a leitura do
- * Haiku segue a mesma proporção do Sonnet e do Opus (5% da entrada). É uma estimativa: a
- * conta de verdade é a do Console da Anthropic.
+ * Prices as of 2026-11 (docs/LIMITES.md). A cache write is 1.25× input; Haiku's cache read
+ * follows the same ratio as Sonnet and Opus (5% of input). It's an estimate: the
+ * real bill is the one in the Anthropic Console.
  */
 export const MODEL_PRICES = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.005, cacheWrite: 0.125 },
@@ -20,8 +20,8 @@ export const MODEL_PRICES = {
 } as const satisfies Record<string, ModelPrice>;
 
 /**
- * Tokens por pergunta, com folga sobre o medido na F9 (docs/LIMITES.md): consulta 480–700,
- * "não encontrei" 160–230, aula do zero 5–7 mil (inclui o raciocínio do modelo).
+ * Tokens per question, with headroom over what was measured in F9 (docs/LIMITES.md): lookup 480–700,
+ * "não encontrei" 160–230, full lesson 5–7 thousand (includes the model's reasoning).
  */
 export const REVIEW_TOKENS = {
   inputPerQuestion: 50,
@@ -36,8 +36,8 @@ function outputTokens(c: EvalCase): number {
 }
 
 /**
- * Gasto estimado de uma revisão, em US$: o manual é escrito no cache uma vez e lido do cache
- * a cada pergunta; mais a entrada nova e a saída de cada pergunta.
+ * Estimated cost of a review, in US$: the manual is written to the cache once and read from it
+ * on every question; plus each question's new input and output.
  */
 export function estimateReviewCost(manualTokens: number, cases: EvalCase[], price: ModelPrice): number {
   let tokensCost = manualTokens * price.cacheWrite;

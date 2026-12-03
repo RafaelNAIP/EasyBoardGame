@@ -3,14 +3,14 @@ import type { ReactNode } from "react";
 import { Dices } from "lucide-react";
 
 export interface SiteHeaderProps {
-  /** Lado direito do cabeçalho: reservado para a conta do usuário (login, ver PLANO). */
+  /** Right side of the header: reserved for the user's account (login, see PLANO). */
   actions?: ReactNode;
 }
 
 /**
- * Cabeçalho com a marca. O nome do produto na UI é EasyBoardGame (o projeto é RuleBot).
- * Ocupa a largura toda: a marca fica no canto esquerdo e as ações no direito,
- * independente da coluna centralizada do conteúdo.
+ * Header with the brand. The product name in the UI is EasyBoardGame (the project is RuleBot).
+ * Spans the full width: the brand sits on the left and the actions on the right,
+ * regardless of the centered content column.
  */
 export function SiteHeader({ actions }: SiteHeaderProps) {
   return (

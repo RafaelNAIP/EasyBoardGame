@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** Button do shadcn/ui, só com tokens semânticos (o tema por jogo troca as cores). */
+/** shadcn/ui Button, semantic tokens only (the per-game theme swaps the colors). */
 export const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium " +
     "transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 " +
@@ -33,7 +33,7 @@ export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]
 export interface ButtonProps extends ComponentProps<"button"> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Aplica o estilo no filho (ex.: um <a>/<Link>) em vez de criar um <button>. */
+  /** Applies the style to the child (e.g. an <a>/<Link>) instead of rendering a <button>. */
   asChild?: boolean;
 }
 

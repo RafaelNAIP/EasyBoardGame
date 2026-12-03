@@ -74,7 +74,7 @@ describe("TutorialView", () => {
     }
   });
 
-  // A4 (2026-12-03): o `npm run revisar` substitui o `npm run eval -- <id>`, como o PLANO previa.
+  // A4 (2026-12-03): `npm run revisar` replaces `npm run eval -- <id>`, as PLANO planned.
   it("passo 5 mostra os comandos de validar e de revisar", async () => {
     await renderStory(S.Padrao, meta, { prompt: PROMPT });
     const codes = within(step(5))

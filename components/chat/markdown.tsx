@@ -3,7 +3,7 @@ import remarkGfm from "remark-gfm";
 import { parseCitations } from "@/lib/ui/citations";
 import { Citation } from "./citation";
 
-/* ---------- plugin remark: "(Fonte: …)" → nó de citação ---------- */
+/* ---------- remark plugin: "(Fonte: …)" → citation node ---------- */
 
 interface MdNode {
   type: string;
@@ -42,7 +42,7 @@ function remarkCitations() {
   return (tree: MdNode) => splitCitations(tree);
 }
 
-/* ---------- renderização ---------- */
+/* ---------- rendering ---------- */
 
 const components: Components = {
   span: ({ node: _node, ...props }) => {
@@ -85,8 +85,8 @@ const components: Components = {
 };
 
 /**
- * Markdown das respostas do bot: GFM (tabelas, listas), citações como selos,
- * links em nova aba. HTML cru NÃO é interpretado (aparece como texto).
+ * Markdown for the bot's answers: GFM (tables, lists), citations as badges,
+ * links in a new tab. Raw HTML is NOT interpreted (it shows up as text).
  */
 export function Markdown({ text }: { text: string }) {
   return (

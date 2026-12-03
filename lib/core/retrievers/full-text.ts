@@ -5,12 +5,12 @@ import { MANUAL_FILES } from "../ports";
 import { GameNotFoundError, ManualInvalidError } from "../errors";
 
 /**
- * MVP: long-context. Devolve o manual INTEIRO (manuais/<gameId>/clean.md)
- * como um único ContextChunk, ignorando a pergunta.
+ * MVP: long context. Returns the WHOLE manual (manuais/<gameId>/clean.md)
+ * as a single ContextChunk, ignoring the question.
  *
- * Por que é bom o bastante no MVP: manuais de board game cabem folgados na
- * janela de contexto, e com prompt caching o custo das perguntas seguintes
- * cai para o preço de cache read.
+ * Why it's good enough for the MVP: board game manuals fit comfortably in the
+ * context window, and with prompt caching the cost of the following questions
+ * drops to the cache-read price.
  */
 export class FullTextRetriever implements Retriever {
   constructor(private readonly store: ManualStore) {}
@@ -19,7 +19,7 @@ export class FullTextRetriever implements Retriever {
     if (!(await this.store.exists(gameId, MANUAL_FILES.clean))) {
       throw new GameNotFoundError(gameId);
     }
-    // Texto devolvido intacto: qualquer byte diferente entre requests quebra o prompt cache.
+    // Text returned untouched: any byte that differs between requests breaks the prompt cache.
     const text = await this.store.readFile(gameId, MANUAL_FILES.clean);
     if (text.trim() === "") {
       throw new ManualInvalidError(gameId, `${MANUAL_FILES.clean} vazio`);

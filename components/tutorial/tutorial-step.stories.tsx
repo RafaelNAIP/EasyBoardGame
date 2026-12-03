@@ -4,7 +4,7 @@ import { TutorialStep } from "./tutorial-step";
 const meta = {
   title: "Tutorial/TutorialStep",
   component: TutorialStep,
-  // O passo é um <li>: a story o põe dentro de uma lista numerada, como na página.
+  // The step is an <li>: the story puts it inside a numbered list, as on the page.
   decorators: [
     (Story) => (
       <ol className="max-w-2xl p-4">

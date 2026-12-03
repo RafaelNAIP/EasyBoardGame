@@ -6,7 +6,7 @@ export interface ReviewInput {
   gameName: string;
   manualVersion: string;
   date: Date;
-  /** Modelo e effort do servidor que respondeu. */
+  /** Model and effort of the server that answered. */
   model: string;
   promptVersion: string;
   lint: { warnings: number; pages: number; tokensEstimate: number };
@@ -17,7 +17,7 @@ export interface ReviewInput {
 
 const MAX_ANSWER_CHARS = 600;
 
-/** Relatório da revisão (A4) em Markdown, para anexar ao Pull Request do jogo. */
+/** Review report (A4) in Markdown, to attach to the game's Pull Request. */
 export function formatReviewMarkdown(input: ReviewInput): string {
   const { approval: a } = input;
   const byId = new Map(input.results.map((r) => [r.caseId, r]));

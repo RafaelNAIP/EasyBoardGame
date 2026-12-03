@@ -1,8 +1,8 @@
 import type { ManualStore } from "@/lib/core/ports";
 
 /**
- * Fake em memória de ManualStore para testes do core (sem tocar no disco).
- * Uso: new MemoryManualStore({ "jogo-a": { "meta.json": "{...}", "clean.md": "# ..." } })
+ * In-memory ManualStore fake for core tests (without touching the disk).
+ * Usage: new MemoryManualStore({ "jogo-a": { "meta.json": "{...}", "clean.md": "# ..." } })
  */
 export class MemoryManualStore implements ManualStore {
   constructor(private readonly files: Record<string, Record<string, string>>) {}

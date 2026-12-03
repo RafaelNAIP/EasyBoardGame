@@ -20,7 +20,7 @@ describe("ChatView · estrutura de tela cheia", () => {
     expect(root).toHaveClass("h-dvh", "flex", "flex-col");
     const log = screen.getByRole("log", { name: "Conversa" });
     expect(log).toHaveClass("flex-1", "overflow-y-auto");
-    // o campo vem depois da área de mensagens, fora dela
+    // the field comes after the message area, outside it
     expect(log.contains(screen.getByRole("textbox", { name: "Sua pergunta" }))).toBe(false);
   });
 
@@ -31,7 +31,7 @@ describe("ChatView · estrutura de tela cheia", () => {
 });
 
 describe("ChatView · auto-scroll", () => {
-  /** jsdom não faz layout: fixa as medidas da área de mensagens (conteúdo 3000px, janela 600px). */
+  /** jsdom does no layout: pins the message area's measurements (content 3000px, viewport 600px). */
   async function setup() {
     const Composed = composeStory(S.Conversa, meta) as any;
     await Composed.load();

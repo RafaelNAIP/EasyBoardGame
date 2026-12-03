@@ -4,9 +4,9 @@ import { buildGameCases } from "./game-cases";
 import type { EvalCase } from "./types";
 
 /**
- * Casos de teste de todos os jogos (ou só dos `ids`): perguntas padrão + `manuais/<id>/gabarito.json`.
- * Cada gabarito.json precisa de pelo menos 1/3 de casos "not_found": são eles que pegam alucinação.
- * Formato do arquivo: tests/evals/gabarito-file.test.ts e README ("Adicionar um board game").
+ * Test cases for every game (or only the `ids`): standard questions + `manuais/<id>/gabarito.json`.
+ * Each gabarito.json needs at least 1/3 "not_found" cases: those are the ones that catch hallucination.
+ * File format: tests/evals/gabarito-file.test.ts and README ("Adicionar um board game").
  */
 export function loadCases(
   ids?: string[],

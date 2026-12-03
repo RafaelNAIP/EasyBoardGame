@@ -1,13 +1,16 @@
 /**
- * System prompt do RuleBot — isolado aqui para versionar, testar e avaliar
- * (evals/) sem tocar no resto do app.
+ * RuleBot system prompt, isolated here so it can be versioned, tested and evaluated
+ * (evals/) without touching the rest of the app.
  *
- * IMPORTANTE para o prompt cache: este texto deve ser 100% estático.
- * Nada de data, nome de usuário ou id de request aqui dentro. O nome do jogo
- * e o manual entram no bloco seguinte (formatManualBlock), também estável.
+ * IMPORTANT for the prompt cache: this text must be 100% static.
+ * No dates, user names or request ids in here. The game name and the
+ * manual go in the next block (formatManualBlock), which is also stable.
+ *
+ * The prompt itself is in Portuguese on purpose: it is what the model reads, and the
+ * bot answers in Portuguese for now (English comes with the localization phase).
  */
 
-/** Frase exata exigida quando a regra não está no manual. Usada também nos evals. */
+/** Exact phrase required when the rule is not in the manual. Also used by the evals. */
 export const NOT_FOUND_ANSWER = "Não encontrei isso no manual";
 
 export const PROMPT_VERSION = "2026-11-09.1";
@@ -56,12 +59,12 @@ Pedidos do tipo "me ensina a jogar", "como funciona uma rodada?", "explica do co
 - Se a pergunta for sobre outro jogo que não o deste manual, diga que esta conversa cobre apenas este jogo.`;
 
 /**
- * Builder do system prompt. Hoje devolve a constante; existe para que
- * variações futuras (ex.: idioma de resposta, persona) tenham um único ponto
- * de entrada — sem espalhar concatenação de strings pela rota.
+ * System prompt builder. Today it returns the constant; it exists so that future
+ * variations (e.g. answer language, persona) have a single entry point,
+ * instead of string concatenation spread across the route.
  */
 export function buildSystemPrompt(): string {
-  // TODO: se surgirem parâmetros, aceitar um objeto de opções e manter o
-  //       resultado determinístico para as mesmas opções (cache).
+  // TODO: if parameters show up, take an options object and keep the
+  //       result deterministic for the same options (cache).
   return SYSTEM_PROMPT;
 }

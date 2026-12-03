@@ -1,4 +1,4 @@
-/** O documento não tem o bloco do prompt (ou ele está vazio ou sem fechar). */
+/** The document has no prompt block (or it is empty or never closed). */
 export class PromptNotFoundError extends Error {
   constructor(detail: string) {
     super(`Prompt do tutorial não encontrado: ${detail}`);
@@ -10,9 +10,9 @@ const OPEN = "````text";
 const CLOSE = "````";
 
 /**
- * Extrai o prompt do tutorial de docs/PROMPT-CLEAN-MD.md: o texto entre a primeira linha
- * "````text" e a linha "````" seguinte. Quatro crases porque o prompt tem blocos de ``` dentro.
- * As cercas precisam estar sozinhas na linha. Devolve com "\n", mesmo se o arquivo usar "\r\n".
+ * Extracts the tutorial prompt from docs/PROMPT-CLEAN-MD.md: the text between the first
+ * "````text" line and the next "````" line. Four backticks because the prompt has ``` blocks inside.
+ * The fences must be alone on their line. Returns with "\n", even if the file uses "\r\n".
  */
 export function extractPrompt(markdown: string): string {
   const lines = markdown.split(/\r?\n/);

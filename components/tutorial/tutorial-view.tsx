@@ -5,7 +5,7 @@ import { REPO_URL } from "@/lib/ui/site";
 import { TutorialStep } from "./tutorial-step";
 
 export interface TutorialViewProps {
-  /** Texto do prompt (na página, vem do docs/PROMPT-CLEAN-MD.md). */
+  /** Prompt text (on the page, it comes from docs/PROMPT-CLEAN-MD.md). */
   prompt: string;
 }
 
@@ -13,7 +13,7 @@ function Code({ children }: { children: ReactNode }) {
   return <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>;
 }
 
-/** Tela /tutorial: o passo a passo para adicionar um jogo ao EasyBoardGame. */
+/** /tutorial screen: the step-by-step guide to adding a game to EasyBoardGame. */
 export function TutorialView({ prompt }: TutorialViewProps) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] md:px-6 md:pt-12">

@@ -1,6 +1,6 @@
 import { BookOpen } from "lucide-react";
 
-/** Selo de citação do manual: rótulo curto visível, fonte completa no title e no leitor de tela. */
+/** Manual citation badge: short visible label, full source in the title and for screen readers. */
 export function Citation({ source, label }: { source: string; label: string }) {
   const full = `Fonte: ${source}`;
   return (

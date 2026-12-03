@@ -12,7 +12,7 @@ describe("chatErrorMessage", () => {
     expect(msg).toBe(FRIENDLY_ERRORS.generic);
   });
 
-  // F10: o 401 da nossa rota (sem chave / chave malformada) traz a mensagem amigável no JSON.
+  // F10: our route's 401 (no key / malformed key) carries the friendly message in the JSON.
   it.each([
     ["missing_key", FRIENDLY_ERRORS.missingKey],
     ["invalid_key", FRIENDLY_ERRORS.invalidKey],

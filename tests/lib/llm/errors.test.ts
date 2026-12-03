@@ -27,8 +27,8 @@ describe("friendlyErrorMessage", () => {
     expect(friendlyErrorMessage(apiError(503))).toBe(FRIENDLY_ERRORS.overloaded);
   });
 
-  // F10 (BYOK): antes o 401 caía na genérica porque a chave era do servidor. Agora a chave é
-  // da pessoa, e "a Anthropic recusou sua chave" é a informação que ela precisa ver.
+  // F10 (BYOK): the 401 used to fall into the generic message because the key was the server's. Now the key is
+  // the user's, and "Anthropic rejected your key" is what they need to see.
   it("outros status (500, 400, 422, sem status) → mensagem genérica", () => {
     expect(friendlyErrorMessage(apiError(500))).toBe(FRIENDLY_ERRORS.generic);
     expect(friendlyErrorMessage(apiError(400))).toBe(FRIENDLY_ERRORS.generic);
@@ -36,7 +36,7 @@ describe("friendlyErrorMessage", () => {
     expect(friendlyErrorMessage(apiError(undefined))).toBe(FRIENDLY_ERRORS.generic);
   });
 
-  // F10, modelo livre: a pessoa pode digitar um modelo que não existe. A Anthropic responde 404.
+  // F10, free model choice: the user can type a model that doesn't exist. Anthropic answers 404.
   it("404 (modelo não existe) → mensagem de modelo não encontrado", () => {
     expect(friendlyErrorMessage(apiError(404))).toBe(FRIENDLY_ERRORS.modelNotFound);
   });

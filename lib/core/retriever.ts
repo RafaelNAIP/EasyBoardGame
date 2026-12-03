@@ -1,15 +1,15 @@
 import type { ContextChunk, GameId } from "./types";
 
 /**
- * Contrato único de recuperação de contexto.
- * A rota só conhece ESTA interface — trocar full-text por RAG é trocar a
- * implementação injetada, sem mexer na rota, no prompt ou na UI.
+ * The single context-retrieval contract.
+ * The route only knows THIS interface: switching full-text for RAG means swapping the
+ * injected implementation, without touching the route, the prompt or the UI.
  */
 export interface Retriever {
   /**
-   * Devolve os trechos do manual de `gameId` relevantes para `question`.
-   * Implementações podem ignorar `question` (FullTextRetriever).
-   * @throws GameNotFoundError se o jogo não existir.
+   * Returns the excerpts of `gameId`'s manual relevant to `question`.
+   * Implementations may ignore `question` (FullTextRetriever).
+   * @throws GameNotFoundError if the game doesn't exist.
    */
   getContext(question: string, gameId: GameId): Promise<ContextChunk[]>;
 }

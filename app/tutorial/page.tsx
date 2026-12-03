@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/brand/site-header";
 import { TutorialView } from "@/components/tutorial/tutorial-view";
 import { loadTutorialPrompt } from "@/lib/server/tutorial-prompt";
 
-// O prompt é lido do docs/PROMPT-CLEAN-MD.md no build: a página é estática.
+// The prompt is read from docs/PROMPT-CLEAN-MD.md at build time: the page is static.
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {

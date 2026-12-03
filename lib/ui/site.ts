@@ -1,2 +1,2 @@
-/** Repositório público do projeto (código aberto). Usado no tutorial e, depois, no rodapé. */
+/** The project's public repository (open source). Used in the tutorial and, later, in the footer. */
 export const REPO_URL = "https://github.com/RafaelNAIP/EasyBoardGame";

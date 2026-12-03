@@ -2,13 +2,13 @@ import type { GameMeta } from "../lib/core/types";
 import type { EvalCase } from "./types";
 
 /**
- * Perguntas padrão (A3): geradas para todo jogo a partir do meta.json e do glossário,
- * sem ninguém escrever. Somam-se ao gabarito.json do jogo.
+ * Standard questions (A3): generated for every game from meta.json and the glossary,
+ * without anyone writing them. They add to the game's gabarito.json.
  *
- * - básicas: jogadores (confere com o meta.json), como se vence, preparação;
- * - ícones: uma por entrada do glossário, citando uma das páginas da entrada;
- * - armadilhas: perguntas que nenhum manual responde. A resposta certa é "não encontrei".
- *   Ficam de fora as de estratégia: muitos manuais trazem dicas (o 6: Siege tem, na p. 33).
+ * - basics: players (checked against meta.json), how to win, setup;
+ * - icons: one per glossary entry, citing one of the entry's pages;
+ * - traps: questions no manual answers. The right answer is "não encontrei".
+ *   Strategy questions are left out: many manuals include tips (6: Siege does, on p. 33).
  */
 
 export interface GlossaryEntry {
@@ -22,15 +22,15 @@ export const STANDARD_TRAPS: ReadonlyArray<{ key: string; question: (meta: GameM
     question: (m) => `Como funcionam as regras da expansão "${m.name}: Lua de Cristal"?`,
   },
   { key: "preco", question: () => "Quanto custa o jogo na loja?" },
-  // Antes era "xadrez" (fora do assunto demais: o bot recusava com uma frase antes). Ver PLANO A3.
+  // It used to be "xadrez" (too off-topic: the bot refused with a sentence first). See PLANO A3.
   { key: "torneio", question: () => "Qual é a regra oficial de torneio para este jogo?" },
   { key: "regra-da-casa", question: () => "Qual é a regra da casa que os jogadores mais usam?" },
 ];
 
 /**
- * `manualText` (o clean.md): a pergunta de jogadores só é gerada quando o próprio manual diz
- * o número, numa linha com "jogador" e os números do meta.json. Muitos manuais só trazem
- * isso na caixa, e aí "não encontrei" é a resposta certa.
+ * `manualText` (the clean.md): the players question is only generated when the manual itself states
+ * the number, on a line with "jogador" and the numbers from meta.json. Many manuals only print
+ * it on the box, and then "não encontrei" is the right answer.
  */
 export function standardCases(meta: GameMeta, entries: GlossaryEntry[], manualText = ""): EvalCase[] {
   const base = { gameId: meta.id, mode: "consulta" as const };
@@ -77,7 +77,7 @@ export function standardCases(meta: GameMeta, entries: GlossaryEntry[], manualTe
   return cases;
 }
 
-/** Alguma linha fala de jogador e traz os dois números como números inteiros ("2", não "12"). */
+/** Some line mentions jogador and has both numbers as whole numbers ("2", not "12"). */
 function manualStatesPlayers(text: string, min: number, max: number): boolean {
   const has = (line: string, n: number) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(line);
   return text

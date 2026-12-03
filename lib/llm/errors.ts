@@ -4,15 +4,15 @@ import { FRIENDLY_ERRORS } from "./friendly-errors";
 export { FRIENDLY_ERRORS };
 
 /**
- * Traduz um erro do provedor numa mensagem amigável:
- * - APICallError: 401 → chave recusada; 402 → sem saldo; 403 → sem permissão;
- *   404 → modelo não existe (a pessoa escolhe o modelo, F10); 429 → limite;
- *   529/503 → sobrecarga; 400 com "credit balance" no corpo → sem saldo (é assim que a
- *   Anthropic avisa que acabaram os créditos);
- * - RetryError (SDK esgotou os retries) → olha o último erro;
- * - erro no meio do stream da Anthropic ({ type: "overloaded_error" | "rate_limit_error" |
+ * Turns a provider error into a friendly message:
+ * - APICallError: 401 → key rejected; 402 → no credit; 403 → no permission;
+ *   404 → model doesn't exist (the user picks the model, F10); 429 → rate limit;
+ *   529/503 → overloaded; 400 with "credit balance" in the body → no credit (that's how
+ *   Anthropic reports that the credits ran out);
+ * - RetryError (the SDK ran out of retries) → looks at the last error;
+ * - error in the middle of Anthropic's stream ({ type: "overloaded_error" | "rate_limit_error" |
  *   "authentication_error" | "permission_error" | "billing_error" }).
- * Qualquer outra coisa → genérica. O conteúdo do erro nunca é repassado.
+ * Anything else → generic. The error content is never passed on.
  */
 export function friendlyErrorMessage(error: unknown): string {
   const err = RetryError.isInstance(error) ? error.lastError : error;

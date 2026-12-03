@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { extractPrompt, PromptNotFoundError } from "@/lib/core/tutorial-prompt";
 
-// O prompt do tutorial vem de docs/PROMPT-CLEAN-MD.md (um lugar só). Ele fica entre uma linha
-// "````text" e a próxima linha "````". Quatro crases porque o prompt tem blocos de ``` dentro.
+// The tutorial prompt comes from docs/PROMPT-CLEAN-MD.md (a single place). It sits between a
+// "````text" line and the next "````" line. Four backticks because the prompt has ``` blocks inside.
 
 const DOC = [
   "# Título",

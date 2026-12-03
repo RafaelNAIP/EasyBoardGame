@@ -4,7 +4,7 @@ import { Markdown } from "./markdown";
 export interface ChatBubbleProps {
   role: "user" | "assistant";
   text: string;
-  /** Resposta ainda sendo gerada e sem texto: mostra "Consultando o manual…". */
+  /** Answer still being generated with no text yet: shows "Consultando o manual…". */
   pending?: boolean;
 }
 

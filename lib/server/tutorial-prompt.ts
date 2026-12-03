@@ -3,12 +3,12 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { extractPrompt } from "../core/tutorial-prompt";
 
-/** Fonte única do prompt: o mesmo arquivo que o README indica. */
+/** Single source of the prompt: the same file the README points to. */
 export const TUTORIAL_PROMPT_FILE = path.join(process.cwd(), "docs", "PROMPT-CLEAN-MD.md");
 
 /**
- * Prompt do tutorial, lido do docs/PROMPT-CLEAN-MD.md. A página /tutorial é estática:
- * isto roda no build, e um arquivo quebrado faz o build falhar (melhor que um prompt vazio).
+ * Tutorial prompt, read from docs/PROMPT-CLEAN-MD.md. The /tutorial page is static:
+ * this runs at build time, and a broken file fails the build (better than an empty prompt).
  */
 export async function loadTutorialPrompt(): Promise<string> {
   return extractPrompt(await readFile(TUTORIAL_PROMPT_FILE, "utf8"));

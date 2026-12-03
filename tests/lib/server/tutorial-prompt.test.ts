@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { loadTutorialPrompt } from "@/lib/server/tutorial-prompt";
 
-// Lê o arquivo de verdade: se alguém quebrar a cerca do docs/PROMPT-CLEAN-MD.md, o teste
-// (e o build) acusam, em vez de o site mostrar um prompt vazio ou cortado.
+// Reads the real file: if someone breaks the fence in docs/PROMPT-CLEAN-MD.md, the test
+// (and the build) flag it, instead of the site showing an empty or truncated prompt.
 describe("loadTutorialPrompt (docs/PROMPT-CLEAN-MD.md real)", () => {
   it("começa no início do prompt e termina na última regra do gabarito", async () => {
     const prompt = await loadTutorialPrompt();

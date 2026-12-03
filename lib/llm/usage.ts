@@ -1,19 +1,19 @@
 import type { LanguageModelUsage, ProviderMetadata } from "ai";
 
-/** Métricas de uso de uma resposta, com o que veio (ou não) do cache. `null` = provedor não informou. */
+/** Usage metrics for an answer, including what came (or not) from the cache. `null` = the provider didn't report it. */
 export interface UsageMetrics {
   inputTokens: number | null;
   outputTokens: number | null;
-  /** Tokens lidos do cache (~0,1× o preço de input). > 0 = o prefixo foi reaproveitado. */
+  /** Tokens read from the cache (~0.1× the input price). > 0 = the prefix was reused. */
   cacheReadTokens: number | null;
-  /** Tokens escritos no cache (~1,25× o preço de input). Esperado só na 1ª pergunta do jogo no TTL. */
+  /** Tokens written to the cache (~1.25× the input price). Expected only on a game's 1st question within the TTL. */
   cacheWriteTokens: number | null;
 }
 
 /**
- * Extrai as métricas do `onFinish` do streamText.
- * - Leitura de cache: `usage.cachedInputTokens` (campo comum do AI SDK).
- * - Escrita de cache: só a Anthropic informa, em `providerMetadata.anthropic.cacheCreationInputTokens`.
+ * Extracts the metrics from streamText's `onFinish`.
+ * - Cache read: `usage.cachedInputTokens` (common AI SDK field).
+ * - Cache write: only Anthropic reports it, in `providerMetadata.anthropic.cacheCreationInputTokens`.
  */
 export function usageMetrics(
   usage: LanguageModelUsage,

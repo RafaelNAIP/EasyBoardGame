@@ -1,20 +1,20 @@
 /**
- * Portas (interfaces) que o domínio usa para falar com o mundo externo.
- * Implementações concretas ficam fora de lib/core (ver lib/infra/).
- * Isso mantém o core testável com fakes em memória.
+ * Ports (interfaces) the domain uses to talk to the outside world.
+ * Concrete implementations live outside lib/core (see lib/infra/).
+ * This keeps the core testable with in-memory fakes.
  */
 
-/** Acesso somente-leitura à pasta de manuais. */
+/** Read-only access to the manuals folder. */
 export interface ManualStore {
-  /** Lista os nomes das subpastas de manualsDir (cada uma = um gameId candidato). */
+  /** Lists the subfolder names of manualsDir (each one = a candidate gameId). */
   listGameDirs(): Promise<string[]>;
-  /** Lê um arquivo de texto em manuais/<gameId>/<fileName>. Rejeita se não existir. */
+  /** Reads a text file at manuais/<gameId>/<fileName>. Rejects if it doesn't exist. */
   readFile(gameId: string, fileName: string): Promise<string>;
-  /** true se manuais/<gameId>/<fileName> existir. */
+  /** true if manuais/<gameId>/<fileName> exists. */
   exists(gameId: string, fileName: string): Promise<boolean>;
 }
 
-/** Nomes de arquivo convencionados dentro de manuais/<gameId>/. */
+/** Conventional file names inside manuais/<gameId>/. */
 export const MANUAL_FILES = {
   meta: "meta.json",
   clean: "clean.md",

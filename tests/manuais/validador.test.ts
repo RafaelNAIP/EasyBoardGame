@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { lintManual } from "@/lib/core/manual-lint";
 
-// Todo jogo de manuais/ precisa passar no validador (mesmas regras do `npm run validar`).
-// No GitHub só existe o exemplo; na sua máquina entram também os manuais locais.
+// Every game in manuais/ must pass the validator (same rules as `npm run validar`).
+// On GitHub only the example exists; on your machine the local manuals are included too.
 const ROOT = path.resolve(process.env.MANUALS_DIR ?? "manuais");
 const games = readdirSync(ROOT).filter((d) => statSync(path.join(ROOT, d)).isDirectory());
 

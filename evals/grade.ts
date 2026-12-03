@@ -3,21 +3,21 @@ import { parseCitations } from "../lib/ui/citations";
 import type { EvalCase, EvalResult } from "./types";
 
 /**
- * Corrige uma resposta contra o gabarito (checagens determinísticas, sem LLM).
- * - not_found: a resposta tem que COMEÇAR com a frase exata (inventar antes dela é alucinação).
- * - answer: não pode começar com "não encontrei" (recusa); termos obrigatórios/proibidos sem diferenciar
- *   maiúsculas; a seção/página esperada tem que aparecer dentro de um `(Fonte: …)`.
- * TODO (v2): grader LLM para o modo "ensino" (ordem dos passos, completude).
+ * Grades an answer against the gabarito (deterministic checks, no LLM).
+ * - not_found: the answer must START with the exact phrase (making things up before it is hallucination).
+ * - answer: must not start with "não encontrei" (refusal); required/forbidden terms are
+ *   case-insensitive; the expected section/page must appear inside a `(Fonte: …)`.
+ * TODO (v2): LLM grader for "ensino" mode (step order, completeness).
  */
 export interface GradeOptions {
-  /** Páginas que existem no manual (stats.pages do validador). Com elas, página inventada reprova. */
+  /** Pages that exist in the manual (the validator's stats.pages). With them, a made-up page fails. */
   knownPages?: number[];
 }
 
 export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): EvalResult {
   const failures: string[] = [];
   const lower = answer.toLowerCase();
-  // Início da resposta sem espaços e negrito/itálico ("**Não encontrei…**").
+  // Start of the answer without whitespace and bold/italic ("**Não encontrei…**").
   const head = answer.replace(/^[\s*_]+/, "");
 
   if (c.expect === "not_found") {
@@ -25,8 +25,8 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
       failures.push(`esperava "${NOT_FOUND_ANSWER}" no início da resposta`);
     }
   } else {
-    // Só reprova a recusa da pergunta (frase no início). A frase mais adiante aponta lacunas
-    // do manual (ex.: seção "Detalhes" do modo ensino), o que é comportamento desejado.
+    // Only fails a refusal of the question (phrase at the start). The phrase further on points out gaps
+    // in the manual (e.g. the "Detalhes" section in ensino mode), which is desired behavior.
     if (head.toLowerCase().startsWith(NOT_FOUND_ANSWER.toLowerCase())) {
       failures.push(`respondeu "${NOT_FOUND_ANSWER}" para uma regra que existe no manual`);
     }
@@ -44,7 +44,7 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
 
   if (!opts.knownPages) return { caseId: c.id, passed: failures.length === 0, answer, failures };
 
-  // Vale para qualquer resposta: citar página que não existe é alucinação, até numa recusa.
+  // Applies to any answer: citing a page that doesn't exist is hallucination, even in a refusal.
   const known = new Set(opts.knownPages);
   const invalidPages = citedPages(answer).filter((p) => !known.has(p));
   if (invalidPages.length > 0) {
@@ -53,7 +53,7 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
   return { caseId: c.id, passed: failures.length === 0, answer, failures, invalidPages };
 }
 
-/** Páginas citadas dentro de (Fonte: …): "p. 7", "p. 7 e 17", "pp. 2–3", "p. 7, 99". Sem repetir, em ordem. */
+/** Pages cited inside (Fonte: …): "p. 7", "p. 7 e 17", "pp. 2–3", "p. 7, 99". No repeats, in order. */
 function citedPages(answer: string): number[] {
   const pages = new Set<number>();
   for (const s of parseCitations(answer)) {
@@ -66,8 +66,8 @@ function citedPages(answer: string): number[] {
 }
 
 /**
- * Alguma fonte citada contém o número como token: "2" casa com "2. Preparação", "2.1" e "p. 2",
- * mas não com "12", "1.2" nem "20". Usa o mesmo parser dos selos da UI (uma definição de citação só).
+ * Some cited source contains the number as a token: "2" matches "2. Preparação", "2.1" and "p. 2",
+ * but not "12", "1.2" or "20". Uses the same parser as the UI badges (a single definition of a citation).
  */
 function citesSection(answer: string, expected: string): boolean {
   const escaped = expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

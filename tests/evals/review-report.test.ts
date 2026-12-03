@@ -3,7 +3,7 @@ import { approve } from "../../evals/approval";
 import { formatReviewMarkdown, type ReviewInput } from "../../evals/review-report";
 import type { EvalCase, EvalResult } from "../../evals/types";
 
-// Relatório da revisão (A4) em Markdown: vai anexado ao Pull Request do jogo.
+// Review report (A4) in Markdown: attached to the game's Pull Request.
 
 const CASES: EvalCase[] = [
   { id: "azul-a", gameId: "azul", question: "Quantas moedas?", mode: "consulta", expect: "answer", mustInclude: ["3"] },
@@ -70,7 +70,7 @@ describe("formatReviewMarkdown · cabeçalho e resultado", () => {
     ]) {
       expect(md).toContain(t);
     }
-    expect(md).toContain("- Data: 2026-12-03\n"); // só o dia, sem a hora
+    expect(md).toContain("- Data: 2026-12-03\n"); // day only, no time
   });
 
   it("placar: armadilhas, perguntas com resposta e páginas inventadas", () => {

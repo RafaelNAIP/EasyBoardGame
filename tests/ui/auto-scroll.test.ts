@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FOLLOW_THRESHOLD_PX, shouldFollowScroll } from "@/components/chat/auto-scroll";
 
-/** Monta as medidas a partir da distância até o fim (scrollHeight - scrollTop - clientHeight). */
+/** Builds the measurements from the distance to the end (scrollHeight - scrollTop - clientHeight). */
 function at(distanceToBottom: number, clientHeight = 600, scrollHeight = 3000) {
   return { scrollHeight, clientHeight, scrollTop: scrollHeight - clientHeight - distanceToBottom };
 }

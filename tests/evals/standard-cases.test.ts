@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { standardCases, STANDARD_TRAPS } from "../../evals/standard-cases";
 import type { GameMeta } from "@/lib/core/types";
 
-// Perguntas padrão: geradas para todo jogo, sem ninguém escrever. Pegam as alucinações
-// mais comuns (inventar regra que não está no manual, errar o número de jogadores,
-// não reconhecer um ícone do glossário).
+// Standard questions: generated for every game, without anyone writing them. They catch the most
+// common hallucinations (making up a rule that isn't in the manual, getting the player count wrong,
+// not recognizing a glossary icon).
 
 const META: GameMeta = {
   id: "azul",
@@ -21,7 +21,7 @@ const ENTRIES = [
   { names: ["Ação Extra"], pages: [] },
 ];
 
-/** Manual que diz o número de jogadores, como a capa do 6: Siege ("- Jogadores: 2 a 4"). */
+/** Manual that states the player count, like the 6: Siege cover ("- Jogadores: 2 a 4"). */
 const TEXT = "# Azul\n\n- Jogadores: 2 a 4\n- Duração: 30 min\n";
 
 const byId = (cases: ReturnType<typeof standardCases>, id: string) => cases.find((c) => c.id === id);
@@ -52,8 +52,8 @@ describe("standardCases · básicas", () => {
     expect(byId(standardCases({ ...rest, minPlayers: 2 }, [], TEXT), "azul-padrao-jogadores")).toBeUndefined();
   });
 
-  // Rodada de 2026-12-02: o manual de exemplo não diz quantos jogadores (só o meta.json diz),
-  // e o bot respondeu certo "não encontrei". Muitos manuais só trazem isso na caixa.
+  // 2026-12-02 run: the example manual doesn't say how many players (only meta.json does),
+  // and the bot rightly answered "não encontrei". Many manuals only print it on the box.
   it.each([
     ["sem texto do manual", undefined],
     ["manual não fala de jogadores", "# Azul\n\nCada um recebe 3 moedas.\n"],
@@ -150,8 +150,8 @@ describe("standardCases · armadilhas", () => {
     }
   });
 
-  // Rodada de 2026-12-02: "xadrez" era fora do assunto demais. O bot recusou certo, mas com uma
-  // frase antes; e pergunta fora do assunto pouco testa alucinação. Trocada por uma que parece do jogo.
+  // 2026-12-02 run: "xadrez" was too off-topic. The bot refused correctly, but with a
+  // sentence first; and an off-topic question barely tests hallucination. Replaced by one that sounds like the game.
   it("sem a armadilha de outro jogo (xadrez); com a de regra de torneio", () => {
     const traps = standardCases(META, []).filter((c) => c.id.includes("-padrao-armadilha-"));
     expect(traps.map((t) => t.id)).toEqual([
@@ -178,7 +178,7 @@ describe("standardCases · conjunto", () => {
     const ids = cases.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.every((id) => id.startsWith("azul-padrao-"))).toBe(true);
-    // 3 básicas + 3 ícones + armadilhas
+    // 3 basics + 3 icons + traps
     expect(cases).toHaveLength(3 + 3 + STANDARD_TRAPS.length);
   });
 });

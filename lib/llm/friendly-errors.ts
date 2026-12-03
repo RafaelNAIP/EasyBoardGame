@@ -1,6 +1,6 @@
 /**
- * Mensagens mostradas ao usuário quando a geração falha. Nunca vazam detalhes do provedor.
- * Módulo sem dependências: é importado no navegador (tela do chat) e no servidor.
+ * Messages shown to the user when generation fails. They never leak provider details.
+ * Dependency-free module: imported in the browser (chat screen) and on the server.
  */
 export const FRIENDLY_ERRORS = {
   rateLimited: "Muitas perguntas em pouco tempo. Espere alguns segundos e tente de novo.",

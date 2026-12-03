@@ -3,7 +3,7 @@ import { GameGrid } from "@/components/catalog/game-grid";
 import { listGames } from "@/lib/core/catalog";
 import { getContainer } from "@/lib/server/container";
 
-// Os manuais são imutáveis por deploy: o catálogo é gerado no build.
+// Manuals are immutable per deploy: the catalog is generated at build time.
 export const dynamic = "force-static";
 
 export default async function CatalogPage() {

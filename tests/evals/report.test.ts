@@ -14,7 +14,7 @@ describe("runCases", () => {
   it("pergunta cada caso uma vez e devolve os resultados na ordem do gabarito", async () => {
     const cases = ["c1", "c2", "c3", "c4"].map(kase);
     const asked: string[] = [];
-    // respostas chegam fora de ordem (a primeira é a mais lenta)
+    // answers arrive out of order (the first is the slowest)
     const ask = async (c: EvalCase) => {
       asked.push(c.id);
       await new Promise((r) => setTimeout(r, c.id === "c1" ? 30 : 1));
@@ -110,7 +110,7 @@ describe("buildReport", () => {
 });
 
 describe("regradeResults", () => {
-  // grade falso: passa só se a resposta for "certa"
+  // fake grade: passes only if the answer is "certa"
   const strict = (c: EvalCase, answer: string): EvalResult => ({
     caseId: c.id,
     passed: answer === "certa",

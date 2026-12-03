@@ -1,12 +1,12 @@
 /**
- * Runner de evals. Uso: `npm run dev` em um terminal, depois `npm run eval` em outro.
- * Variáveis: EVAL_BASE_URL (padrão http://localhost:3000), EVAL_CONCURRENCY (padrão 2).
+ * Eval runner. Usage: `npm run dev` in one terminal, then `npm run eval` in another.
+ * Variables: EVAL_BASE_URL (default http://localhost:3000), EVAL_CONCURRENCY (default 2).
  *
- * Estratégia: chamar o POST /api/chat REAL (mesma rota que a UI usa). Assim o
- * eval mede o sistema inteiro (prompt + retriever + provedor + cache) e
- * continua válido quando trocarmos de provedor ou migrarmos para RAG.
+ * Strategy: call the REAL POST /api/chat (the same route the UI uses). That way the
+ * eval measures the whole system (prompt + retriever + provider + cache) and
+ * stays valid when we switch providers or move to RAG.
  *
- * ATENÇÃO: cada execução gasta tokens de verdade.
+ * WARNING: every run spends real tokens.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -18,12 +18,12 @@ import { grade } from "./grade";
 import { buildReport, formatTable, reportFileName, runCases } from "./report";
 
 const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
-// Baixa de propósito: evita o 429 do provedor em contas novas.
+// Low on purpose: avoids the provider's 429 on new accounts.
 const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY ?? 2);
 
 async function main(): Promise<void> {
   const startedAt = new Date();
-  // `npm run eval -- <id> …` roda só esses jogos; sem argumento, todos de manuais/.
+  // `npm run eval -- <id> …` runs only those games; with no argument, all of manuais/.
   const { cases, knownPages } = loadCases(process.argv.slice(2));
   console.log(`Rodando ${cases.length} casos contra ${BASE_URL} (prompt ${PROMPT_VERSION})…\n`);
 
@@ -48,7 +48,7 @@ async function main(): Promise<void> {
   console.log(formatTable(results));
   console.log(`\nRelatório: ${path.relative(process.cwd(), file)}`);
 
-  // Aprovação por jogo (A3): 100% das armadilhas, nenhuma página inventada, ≥ 90% do resto.
+  // Per-game approval (A3): 100% of the traps, no made-up page, ≥ 90% of the rest.
   let allApproved = true;
   for (const gameId of Object.keys(knownPages)) {
     const a = approve(

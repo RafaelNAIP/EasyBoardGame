@@ -11,7 +11,7 @@ export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
 
-/** Espaço à direita reservado para a conta do usuário (login vem depois, ver PLANO). */
+/** Right-hand space reserved for the user's account (login comes later, see PLANO). */
 export const ComAcoes: StoryObj<typeof meta> = {
   args: {
     actions: (

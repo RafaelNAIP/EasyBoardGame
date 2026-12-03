@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 export interface TutorialStepProps {
   number: number;
   title: string;
-  /** O que fazer neste passo. */
+  /** What to do in this step. */
   children: ReactNode;
-  /** Como saber que deu certo. */
+  /** How to tell it worked. */
   check?: ReactNode;
 }
 
-/** Um passo do tutorial: cartão numerado. Vai dentro de um <ol>, que dá a ordem ao leitor de tela. */
+/** One tutorial step: a numbered card. Goes inside an <ol>, which gives screen readers the order. */
 export function TutorialStep({ number, title, children, check }: TutorialStepProps) {
   return (
     <li className="flex gap-4 rounded-xl border border-border/60 bg-card p-4 text-card-foreground md:p-6">

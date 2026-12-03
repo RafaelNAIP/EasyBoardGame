@@ -3,8 +3,8 @@ import { buildGameCases } from "../../evals/game-cases";
 import { GabaritoError } from "../../evals/gabarito-file";
 import { STANDARD_TRAPS } from "../../evals/standard-cases";
 
-// Junta, para um jogo: perguntas padrão (meta.json + glossário) + gabarito.json do jogo,
-// e as páginas do manual para o grade() pegar página inventada.
+// Gathers, for one game: standard questions (meta.json + glossary) + the game's gabarito.json,
+// and the manual's pages so grade() catches made-up pages.
 
 const META = JSON.stringify({ id: "azul", name: "Azul", manualVersion: "1", language: "pt-BR" });
 const CLEAN = [

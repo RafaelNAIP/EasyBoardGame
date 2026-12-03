@@ -9,7 +9,7 @@ export interface SuggestionChipsProps {
   onPick: (text: string) => void;
 }
 
-/** Sugestões de primeira pergunta: um toque já envia. */
+/** First-question suggestions: one tap sends it. */
 export function SuggestionChips({ suggestions, onPick }: SuggestionChipsProps) {
   return (
     <div role="group" aria-label="Sugestões de pergunta" className="flex flex-wrap justify-center gap-2">

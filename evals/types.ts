@@ -1,18 +1,18 @@
 import type { AnswerMode, GameId } from "../lib/core/types";
 
-/** Uma pergunta-gabarito para avaliar o bot. */
+/** A gabarito question used to evaluate the bot. */
 export interface EvalCase {
   id: string;
   gameId: GameId;
   question: string;
   mode: AnswerMode;
-  /** "answer" = a regra existe no manual; "not_found" = deve responder a frase exata. */
+  /** "answer" = the rule is in the manual; "not_found" = must answer with the exact phrase. */
   expect: "answer" | "not_found";
-  /** Trechos/fatos que a resposta DEVE conter (checagem simples por substring, case-insensitive). */
+  /** Excerpts/facts the answer MUST contain (simple substring check, case-insensitive). */
   mustInclude?: string[];
-  /** Coisas que NÃO podem aparecer (alucinações conhecidas). */
+  /** Things that must NOT appear (known hallucinations). */
   mustNotInclude?: string[];
-  /** Seção/página que deve ser citada (ex.: "3"); lista = qualquer uma delas serve. */
+  /** Section/page that must be cited (e.g. "3"); a list = any of them will do. */
   expectedCitation?: string | string[];
 }
 
@@ -21,8 +21,8 @@ export interface EvalResult {
   passed: boolean;
   answer: string;
   failures: string[];
-  /** Páginas citadas em (Fonte: …) que não existem no manual. Só quando o grade() conhece as páginas. */
+  /** Pages cited in (Fonte: …) that don't exist in the manual. Only when grade() knows the pages. */
   invalidPages?: number[];
-  /** Tokens lidos do cache — valida que o prompt caching está funcionando. */
+  /** Tokens read from the cache: confirms prompt caching is working. */
   cachedInputTokens?: number;
 }

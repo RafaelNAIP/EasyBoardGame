@@ -2,9 +2,9 @@
 @import "tw-animate-css";
 
 /*
- * Tema (só escuro). Componentes usam SÓ os tokens semânticos abaixo (bg-primary,
- * text-accent…), nunca nomes da paleta. Valores e contraste: docs/DESIGN.md.
- * Contraste validado em tests/ui/theme.test.ts: trocar uma cor aqui roda o teste AA.
+ * Theme (dark only). Components use ONLY the semantic tokens below (bg-primary,
+ * text-accent…), never palette names. Values and contrast: docs/DESIGN.md.
+ * Contrast checked in tests/ui/theme.test.ts: changing a color here runs the AA test.
  */
 :root {
   --radius: 0.75rem;

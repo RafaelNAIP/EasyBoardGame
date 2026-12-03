@@ -6,11 +6,11 @@ import { storybookNextJsPlugin } from "@storybook/nextjs-vite/vite-plugin";
 const shared = {
   plugins: [tsconfigPaths()],
   resolve: {
-    // "server-only" lança fora do bundle de servidor do Next; nos testes usamos o
-    // arquivo vazio que o próprio pacote expõe para a condição "react-server".
+    // "server-only" throws outside Next's server bundle; in the tests we use the
+    // empty file the package itself exposes for the "react-server" condition.
     alias: { "server-only": path.resolve(__dirname, "node_modules/server-only/empty.js") },
   },
-  // tsconfig usa jsx: "preserve" (Next); nos testes o esbuild transforma o JSX.
+  // tsconfig uses jsx: "preserve" (Next); in the tests esbuild transforms the JSX.
   esbuild: { jsx: "automatic" as const },
 };
 
@@ -32,7 +32,7 @@ export default defineConfig({
       },
       {
         ...shared,
-        // Mesmo ambiente Next que o Storybook usa (next/image, next/link, next/font…).
+        // Same Next environment Storybook uses (next/image, next/link, next/font…).
         plugins: [...shared.plugins, storybookNextJsPlugin()],
         test: {
           name: "components",
@@ -40,9 +40,9 @@ export default defineConfig({
           include: ["tests/components/**/*.test.tsx"],
           setupFiles: ["tests/setup/components.ts"],
           css: false,
-          // O plugin Next redireciona "react" para o React embutido no Next, com caminhos que só o
-          // Vite resolve. Por isso os pacotes que importam React passam pelo Vite (não pelo Node).
-          // Pacote novo de UI que importe React? Adicione aqui.
+          // The Next plugin redirects "react" to the React bundled in Next, with paths only
+          // Vite resolves. That's why packages that import React go through Vite (not Node).
+          // New UI package that imports React? Add it here.
           server: {
             deps: {
               inline: [/vite-plugin-storybook-nextjs/, /@storybook\//, /react-markdown/, /@radix-ui\//, /lucide-react/],

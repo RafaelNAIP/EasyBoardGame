@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import meta, * as S from "@/components/ui/copy-button.stories";
 import { renderStory } from "../../helpers/render-story";
 
-// Área de transferência falsa: o jsdom não tem navigator.clipboard.
+// Fake clipboard: jsdom has no navigator.clipboard.
 let writeText: ReturnType<typeof vi.fn>;
 function setClipboard(value: unknown) {
   Object.defineProperty(navigator, "clipboard", { value, configurable: true });

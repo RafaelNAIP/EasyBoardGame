@@ -13,7 +13,7 @@ export interface ChatInputProps {
   placeholder?: string;
 }
 
-/** Campo de pergunta: Enter envia, Shift+Enter quebra linha; enquanto responde, o botão vira "Parar". */
+/** Question field: Enter sends, Shift+Enter adds a line break; while answering, the button becomes "Parar". */
 export function ChatInput({ value, onChange, onSubmit, onStop, busy, placeholder }: ChatInputProps) {
   const canSend = value.trim() !== "" && !busy;
 

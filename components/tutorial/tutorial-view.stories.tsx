@@ -6,7 +6,7 @@ const meta = {
   component: TutorialView,
   parameters: { layout: "fullscreen" },
   args: {
-    // Na página, o prompt vem do docs/PROMPT-CLEAN-MD.md (lido no build).
+    // On the page, the prompt comes from docs/PROMPT-CLEAN-MD.md (read at build time).
     prompt: [
       "Você vai transformar o manual de regras de um board game em dois arquivos para o EasyBoardGame…",
       "",

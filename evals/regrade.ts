@@ -1,10 +1,10 @@
 /**
- * Recorrige uma rodada salva com o `grade()` e o gabarito atuais, SEM gastar tokens.
- * Útil depois de ajustar a correção ou o gabarito, para ver o efeito nas respostas reais.
+ * Regrades a saved run with the current `grade()` and gabarito, WITHOUT spending tokens.
+ * Useful after tweaking the grading or the gabarito, to see the effect on real answers.
  *
- * Uso: `npm run eval:regrade` (rodada mais recente) ou
- *      `npm run eval:regrade -- evals/results/<arquivo>.json`
- * Só imprime; não altera o relatório original.
+ * Usage: `npm run eval:regrade` (most recent run) or
+ *      `npm run eval:regrade -- evals/results/<file>.json`
+ * Only prints; doesn't change the original report.
  */
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -15,7 +15,7 @@ import { formatTable, regradeResults, type Report } from "./report";
 const RESULTS_DIR = path.join(process.cwd(), "evals", "results");
 
 async function latestReport(): Promise<string> {
-  // Nomes são datas ISO: a ordem alfabética é a cronológica.
+  // Names are ISO dates: alphabetical order is chronological order.
   const files = (await readdir(RESULTS_DIR)).filter((f) => f.endsWith(".json")).sort();
   const last = files.at(-1);
   if (!last) throw new Error(`Nenhum relatório em ${path.relative(process.cwd(), RESULTS_DIR)}. Rode \`npm run eval\` antes.`);

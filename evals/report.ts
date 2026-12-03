@@ -7,7 +7,7 @@ export interface Summary {
   total: number;
   passed: number;
   failed: number;
-  /** 0 a 1; 0 quando não há casos. */
+  /** 0 to 1; 0 when there are no cases. */
   passRate: number;
 }
 
@@ -27,7 +27,7 @@ export interface Report {
   results: EvalResult[];
 }
 
-/** Roda os casos com concorrência limitada; erro num caso vira falha daquele caso. */
+/** Runs the cases with limited concurrency; an error in a case becomes a failure of that case. */
 export async function runCases(
   cases: EvalCase[],
   ask: Ask,
@@ -37,7 +37,7 @@ export async function runCases(
   const results = new Array<EvalResult>(cases.length);
   let next = 0;
 
-  // N "trabalhadores" puxam o próximo caso livre; cada resultado vai para o índice do caso.
+  // N "workers" pull the next free case; each result goes to the case's index.
   async function worker(): Promise<void> {
     while (next < cases.length) {
       const i = next++;
@@ -80,13 +80,13 @@ export function buildReport(results: EvalResult[], meta: ReportMeta): Report {
 }
 
 /**
- * Recorrige respostas já salvas com o `grade` e o gabarito atuais (sem gastar tokens).
- * Mantém a ordem do relatório; caso que saiu do gabarito vira falha; erro salvo continua erro.
+ * Regrades already saved answers with the current `grade` and gabarito (without spending tokens).
+ * Keeps the report order; a case removed from the gabarito becomes a failure; a saved error stays an error.
  */
 export function regradeResults(saved: EvalResult[], cases: EvalCase[], grade: Grade): EvalResult[] {
   const byId = new Map(cases.map((c) => [c.id, c]));
   return saved.map((r) => {
-    // Pergunta que falhou na rede (runCases grava "erro: …") não tem resposta para recorrigir.
+    // A question that failed on the network (runCases saves "erro: …") has no answer to regrade.
     if (r.failures.some((f) => f.startsWith("erro: "))) return r;
     const c = byId.get(r.caseId);
     if (!c) return { caseId: r.caseId, passed: false, answer: r.answer, failures: ["caso não está mais no gabarito"] };
@@ -94,7 +94,7 @@ export function regradeResults(saved: EvalResult[], cases: EvalCase[], grade: Gr
   });
 }
 
-/** Nome do arquivo em evals/results/ (sem ":" para funcionar no Windows). */
+/** File name in evals/results/ (no ":" so it works on Windows). */
 export function reportFileName(date: Date): string {
   return `${date.toISOString().replace(/[:.]/g, "-")}.json`;
 }

@@ -3,8 +3,8 @@ import type { ContextChunk, GameMeta } from "./types";
 export const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
 
 /**
- * Serializa os chunks recuperados no bloco de MANUAL que vai para o modelo.
- * Formato (estável, byte a byte, para o cache funcionar):
+ * Serializes the retrieved chunks into the MANUAL block sent to the model.
+ * Format (stable, byte for byte, so the cache works):
  *
  *   <manual jogo="Nome" versao="2ª ed." idioma="pt-BR">
  *   <trecho origem="Manual completo">
@@ -12,9 +12,9 @@ export const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
  *   </trecho>
  *   </manual>
  *
- * Funciona igual para 1 chunk (full-text) ou N chunks (RAG). Só nome, versão,
- * idioma, origem e texto entram: nada volátil (score, ids, datas).
- * Atributos são escapados; o texto do manual vai intacto.
+ * Works the same for 1 chunk (full-text) or N chunks (RAG). Only name, version,
+ * language, source and text go in: nothing volatile (score, ids, dates).
+ * Attributes are escaped; the manual text goes in untouched.
  */
 export function formatManualBlock(game: GameMeta, chunks: ContextChunk[]): string {
   const open =
@@ -37,7 +37,7 @@ function escapeAttr(value: string): string {
     .replaceAll(">", "&gt;");
 }
 
-/** Extrai o texto da última mensagem do usuário (insumo do Retriever). */
+/** Extracts the text of the user's last message (input for the Retriever). */
 export function lastUserQuestion(messages: { role: string; content: string }[]): string {
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];

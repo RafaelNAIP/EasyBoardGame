@@ -2,14 +2,14 @@ import type { GameId } from "../lib/core/types";
 
 export interface AskBotOptions {
   baseUrl: string;
-  /** Injetável para os testes (padrão: fetch global). */
+  /** Injectable for tests (default: global fetch). */
   fetch?: typeof fetch;
 }
 
 /**
- * Faz a pergunta pelo POST /api/chat real e devolve o texto completo da resposta.
- * Mesmo corpo que o useChat manda; lê o UI message stream (SSE) e junta os `text-delta`.
- * Lança `HTTP <status>[: erro]` para resposta de erro e `stream: <mensagem>` para erro no stream.
+ * Asks the question through the real POST /api/chat and returns the full answer text.
+ * Same body useChat sends; reads the UI message stream (SSE) and joins the `text-delta`s.
+ * Throws `HTTP <status>[: error]` for an error response and `stream: <message>` for an in-stream error.
  */
 export async function askBot(gameId: GameId, question: string, opts: AskBotOptions): Promise<string> {
   const doFetch = opts.fetch ?? fetch;
@@ -25,7 +25,7 @@ export async function askBot(gameId: GameId, question: string, opts: AskBotOptio
 
   if (!res.ok) throw new Error(`HTTP ${res.status}${await errorDetail(res)}`);
 
-  // Lê tudo antes de separar as linhas: um evento pode vir cortado entre pedaços da rede.
+  // Read everything before splitting lines: an event may be cut across network chunks.
   const sse = await res.text();
   let text = "";
   for (const line of sse.split("\n")) {

@@ -5,8 +5,8 @@ import { setProjectAnnotations } from "@storybook/nextjs-vite";
 import * as nextAnnotations from "@storybook/nextjs-vite/preview";
 import * as preview from "../../.storybook/preview";
 
-// As stories rodam nos testes com os mesmos decorators/parâmetros do Storybook
-// (incluindo os mocks de router do framework Next).
+// Stories run in the tests with the same decorators/parameters as Storybook
+// (including the Next framework's router mocks).
 const annotations = setProjectAnnotations([nextAnnotations, preview]);
 beforeAll(annotations.beforeAll);
 

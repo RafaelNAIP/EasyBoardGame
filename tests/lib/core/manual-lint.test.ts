@@ -35,7 +35,7 @@ const codes = (r: LintReport) => r.issues.map((i) => i.code);
 const errors = (r: LintReport) => r.issues.filter((i) => i.level === "error").map((i) => i.code);
 const warnings = (r: LintReport) => r.issues.filter((i) => i.level === "warning").map((i) => i.code);
 
-/** Número da linha (1-based) do primeiro trecho `needle` no texto. */
+/** Line number (1-based) of the first `needle` occurrence in the text. */
 function lineOf(text: string, needle: string): number {
   return text.split("\n").findIndex((l) => l.includes(needle)) + 1;
 }
@@ -105,10 +105,10 @@ describe("lintManual · meta.json", () => {
   });
 });
 
-// ---------- editora e licença do manual (A5) ----------
-// Decisão de 2026-12-03: lista fechada. "local" = só no computador de quem usa; nunca no repositório.
-// No uso normal os campos são opcionais. Em modo de publicação (`npm run validar -- --publicar`,
-// o que o GitHub Actions roda em todo PR) eles são obrigatórios e "local" é recusado.
+// ---------- manual publisher and license (A5) ----------
+// Decided on 2026-12-03: closed list. "local" = only on the user's own computer; never in the repository.
+// In normal use the fields are optional. In publishing mode (`npm run validar -- --publicar`,
+// which GitHub Actions runs on every PR) they are required and "local" is rejected.
 
 describe("lintManual · editora e licença", () => {
   const PUB = { ...META, publisher: "Editora Azul", license: "CC-BY-4.0" };
@@ -175,7 +175,7 @@ describe("lintManual · editora e licença", () => {
   });
 });
 
-// ---------- glossário ----------
+// ---------- glossary ----------
 
 describe("lintManual · glossário", () => {
   it("sem glossário → só glossary_missing (não repete erro para cada marcador)", () => {
@@ -256,7 +256,7 @@ describe("lintManual · glossário", () => {
   });
 
   it("uso só dentro do glossário não conta como uso", () => {
-    // [carta] só aparece na descrição de [baralho]; nenhum dos dois está no texto.
+    // [carta] only appears in [baralho]'s description; neither is in the text.
     const glossary = [
       GLOSSARY,
       "- **[carta]**: retângulo azul. Carta de ação. (p. 1)",
@@ -380,7 +380,7 @@ describe("lintManual · marcadores", () => {
   });
 });
 
-// ---------- páginas ----------
+// ---------- pages ----------
 
 describe("lintManual · páginas", () => {
   const withPages = (...pages: number[]) =>

@@ -1,24 +1,24 @@
 /**
- * Política de auto-scroll do chat. Chamada a cada rolagem do usuário na área de mensagens:
- * `true` = a tela deve continuar descendo junto com a resposta que está chegando;
- * `false` = o usuário subiu para reler algo e a tela deve ficar parada onde está.
+ * Chat auto-scroll policy. Called on every user scroll in the message area:
+ * `true` = the view should keep following the answer as it streams in;
+ * `false` = the user scrolled up to reread something and the view should stay where it is.
  *
- * Medidas do elemento (em px):
- * - scrollHeight: altura total do conteúdo
- * - scrollTop:    quanto já foi rolado a partir do topo
- * - clientHeight: altura visível da área
- * Logo, a distância até o fim é `scrollHeight - scrollTop - clientHeight` (0 = no fim).
+ * Element measurements (in px):
+ * - scrollHeight: total content height
+ * - scrollTop:    how far it has scrolled from the top
+ * - clientHeight: visible height of the area
+ * So the distance to the end is `scrollHeight - scrollTop - clientHeight` (0 = at the end).
  */
 
 /**
- * Até quantos px do fim ainda conta como "no fim". Cerca de duas linhas: absorve as sobras
- * fracionárias e o embalo da rolagem no celular, mas um arrasto curto do polegar já solta a tela.
- * Fixo em px (e não % da altura) para o "soltar" ter a mesma sensação em qualquer tela.
+ * How many px from the end still count as "at the end". About two lines: absorbs fractional
+ * leftovers and momentum scrolling on phones, but a short thumb drag already releases the view.
+ * Fixed in px (not % of the height) so "releasing" feels the same on any screen.
  */
 export const FOLLOW_THRESHOLD_PX = 64;
 
 export function shouldFollowScroll(el: Pick<HTMLElement, "scrollTop" | "scrollHeight" | "clientHeight">): boolean {
-  // Negativa no "quique" do iOS além do fim; ≤ 0 também quando o conteúdo cabe na tela.
+  // Negative during the iOS bounce past the end; also ≤ 0 when the content fits the screen.
   const distanceToBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
   return distanceToBottom <= FOLLOW_THRESHOLD_PX;
 }

@@ -22,7 +22,7 @@ describe("contrastRatio", () => {
   });
 
   it("usa a linearização sRGB (não a média simples dos canais)", () => {
-    // #777777 sobre branco ≈ 4,48 (famoso "quase AA"); uma fórmula ingênua erra feio.
+    // #777777 on white ≈ 4.48 (the famous "almost AA"); a naive formula gets it badly wrong.
     expect(contrastRatio("#777777", "#ffffff")).toBeCloseTo(4.48, 1);
   });
 

@@ -1,5 +1,5 @@
-# Checagem de todo Pull Request e push na main. Sem chave da Anthropic e sem tokens:
-# só testes, typecheck e o validador dos manuais em modo de publicação.
+# Checks every Pull Request and push to main. No Anthropic key and no tokens:
+# only tests, typecheck and the manual validator in publishing mode.
 name: CI
 
 on:
@@ -34,6 +34,6 @@ jobs:
       - name: Testes
         run: npm test
 
-      # Editora e licença obrigatórias; licença "local" é recusada (manual sem licença não entra).
+      # Publisher and license required; the "local" license is rejected (unlicensed manuals stay out).
       - name: Validador dos manuais
         run: npm run validar -- --publicar

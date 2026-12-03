@@ -6,7 +6,7 @@ const meta = {
   title: "Feedback/ErrorState",
   component: ErrorState,
   args: {
-    title: "Não consegui responder agora", // título da tela; a descrição é a mensagem amigável
+    title: "Não consegui responder agora", // screen title; the description is the friendly message
     description: "O serviço de IA está sobrecarregado agora. Tente de novo em instantes.",
     onRetry: fn(),
   },

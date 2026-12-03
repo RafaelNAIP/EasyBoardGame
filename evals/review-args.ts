@@ -1,4 +1,4 @@
-/** Uso errado do `npm run revisar`: a mensagem já diz como usar. */
+/** Wrong use of `npm run revisar`: the message already says how to use it. */
 export class ReviewUsageError extends Error {
   constructor(problem: string) {
     super(`${problem}\nUso: npm run revisar <id> [--sim]   (--sim pula a confirmação de gasto)`);
@@ -8,7 +8,7 @@ export class ReviewUsageError extends Error {
 
 const GAME_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** `npm run revisar <id> [--sim]`: um jogo por vez, cada um com o próprio relatório. */
+/** `npm run revisar <id> [--sim]`: one game at a time, each with its own report. */
 export function parseReviewArgs(argv: string[]): { gameId: string; yes: boolean } {
   let yes = false;
   const ids: string[] = [];

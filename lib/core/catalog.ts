@@ -4,10 +4,10 @@ import { MANUAL_FILES } from "./ports";
 import { GameIdSchema, GameMetaSchema } from "./schemas";
 
 /**
- * Lê manuais/*\/meta.json e devolve os jogos do catálogo, ordenados por nome (pt-BR).
- * Pasta inválida (sem meta.json, sem clean.md, JSON quebrado, schema inválido ou
- * id diferente do nome da pasta) é ignorada com console.warn — não derruba o catálogo.
- * Erro ao listar a raiz é propagado: config errada não pode virar catálogo vazio.
+ * Reads manuais/*\/meta.json and returns the catalog games, sorted by name (pt-BR).
+ * An invalid folder (no meta.json, no clean.md, broken JSON, invalid schema or an
+ * id different from the folder name) is skipped with console.warn; it doesn't break the catalog.
+ * An error listing the root is propagated: a wrong config must not become an empty catalog.
  */
 export async function listGames(store: ManualStore): Promise<GameMeta[]> {
   const dirs = await store.listGameDirs();
@@ -27,8 +27,8 @@ export async function listGames(store: ManualStore): Promise<GameMeta[]> {
 }
 
 /**
- * Busca um jogo pelo id, lendo só a pasta dele.
- * Devolve null se o id não for slug (sem tocar no store), se não existir ou for inválido.
+ * Finds a game by id, reading only its folder.
+ * Returns null if the id is not a slug (without touching the store), doesn't exist or is invalid.
  */
 export async function getGame(store: ManualStore, gameId: GameId): Promise<GameMeta | null> {
   if (!GameIdSchema.safeParse(gameId).success) return null;
@@ -38,7 +38,7 @@ export async function getGame(store: ManualStore, gameId: GameId): Promise<GameM
 
 type LoadResult = { ok: true; game: GameMeta } | { ok: false; reason: string };
 
-/** Carrega e valida um jogo a partir da pasta `dir`. Nunca lança. */
+/** Loads and validates a game from the `dir` folder. Never throws. */
 async function loadGame(store: ManualStore, dir: string): Promise<LoadResult> {
   try {
     if (!(await store.exists(dir, MANUAL_FILES.meta))) {

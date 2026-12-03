@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GabaritoError, parseGabarito } from "../../evals/gabarito-file";
 
-// manuais/<id>/gabarito.json: as perguntas de teste de um jogo, em JSON, para quem é de fora
-// não precisar mexer em TypeScript. O gameId vem da pasta, não do arquivo.
+// manuais/<id>/gabarito.json: a game's test questions, in JSON, so outside contributors
+// don't need to touch TypeScript. The gameId comes from the folder, not the file.
 
 const answer = (id: string) => ({
   id,

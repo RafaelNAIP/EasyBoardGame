@@ -2,15 +2,15 @@ export type Segment =
   | { type: "text"; text: string }
   | { type: "citation"; source: string; label: string };
 
-/** `(Fonte: …)` com até um nível de parênteses dentro (ex.: "3. Turno (p. 3)"). */
+/** `(Fonte: …)` with up to one level of nested parentheses (e.g. "3. Turno (p. 3)"). */
 const CITATION = /\(\s*fonte:\s*((?:[^()]|\([^()]*\))*)\)/gi;
 const PAGE = /\bpp?\.\s*(\d+(?:\s*[-–]\s*\d+)?)/gi;
 const SECTION = /^§?\s*(\d+(?:\.\d+)*)\.?(?=\s|\(|$)/;
 
 /**
- * Quebra um texto em trechos normais e citações `(Fonte: …)`, na ordem.
- * Várias fontes separadas por ";" viram citações separadas. "(Fonte: )" vazio
- * ou sem fechar fica como texto. Nunca gera trecho de texto vazio.
+ * Splits a text into plain segments and `(Fonte: …)` citations, in order.
+ * Several sources separated by ";" become separate citations. An empty "(Fonte: )"
+ * or an unclosed one stays as text. Never produces an empty text segment.
  */
 export function parseCitations(text: string): Segment[] {
   const out: Segment[] = [];
@@ -40,9 +40,9 @@ export function parseCitations(text: string): Segment[] {
 }
 
 /**
- * Rótulo curto do selo: "3. Turno, 3.1 Comprar, p. 3" → "§3.1 · p. 3".
- * Usa a seção numerada mais específica (a última) e a última página citada.
- * Sem número nenhum, devolve o próprio texto da fonte.
+ * Short badge label: "3. Turno, 3.1 Comprar, p. 3" → "§3.1 · p. 3".
+ * Uses the most specific numbered section (the last one) and the last cited page.
+ * With no number at all, returns the source text itself.
  */
 export function citationLabel(source: string): string {
   const s = source.trim();

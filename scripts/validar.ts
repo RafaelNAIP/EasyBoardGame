@@ -1,16 +1,16 @@
 /**
  * npm run validar [id ...] [--publicar]
- * Confere o meta.json e o clean.md de cada jogo em manuais/ (ou só dos ids passados),
- * sem gastar tokens. Sai com código 1 se algum jogo tiver erro.
- * --publicar: regras do Pull Request (editora e licença obrigatórias, licença "local" recusada).
- * É o que o GitHub Actions roda.
+ * Checks the meta.json and clean.md of every game in manuais/ (or only the given ids),
+ * without spending tokens. Exits with code 1 if any game has an error.
+ * --publicar: Pull Request rules (publisher and license required, "local" license rejected).
+ * This is what GitHub Actions runs.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { lintManual, type LintReport } from "../lib/core/manual-lint";
 
 const ROOT = path.resolve(process.env.MANUALS_DIR ?? "manuais");
-// Custo de escrever o manual no cache, por milhão de tokens (docs/LIMITES.md, 2026-11).
+// Cost of writing the manual to the cache, per million tokens (docs/LIMITES.md, 2026-11).
 const CACHE_WRITE_USD_PER_MTOK = { "Haiku 5.5": 0.125, "Sonnet 5.5": 2.5, "Opus 5.5": 5 };
 
 function gameDirs(): string[] {

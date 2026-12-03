@@ -1,12 +1,12 @@
 /**
  * npm run revisar <id> [--sim]
- * Revisão de um jogo antes do Pull Request (A4):
- *   1. valida o manual (o mesmo do `npm run validar`), sem gastar nada;
- *   2. mostra quantas perguntas vai fazer e o custo estimado, e pede confirmação;
- *   3. faz as perguntas padrão e as do gabarito.json ao chat local (`npm run dev` rodando);
- *   4. grava o relatório em Markdown para anexar ao PR. Sai com código 1 se reprovar.
- * O gasto sai da chave do servidor local (ANTHROPIC_API_KEY do .env.local, com
- * ALLOW_SERVER_KEY=true). Variáveis: EVAL_BASE_URL (padrão http://localhost:3000), EVAL_CONCURRENCY.
+ * Review of a game before the Pull Request (A4):
+ *   1. validates the manual (same as `npm run validar`), at no cost;
+ *   2. shows how many questions it will ask and the estimated cost, and asks for confirmation;
+ *   3. asks the standard questions and the gabarito.json ones to the local chat (`npm run dev` running);
+ *   4. writes the Markdown report to attach to the PR. Exits with code 1 if it fails.
+ * The cost comes out of the local server key (ANTHROPIC_API_KEY from .env.local, with
+ * ALLOW_SERVER_KEY=true). Variables: EVAL_BASE_URL (default http://localhost:3000), EVAL_CONCURRENCY.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -28,7 +28,7 @@ const ROOT = path.resolve(process.env.MANUALS_DIR ?? "manuais");
 const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
 const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY ?? 2);
 
-// Mesmas variáveis que o `npm run dev` lê, só para saber o modelo do servidor (padrões de lib/env.ts).
+// Same variables `npm run dev` reads, only to learn the server's model (defaults from lib/env.ts).
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const MODEL = process.env.LLM_MODEL || "claude-haiku-5-5";
 const EFFORT = process.env.LLM_EFFORT || "low";
@@ -47,7 +47,7 @@ async function main(): Promise<number> {
   const { gameId, yes } = args;
   const dir = path.join(ROOT, gameId);
 
-  // 1. Validador: sem tokens.
+  // 1. Validator: no tokens.
   for (const file of ["meta.json", "clean.md"]) {
     if (!existsSync(path.join(dir, file))) {
       console.error(`✗ falta manuais/${gameId}/${file}`);
@@ -63,7 +63,7 @@ async function main(): Promise<number> {
   }
   const warnings = lint.issues.length - errors.length;
   console.log(`✓ Validador: 0 erros, ${warnings} aviso(s).`);
-  // Só avisa: a revisão também serve para jogos locais. O GitHub Actions barra no PR.
+  // Only warns: the review also works for local games. GitHub Actions blocks it on the PR.
   const forPr = lintManual({ dir: gameId, metaJson, cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"), publishing: true });
   for (const i of forPr.issues.filter((x) => x.code.startsWith("meta_") && x.level === "error")) {
     console.log(`  ! Para o Pull Request: ${i.message}`);
@@ -73,7 +73,7 @@ async function main(): Promise<number> {
   const meta = GameMetaSchema.parse(JSON.parse(metaJson));
   const tokens = lint.stats.tokensEstimate;
 
-  // 2. Custo estimado e confirmação.
+  // 2. Estimated cost and confirmation.
   console.log(`\n${cases.length} perguntas para ${meta.name} (~${tokens.toLocaleString("pt-BR")} tokens de manual).`);
   console.log("Custo estimado por modelo:");
   for (const [model, price] of Object.entries(MODEL_PRICES)) {
@@ -114,7 +114,7 @@ async function main(): Promise<number> {
   );
   console.log(formatTable(results));
 
-  // 4. Relatório.
+  // 4. Report.
   const approval = approve(cases, results);
   const markdown = formatReviewMarkdown({
     gameId,

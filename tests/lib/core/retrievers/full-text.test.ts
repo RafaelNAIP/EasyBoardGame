@@ -3,8 +3,8 @@ import { FullTextRetriever } from "@/lib/core/retrievers/full-text";
 import { GameNotFoundError, ManualInvalidError } from "@/lib/core/errors";
 import { MemoryManualStore } from "../../../helpers/memory-manual-store";
 
-// Texto "sujo" de propósito: BOM, espaços nas pontas, CRLF, linha em branco final.
-// Qualquer trim/normalização muda os bytes e quebra o prompt cache.
+// "Dirty" text on purpose: BOM, leading/trailing spaces, CRLF, final blank line.
+// Any trim/normalization changes the bytes and breaks the prompt cache.
 const MANUAL = "﻿  # Jogo\r\n\r\n## 1. Objetivo (p. 2)\r\nVence quem tiver mais [PV].  \n\n";
 
 function retrieverWith(files: Record<string, Record<string, string>>) {

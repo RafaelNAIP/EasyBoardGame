@@ -3,11 +3,11 @@ import { FRIENDLY_ERRORS } from "../llm/friendly-errors";
 const KNOWN = new Set<string>(Object.values(FRIENDLY_ERRORS));
 
 /**
- * Mensagem que a tela mostra para um erro do useChat.
- * - Erro no meio do stream: o servidor já mandou uma das FRIENDLY_ERRORS (F4) → passa intacta.
- * - Erro HTTP: o transporte põe o corpo JSON cru no `message`. Se o campo `error` for uma das
- *   FRIENDLY_ERRORS (o 401 de chave da F10), mostra ela; senão (400/404/500) → genérica.
- * - Rede ou qualquer outra coisa → genérica.
+ * Message the screen shows for a useChat error.
+ * - Error mid-stream: the server already sent one of the FRIENDLY_ERRORS (F4) → passed through as is.
+ * - HTTP error: the transport puts the raw JSON body in `message`. If the `error` field is one of the
+ *   FRIENDLY_ERRORS (F10's key 401), shows it; otherwise (400/404/500) → generic.
+ * - Network or anything else → generic.
  */
 export function chatErrorMessage(error: unknown): string {
   const msg = error instanceof Error ? error.message.trim() : "";
@@ -23,7 +23,7 @@ function jsonErrorField(raw: string): string | undefined {
       return body.error;
     }
   } catch {
-    // não é JSON
+    // not JSON
   }
   return undefined;
 }

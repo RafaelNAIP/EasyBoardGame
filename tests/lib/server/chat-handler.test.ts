@@ -50,7 +50,7 @@ function okModel(text = "Resposta do bot (Fonte: 1. Objetivo, p. 2)") {
   });
 }
 
-/** Modelo que reporta uso com cache, como a Anthropic faz no chunk "finish". */
+/** Model that reports usage with cache, as Anthropic does in the "finish" chunk. */
 function cachingModel(cacheRead: number, cacheWrite: number) {
   return new MockLanguageModelV2({
     doStream: async () => ({
@@ -86,8 +86,8 @@ const USER_KEY = "sk-ant-usuario-1111";
 type TestDeps = ChatDeps & { model: MockLanguageModelV2; keysUsed: string[]; modelsUsed: string[] };
 
 /**
- * Por padrão simula o modo local (chave do servidor ligada), para os testes que não
- * são sobre a chave. `serverApiKey: undefined` simula o deploy (chave do servidor desligada).
+ * By default simulates local mode (server key on), for the tests that aren't
+ * about the key. `serverApiKey: undefined` simulates the deploy (server key off).
  */
 function deps(
   over: Partial<Omit<ChatDeps, "modelFor">> & { model?: MockLanguageModelV2 } = {},
@@ -122,7 +122,7 @@ function body(messages: unknown[] = [user("u1", "Como vence?")], gameId = "azul"
   return { gameId, messages };
 }
 
-/** Lê o stream SSE do useChat e devolve os objetos de cada `data:`. */
+/** Reads useChat's SSE stream and returns the objects from each `data:`. */
 async function sseChunks(res: Response): Promise<Array<Record<string, unknown>>> {
   const text = await res.text();
   return text
@@ -131,7 +131,7 @@ async function sseChunks(res: Response): Promise<Array<Record<string, unknown>>>
     .map((l) => JSON.parse(l.slice("data: ".length)) as Record<string, unknown>);
 }
 
-/** O streamText chama o modelo de forma assíncrona: espera tarefas pendentes antes de checar. */
+/** streamText calls the model asynchronously: waits for pending tasks before checking. */
 async function flush() {
   await new Promise((r) => setTimeout(r, 20));
 }
@@ -153,7 +153,7 @@ afterEach(() => {
   errorSpy.mockRestore();
 });
 
-// ---------- chave da Anthropic (F10 · traga sua chave) ----------
+// ---------- Anthropic key (F10 · bring your own key) ----------
 
 describe("handleChat · chave da Anthropic", () => {
   it("sem chave no header e sem chave do servidor → 401 missing_key, modelo nunca criado", async () => {
@@ -217,7 +217,7 @@ describe("handleChat · chave da Anthropic", () => {
     ["caractere fora do ASCII", "sk-ant-ção"],
     ["longa demais (257)", "k".repeat(257)],
   ])("header malformado (%s) → 401 invalid_key, sem cair na chave do servidor", async (_n, header) => {
-    const d = deps(); // chave do servidor ligada: mesmo assim não pode ser usada
+    const d = deps(); // server key on: it still must not be used
     const res = await handleChat(d, body(), header);
     expect(res.status).toBe(401);
     const text = await res.text();
@@ -236,9 +236,9 @@ describe("handleChat · chave da Anthropic", () => {
   });
 });
 
-// ---------- modelo escolhido pela pessoa (F10) ----------
-// Com a própria chave, a pessoa paga: escolhe qualquer modelo Claude. Com a chave do
-// servidor (modo local), só o modelo padrão, para ninguém gastar a conta do dono com outro.
+// ---------- model chosen by the user (F10) ----------
+// With their own key, the user pays: they pick any Claude model. With the
+// server key (local mode), only the default model, so nobody spends the owner's account on another.
 
 describe("handleChat · modelo escolhido", () => {
   const withModel = (model: unknown) => ({ ...body(), model });
@@ -289,7 +289,7 @@ describe("handleChat · modelo escolhido", () => {
   });
 
   it("chave do servidor + outro modelo → 400 model_needs_own_key, modelo nunca criado", async () => {
-    const d = deps(); // modo local, sem header
+    const d = deps(); // local mode, no header
     const res = await handleChat(d, withModel("claude-opus-5-5"), null);
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ code: "model_needs_own_key", error: FRIENDLY_ERRORS.modelNeedsOwnKey });
@@ -336,7 +336,7 @@ describe("handleChat · a chave nunca vaza", () => {
     infoSpy.mockRestore();
   });
 
-  /** Erro do provedor que repete a chave (ex.: "invalid x-api-key: sk-ant-…"). */
+  /** Provider error that echoes the key (e.g. "invalid x-api-key: sk-ant-…"). */
   const keyError = (key: string) =>
     new APICallError({
       message: `invalid x-api-key: ${key}`,
@@ -353,10 +353,10 @@ describe("handleChat · a chave nunca vaza", () => {
     const raw = await res.text();
     await flush();
     expect(raw).not.toContain(USER_KEY);
-    expect(errorSpy).toHaveBeenCalled(); // o erro é logado…
+    expect(errorSpy).toHaveBeenCalled(); // the error is logged…
     const logged = errorSpy.mock.calls.map((c) => c.map(String).join(" ")).join("\n");
-    expect(logged).toContain("invalid x-api-key"); // …com a mensagem útil…
-    expect(logged).not.toContain(USER_KEY); // …mas sem a chave
+    expect(logged).toContain("invalid x-api-key"); // …with the useful message…
+    expect(logged).not.toContain(USER_KEY); // …but without the key
     expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(USER_KEY);
   });
 
@@ -615,7 +615,7 @@ describe("handleChat · log de uso e cache", () => {
     const d = deps({ model: cachingModel(1, 1) });
     await (await handleChat(d, body([user("u1", "PERGUNTA-SECRETA-123")]))).text();
     await flush();
-    expect(infoSpy).toHaveBeenCalledTimes(1); // houve log, e ele não tem conteúdo
+    expect(infoSpy).toHaveBeenCalledTimes(1); // there was a log, and it has no content
     const logged = JSON.stringify(infoSpy.mock.calls);
     expect(logged).not.toContain("PERGUNTA-SECRETA-123");
     expect(logged).not.toContain("Vence quem tiver");
@@ -643,7 +643,7 @@ describe("handleChat · erros do provedor viram mensagem amigável no stream", (
       requestBodyValues: {},
       statusCode,
       responseBody: SECRET,
-      isRetryable: false, // sem retry: o teste não espera o backoff do SDK
+      isRetryable: false, // no retry: the test doesn't wait for the SDK's backoff
     });
 
   const cases: Array<[string, unknown, string]> = [

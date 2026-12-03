@@ -15,18 +15,18 @@ function toViewMessage(m: UIMessage): ChatViewMessage {
   return { id: m.id, role: m.role === "user" ? "user" : "assistant", text };
 }
 
-/** Liga o useChat (AI SDK) ao ChatView. Toda a apresentação fica no ChatView (testado via stories). */
+/** Wires useChat (AI SDK) to ChatView. All presentation lives in ChatView (tested via stories). */
 export function ChatScreen({ game }: ChatScreenProps) {
   const [input, setInput] = useState("");
 
-  // gameId vai no body de TODA requisição → a API valida com Zod e escolhe o manual.
+  // gameId goes in the body of EVERY request → the API validates it with Zod and picks the manual.
   const transport = useMemo(
     () => new DefaultChatTransport({ api: "/api/chat", body: { gameId: game.id } }),
     [game.id],
   );
 
   const { messages, sendMessage, status, error, stop, regenerate } = useChat({
-    // MVP sem banco: 1 conversa por jogo, perdida no refresh.
+    // MVP without a database: 1 conversation per game, lost on refresh.
     id: `game-${game.id}`,
     transport,
   });

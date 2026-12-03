@@ -4,16 +4,16 @@ import { citationLabel, parseCitations } from "@/lib/ui/citations";
 describe("citationLabel", () => {
   it.each([
     ["3. Turno, p. 3", "§3 · p. 3"],
-    ["3. Turno, 3.1 Comprar, p. 3", "§3.1 · p. 3"], // usa a seção mais específica (a última)
+    ["3. Turno, 3.1 Comprar, p. 3", "§3.1 · p. 3"], // uses the most specific section (the last one)
     ["4. Fim de jogo, p. 4", "§4 · p. 4"],
     ["2.1.3 Componentes, p. 12", "§2.1.3 · p. 12"],
-    ["3. Turno", "§3"], // sem página
-    ["p. 7", "p. 7"], // só página
+    ["3. Turno", "§3"], // no page
+    ["p. 7", "p. 7"], // page only
     ["Turno, p. 3", "p. 3"],
-    ["5. Combate, pp. 8-9", "§5 · p. 8-9"], // intervalo de páginas
+    ["5. Combate, pp. 8-9", "§5 · p. 8-9"], // page range
     ["5. Combate, p. 8–9", "§5 · p. 8–9"],
-    ["Glossário de símbolos", "Glossário de símbolos"], // nada numerado → o próprio texto
-    ["  3. Turno ,  p.3 ", "§3 · p. 3"], // espaços irregulares
+    ["Glossário de símbolos", "Glossário de símbolos"], // nothing numbered → the text itself
+    ["  3. Turno ,  p.3 ", "§3 · p. 3"], // irregular spacing
   ])("%s → %s", (source, label) => {
     expect(citationLabel(source)).toBe(label);
   });

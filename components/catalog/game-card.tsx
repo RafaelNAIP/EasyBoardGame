@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Clock, Users } from "lucide-react";
 import type { GameMeta } from "@/lib/core/types";
 
-/** "2–4 jogadores", "2 jogadores", "3+ jogadores", "até 4 jogadores" ou nada. */
+/** "2–4 jogadores", "2 jogadores", "3+ jogadores", "até 4 jogadores" or nothing. */
 function formatPlayers(min?: number, max?: number): string | null {
   const plural = (n: number) => (n === 1 ? "jogador" : "jogadores");
   if (min && max) return min === max ? `${min} ${plural(min)}` : `${min}–${max} jogadores`;

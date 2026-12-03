@@ -1,7 +1,7 @@
 import type { Preview } from "@storybook/nextjs-vite";
 import "../app/globals.css";
 
-/** Tema só escuro: as stories rodam sobre o mesmo fundo do app. */
+/** Dark theme only: stories render on the same background as the app. */
 const preview: Preview = {
   parameters: {
     layout: "padded",

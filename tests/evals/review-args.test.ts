@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseReviewArgs, ReviewUsageError } from "../../evals/review-args";
 
-// npm run revisar <id> [--sim]: um jogo por vez; --sim pula a confirmação de gasto.
+// npm run revisar <id> [--sim]: one game at a time; --sim skips the cost confirmation.
 
 describe("parseReviewArgs", () => {
   it("só o id → pede confirmação", () => {

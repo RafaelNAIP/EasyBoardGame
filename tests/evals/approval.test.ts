@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { approve } from "../../evals/approval";
 import type { EvalCase, EvalResult } from "../../evals/types";
 
-// Critério de aprovação de um jogo (A3): 100% das armadilhas ("não encontrei"),
-// nenhuma página inventada e pelo menos 90% das demais perguntas.
+// Approval criteria for a game (A3): 100% of the traps ("não encontrei"),
+// no made-up page and at least 90% of the other questions.
 
 const ans = (id: string): EvalCase => ({ id, gameId: "azul", question: "?", mode: "consulta", expect: "answer" });
 const nf = (id: string): EvalCase => ({ id, gameId: "azul", question: "?", mode: "consulta", expect: "not_found" });

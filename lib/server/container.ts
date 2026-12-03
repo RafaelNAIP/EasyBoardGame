@@ -9,14 +9,14 @@ import type { ManualStore } from "../core/ports";
 import type { Config } from "../core/types";
 
 /**
- * Composition root: o ÚNICO lugar que escolhe implementações concretas.
- * A rota e as páginas pedem dependências daqui e só conhecem interfaces.
+ * Composition root: the ONLY place that picks concrete implementations.
+ * The route and the pages ask for dependencies here and only know interfaces.
  */
 export interface Container {
   config: Config;
   store: ManualStore;
   retriever: Retriever;
-  /** Só com ALLOW_SERVER_KEY=true (modo local). No deploy fica undefined. */
+  /** Only with ALLOW_SERVER_KEY=true (local mode). Undefined on deploy. */
   serverApiKey?: string;
 }
 
@@ -29,7 +29,7 @@ export function getContainer(): Container {
   const store = new FsManualStore(config.retriever.manualsDir);
   const retriever: Retriever =
     config.retriever.kind === "vector"
-      ? new VectorRetriever({ topK: config.retriever.topK ?? 8 }) // TODO v2: injetar embedder + índice
+      ? new VectorRetriever({ topK: config.retriever.topK ?? 8 }) // TODO v2: inject embedder + index
       : new FullTextRetriever(store);
 
   container = { config, store, retriever, serverApiKey: serverApiKey(getEnv()) };

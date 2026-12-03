@@ -29,9 +29,9 @@ export interface ChatViewProps {
 }
 
 /**
- * Tela do chat, só apresentação (o useChat fica no ChatScreen).
- * Celular: tela cheia, cabeçalho fino, mensagens rolando e campo fixo embaixo.
- * Tablet/desktop: mesma estrutura com a coluna de conversa centralizada.
+ * Chat screen, presentation only (useChat lives in ChatScreen).
+ * Phone: full screen, thin header, scrolling messages and a field pinned to the bottom.
+ * Tablet/desktop: same structure with the conversation column centered.
  */
 export function ChatView(props: ChatViewProps) {
   const { game, messages, status, errorMessage, input } = props;
@@ -42,13 +42,13 @@ export function ChatView(props: ChatViewProps) {
   const logRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
 
-  // Decide, a cada rolagem do usuário, se a tela deve continuar acompanhando a resposta.
+  // On each user scroll, decides whether the view should keep following the answer.
   function onScroll() {
     const el = logRef.current;
     if (el) followRef.current = shouldFollowScroll(el);
   }
 
-  // Texto novo chegando: desce até o fim só se o usuário estava acompanhando.
+  // New text arriving: scroll to the end only if the user was following along.
   useEffect(() => {
     const el = logRef.current;
     if (el && followRef.current) el.scrollTop = el.scrollHeight;

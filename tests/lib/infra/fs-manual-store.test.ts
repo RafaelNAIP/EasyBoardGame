@@ -5,16 +5,16 @@ import path from "node:path";
 import { FsManualStore, PathOutsideRootError } from "@/lib/infra/fs-manual-store";
 
 /**
- * Testes contra uma pasta temporária REAL:
+ * Tests against a REAL temporary folder:
  *
  *   <tmp>/
- *     manuais/                 ← root do store
+ *     manuais/                 ← store root
  *       jogo-a/  meta.json, clean.md, subdir/
  *       jogo-b/  clean.md
- *       .oculta/ clean.md      ← diretório oculto (ignorado)
- *       solto.txt              ← arquivo na raiz (não é jogo)
- *     manuais-evil/segredo.txt ← irmão com nome parecido (pega checagem ingênua com startsWith)
- *     fora.txt                 ← fora da raiz
+ *       .oculta/ clean.md      ← hidden directory (ignored)
+ *       solto.txt              ← file at the root (not a game)
+ *     manuais-evil/segredo.txt ← sibling with a similar name (catches a naive startsWith check)
+ *     fora.txt                 ← outside the root
  */
 let tmp: string;
 let root: string;

@@ -3,22 +3,22 @@ import { z } from "zod";
 import { LLM_EFFORTS } from "./core/types";
 
 /**
- * Validação das variáveis de ambiente (borda). Falha cedo e com mensagem clara
- * se faltar a API key do provedor escolhido.
+ * Environment variable validation (edge). Fails early with a clear message
+ * if the chosen provider's API key is missing.
  */
 const EnvSchema = z
   .object({
     LLM_PROVIDER: z.enum(["anthropic", "openai"]).default("anthropic"),
-    // Modelo padrão: Haiku 5.5 low (comparação da F9 em docs/LIMITES.md). Com a própria
-    // chave, a pessoa pode escolher outro (F10).
+    // Default model: Haiku 5.5 low (F9 comparison in docs/LIMITES.md). With their own
+    // key, users can pick another one (F10).
     LLM_MODEL: z.string().min(1).default("claude-haiku-5-5"),
     LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(8000),
-    // Vazio ou ausente = "low".
+    // Empty or missing = "low".
     LLM_EFFORT: z.preprocess((v) => (v === "" ? undefined : v), z.enum(LLM_EFFORTS).default("low")),
     RETRIEVER: z.enum(["full-text", "vector"]).default("full-text"),
     MANUALS_DIR: z.string().min(1).default("manuais"),
-    // F10 · traga sua chave. "true" = sem chave no header, usa a ANTHROPIC_API_KEY (modo local).
-    // Padrão "false": se esquecer no deploy, ninguém gasta a sua chave.
+    // F10 · bring your own key. "true" = with no key in the header, use ANTHROPIC_API_KEY (local mode).
+    // Default "false": if you forget it on deploy, nobody spends your key.
     ALLOW_SERVER_KEY: z
       .enum(["true", "false"], {
         errorMap: () => ({ message: 'ALLOW_SERVER_KEY deve ser "true" ou "false"' }),
@@ -27,14 +27,14 @@ const EnvSchema = z
       .transform((v) => v === "true"),
     ANTHROPIC_API_KEY: z.string().optional(),
     OPENAI_API_KEY: z.string().optional(),
-    // Definidas pela própria Vercel: VERCEL=1 e VERCEL_ENV = production | preview | development.
+    // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
   })
   .superRefine((env, ctx) => {
-    // Trava de produção: sem teste grátis. Num deploy da Vercel (production ou preview, ambos
-    // com URL pública), a chave do servidor nunca atende visitante, nem com a flag ligada.
-    // Só o `vercel dev` no computador (VERCEL_ENV=development) pode usar a flag.
+    // Production lock: no free trial. On a Vercel deploy (production or preview, both
+    // with a public URL), the server key never serves visitors, even with the flag on.
+    // Only `vercel dev` on your computer (VERCEL_ENV=development) may use the flag.
     const onVercelDeploy = Boolean(env.VERCEL) && env.VERCEL_ENV !== "development";
     if (env.ALLOW_SERVER_KEY && onVercelDeploy) {
       ctx.addIssue({
@@ -62,7 +62,7 @@ const EnvSchema = z
 
 export type Env = z.infer<typeof EnvSchema>;
 
-/** Valida um conjunto de variáveis (exportada para os testes). Lança com mensagem clara. */
+/** Validates a set of variables (exported for the tests). Throws with a clear message. */
 export function parseEnv(raw: Record<string, string | undefined>): Env {
   const result = EnvSchema.safeParse(raw);
   if (!result.success) {
@@ -80,7 +80,7 @@ export function getEnv(): Env {
   return cached;
 }
 
-/** Chave usada quando a pessoa não manda a dela. Só existe com ALLOW_SERVER_KEY=true. */
+/** Key used when the user doesn't send theirs. Only exists with ALLOW_SERVER_KEY=true. */
 export function serverApiKey(env: Env): string | undefined {
   return env.ALLOW_SERVER_KEY ? env.ANTHROPIC_API_KEY : undefined;
 }

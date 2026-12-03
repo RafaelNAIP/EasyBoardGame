@@ -5,7 +5,7 @@ import { Check, Copy } from "lucide-react";
 import { Button } from "./button";
 
 export interface CopyButtonProps {
-  /** Texto copiado, exatamente como está. */
+  /** Text to copy, exactly as is. */
   text: string;
   label?: string;
 }
@@ -13,8 +13,8 @@ export interface CopyButtonProps {
 const RESET_MS = 2000;
 
 /**
- * Copia um texto para a área de transferência. Avisa "Copiado!" (também para leitor de tela)
- * e volta ao rótulo em 2 s. Se o navegador não deixar copiar, mostra um aviso para copiar à mão.
+ * Copies a text to the clipboard. Announces "Copiado!" (also to screen readers)
+ * and goes back to the label after 2 s. If the browser won't allow copying, shows a notice to copy by hand.
  */
 export function CopyButton({ text, label = "Copiar" }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
@@ -28,7 +28,7 @@ export function CopyButton({ text, label = "Copiar" }: CopyButtonProps) {
 
   async function copy() {
     try {
-      // Sem área de transferência (navegador antigo ou página sem HTTPS), cai no catch.
+      // No clipboard (old browser or a page without HTTPS) lands in the catch.
       await navigator.clipboard.writeText(text);
       setFailed(false);
       setCopied(true);

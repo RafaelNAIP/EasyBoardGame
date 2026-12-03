@@ -2,10 +2,10 @@ import { GameMetaSchema } from "./schemas";
 import { MANUAL_LICENSES } from "./types";
 
 /**
- * Validador do manual de um jogo (`meta.json` + `clean.md`), sem tokens e sem I/O.
- * Confere o formato descrito no README ("Adicionar um board game"): glossário de símbolos
- * no topo, todo ícone como `[nome]` definido no glossário, páginas em ordem.
- * Erros bloqueiam o jogo; avisos só chamam atenção.
+ * Validator for a game's manual (`meta.json` + `clean.md`), no tokens and no I/O.
+ * Checks the format described in the README ("Adicionar um board game"): symbol glossary
+ * at the top, every icon as a `[name]` defined in the glossary, pages in order.
+ * Errors block the game; warnings only flag things.
  */
 
 export type LintCode =
@@ -36,31 +36,31 @@ export interface LintIssue {
   level: "error" | "warning";
   code: LintCode;
   message: string;
-  /** Linha no clean.md (1-based), quando o problema tem lugar. */
+  /** Line in clean.md (1-based), when the problem has a location. */
   line?: number;
 }
 
 export interface LintReport {
   issues: LintIssue[];
-  /** true = nenhum erro (avisos não contam). */
+  /** true = no errors (warnings don't count). */
   ok: boolean;
   stats: {
     glossaryEntries: number;
-    /** Entradas do glossário em ordem (nomes e páginas), para gerar as perguntas padrão. */
+    /** Glossary entries in order (names and pages), used to generate the standard questions. */
     entries: Array<{ names: string[]; pages: number[] }>;
-    /** Páginas impressas encontradas, na ordem do texto, sem repetir. */
+    /** Printed pages found, in text order, without repeats. */
     pages: number[];
-    /** Tamanho estimado do manual em tokens (~2,3 caracteres por token, medido no 6: Siege). */
+    /** Estimated manual size in tokens (~2.3 characters per token, measured on 6: Siege). */
     tokensEstimate: number;
   };
 }
 
 export interface LintInput {
-  /** Nome da pasta em manuais/. */
+  /** Folder name in manuais/. */
   dir: string;
   metaJson: string;
   cleanMd: string;
-  /** Modo de publicação (PR no repositório): editora e licença obrigatórias, "local" recusada. */
+  /** Publishing mode (PR to the repository): publisher and license required, "local" rejected. */
   publishing?: boolean;
 }
 
@@ -69,16 +69,16 @@ const PAGE_MARKER = /^<!--\s*p\.\s*(\d+)\s*-->$/;
 const HEADING_PAGE = /^#{1,6}\s.*\(p\.\s*(\d+)\)\s*$/;
 const MARKER = /\[([^[\]\n]+)\](?!\()/g;
 const BOLD_NAME = /\*\*\[([^\]]+)\]\*\*/g;
-/** Nome de marcador: letras, números, espaço e pontuação simples. Precisa ter letra. */
+/** Marker name: letters, digits, spaces and simple punctuation. Must contain a letter. */
 const NAME_CHARS = /^[\p{L}\p{N}\s+\-/.,:'’()ºª°!?]+$/u;
-/** "[Imagem: …]", "[Observação: …]": nota de quem transcreveu, não ícone. */
+/** "[Imagem: …]", "[Observação: …]": a transcriber's note, not an icon. */
 const NOTE = /^\p{L}[\p{L} ]{1,30}:\s+\S/u;
 const GENERIC_NAMES = new Set(["icone", "simbolo"]);
 
 interface Line {
   n: number;
   text: string;
-  /** Front matter ou bloco de código: não é texto do manual. */
+  /** Front matter or code block: not manual text. */
   skip: boolean;
 }
 
@@ -100,12 +100,12 @@ export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintI
   const lines = toLines(cleanMd);
   const pages = collectPages(lines, error, warning);
 
-  // ---------- glossário ----------
+  // ---------- glossary ----------
   const start = lines.findIndex((l) => !l.skip && GLOSSARY_HEADING.test(l.text));
   const hasGlossary = start >= 0;
   let end = start;
   const entries: Entry[] = [];
-  const entryLines = new Map<number, string>(); // linha → parte da linha que é texto (descrição)
+  const entryLines = new Map<number, string>(); // line → the part of the line that is text (description)
 
   if (!hasGlossary) {
     error("glossary_missing", 'Falta a seção "## Glossário de símbolos" no topo do clean.md.');
@@ -168,12 +168,12 @@ export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintI
     if (l.skip) return;
     const inGlossary = hasGlossary && i > start && i < end;
     const text = inGlossary ? entryLines.get(l.n) : l.text;
-    if (text === undefined) return; // parágrafo do glossário que não é entrada: só explicação
+    if (text === undefined) return; // glossary paragraph that isn't an entry: just explanation
 
     for (const m of stripInlineCode(text).matchAll(MARKER)) {
       const raw = m[1]!;
       const name = raw.trim();
-      if (name === "") continue; // caixa de seleção "- [ ]"
+      if (name === "") continue; // checkbox "- [ ]"
       if (/^ileg[ií]vel/i.test(name)) {
         error("illegible", `Trecho marcado como ilegível: [${raw}]. Transcreva ou remova.`, l.n);
       } else if (NOTE.test(name)) {
@@ -194,7 +194,7 @@ export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintI
     }
   });
 
-  // ---------- conferências do glossário ----------
+  // ---------- glossary checks ----------
   const pageSet = new Set(pages);
   for (const e of entries) {
     for (const name of e.names) {
@@ -257,7 +257,7 @@ function lintMeta(
     error("meta_players", `minPlayers (${meta.minPlayers}) é maior que maxPlayers (${meta.maxPlayers}).`);
   }
   if (!publishing) return;
-  // Publicação (PR no repositório): o manual inteiro fica público, então a licença precisa permitir.
+  // Publishing (PR to the repository): the whole manual becomes public, so the license must allow it.
   if (meta.publisher === undefined) {
     error("meta_publisher_missing", 'Falta "publisher" no meta.json: o nome da editora do manual.');
   }
@@ -272,7 +272,7 @@ function lintMeta(
   }
 }
 
-/** Separa as linhas e marca o que não é texto do manual (front matter e blocos de código). */
+/** Splits the lines and marks what isn't manual text (front matter and code blocks). */
 function toLines(md: string): Line[] {
   const raw = md.split(/\r?\n/);
   const lines: Line[] = raw.map((text, i) => ({ n: i + 1, text, skip: false }));
@@ -297,8 +297,8 @@ function toLines(md: string): Line[] {
 }
 
 /**
- * Páginas do manual: pelos marcadores `<!-- p. N -->` ou, se não houver, pelos títulos
- * `## Seção (p. N)`. Confere a ordem dos marcadores.
+ * Manual pages: from the `<!-- p. N -->` markers or, if there are none, from the headings
+ * `## Seção (p. N)`. Checks the marker order.
  */
 function collectPages(
   lines: Line[],
@@ -336,7 +336,7 @@ function collectPages(
   return unique(fromHeadings);
 }
 
-/** `- **[a]**, **[b]**: descrição (p. 1, 2)` → nomes, descrição e páginas; null se fora do formato. */
+/** `- **[a]**, **[b]**: descrição (p. 1, 2)` → names, description and pages; null if out of format. */
 function parseEntry(line: string): { names: string[]; description: string; pages: number[] } | null {
   const body = line.replace(/^[-*]\s+/, "");
   const sep = body.indexOf("**:");
@@ -352,7 +352,7 @@ function parseEntry(line: string): { names: string[]; description: string; pages
   return { names, description, pages };
 }
 
-/** "7, 8, 17" ou "7–9" → [7, 8, 17] / [7, 8, 9]. */
+/** "7, 8, 17" or "7–9" → [7, 8, 17] / [7, 8, 9]. */
 function expandPages(list: string): number[] {
   return list
     .split(",")

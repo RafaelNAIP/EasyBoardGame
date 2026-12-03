@@ -5,9 +5,9 @@ import type { Config } from "./core/types";
 import { getEnv } from "./env";
 
 /**
- * Monta a Config do domínio a partir do ambiente.
- * Único lugar que sabe que a config vem de env vars — se um dia vier de um
- * arquivo ou de um painel admin, só este arquivo muda.
+ * Builds the domain Config from the environment.
+ * The only place that knows the config comes from env vars: if it ever comes from a
+ * file or an admin panel, only this file changes.
  */
 export function loadConfig(): Config {
   const env = getEnv();

@@ -1,6 +1,6 @@
 const HEX = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
 
-/** Luminância relativa WCAG 2.x de uma cor `#rrggbb`. */
+/** WCAG 2.x relative luminance of a `#rrggbb` color. */
 function luminance(hex: string): number {
   const m = HEX.exec(hex);
   if (!m) throw new Error(`Cor inválida "${hex}": use o formato #rrggbb`);
@@ -11,7 +11,7 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Razão de contraste WCAG 2.x entre duas cores `#rrggbb` (1 a 21). */
+/** WCAG 2.x contrast ratio between two `#rrggbb` colors (1 to 21). */
 export function contrastRatio(a: string, b: string): number {
   const la = luminance(a);
   const lb = luminance(b);

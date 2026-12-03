@@ -9,7 +9,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A resposta real que apareceu sem formatação antes da F6. */
+/** The real answer that showed up unformatted before F6. */
 export const RespostaReal: Story = {
   args: {
     text:

@@ -3,7 +3,7 @@ import { getGame, listGames } from "@/lib/core/catalog";
 import type { GameMeta } from "@/lib/core/types";
 import { MemoryManualStore } from "../../helpers/memory-manual-store";
 
-/** Monta os arquivos de um jogo válido (meta.json + clean.md). */
+/** Builds the files of a valid game (meta.json + clean.md). */
 function game(meta: object, clean = "# Manual") {
   return { "meta.json": JSON.stringify(meta), "clean.md": clean };
 }
@@ -38,7 +38,7 @@ describe("listGames", () => {
       azul: game(AZUL),
       arvore: game(ARVORE),
     });
-    // Ordenação ingênua por código de caractere poria "Árvore" depois de "Zebra".
+    // Naive sorting by character code would put "Árvore" after "Zebra".
     expect(await listGames(store)).toEqual([ARVORE, AZUL, ZEBRA]);
     expect(warn).not.toHaveBeenCalled();
   });

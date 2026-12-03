@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-/** Junta classes do Tailwind resolvendo conflitos (padrão do shadcn/ui). */
+/** Joins Tailwind classes, resolving conflicts (shadcn/ui convention). */
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }

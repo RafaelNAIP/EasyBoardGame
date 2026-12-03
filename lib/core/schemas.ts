@@ -1,7 +1,7 @@
 /**
- * Schemas Zod das BORDAS do domínio: meta.json, config e input da API.
- * Os tipos em types.ts são a fonte de verdade conceitual; os testes garantem
- * que z.infer<...> continua compatível com eles.
+ * Zod schemas for the domain's EDGES: meta.json, config and API input.
+ * The types in types.ts are the conceptual source of truth; the tests make sure
+ * that z.infer<...> stays compatible with them.
  */
 import { z } from "zod";
 import { LLM_EFFORTS, MANUAL_LICENSES } from "./types";
@@ -42,21 +42,21 @@ export const ConfigSchema = z.object({
 });
 
 /**
- * Body do POST /api/chat.
- * `messages` vem do useChat (UIMessage[] do AI SDK). Validamos só o envelope
- * aqui; a conversão fina fica a cargo do convertToModelMessages na rota.
+ * Body of POST /api/chat.
+ * `messages` comes from useChat (the AI SDK's UIMessage[]). We only validate the envelope
+ * here; the detailed conversion is left to convertToModelMessages in the route.
  */
 export const ChatRequestSchema = z.object({
   id: z.string().optional(),
   gameId: GameIdSchema,
-  /** Modelo escolhido pela pessoa (F10). O formato é conferido na rota, com mensagem própria. */
+  /** Model chosen by the user (F10). The format is checked in the route, with its own message. */
   model: z.unknown().optional(),
   messages: z
     .array(
       z
         .object({
           id: z.string(),
-          // "system" NÃO é aceito do cliente: só o servidor injeta instruções.
+          // "system" is NOT accepted from the client: only the server injects instructions.
           role: z.enum(["user", "assistant"]),
           parts: z.array(z.unknown()),
         })

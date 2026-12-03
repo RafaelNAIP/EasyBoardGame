@@ -1,11 +1,11 @@
 import type { EvalCase, EvalResult } from "./types";
 
 /**
- * Critério de aprovação de um jogo (A3):
- * - 100% das armadilhas (casos not_found) com "não encontrei";
- * - nenhuma página inventada em nenhuma resposta;
- * - pelo menos 90% das perguntas com resposta.
- * Caso sem resultado conta como falha; resultado sem caso é ignorado.
+ * Approval criteria for a game (A3):
+ * - 100% of the traps (not_found cases) answered with "não encontrei";
+ * - no made-up page in any answer;
+ * - at least 90% of the answerable questions right.
+ * A case without a result counts as a failure; a result without a case is ignored.
  */
 export const MIN_ANSWER_RATE = 0.9;
 

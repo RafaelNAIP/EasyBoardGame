@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/lib/ui/contrast";
 
-/** Lê os tokens `--nome: #hex;` do bloco :root de app/globals.css (a fonte de verdade do tema). */
+/** Reads the `--name: #hex;` tokens from app/globals.css's :root block (the theme's source of truth). */
 function rootTokens(): Record<string, string> {
   const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
   const root = /:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
@@ -49,7 +49,7 @@ describe("tema base: tokens preenchidos com a paleta (docs/DESIGN.md)", () => {
 });
 
 describe("tema base: contraste WCAG AA", () => {
-  // [texto, fundo, mínimo]: 4,5 para texto normal; 3 para foco/bordas de campo.
+  // [text, background, minimum]: 4.5 for normal text; 3 for focus/field borders.
   const pairs: Array<[string, string, number]> = [
     ["foreground", "background", 4.5],
     ["foreground", "card", 4.5],
@@ -61,10 +61,10 @@ describe("tema base: contraste WCAG AA", () => {
     ["secondary-foreground", "secondary", 4.5],
     ["accent-foreground", "accent", 4.5],
     ["destructive-foreground", "destructive", 4.5],
-    ["destructive", "background", 4.5], // mensagem de erro como texto
+    ["destructive", "background", 4.5], // error message as text
     ["primary", "background", 4.5], // links e destaques sobre o fundo
-    ["accent", "background", 4.5], // selo de citação fora do balão
-    ["accent", "card", 4.5], // selo de citação dentro do balão do assistente
+    ["accent", "background", 4.5], // citation badge outside the bubble
+    ["accent", "card", 4.5], // citation badge inside the assistant's bubble
     ["ring", "background", 3],
     ["input", "background", 3],
   ];

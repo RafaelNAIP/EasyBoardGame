@@ -1,4 +1,4 @@
-/** Erros de domínio. A rota traduz cada um em um status HTTP. */
+/** Domain errors. The route maps each one to an HTTP status. */
 
 export class GameNotFoundError extends Error {
   constructor(public readonly gameId: string) {
@@ -17,7 +17,7 @@ export class ManualInvalidError extends Error {
   }
 }
 
-/** Marca stubs ainda não implementados. Remover quando não houver mais usos. */
+/** Marks stubs not implemented yet. Remove when nothing uses it anymore. */
 export class NotImplementedError extends Error {
   constructor(what: string) {
     super(`TODO: ${what} ainda não implementado`);

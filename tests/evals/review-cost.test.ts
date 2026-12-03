@@ -8,10 +8,10 @@ import {
 } from "../../evals/review-cost";
 import type { EvalCase } from "../../evals/types";
 
-// Estimativa do gasto de uma revisão, mostrada ANTES de gastar (A4). Fórmula:
-//   1 escrita do manual no cache
-//   + por pergunta: leitura do manual do cache + entrada nova + saída estimada pelo tipo
-// Preços e tokens vêm do que foi medido (docs/LIMITES.md, 2026-11).
+// Estimated cost of a review, shown BEFORE spending (A4). Formula:
+//   1 write of the manual to the cache
+//   + per question: read of the manual from the cache + new input + output estimated by type
+// Prices and tokens come from what was measured (docs/LIMITES.md, 2026-11).
 
 const ZERO: ModelPrice = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 const c = (expect: EvalCase["expect"], mode: EvalCase["mode"] = "consulta"): EvalCase => ({
