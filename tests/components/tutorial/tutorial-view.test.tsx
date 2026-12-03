@@ -74,13 +74,20 @@ describe("TutorialView", () => {
     }
   });
 
+  // A4 (2026-12-03): o `npm run revisar` substitui o `npm run eval -- <id>`, como o PLANO previa.
   it("passo 5 mostra os comandos de validar e de revisar", async () => {
     await renderStory(S.Padrao, meta, { prompt: PROMPT });
     const codes = within(step(5))
       .getAllByRole("code")
       .map((c) => c.textContent);
     expect(codes).toContain("npm run validar <id>");
-    expect(codes).toContain("npm run eval -- <id>");
+    expect(codes).toContain("npm run revisar <id>");
+    expect(codes).not.toContain("npm run eval -- <id>");
+  });
+
+  it("passo 6 pede o relatório da revisão no Pull Request", async () => {
+    await renderStory(S.Padrao, meta, { prompt: PROMPT });
+    expect(step(6)).toHaveTextContent("evals/results/revisao-<id>-");
   });
 
   it("passo 6 tem o link do GitHub, abrindo em outra aba com segurança", async () => {

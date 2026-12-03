@@ -196,4 +196,6 @@ Entregue neste formato, que vai para `manuais/<id>/gabarito.json`:
 3. Rode `npm run dev` e veja se o jogo aparece no catálogo. Se não aparecer, o terminal mostra
    o motivo: `[catalog] jogo "<id>" ignorado: ...`.
 4. Faça 3 ou 4 perguntas sobre ícones no chat e confira com o manual na mão.
+5. Com o `npm run dev` rodando, `npm run revisar <id>` faz as perguntas de teste, mostra o custo
+   antes e grava o relatório para o Pull Request.
 5. Manuais de editoras não vão para o repositório público (ver "Direitos autorais" no PLANO.md).

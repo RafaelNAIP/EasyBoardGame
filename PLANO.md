@@ -332,10 +332,18 @@ modelo de verdade** (gasta tokens: pedir OK antes).
     cita a p. 11 (onde começa a seção "Escolha da equipe") e não a p. 12 (onde está a regra).
     É o mesmo caso da p. 24 de Contestar. Aceitar `["11", "12"]` no gabarito precisa do OK do usuário
 
-**A4 · Comando de revisão**
-- [ ] `npm run revisar <id>`: valida (A2), roda as perguntas padrão e as do jogo contra o
-      servidor local e gera o relatório em Markdown com aprovado/reprovado, para anexar ao PR
-- [ ] Mostrar o custo estimado e pedir confirmação antes de gastar tokens
+**A4 · Comando de revisão** (feita em 2026-12-03: +42 testes, 22 mutações, 21 pegas e 1 equivalente)
+- [x] `npm run revisar <id> [--sim]` (`scripts/revisar.ts`): valida (A2), roda as perguntas padrão
+      e as do jogo contra o servidor local e grava `evals/results/revisao-<id>-<data>.md` com
+      aprovado/reprovado, motivos, placar, todas as perguntas e cada falha com a resposta citada
+      (`evals/review-report.ts`). Um jogo por vez; id fora do formato → erro de uso
+      (`evals/review-args.ts`). Sai com 1 se reprovar
+- [x] Custo estimado por modelo antes de gastar (`evals/review-cost.ts`: 1 escrita do cache + por
+      pergunta leitura do cache, entrada e saída pelo tipo; preços do docs/LIMITES.md) e
+      confirmação "s/N"; sem terminal, só com `--sim`. Se o site local não responde, para antes
+      de gastar. A tela `/tutorial` e o README agora mandam usar o `npm run revisar`.
+      Testado sem gastar tokens: sem argumento, id inválido e sem servidor. **Ainda não rodou
+      uma revisão de verdade** (gasta tokens: pedir OK antes)
 
 **A5 · Contribuição por Pull Request**
 - [ ] `CONTRIBUTING.md` + modelo de PR (licença do manual, relatório da revisão, checklist)

@@ -100,9 +100,9 @@ export function TutorialView({ prompt }: TutorialViewProps) {
             Claude.
           </p>
           <p>
-            Com o <Code>npm run dev</Code> rodando, <Code>npm run eval -- &lt;id&gt;</Code> faz as
-            perguntas de teste ao chat, com a sua chave da Anthropic. No Haiku custa poucos
-            centavos de dólar.
+            Com o <Code>npm run dev</Code> rodando, <Code>npm run revisar &lt;id&gt;</Code> faz as
+            perguntas de teste ao chat, com a sua chave da Anthropic. Antes de gastar, ele mostra o
+            custo estimado e pede confirmação. No Haiku custa poucos centavos de dólar.
           </p>
         </TutorialStep>
 
@@ -122,8 +122,9 @@ export function TutorialView({ prompt }: TutorialViewProps) {
               repositório do EasyBoardGame no GitHub
               <ExternalLink aria-hidden className="size-3.5" />
             </a>{" "}
-            com a pasta do jogo, a licença do manual e o resultado da revisão. Um mantenedor confere
-            e publica.
+            com a pasta do jogo e a licença do manual. Cole na descrição o relatório que a revisão
+            gravou em <Code>evals/results/revisao-&lt;id&gt;-…md</Code>. Um mantenedor confere e
+            publica.
           </p>
         </TutorialStep>
       </ol>

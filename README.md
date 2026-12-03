@@ -35,6 +35,7 @@ npm test           # Vitest (projetos "unit" e "components")
 npm run typecheck  # tsc --noEmit (strict)
 npm run storybook  # catálogo de componentes em http://localhost:6006
 npm run eval       # evals contra o /api/chat rodando (gasta tokens)
+npm run revisar -- <id>  # revisão de um jogo para o Pull Request (pede confirmação antes de gastar)
 ```
 
 Evals: com o `npm run dev` rodando, `npm run eval` faz cada pergunta pela rota real:
@@ -88,6 +89,10 @@ manuais/<game-id>/
 
    O jogo é **aprovado** com 100% das armadilhas, nenhuma página inventada nas fontes citadas
    e pelo menos 90% das demais perguntas.
+7. **Revise:** com o `npm run dev` rodando, `npm run revisar <game-id>` valida o manual, mostra
+   quantas perguntas vai fazer e o custo estimado por modelo, e pede confirmação (`--sim` pula).
+   Depois grava `evals/results/revisao-<game-id>-<data>.md`, o relatório para o Pull Request
+   (também na tela `/tutorial` do site).
 
 ### `meta.json`
 

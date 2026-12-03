@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { parseReviewArgs, ReviewUsageError } from "../../evals/review-args";
+
+// npm run revisar <id> [--sim]: um jogo por vez; --sim pula a confirmação de gasto.
+
+describe("parseReviewArgs", () => {
+  it("só o id → pede confirmação", () => {
+    expect(parseReviewArgs(["azul"])).toEqual({ gameId: "azul", yes: false });
+  });
+
+  it.each([
+    [["azul", "--sim"]],
+    [["--sim", "azul"]],
+  ])("%j → confirma sozinho", (argv) => {
+    expect(parseReviewArgs(argv)).toEqual({ gameId: "azul", yes: true });
+  });
+
+  it("sem id → erro que mostra o uso", () => {
+    expect(() => parseReviewArgs([])).toThrow(ReviewUsageError);
+    expect(() => parseReviewArgs(["--sim"])).toThrow(/npm run revisar <id>/);
+  });
+
+  it("dois jogos → erro (um por vez, cada um com o próprio relatório)", () => {
+    expect(() => parseReviewArgs(["azul", "catan"])).toThrow(/um jogo por vez/);
+  });
+
+  it.each(["--yes", "-y", "--simm"])("opção desconhecida (%s) → erro", (flag) => {
+    expect(() => parseReviewArgs(["azul", flag])).toThrow(new RegExp(`opção desconhecida: ${flag}`));
+  });
+
+  it.each(["../azul", "Azul", "azul/clean.md", "azul_2", "-azul", "azul-", "a--b"])("id fora do formato (%s) → erro", (id) => {
+    expect(() => parseReviewArgs([id])).toThrow(ReviewUsageError);
+  });
+
+  it("id com número e hífen é aceito", () => {
+    expect(parseReviewArgs(["rainbow-six-siege-2"]).gameId).toBe("rainbow-six-siege-2");
+  });
+});
