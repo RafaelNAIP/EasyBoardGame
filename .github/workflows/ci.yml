@@ -1,0 +1,39 @@
+# Checagem de todo Pull Request e push na main. Sem chave da Anthropic e sem tokens:
+# só testes, typecheck e o validador dos manuais em modo de publicação.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Testes
+        run: npm test
+
+      # Editora e licença obrigatórias; licença "local" é recusada (manual sem licença não entra).
+      - name: Validador dos manuais
+        run: npm run validar -- --publicar

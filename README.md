@@ -89,7 +89,11 @@ manuais/<game-id>/
 
    O jogo é **aprovado** com 100% das armadilhas, nenhuma página inventada nas fontes citadas
    e pelo menos 90% das demais perguntas.
-7. **Revise:** com o `npm run dev` rodando, `npm run revisar <game-id>` valida o manual, mostra
+7. **Para mandar ao repositório**, o `meta.json` precisa de `publisher` (editora) e `license`
+   (`CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0` ou `autorizacao`; `local` é só para uso no seu
+   computador). `npm run validar -- <game-id> --publicar` confere, e é o que o GitHub roda em todo
+   Pull Request. Passo a passo da contribuição: [CONTRIBUTING.md](CONTRIBUTING.md).
+8. **Revise:** com o `npm run dev` rodando, `npm run revisar <game-id>` valida o manual, mostra
    quantas perguntas vai fazer e o custo estimado por modelo, e pede confirmação (`--sim` pula).
    Depois grava `evals/results/revisao-<game-id>-<data>.md`, o relatório para o Pull Request
    (também na tela `/tutorial` do site).

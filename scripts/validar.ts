@@ -1,7 +1,9 @@
 /**
- * npm run validar [id ...]
+ * npm run validar [id ...] [--publicar]
  * Confere o meta.json e o clean.md de cada jogo em manuais/ (ou só dos ids passados),
  * sem gastar tokens. Sai com código 1 se algum jogo tiver erro.
+ * --publicar: regras do Pull Request (editora e licença obrigatórias, licença "local" recusada).
+ * É o que o GitHub Actions roda.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -25,6 +27,7 @@ function validate(id: string): LintReport | string {
     dir: id,
     metaJson: readFileSync(path.join(dir, "meta.json"), "utf8"),
     cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"),
+    publishing,
   });
 }
 
@@ -51,8 +54,16 @@ function print(id: string, result: LintReport | string): boolean {
   return result.ok;
 }
 
-const ids = process.argv.slice(2);
+const args = process.argv.slice(2);
+const publishing = args.includes("--publicar");
+const unknown = args.filter((a) => a.startsWith("-") && a !== "--publicar");
+if (unknown.length > 0) {
+  console.error(`Opção desconhecida: ${unknown.join(", ")}. Uso: npm run validar [id ...] [--publicar]`);
+  process.exit(2);
+}
+const ids = args.filter((a) => !a.startsWith("-"));
 const targets = ids.length > 0 ? ids : gameDirs();
+if (publishing) console.log("Modo de publicação: editora e licença obrigatórias.");
 const allOk = targets.map((id) => print(id, validate(id))).every(Boolean);
 console.log(allOk ? "\nTudo certo." : "\nCorrija os erros acima antes de publicar o jogo.");
 process.exit(allOk ? 0 : 1);

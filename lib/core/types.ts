@@ -23,7 +23,20 @@ export interface GameMeta {
   playTimeMinutes?: number;
   /** Caminho relativo a public/ para a capa (opcional). */
   coverImage?: string;
+  /** Editora do manual. Obrigatória para publicar o jogo no repositório (A5). */
+  publisher?: string;
+  /** Licença do manual. Obrigatória para publicar; "local" nunca vai para o repositório. */
+  license?: ManualLicense;
 }
+
+/**
+ * Licenças aceitas para o manual (decisão de 2026-12-03, lista fechada):
+ * - CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0: licenças livres;
+ * - "autorizacao": permissão por escrito da editora;
+ * - "local": sem licença, só no computador de quem usa. Nunca entra no repositório.
+ */
+export const MANUAL_LICENSES = ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "autorizacao", "local"] as const;
+export type ManualLicense = (typeof MANUAL_LICENSES)[number];
 
 /**
  * Pedaço de contexto devolvido por um Retriever.

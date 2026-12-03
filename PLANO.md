@@ -207,9 +207,9 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
 - [ ] Rodapé: "Código aberto" (link do GitHub) + "Apoie o projeto" (link de doação, opcional)
 
 ## F11 · Deploy
-- [ ] Licença do código no repositório (`LICENSE`; decisão do usuário: MIT ou AGPL-3.0)
-- [ ] Campos `publisher` e `license` no `meta.json` (Zod); a página do jogo mostra o crédito da
-      editora e a licença do manual (ou "uso sob responsabilidade do mantenedor")
+- [x] Licença do código no repositório: MIT (feito na A5)
+- [ ] A página do jogo mostra o crédito da editora e a licença do manual (`publisher` e
+      `license` já existem no `meta.json` desde a A5)
 - [ ] Decidir como os manuais de editoras chegam ao Vercel **sem ir para o repositório público**
       (ex.: deploy pela CLI do Vercel a partir da máquina local, conferindo antes o que sobe; ou um
       repositório privado só com os manuais). Conferir na documentação do Vercel, não supor
@@ -345,10 +345,17 @@ modelo de verdade** (gasta tokens: pedir OK antes).
       Testado sem gastar tokens: sem argumento, id inválido e sem servidor. **Ainda não rodou
       uma revisão de verdade** (gasta tokens: pedir OK antes)
 
-**A5 · Contribuição por Pull Request**
-- [ ] `CONTRIBUTING.md` + modelo de PR (licença do manual, relatório da revisão, checklist)
-- [ ] GitHub Actions: `npm test`, `typecheck` e validador em todo PR (sem chave, sem tokens)
-- [ ] Campos `publisher` e `license` no `meta.json` obrigatórios para jogo novo (junto com a F11)
+**A5 · Contribuição por Pull Request** (feita em 2026-12-03: +19 testes, 11 mutações pegas)
+- [x] `CONTRIBUTING.md` + modelo de PR (`.github/pull_request_template.md`: licença do manual e
+      onde ela está, relatório da revisão, checklist)
+- [x] GitHub Actions (`.github/workflows/ci.yml`): `npm ci`, `typecheck`, `npm test` e
+      `npm run validar -- --publicar` em todo PR e push na main, sem chave e sem tokens.
+      **Ainda não rodou no GitHub**: conferir a primeira execução depois do push
+- [x] Campos `publisher` e `license` no `meta.json`. Decisão de 2026-12-03: **lista fechada**
+      (`CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `autorizacao`, `local`). No uso normal são
+      opcionais; com `--publicar` (o que o CI roda) são obrigatórios e `local` é recusada.
+      O `npm run revisar` só avisa. O exemplo ganhou `CC0-1.0`; o 6: Siege (local) ganhou `local`
+- [x] Licença do código: **MIT** (decisão de 2026-12-03), no `LICENSE`, que exclui os manuais
 
 **A6 · Envio pelo site (depois da "Conta e favoritos")**
 - [ ] Upload do `clean.md` + `meta.json` + gabarito por quem está logado; validador no servidor

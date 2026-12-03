@@ -1,4 +1,5 @@
 import { GameMetaSchema } from "./schemas";
+import { MANUAL_LICENSES } from "./types";
 
 /**
  * Validador do manual de um jogo (`meta.json` + `clean.md`), sem tokens e sem I/O.
@@ -12,6 +13,9 @@ export type LintCode =
   | "meta_invalid"
   | "meta_id_mismatch"
   | "meta_players"
+  | "meta_publisher_missing"
+  | "meta_license_missing"
+  | "meta_license_local"
   | "glossary_missing"
   | "glossary_not_first"
   | "glossary_entry_malformed"
@@ -56,6 +60,8 @@ export interface LintInput {
   dir: string;
   metaJson: string;
   cleanMd: string;
+  /** Modo de publicação (PR no repositório): editora e licença obrigatórias, "local" recusada. */
+  publishing?: boolean;
 }
 
 const GLOSSARY_HEADING = /^##\s+Glossário de símbolos\s*$/i;
@@ -82,14 +88,14 @@ interface Entry {
   pages: number[];
 }
 
-export function lintManual({ dir, metaJson, cleanMd }: LintInput): LintReport {
+export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintInput): LintReport {
   const issues: LintIssue[] = [];
   const error = (code: LintCode, message: string, line?: number) =>
     issues.push({ level: "error", code, message, ...(line && { line }) });
   const warning = (code: LintCode, message: string, line?: number) =>
     issues.push({ level: "warning", code, message, ...(line && { line }) });
 
-  lintMeta(dir, metaJson, error);
+  lintMeta(dir, metaJson, publishing, error);
 
   const lines = toLines(cleanMd);
   const pages = collectPages(lines, error, warning);
@@ -227,6 +233,7 @@ export function lintManual({ dir, metaJson, cleanMd }: LintInput): LintReport {
 function lintMeta(
   dir: string,
   metaJson: string,
+  publishing: boolean,
   error: (code: LintCode, message: string) => void,
 ): void {
   let json: unknown;
@@ -248,6 +255,20 @@ function lintMeta(
   }
   if (meta.minPlayers !== undefined && meta.maxPlayers !== undefined && meta.minPlayers > meta.maxPlayers) {
     error("meta_players", `minPlayers (${meta.minPlayers}) é maior que maxPlayers (${meta.maxPlayers}).`);
+  }
+  if (!publishing) return;
+  // Publicação (PR no repositório): o manual inteiro fica público, então a licença precisa permitir.
+  if (meta.publisher === undefined) {
+    error("meta_publisher_missing", 'Falta "publisher" no meta.json: o nome da editora do manual.');
+  }
+  if (meta.license === undefined) {
+    const options = MANUAL_LICENSES.filter((l) => l !== "local").join(", ");
+    error("meta_license_missing", `Falta "license" no meta.json. Use uma destas: ${options}.`);
+  } else if (meta.license === "local") {
+    error(
+      "meta_license_local",
+      'A licença "local" é só para uso no seu computador: manual sem licença não entra no repositório.',
+    );
   }
 }
 

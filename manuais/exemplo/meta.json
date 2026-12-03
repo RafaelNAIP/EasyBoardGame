@@ -6,5 +6,7 @@
   "description": "Manual fictício para desenvolvimento e evals. Substitua pelos manuais reais.",
   "minPlayers": 2,
   "maxPlayers": 4,
-  "playTimeMinutes": 30
+  "playTimeMinutes": 30,
+  "publisher": "EasyBoardGame (manual fictício)",
+  "license": "CC0-1.0"
 }

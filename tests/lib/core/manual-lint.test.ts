@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lintManual, type LintReport } from "@/lib/core/manual-lint";
+import { MANUAL_LICENSES } from "@/lib/core/types";
 
 // ---------- fixtures ----------
 
@@ -101,6 +102,76 @@ describe("lintManual · meta.json", () => {
 
   it("minPlayers igual a maxPlayers é válido", () => {
     expect(lint(manual(), { ...META, minPlayers: 2, maxPlayers: 2 }).issues).toEqual([]);
+  });
+});
+
+// ---------- editora e licença do manual (A5) ----------
+// Decisão de 2026-12-03: lista fechada. "local" = só no computador de quem usa; nunca no repositório.
+// No uso normal os campos são opcionais. Em modo de publicação (`npm run validar -- --publicar`,
+// o que o GitHub Actions roda em todo PR) eles são obrigatórios e "local" é recusado.
+
+describe("lintManual · editora e licença", () => {
+  const PUB = { ...META, publisher: "Editora Azul", license: "CC-BY-4.0" };
+  const publish = (meta: unknown) =>
+    lintManual({ dir: "azul", metaJson: JSON.stringify(meta), cleanMd: manual(), publishing: true });
+
+  it("as licenças aceitas", () => {
+    expect(MANUAL_LICENSES).toEqual(["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "autorizacao", "local"]);
+  });
+
+  it("uso normal: sem editora e sem licença continua válido", () => {
+    expect(lint().issues).toEqual([]);
+  });
+
+  it.each(MANUAL_LICENSES)("uso normal: licença %s é aceita", (license) => {
+    expect(lint(manual(), { ...PUB, license }).issues).toEqual([]);
+  });
+
+  it.each(["MIT", "cc-by-4.0", "CC-BY-NC-4.0", "", "livre"])("licença fora da lista (%j) → meta_invalid citando license", (license) => {
+    const r = lint(manual(), { ...PUB, license });
+    expect(errors(r)).toEqual(["meta_invalid"]);
+    expect(r.issues[0]!.message).toContain("license");
+  });
+
+  it("editora vazia → meta_invalid citando publisher", () => {
+    const r = lint(manual(), { ...PUB, publisher: "" });
+    expect(errors(r)).toEqual(["meta_invalid"]);
+    expect(r.issues[0]!.message).toContain("publisher");
+  });
+
+  it("publicação: editora e licença válidas → sem problemas", () => {
+    for (const license of ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "autorizacao"]) {
+      expect(publish({ ...PUB, license }).issues).toEqual([]);
+    }
+  });
+
+  it("publicação: sem editora → meta_publisher_missing", () => {
+    const { publisher: _p, ...rest } = PUB;
+    const r = publish(rest);
+    expect(errors(r)).toEqual(["meta_publisher_missing"]);
+    expect(r.ok).toBe(false);
+    expect(r.issues[0]!.message).toContain("publisher");
+  });
+
+  it("publicação: sem licença → meta_license_missing, mostrando as opções", () => {
+    const { license: _l, ...rest } = PUB;
+    const r = publish(rest);
+    expect(errors(r)).toEqual(["meta_license_missing"]);
+    for (const l of ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "autorizacao"]) expect(r.issues[0]!.message).toContain(l);
+  });
+
+  it("publicação: sem os dois → os dois erros", () => {
+    expect(errors(publish(META))).toEqual(["meta_publisher_missing", "meta_license_missing"]);
+  });
+
+  it('publicação: licença "local" → meta_license_local (manual sem licença não entra no repositório)', () => {
+    const r = publish({ ...PUB, license: "local" });
+    expect(errors(r)).toEqual(["meta_license_local"]);
+    expect(r.issues[0]!.message).toMatch(/repositório/);
+  });
+
+  it("publicação: meta.json inválido → só o erro do meta, sem repetir os de licença", () => {
+    expect(errors(publish({ id: "azul" }))).toEqual(["meta_invalid"]);
   });
 });
 

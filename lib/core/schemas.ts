@@ -4,7 +4,7 @@
  * que z.infer<...> continua compatível com eles.
  */
 import { z } from "zod";
-import { LLM_EFFORTS } from "./types";
+import { LLM_EFFORTS, MANUAL_LICENSES } from "./types";
 
 /** Slug seguro: impede path traversal (../) ao montar manuais/<gameId>/. */
 export const GameIdSchema = z
@@ -23,6 +23,8 @@ export const GameMetaSchema = z.object({
   maxPlayers: z.number().int().positive().optional(),
   playTimeMinutes: z.number().int().positive().optional(),
   coverImage: z.string().optional(),
+  publisher: z.string().min(1).optional(),
+  license: z.enum(MANUAL_LICENSES).optional(),
 });
 
 export const ConfigSchema = z.object({

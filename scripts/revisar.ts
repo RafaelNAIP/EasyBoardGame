@@ -63,6 +63,11 @@ async function main(): Promise<number> {
   }
   const warnings = lint.issues.length - errors.length;
   console.log(`✓ Validador: 0 erros, ${warnings} aviso(s).`);
+  // Só avisa: a revisão também serve para jogos locais. O GitHub Actions barra no PR.
+  const forPr = lintManual({ dir: gameId, metaJson, cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"), publishing: true });
+  for (const i of forPr.issues.filter((x) => x.code.startsWith("meta_") && x.level === "error")) {
+    console.log(`  ! Para o Pull Request: ${i.message}`);
+  }
 
   const { cases, knownPages } = loadCases([gameId], ROOT);
   const meta = GameMetaSchema.parse(JSON.parse(metaJson));
