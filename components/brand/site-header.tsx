@@ -25,7 +25,15 @@ export function SiteHeader({ actions }: SiteHeaderProps) {
             Easy<span className="text-primary">BoardGame</span>
           </span>
         </Link>
-        {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+        <nav aria-label="Site" className="ml-auto flex items-center gap-2">
+          <Link
+            href="/tutorial"
+            className="flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          >
+            Adicionar um jogo
+          </Link>
+          {actions}
+        </nav>
       </div>
     </header>
   );

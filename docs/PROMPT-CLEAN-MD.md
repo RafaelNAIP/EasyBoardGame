@@ -4,7 +4,8 @@ Cole o bloco abaixo numa conversa nova com o Claude e anexe o manual (PDF ou fot
 O modelo trabalha em etapas e **para para perguntar** sempre que precisar de você. Só você vê os
 componentes na mesa: as perguntas sobre ícones são a parte mais importante.
 
-Este é o mesmo texto que vai para a aba de tutorial do site. Se mudar algo aqui, muda lá também.
+A página `/tutorial` do site lê o bloco abaixo direto deste arquivo, no build. Mantenha as
+cercas de quatro crases (` ````text ` e ` ```` `) sozinhas na linha: se quebrarem, o build falha.
 
 ---
 

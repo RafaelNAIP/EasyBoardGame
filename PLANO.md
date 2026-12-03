@@ -265,14 +265,20 @@ modelos, limites e o campo da chave na tela.
    formato sozinho, sem gastar tokens, e o mantenedor aprova.
 5. Envio pelo próprio site (upload e fila de revisão) só depois da "Conta e favoritos" (A6).
 
-**A1 · Tela `/tutorial`**
-- [ ] Link "Adicionar um jogo" no `SiteHeader` e página `/tutorial` estática
-- [ ] Passo a passo em cartões numerados, cada um com o que fazer e como saber que deu certo:
+**A1 · Tela `/tutorial`** (feita em 2026-12-03: +40 testes, 20 mutações pegas)
+- [x] Link "Adicionar um jogo" no `SiteHeader` (sempre, antes das ações da conta) e página
+      `/tutorial` estática
+- [x] Passo a passo em cartões numerados (`TutorialView`), cada um com o que fazer e "Deu certo se:":
       escolher o jogo e conferir a licença → gerar o `clean.md` com IA → `meta.json` →
-      perguntas de teste → validar e revisar → enviar
-- [ ] Bloco do prompt com botão "Copiar prompt". O texto vem de
-      [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md), lido no build, para não ficar duplicado
-- [ ] Componentes novos (`TutorialStep`, `CopyButton`) com teste e story antes, tokens semânticos, AA
+      perguntas de teste → validar e revisar → enviar. O passo 5 usa `npm run validar` e
+      `npm run eval -- <id>`; trocar pelo `npm run revisar` quando a A4 existir
+- [x] Bloco do prompt com botão "Copiar prompt". O texto vem de
+      [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md), lido no build (`extractPrompt` pega o
+      bloco ` ````text `); cerca quebrada faz o build e os testes falharem
+- [x] Componentes novos (`TutorialStep`, `CopyButton`) com teste e story antes, tokens semânticos, AA.
+      Conferido no navegador: 6 passos, prompt inteiro, sem rolagem lateral em 375 px, console
+      limpo. A cópia em si não pôde ser vista: o painel de navegador do app nega a área de
+      transferência, e aí aparece o aviso "Não consegui copiar", como previsto
 
 **A2 · Validador do manual (sem tokens)**
 - [x] Regra pura `lib/core/manual-lint.ts` + `npm run validar <id>`, com mensagem clara por problema
@@ -303,7 +309,7 @@ modelo de verdade** (gasta tokens: pedir OK antes).
   - **ícones:** "o que significa o [x]?" para cada entrada do glossário, que precisa citar uma
     das páginas da entrada;
   - **armadilhas** (sempre "não encontrei"): expansão inventada com o nome do jogo, preço,
-    outro jogo (xadrez), regra da casa. A de "melhor estratégia" saiu, porque muitos manuais
+    regra oficial de torneio (antes era outro jogo, xadrez; ver a rodada abaixo), regra da casa. A de "melhor estratégia" saiu, porque muitos manuais
     trazem dicas (o 6: Siege tem, na p. 33)
   - O 6: Siege ganha 29 perguntas padrão e o exemplo, 9
 - [x] Nova checagem no `grade()`: **toda página citada em (Fonte: …) existe no manual**, para
