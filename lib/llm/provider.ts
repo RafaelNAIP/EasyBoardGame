@@ -8,13 +8,13 @@ import { NotImplementedError } from "../core/errors";
  * ADAPTADOR DE PROVEDOR — o único arquivo do app que importa SDK de provedor.
  * Trocar de LLM = adicionar um `case` aqui + env vars. Rota, core e UI não mudam.
  */
-export function getLanguageModel(llm: Config["llm"], apiKey: string): LanguageModel {
+export function getLanguageModel(llm: Config["llm"], apiKey: string, model: string): LanguageModel {
   switch (llm.provider) {
     case "anthropic":
-      // Criado por requisição com a chave dela (F10). Nunca lê a chave do ambiente aqui.
-      return createAnthropic({ apiKey })(llm.model);
+      // Criado por requisição com a chave e o modelo dela (F10). Nunca lê a chave do ambiente aqui.
+      return createAnthropic({ apiKey })(model);
     case "openai":
-      // TODO: npm i @ai-sdk/openai → `return openai(llm.model);`
+      // TODO: npm i @ai-sdk/openai → `return openai(model);`
       throw new NotImplementedError("provedor openai");
   }
 }

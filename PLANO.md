@@ -182,8 +182,13 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       sobrecarga; o mesmo para os `type` no meio do stream. A tela mostra o texto do 401 da nossa
       rota (`missing_key`/`invalid_key`) em vez da genérica. O teste antigo "401 → genérica" mudou:
       com a chave sendo da pessoa, ela precisa saber que a chave foi recusada. 10 mutações, todas pegas
-- [ ] Modelo escolhido pela pessoa, só de uma **lista permitida** no servidor (Haiku 5.5 padrão,
-      Sonnet 5.5, Opus 5.5); valor fora da lista → 400
+- [x] Modelo escolhido pela pessoa (campo `model` no corpo). Decisão de 2026-12-03: **com a
+      própria chave, qualquer modelo Claude** (quem paga escolhe), no formato `claude-…`
+      (minúsculas, dígitos, `.` e `-`, até 71 caracteres); fora disso → 400 `invalid_model`.
+      **Com a chave do servidor, só o padrão** (`LLM_MODEL`, Haiku 5.5); outro → 400
+      `model_needs_own_key`. Modelo que não existe na Anthropic (404 / `not_found_error`) →
+      mensagem "esse modelo não existe". O log de uso mostra o modelo usado. 17 mutações, todas pegas.
+      A UI (item abaixo) mostra Haiku, Sonnet e Opus com o custo, mais um campo livre
 - [ ] Limites por requisição: tamanho da pergunta e do histórico enviado ao modelo
 - [ ] Limite de requisições por IP (contra abuso do servidor, não de tokens)
 - [x] Modo local: sem chave no header, usa a `ANTHROPIC_API_KEY` do `.env.local`. **No deploy,

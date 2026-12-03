@@ -18,7 +18,7 @@ export async function POST(req: Request): Promise<Response> {
       retriever,
       llm: config.llm,
       serverApiKey,
-      modelFor: (apiKey) => getLanguageModel(config.llm, apiKey),
+      modelFor: (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
     },
     body,
     req.headers.get(API_KEY_HEADER),

@@ -29,11 +29,16 @@ describe("friendlyErrorMessage", () => {
 
   // F10 (BYOK): antes o 401 caía na genérica porque a chave era do servidor. Agora a chave é
   // da pessoa, e "a Anthropic recusou sua chave" é a informação que ela precisa ver.
-  it("outros status (500, 400, 404, sem status) → mensagem genérica", () => {
+  it("outros status (500, 400, 422, sem status) → mensagem genérica", () => {
     expect(friendlyErrorMessage(apiError(500))).toBe(FRIENDLY_ERRORS.generic);
     expect(friendlyErrorMessage(apiError(400))).toBe(FRIENDLY_ERRORS.generic);
-    expect(friendlyErrorMessage(apiError(404))).toBe(FRIENDLY_ERRORS.generic);
+    expect(friendlyErrorMessage(apiError(422))).toBe(FRIENDLY_ERRORS.generic);
     expect(friendlyErrorMessage(apiError(undefined))).toBe(FRIENDLY_ERRORS.generic);
+  });
+
+  // F10, modelo livre: a pessoa pode digitar um modelo que não existe. A Anthropic responde 404.
+  it("404 (modelo não existe) → mensagem de modelo não encontrado", () => {
+    expect(friendlyErrorMessage(apiError(404))).toBe(FRIENDLY_ERRORS.modelNotFound);
   });
 
   it("401 (chave recusada pela Anthropic) → mensagem de chave recusada", () => {
@@ -84,6 +89,7 @@ describe("friendlyErrorMessage", () => {
     ["authentication_error", "keyRejected"],
     ["permission_error", "forbidden"],
     ["billing_error", "noCredit"],
+    ["not_found_error", "modelNotFound"],
   ] as const)("erro no meio do stream ({ type: '%s' }) → %s", (type, key) => {
     expect(friendlyErrorMessage({ type, message: SECRET })).toBe(FRIENDLY_ERRORS[key]);
   });

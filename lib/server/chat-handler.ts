@@ -22,8 +22,8 @@ import { usageMetrics } from "../llm/usage";
 export interface ChatDeps {
   store: ManualStore;
   retriever: Retriever;
-  /** Cria o modelo com a chave desta requisição (F10 · traga sua chave). */
-  modelFor: (apiKey: string) => LanguageModel;
+  /** Cria o modelo com a chave e o modelo desta requisição (F10 · traga sua chave). */
+  modelFor: (apiKey: string, model: string) => LanguageModel;
   /** Chave do servidor, usada só quando não vem chave no header. Ausente no deploy. */
   serverApiKey?: string;
   llm: Config["llm"];
@@ -35,15 +35,42 @@ export const API_KEY_HEADER = "x-anthropic-key";
 /** Caracteres visíveis do ASCII, sem espaço, até 256: barra quebra de linha e lixo colado. */
 const KEY_FORMAT = /^[\x21-\x7E]{1,256}$/;
 
-type KeyResult = { ok: true; key: string } | { ok: false; code: "missing_key" | "invalid_key" };
+type KeyResult =
+  | { ok: true; key: string; own: boolean }
+  | { ok: false; code: "missing_key" | "invalid_key" };
 
 function resolveApiKey(header: string | null | undefined, serverKey: string | undefined): KeyResult {
   const trimmed = header?.trim();
   if (trimmed) {
     // Chave malformada nunca cai na do servidor: a pessoa precisa saber que errou.
-    return KEY_FORMAT.test(trimmed) ? { ok: true, key: trimmed } : { ok: false, code: "invalid_key" };
+    return KEY_FORMAT.test(trimmed)
+      ? { ok: true, key: trimmed, own: true }
+      : { ok: false, code: "invalid_key" };
   }
-  return serverKey ? { ok: true, key: serverKey } : { ok: false, code: "missing_key" };
+  return serverKey ? { ok: true, key: serverKey, own: false } : { ok: false, code: "missing_key" };
+}
+
+/** Nome de modelo Claude: "claude-" + minúsculas, dígitos, ponto e hífen. Barra lixo e outro provedor. */
+const MODEL_FORMAT = /^claude-[a-z0-9][a-z0-9.-]{0,63}$/;
+
+type ModelResult =
+  | { ok: true; model: string }
+  | { ok: false; code: "invalid_model" | "model_needs_own_key"; error: string };
+
+/**
+ * Com a própria chave, a pessoa paga: qualquer modelo Claude. Com a chave do servidor
+ * (modo local), só o padrão, para ninguém gastar a conta do dono com um modelo mais caro.
+ */
+function resolveModel(requested: unknown, defaultModel: string, ownKey: boolean): ModelResult {
+  if (requested === undefined) return { ok: true, model: defaultModel };
+  const model = typeof requested === "string" ? requested.trim() : "";
+  if (!MODEL_FORMAT.test(model)) {
+    return { ok: false, code: "invalid_model", error: FRIENDLY_ERRORS.invalidModel };
+  }
+  if (!ownKey && model !== defaultModel) {
+    return { ok: false, code: "model_needs_own_key", error: FRIENDLY_ERRORS.modelNeedsOwnKey };
+  }
+  return { ok: true, model };
 }
 
 /** Troca a chave por "[chave]" em qualquer texto que vá para o log. */
@@ -94,6 +121,13 @@ export async function handleChat(
     );
   }
   const { gameId } = parsed.data;
+
+  // 1b. Modelo escolhido (F10)
+  const chosen = resolveModel(parsed.data.model, deps.llm.model, auth.own);
+  if (!chosen.ok) {
+    return Response.json({ code: chosen.code, error: chosen.error }, { status: 400 });
+  }
+  const modelId = chosen.model;
   // O Zod validou o envelope; o formato fino das parts é responsabilidade do AI SDK.
   const uiMessages = parsed.data.messages as unknown as UIMessage[];
 
@@ -122,7 +156,7 @@ export async function handleChat(
 
     // 5. Geração em streaming
     const result = streamText({
-      model: deps.modelFor(apiKey),
+      model: deps.modelFor(apiKey, modelId),
       messages,
       maxOutputTokens: deps.llm.maxOutputTokens,
       providerOptions: generationProviderOptions(deps.llm),
@@ -133,7 +167,7 @@ export async function handleChat(
         // Nunca logar conteúdo da conversa ou do manual.
         console.info("[api/chat] uso", {
           gameId,
-          model: deps.llm.model,
+          model: modelId,
           ...usageMetrics(usage, providerMetadata),
         });
       },

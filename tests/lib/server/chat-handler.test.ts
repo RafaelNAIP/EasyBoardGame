@@ -83,7 +83,7 @@ function failingModel(error: unknown) {
 const SERVER_KEY = "sk-ant-servidor-0000";
 const USER_KEY = "sk-ant-usuario-1111";
 
-type TestDeps = ChatDeps & { model: MockLanguageModelV2; keysUsed: string[] };
+type TestDeps = ChatDeps & { model: MockLanguageModelV2; keysUsed: string[]; modelsUsed: string[] };
 
 /**
  * Por padrão simula o modo local (chave do servidor ligada), para os testes que não
@@ -95,6 +95,7 @@ function deps(
   const s = over.store ?? store();
   const model = over.model ?? okModel();
   const keysUsed: string[] = [];
+  const modelsUsed: string[] = [];
   return {
     store: s,
     retriever: over.retriever ?? new FullTextRetriever(s),
@@ -102,8 +103,10 @@ function deps(
     serverApiKey: "serverApiKey" in over ? over.serverApiKey : SERVER_KEY,
     model,
     keysUsed,
-    modelFor: (apiKey) => {
+    modelsUsed,
+    modelFor: (apiKey, modelId) => {
       keysUsed.push(apiKey);
+      modelsUsed.push(modelId);
       return model;
     },
   };
@@ -230,6 +233,97 @@ describe("handleChat · chave da Anthropic", () => {
     const key = "k".repeat(256);
     await (await handleChat(d, body(), key)).text();
     expect(d.keysUsed).toEqual([key]);
+  });
+});
+
+// ---------- modelo escolhido pela pessoa (F10) ----------
+// Com a própria chave, a pessoa paga: escolhe qualquer modelo Claude. Com a chave do
+// servidor (modo local), só o modelo padrão, para ninguém gastar a conta do dono com outro.
+
+describe("handleChat · modelo escolhido", () => {
+  const withModel = (model: unknown) => ({ ...body(), model });
+
+  it("sem `model` no corpo → o modelo padrão do servidor", async () => {
+    const d = deps({ serverApiKey: undefined });
+    await (await handleChat(d, body(), USER_KEY)).text();
+    expect(d.modelsUsed).toEqual(["mock"]);
+  });
+
+  it.each(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-4-1-20250805", "claude-3.7-x"])(
+    "com a própria chave, qualquer modelo Claude (%s) é usado",
+    async (model) => {
+      const d = deps({ serverApiKey: undefined });
+      const res = await handleChat(d, withModel(model), USER_KEY);
+      expect(res.status).toBe(200);
+      await res.text();
+      expect(d.modelsUsed).toEqual([model]);
+      expect(d.keysUsed).toEqual([USER_KEY]);
+    },
+  );
+
+  it("espaços nas pontas do nome são ignorados", async () => {
+    const d = deps({ serverApiKey: undefined });
+    await (await handleChat(d, withModel("  claude-opus-5-5 "), USER_KEY)).text();
+    expect(d.modelsUsed).toEqual(["claude-opus-5-5"]);
+  });
+
+  it.each([
+    ["outro provedor", "gpt-4o"],
+    ["maiúsculas", "Claude-Opus-5-5"],
+    ["maiúscula logo depois do prefixo", "claude-Opus-5-5"],
+    ["algo antes do prefixo", "anthropic.claude-opus-5-5"],
+    ["espaço no meio", "claude opus"],
+    ["só o prefixo", "claude-"],
+    ["vazio", ""],
+    ["caractere estranho", "claude-opus/../x"],
+    ["longo demais", `claude-${"a".repeat(70)}`],
+    ["não é texto", 42],
+  ])("nome fora do formato Claude (%s) → 400 invalid_model, modelo nunca criado", async (_n, model) => {
+    const d = deps({ serverApiKey: undefined });
+    const res = await handleChat(d, withModel(model), USER_KEY);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ code: "invalid_model", error: FRIENDLY_ERRORS.invalidModel });
+    await flush();
+    expect(d.modelsUsed).toEqual([]);
+    expect(d.model.doStreamCalls).toHaveLength(0);
+  });
+
+  it("chave do servidor + outro modelo → 400 model_needs_own_key, modelo nunca criado", async () => {
+    const d = deps(); // modo local, sem header
+    const res = await handleChat(d, withModel("claude-opus-5-5"), null);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ code: "model_needs_own_key", error: FRIENDLY_ERRORS.modelNeedsOwnKey });
+    await flush();
+    expect(d.keysUsed).toEqual([]);
+    expect(d.model.doStreamCalls).toHaveLength(0);
+  });
+
+  it("chave do servidor + o próprio modelo padrão → aceito", async () => {
+    const d = deps({ llm: { ...LLM, model: "claude-haiku-5-5" } });
+    const res = await handleChat(d, withModel("claude-haiku-5-5"), null);
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(d.modelsUsed).toEqual(["claude-haiku-5-5"]);
+    expect(d.keysUsed).toEqual([SERVER_KEY]);
+  });
+
+  it("com a própria chave, mesmo com a do servidor ligada, pode trocar o modelo", async () => {
+    const d = deps();
+    await (await handleChat(d, withModel("claude-opus-5-5"), USER_KEY)).text();
+    expect(d.modelsUsed).toEqual(["claude-opus-5-5"]);
+    expect(d.keysUsed).toEqual([USER_KEY]);
+  });
+
+  it("o log de uso mostra o modelo usado de fato", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    try {
+      const d = deps({ serverApiKey: undefined });
+      await (await handleChat(d, withModel("claude-opus-5-5"), USER_KEY)).text();
+      await flush();
+      expect(info).toHaveBeenCalledWith("[api/chat] uso", expect.objectContaining({ model: "claude-opus-5-5" }));
+    } finally {
+      info.mockRestore();
+    }
   });
 });
 

@@ -10,5 +10,8 @@ export const FRIENDLY_ERRORS = {
   invalidKey: "Essa chave da Anthropic não parece válida. Confira e cole de novo.",
   keyRejected: "A Anthropic não aceitou essa chave. Confira se ela está certa e ativa.",
   forbidden: "Essa chave da Anthropic não tem permissão para este modelo.",
-  noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
+  modelNotFound: "Esse modelo não existe ou sua chave não tem acesso a ele. Confira o nome do modelo.",
+  invalidModel: "Nome de modelo inválido. Use um modelo Claude, como claude-haiku-5-5.",
+  modelNeedsOwnKey: "Para escolher outro modelo, use sua própria chave da Anthropic.",
+  noCredit:"Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
 } as const;

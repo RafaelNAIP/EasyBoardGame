@@ -47,6 +47,8 @@ export const ConfigSchema = z.object({
 export const ChatRequestSchema = z.object({
   id: z.string().optional(),
   gameId: GameIdSchema,
+  /** Modelo escolhido pela pessoa (F10). O formato é conferido na rota, com mensagem própria. */
+  model: z.unknown().optional(),
   messages: z
     .array(
       z
