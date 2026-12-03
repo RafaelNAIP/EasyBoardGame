@@ -38,6 +38,14 @@ Arquitetura e como rodar: [README.md](README.md).
 - **Nunca dar `git push` sem perguntar antes e receber um "sim"**, a cada push (detalhes no PLANO.md).
 - Manuais de editoras são só locais: não tirar `manuais/*` do `.gitignore` sem licença liberada.
 
+## Idioma no código
+- **Comentários e docstrings em inglês** (`//`, `/** */`, `#` em YAML e CSS), em todo arquivo novo
+  ou alterado. Vale para quem contribuir também (está no CONTRIBUTING.md).
+- Textos que a pessoa vê (tela, chat, mensagens de erro, saída dos comandos `npm run …`) continuam
+  em português até a Fase L (localização) trazer o inglês. Nomes de teste (`it("…")`) também.
+- Documentação (README, PLANO, CONTRIBUTING) em português; o `README.en.md` acompanha o `README.md`:
+  mudou um, atualizar o outro.
+
 ## Outras regras
 - `lib/core/` continua puro: sem React, Next ou SDK de LLM. I/O entra por portas (`lib/core/ports.ts`).
 - SDK de provedor só em `lib/llm/provider.ts`; escolha de implementações só em `lib/server/container.ts`.

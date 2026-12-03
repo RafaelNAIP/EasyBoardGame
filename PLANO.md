@@ -216,6 +216,29 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
 - [ ] Vercel: env vars (`ALLOW_SERVER_KEY=false`), manuais incluídos no bundle, smoke test
 - [ ] Plano de retirada: se chegar aviso, tirar o deploy do ar e remover o jogo (passo a passo no README)
 
+## Fase L · Localização: português e inglês (pedida em 2026-12-03)
+Objetivo: o site e o bot em **português (pt-BR) e inglês (en)**, para pessoas de outros países
+usarem o EasyBoardGame. Outros idiomas ficam para depois, mas o desenho já aceita mais de dois.
+Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em português.
+- [x] `README.en.md` ao lado do `README.md`, com links entre os dois (2026-12-03)
+- [x] Comentários do código em inglês (regra no `CLAUDE.md` e no `CONTRIBUTING.md`, 2026-12-03)
+- [ ] Decidir a abordagem antes de codar, conferindo a documentação (não supor): biblioteca de
+      i18n para o App Router (ex.: `next-intl`), formato das URLs (ex.: `/en/...` com o português
+      sem prefixo) e como escolher o idioma (`Accept-Language` na primeira visita, escolha salva
+      depois). Perguntar ao usuário
+- [ ] Textos da UI em catálogos de mensagens (`pt-BR` e `en`), com teste que garante as mesmas
+      chaves nos dois idiomas e nenhum texto solto nos componentes
+- [ ] Seletor de idioma no cabeçalho; `<html lang>` e `hreflang` certos em cada página
+- [ ] `FRIENDLY_ERRORS` por idioma: a rota recebe o idioma e devolve a mensagem nele
+- [ ] O bot responde no idioma da pessoa, qualquer que seja o idioma do manual, citando as mesmas
+      páginas. Um system prompt por idioma (estável, para não quebrar o cache); `NOT_FOUND_ANSWER`
+      e o `grade()` dos evals por idioma
+- [ ] Catálogo mostra o idioma de cada manual (`language` do `meta.json`)
+- [ ] Tutorial e prompt do `clean.md` em inglês (`docs/PROMPT-CLEAN-MD.en.md`), `CONTRIBUTING.en.md`
+- [ ] Perguntas padrão dos evals em inglês, e uma rodada de evals com perguntas em inglês sobre um
+      manual em português (o caso mais comum para quem é de fora)
+- [ ] Stories e testes de componente nos dois idiomas
+
 ## Pós-MVP · Conta e favoritos (planejado; telas ainda não)
 Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los rápido no catálogo.
 - [ ] Decisões (perguntar antes): provedor de login (ex.: Auth.js com Google / link por e-mail)

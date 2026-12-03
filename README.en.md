@@ -1,0 +1,328 @@
+[Português](README.md) | **English**
+
+# RuleBot
+
+A chat that answers board game rules questions using **only** the game's official manual.
+The manuals are preloaded in the repository (`manuais/`). The user opens the catalog,
+picks a game and talks to a bot that already has the whole manual in its context.
+In the UI the product is called **EasyBoardGame**; the code and the technical docs call it RuleBot.
+
+> **Status:** working MVP: tested backend (catalog, manuals, context, route with cache and
+> friendly errors), EasyBoardGame UI (dark theme, responsive, Markdown and citation badges)
+> and a tested evals runner. See [PLANO.md](PLANO.md) (roadmap, in Portuguese).
+>
+> The site and the bot currently answer in Portuguese. English support is planned
+> (see "Localização" in PLANO.md).
+
+## Running it
+
+Requirements: Node 20+ (CI uses Node 24).
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Open `.env.local`, fill in **`ANTHROPIC_API_KEY`** with your Claude API key
+(create one at https://console.anthropic.com → *API Keys*) and keep **`ALLOW_SERVER_KEY=true`**.
+`.env.local` is in `.gitignore`; never commit the key.
+
+**Bring your own key.** The site pays for nobody's questions: each person sends their own
+key in the `x-anthropic-key` header. Without a key, the route answers 401 and the model is never
+called. With `ALLOW_SERVER_KEY=true`, requests without a key use the server's
+`ANTHROPIC_API_KEY` (local use and evals). **In production (Vercel) do not set
+`ALLOW_SERVER_KEY`** (it defaults to `false`) nor `ANTHROPIC_API_KEY`. There is no free tier: if
+the flag is turned on in a Vercel deploy (production or preview), the server rejects the
+configuration and nobody can use your key.
+
+```bash
+npm run dev        # http://localhost:3000
+npm test           # Vitest ("unit" and "components" projects)
+npm run typecheck  # tsc --noEmit (strict)
+npm run storybook  # component catalog at http://localhost:6006
+npm run eval       # evals against the running /api/chat (spends tokens)
+npm run revisar -- <id>  # review one game for a Pull Request (asks before spending)
+```
+
+Evals: with `npm run dev` running, `npm run eval` asks every question through the real route:
+- the standard questions of each game;
+- each game's `manuais/<id>/gabarito.json` (its test questions).
+
+It grades the answers, prints ✓/✗ per case and shows whether each game was approved or
+rejected. It also writes `evals/results/<date>.json`. `npm run eval -- <id>` runs a single
+game. Another port: `EVAL_BASE_URL=http://localhost:3100 npm run eval`. `EVAL_CONCURRENCY`
+(default 2) limits concurrent questions. Exits with code 1 if any case fails.
+Changed the grading or the test questions? `npm run eval:regrade` regrades the last saved run
+without spending tokens (or `npm run eval:regrade -- evals/results/<file>.json` for a specific one).
+
+## Adding a board game
+
+Each game is a folder in `manuais/`. There is no upload and no database: the game shows up in
+the catalog as soon as the folder is committed and the app is deployed again.
+
+```
+manuais/<game-id>/
+  meta.json      # catalog metadata (validated with Zod)
+  clean.md       # the whole manual, in Markdown, in the format described below
+  gabarito.json  # the game's test questions (optional, recommended)
+```
+
+The step-by-step guide with a ready-made AI prompt is also on the site's `/tutorial` page, and
+the contribution flow is in [CONTRIBUTING.md](CONTRIBUTING.md) (both in Portuguese for now).
+
+### Step by step
+1. **Pick the `<game-id>`:** a slug with `a-z`, `0-9` and hyphens (e.g. `ticket-to-ride`).
+   It becomes the URL `/jogo/<game-id>`.
+2. **Create `manuais/<game-id>/meta.json`** (the `id` must be **equal** to the folder name).
+3. **Create `manuais/<game-id>/clean.md`** following the structure below. The prompt in
+   [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md) guides an AI conversation that builds it.
+4. **Validate:** `npm run validar <game-id>` checks the format without spending tokens:
+   - glossary at the top;
+   - every `[marker]` defined in the glossary;
+   - no stray symbols or notes inside brackets;
+   - pages in order;
+   - a valid `meta.json`.
+
+   It also shows the estimated size and the cache cost. `npm test` runs the same validator on
+   every game.
+5. **Check it in the app:** run `npm run dev` and see if the game shows up in the catalog. If it
+   doesn't, the terminal prints a warning `[catalog] jogo "<game-id>" ignorado: <reason>`.
+6. **Write the test questions** in `manuais/<game-id>/gabarito.json` (format in Step 6 of
+   [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md)), with at least 1/3 of questions whose
+   answer is **not** in the manual.
+
+   `npm run eval -- <game-id>` adds the **standard questions** the site generates for every game:
+   - number of players, how to win and setup;
+   - one question per glossary icon;
+   - traps that must be answered with "not found".
+
+   A game is **approved** with 100% of the traps, no invented page in the cited sources and at
+   least 90% of the other questions.
+7. **To send it to the repository**, `meta.json` needs `publisher` and `license`
+   (`CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0` or `autorizacao`, meaning written permission from the
+   publisher; `local` is only for use on your own computer). `npm run validar -- <game-id> --publicar`
+   checks it, and it is what GitHub runs on every Pull Request.
+8. **Review:** with `npm run dev` running, `npm run revisar <game-id>` validates the manual,
+   shows how many questions it will ask and the estimated cost per model, and asks for
+   confirmation (`--sim` skips it). Then it writes `evals/results/revisao-<game-id>-<date>.md`,
+   the report for the Pull Request.
+
+### `meta.json`
+
+```json
+{
+  "id": "ticket-to-ride",
+  "name": "Ticket to Ride",
+  "manualVersion": "Brazilian edition, rev. 2015",
+  "language": "pt-BR",
+  "description": "Build train routes across the map.",
+  "minPlayers": 2,
+  "maxPlayers": 5,
+  "playTimeMinutes": 60,
+  "publisher": "Days of Wonder",
+  "license": "autorizacao"
+}
+```
+
+| Field | Required | Notes |
+|---|---|---|
+| `id` | yes | equal to the folder name |
+| `name` | yes | name shown in the catalog |
+| `manualVersion` | yes | edition/revision of the manual; rules change between editions |
+| `language` | yes | language of the manual (`pt-BR`, `en`…). The bot currently answers in Portuguese even if the manual is in another language |
+| `publisher`, `license` | to publish | required by `npm run validar -- --publicar` (and by CI) |
+| `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | no | shown on the catalog card |
+
+Fields outside this list are dropped.
+
+### `clean.md` structure
+
+The bot **only knows what is in this file** and cites its sections and pages. So:
+transcribe the whole manual, without summarizing, and keep the original numbering.
+
+````markdown
+# <Game name> — Rulebook (<edition>)
+
+## Glossário de símbolos
+- **[coin]**: golden circle with a "$". Resource used to pay for cards. (p. 2)
+- **[action]**: white circular arrow. Grants an extra action this turn. (p. 3)
+
+## 1. Goal (p. 2)
+Rule text, as written in the manual...
+
+## 2. Setup (p. 2)
+### 2.1 Components (p. 2)
+...
+
+## 3. Turn (p. 3)
+Pay 2 [coin] to play a card...
+
+## FAQ / Errata (p. 12)
+...
+````
+
+The glossary heading must be exactly `## Glossário de símbolos` (the validator looks for it).
+
+**Format rules:**
+
+1. **Symbol glossary right at the top.** Every icon the manual uses (dice, resources, cards,
+   tokens, board markers) gets an entry with:
+   - a short name in brackets;
+   - a brief visual description (shape, color, drawing), so the user can recognize it on the table;
+   - its meaning;
+   - the page where it appears.
+
+   Without the glossary, a sentence like "pay 2 [icon]" becomes "pay 2" and the rule loses its meaning.
+2. **A marker in place of each icon.** In the text, replace every icon with its glossary name,
+   in brackets, always the same name: `[coin]`, never `[coins]` or `[money]`.
+3. **Headings with the section number and the page of the original manual:** `## 3. Turn (p. 3)`.
+   Use `##` for sections and `###` for subsections. If the manual has no page numbers, leave out
+   the `(p. N)`; never invent one.
+4. **Faithful text.** Transcribe without summarizing, reinterpreting or adding house rules.
+   The manual's examples and special cases go in, because that is where questions come up.
+5. **Tables, lists and examples** become plain Markdown (a table or a list).
+6. **Official FAQ and errata** go at the end, in their own section, with the source (page or
+   official document and date).
+7. **Left out:** cover, credits, table of contents, ads and flavor text with no rules.
+
+> Tip: the model reads PDF pages well and can help propose the glossary and the transcription.
+> Review everything by hand before committing: small, similar icons are where it gets things wrong.
+
+See a complete example in `manuais/exemplo/`.
+
+## Structure
+
+```
+app/
+  layout.tsx                 HTML shell, Inter font, dark theme
+  globals.css                Tailwind + theme tokens (checked by tests/ui/theme.test.ts)
+  page.tsx                   static catalog (listGames at build time)
+  jogo/[id]/page.tsx         game page, pre-rendered per game; unknown id → 404
+  tutorial/page.tsx          "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD.md
+  not-found.tsx              404
+  api/chat/route.ts          Next adapter: reads the JSON and calls handleChat
+components/                  UI (EasyBoardGame brand); every component has a *.stories.tsx
+  ui/ brand/ catalog/ feedback/ tutorial/
+  chat/chat-screen.tsx       wires useChat to ChatView (sends gameId in the body)
+  chat/chat-view.tsx         chat screen (pure presentation, tested through its stories)
+  chat/markdown.tsx          answer Markdown + citation badges
+lib/
+  core/                      PURE DOMAIN (no React, Next or LLM SDK)
+    types.ts                 GameMeta, ContextChunk, Message, Config, AnswerMode...
+    schemas.ts               Zod: GameId, GameMeta, Config, ChatRequest
+    ports.ts                 ManualStore (port for reading manuals) + file names
+    errors.ts                GameNotFoundError, ManualInvalidError, NotImplementedError
+    retriever.ts             Retriever interface
+    retrievers/full-text.ts  MVP: returns the whole clean.md (ignores the question)
+    retrievers/vector.ts     v2 (RAG): stub with TODOs
+    catalog.ts               listGames / getGame from meta.json
+    context.ts               formatManualBlock (chunks → <manual>) and lastUserQuestion
+    prompt.ts                SYSTEM_PROMPT, NOT_FOUND_ANSWER, PROMPT_VERSION
+    manual-lint.ts           manual validator (npm run validar)
+  infra/fs-manual-store.ts   ManualStore on top of node:fs
+  llm/provider.ts            the ONLY place that knows the provider SDK (model + cache)
+  llm/errors.ts              provider errors (401, 429, 529…) → friendly messages
+  server/chat-handler.ts     orchestrates: key → Zod → Retriever → system + manual (cached) → streamText
+  server/container.ts        composition root: picks Retriever/Store from the Config
+  env.ts                     Zod for env vars (fails early on a bad configuration)
+  config.ts                  env → domain Config
+manuais/exemplo/             fictional game for development and evals
+tests/
+  helpers/memory-manual-store.ts   in-memory ManualStore fake
+  helpers/render-story.tsx         renders a story with the Storybook decorators
+  lib/**.test.ts                   mirrors lib/ ("unit" project, Node)
+  ui/**.test.ts                    theme contrast, citations, error messages, auto-scroll
+  evals/**.test.ts                 grading, askBot (against the real handler), reports
+  components/**.test.tsx           story tests ("components" project, jsdom)
+evals/
+  types.ts                   EvalCase, EvalResult
+  gabarito.ts                loads the cases: standard questions + manuais/<id>/gabarito.json
+  standard-cases.ts          standard questions (players, winning, icons, traps)
+  approval.ts                approval criteria for a game
+  grade.ts                   grades one answer ("not found" phrase, terms, citation)
+  ask-bot.ts                 POST /api/chat and SSE stream reading
+  report.ts                  concurrency, summary, table and JSON report
+  review-*.ts                npm run revisar: arguments, cost estimate, Markdown report
+  runner.ts                  ties it all together: `npm run eval`
+  regrade.ts                 regrades a saved run: `npm run eval:regrade`
+  results/                   JSON reports of each run
+scripts/
+  validar.ts                 npm run validar
+  revisar.ts                 npm run revisar
+```
+
+## How the manual gets into the prompt (and why it is cached)
+
+In `lib/server/chat-handler.ts` (called by the route `app/api/chat/route.ts`):
+
+```ts
+const messages: ModelMessage[] = [
+  { role: "system", content: buildSystemPrompt() },          // static
+  cacheableSystemMessage(manualBlock, deps.llm.provider),    // manual + cache_control
+  ...convertToModelMessages(uiMessages),                     // history (changes every turn)
+];
+```
+
+With Anthropic, `cacheableSystemMessage` adds
+`providerOptions.anthropic.cacheControl = { type: "ephemeral" }`, which becomes a
+`cache_control` breakpoint on the system block. The provider caches **the whole prefix up to
+there** (system prompt + manual). The first question about a game pays for the cache write;
+the next ones, within the TTL (~5 min, renewed on every hit), pay ~10% of the input price for
+the manual and answer faster.
+
+For the cache to work, the prefix must be **byte-for-byte identical**: no dates, request ids or
+scores inside `SYSTEM_PROMPT` or `formatManualBlock`.
+
+To check it, every answer logs to the `npm run dev` terminal:
+
+```
+[api/chat] uso { gameId: 'exemplo', model: 'claude-haiku-5-5', inputTokens: 25,
+  outputTokens: 180, cacheReadTokens: 0, cacheWriteTokens: 1900 }
+```
+
+On the first question about a game, `cacheWriteTokens > 0`; on the next ones (within the TTL),
+`cacheReadTokens > 0`. If `cacheReadTokens` stays at 0 between questions about the same game,
+something in the prefix is changing. The log never includes the conversation's content.
+
+## Architecture decisions
+
+### (a) Switching LLM providers without rewriting the app
+
+- **A single adapter:** `lib/llm/provider.ts` is the only file that imports a provider SDK.
+  It exposes three things: `getLanguageModel(config, apiKey, model)`,
+  `cacheableSystemMessage(text, provider)` and `generationProviderOptions(provider)`.
+- **The AI SDK as the common contract:** the route uses `streamText` and `ModelMessage`, which
+  are already provider-agnostic. The UI uses `useChat`, which doesn't even know which model is
+  on the other side.
+- **Caching as a provider detail:** the route only says "this message is cacheable"; the
+  adapter turns that into `cache_control` (Anthropic) or nothing (OpenAI, automatic prefix caching).
+- **Validated config:** `LLM_PROVIDER` and `LLM_MODEL` come from the environment through Zod
+  (`lib/env.ts` → `lib/config.ts`). Switching providers means installing the
+  `@ai-sdk/<provider>` package, adding a `case` to the adapter and changing two env vars.
+- **Neutral prompt:** the system prompt uses no model-specific syntax, and the evals call the
+  HTTP route. Providers can be compared with the same test questions.
+
+### (b) Moving to RAG without rewriting the app
+
+- **`Retriever` is the seam:** the route only calls `retriever.getContext(question, gameId)`
+  and gets `ContextChunk[]`. Today it is 1 chunk with the whole manual; with RAG it will be N
+  chunks with `score` and `source` (section), the same type.
+- **`formatManualBlock` already accepts N chunks**, each with an `origem` (origin). Citations
+  keep working because the section travels in `ContextChunk.source`.
+- **Composition root:** `lib/server/container.ts` picks the implementation from
+  `RETRIEVER=full-text|vector`. Migrating means implementing `VectorRetriever` (with injected
+  `Embedder`/`VectorIndex` ports) and changing the env var.
+- **Cache adjustment for RAG:** with chunks changing on every question, the manual block is no
+  longer stable. The breakpoint moves to `SYSTEM_PROMPT`, and the chunks go in with the
+  question. The change stays inside `handleChat` (there is a note in the code).
+- **Pure, testable domain:** `lib/core/` depends on neither Node, Next nor any SDK. Disk access
+  goes through the `ManualStore` port, and the tests use an in-memory fake.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Code comments are written in **English**; texts shown to
+users are in Portuguese until the localization phase adds English.
+
+## License
+
+Code: [MIT](LICENSE). The manuals in `manuais/` keep their own licenses, stated in each `meta.json`.

@@ -61,6 +61,8 @@ relatório vai no Pull Request. Um mantenedor confere a licença e as respostas 
 - Regras de trabalho em [CLAUDE.md](CLAUDE.md): **testes primeiro** (escritos e vistos falhando
   antes do código), sem enfraquecer testes existentes.
 - Roadmap em [PLANO.md](PLANO.md); arquitetura e comandos no [README.md](README.md).
+- **Comentários do código em inglês** (`//`, `/** */`, `#`), para qualquer pessoa conseguir ler.
+  Textos que aparecem para quem usa o site ficam em português até a localização (ver PLANO, Fase L).
 - Nunca commite chaves, `.env.local` nem `evals/results/`.
 
 Ao contribuir, você concorda que o seu código segue a licença do projeto, a [MIT](LICENSE).

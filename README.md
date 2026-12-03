@@ -1,3 +1,5 @@
+**Português** | [English](README.en.md)
+
 # RuleBot
 
 Chat que tira dúvidas de regras de board games usando **só** o manual oficial do jogo.
@@ -297,6 +299,15 @@ prefixo está variando. O log nunca inclui o conteúdo da conversa.
   junto da pergunta. A mudança fica restrita ao `handleChat` (há uma nota no código).
 - **Domínio puro e testável:** `lib/core/` não depende de Node, Next nem SDK. O acesso
   a disco entra pela porta `ManualStore`, e os testes usam um fake em memória.
+
+## Contribuir
+
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md). Os comentários do código são escritos em **inglês**;
+os textos que a pessoa vê ficam em português até a fase de localização acrescentar o inglês.
+
+## Licença
+
+Código: [MIT](LICENSE). Os manuais em `manuais/` seguem a licença de cada um, indicada no `meta.json`.
 
 ## Próximos passos (TODOs principais)
 
