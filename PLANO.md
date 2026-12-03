@@ -195,6 +195,12 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       a chave do servidor fica desligada**: `ALLOW_SERVER_KEY` só aceita `"true"`/`"false"`, o
       padrão é `false`, e a `ANTHROPIC_API_KEY` só é obrigatória com ela ligada (+12 testes em
       `tests/lib/env.test.ts`). Os servidores de eval do `launch.json` ligam a flag
+- [x] **Sem teste grátis** (decisão de 2026-12-03, provisória): quem usa o site precisa da própria
+      chave. Trava de produção: num deploy da Vercel (`VERCEL` definida e `VERCEL_ENV` diferente
+      de `development`, ou seja, production, preview ou desconhecido), `ALLOW_SERVER_KEY=true` faz
+      o servidor recusar a configuração com erro claro. Só o `vercel dev` no computador pode usar
+      a flag. +9 testes, 7 mutações pegas. Proteção final, fora do código: limite de gasto no
+      Console da Anthropic
 - [ ] UI: campo "Sua chave da Anthropic" (salva só neste navegador, botão "esquecer chave"), link
       para criar a chave, aviso curto de onde ela fica; seletor de modelo com custo aproximado
       por pergunta (números da F9)

@@ -9,7 +9,8 @@ import { LLM_EFFORTS } from "./core/types";
 const EnvSchema = z
   .object({
     LLM_PROVIDER: z.enum(["anthropic", "openai"]).default("anthropic"),
-    // Plano grátis travado no Haiku 5.5 low (comparação da F9 em docs/LIMITES.md).
+    // Modelo padrão: Haiku 5.5 low (comparação da F9 em docs/LIMITES.md). Com a própria
+    // chave, a pessoa pode escolher outro (F10).
     LLM_MODEL: z.string().min(1).default("claude-haiku-5-5"),
     LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(8000),
     // Vazio ou ausente = "low".
@@ -26,8 +27,23 @@ const EnvSchema = z
       .transform((v) => v === "true"),
     ANTHROPIC_API_KEY: z.string().optional(),
     OPENAI_API_KEY: z.string().optional(),
+    // Definidas pela própria Vercel: VERCEL=1 e VERCEL_ENV = production | preview | development.
+    VERCEL: z.string().optional(),
+    VERCEL_ENV: z.string().optional(),
   })
   .superRefine((env, ctx) => {
+    // Trava de produção: sem teste grátis. Num deploy da Vercel (production ou preview, ambos
+    // com URL pública), a chave do servidor nunca atende visitante, nem com a flag ligada.
+    // Só o `vercel dev` no computador (VERCEL_ENV=development) pode usar a flag.
+    const onVercelDeploy = Boolean(env.VERCEL) && env.VERCEL_ENV !== "development";
+    if (env.ALLOW_SERVER_KEY && onVercelDeploy) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ALLOW_SERVER_KEY"],
+        message:
+          "ALLOW_SERVER_KEY=true não é permitido num deploy da Vercel: qualquer visitante usaria a chave do servidor. Remova a variável.",
+      });
+    }
     if (env.LLM_PROVIDER === "anthropic" && env.ALLOW_SERVER_KEY && !env.ANTHROPIC_API_KEY) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

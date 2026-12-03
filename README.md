@@ -26,7 +26,8 @@ O `.env.local` está no `.gitignore`; nunca commite a chave.
 chave no header `x-anthropic-key`. Sem chave, a rota responde 401 e o modelo nem é chamado.
 Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a `ANTHROPIC_API_KEY` do servidor
 (uso local e evals). **Em produção (Vercel) não defina `ALLOW_SERVER_KEY`** (o padrão é
-`false`) nem a `ANTHROPIC_API_KEY`.
+`false`) nem a `ANTHROPIC_API_KEY`. Não existe teste grátis: se a flag for ligada num deploy da
+Vercel (production ou preview), o servidor recusa a configuração e ninguém usa a sua chave.
 
 ```bash
 npm run dev        # http://localhost:3000

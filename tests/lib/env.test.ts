@@ -37,6 +37,44 @@ describe("parseEnv · ALLOW_SERVER_KEY", () => {
   });
 });
 
+// Trava de produção (2026-12-03): sem teste grátis. Mesmo que alguém ligue a flag na Vercel
+// por engano, o servidor não sobe: a chave do dono nunca atende visitante.
+// A Vercel define VERCEL=1 e VERCEL_ENV (production | preview | development) sozinha.
+describe("parseEnv · trava de produção", () => {
+  const ON = { ALLOW_SERVER_KEY: "true", ANTHROPIC_API_KEY: "sk-ant-x" };
+
+  it.each([
+    ["production", { VERCEL: "1", VERCEL_ENV: "production" }],
+    ["preview (URL pública também)", { VERCEL: "1", VERCEL_ENV: "preview" }],
+    ["VERCEL sem VERCEL_ENV (na dúvida, trava)", { VERCEL: "1" }],
+    ["VERCEL_ENV desconhecido", { VERCEL: "1", VERCEL_ENV: "staging" }],
+  ])("na Vercel (%s) com a flag ligada → erro que cita a flag e a Vercel", (_n, vercel) => {
+    expect(() => parseEnv({ ...ON, ...vercel })).toThrow(/ALLOW_SERVER_KEY.*Vercel/);
+  });
+
+  it("vercel dev no computador (VERCEL_ENV=development) → permitido", () => {
+    expect(parseEnv({ ...ON, VERCEL: "1", VERCEL_ENV: "development" }).ALLOW_SERVER_KEY).toBe(true);
+  });
+
+  it("na Vercel com a flag desligada ou ausente → sobe normal, sem chave do servidor", () => {
+    const off = parseEnv({ VERCEL: "1", VERCEL_ENV: "production", ALLOW_SERVER_KEY: "false", ANTHROPIC_API_KEY: "sk-ant-x" });
+    expect(serverApiKey(off)).toBeUndefined();
+    const absent = parseEnv({ VERCEL: "1", VERCEL_ENV: "production", ANTHROPIC_API_KEY: "sk-ant-x" });
+    expect(serverApiKey(absent)).toBeUndefined();
+  });
+
+  it("fora da Vercel (VERCEL ausente ou vazio) → a flag funciona", () => {
+    expect(serverApiKey(parseEnv(ON))).toBe("sk-ant-x");
+    expect(serverApiKey(parseEnv({ ...ON, VERCEL: "" }))).toBe("sk-ant-x");
+  });
+
+  it("a mensagem não mostra a chave", () => {
+    expect(() => parseEnv({ ...ON, VERCEL: "1", VERCEL_ENV: "production" })).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining("sk-ant-x") }),
+    );
+  });
+});
+
 describe("serverApiKey", () => {
   it("ligada → devolve a ANTHROPIC_API_KEY", () => {
     const env = parseEnv({ ALLOW_SERVER_KEY: "true", ANTHROPIC_API_KEY: "sk-ant-servidor" });
