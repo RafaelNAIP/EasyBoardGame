@@ -372,6 +372,8 @@ Anthropic: o provedor é fixo no servidor, o nome do modelo precisa começar com
       até 4 casas (US$ 0,0008). Um teste antigo usava `gpt-5` como modelo inválido no navegador:
       trocado por `llama-3-70b` com aprovação do usuário. +26 testes; 15 de 16 mutações pegas (a
       que sobrou era uma linha que nunca roda e saiu do código)
+- [x] Documentação (2026-12-04): README e README.en ("Traga sua chave", decisão (a), deploy) e
+      `.env.example` com `GOOGLE_GENERATIVE_AI_API_KEY` e `OPENAI_API_KEY`
 - [ ] Evals de cada modelo novo **antes de liberar** (gastam tokens: perguntar antes): responder só
       pelo manual, citar a página, frase exata de "não encontrado", idioma da pergunta e ícones do
       glossário. Modelo que não passar não entra na lista

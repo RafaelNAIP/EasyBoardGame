@@ -25,7 +25,7 @@ const EnvSchema = z
     LLM_EFFORT: z.preprocess((v) => (v === "" ? undefined : v), z.enum(LLM_EFFORTS).default("low")),
     RETRIEVER: z.enum(["full-text", "vector"]).default("full-text"),
     MANUALS_DIR: z.string().min(1).default("manuais"),
-    // F10 · bring your own key. "true" = with no key in the header, use ANTHROPIC_API_KEY (local mode).
+    // F10 · bring your own key. "true" = with no key in the header, use the server key of LLM_PROVIDER (local mode).
     // Default "false": if you forget it on deploy, nobody spends your key.
     ALLOW_SERVER_KEY: z
       .enum(["true", "false"], {

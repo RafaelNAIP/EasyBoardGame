@@ -25,10 +25,13 @@ Abra `.env.local` e preencha **`ANTHROPIC_API_KEY`** com a sua chave do Claude
 O `.env.local` está no `.gitignore`; nunca commite a chave.
 
 **Traga sua chave.** O site não paga as perguntas de ninguém: cada pessoa manda a própria
-chave no header `x-anthropic-key`. Sem chave, a rota responde 401 e o modelo nem é chamado.
-Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a `ANTHROPIC_API_KEY` do servidor
-(uso local e evals). **Em produção (Vercel) não defina `ALLOW_SERVER_KEY`** (o padrão é
-`false`) nem a `ANTHROPIC_API_KEY`. Não existe teste grátis: se a flag for ligada num deploy da
+chave no header `x-llm-key`. Vale chave da Anthropic (Claude), do Google (Gemini) ou da OpenAI
+(GPT): o provedor sai do nome do modelo (`claude-…`, `gemini-…`, `gpt-…`), e o painel
+"Chave e modelo" guarda uma chave por provedor, só no navegador. Sem chave, a rota responde 401
+e o modelo nem é chamado. Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a chave do
+servidor do `LLM_PROVIDER` (`ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` ou
+`OPENAI_API_KEY`; uso local e evals). **Em produção (Vercel) não defina `ALLOW_SERVER_KEY`** (o
+padrão é `false`) nem as chaves. Não existe teste grátis: se a flag for ligada num deploy da
 Vercel (production ou preview), o servidor recusa a configuração e ninguém usa a sua chave.
 
 **Limites.** Cada pergunta tem até 2000 caracteres e só as últimas 20 mensagens da conversa vão
@@ -292,13 +295,14 @@ prefixo está variando. O log nunca inclui o conteúdo da conversa.
 ### (a) Trocar de provedor de LLM sem reescrever o app
 
 - **Um único adaptador:** `lib/llm/provider.ts` é o único arquivo que importa um SDK
-  de provedor. Ele expõe três coisas: `getLanguageModel(config)`,
-  `cacheableSystemMessage(text, provider)` e `generationProviderOptions(provider)`.
+  de provedor (hoje Anthropic, Google e OpenAI). Ele expõe três coisas:
+  `getLanguageModel(llm, apiKey, model)`, que escolhe o provedor pelo nome do modelo,
+  `cacheableSystemMessage(text, provider)` e `generationProviderOptions(llm)`.
 - **AI SDK como contrato comum:** a rota usa `streamText` e `ModelMessage`, que já são
   agnósticos de provedor. A UI usa `useChat`, que nem sabe qual modelo está do outro lado.
 - **Cache como detalhe do provedor:** a rota só diz "esta mensagem é cacheável"; quem
-  traduz isso para `cache_control` (Anthropic) ou para nada (OpenAI, cache automático
-  por prefixo) é o adaptador.
+  traduz isso para `cache_control` (Anthropic) ou para nada (Google e OpenAI, cache
+  automático por prefixo) é o adaptador.
 - **Config validada:** `LLM_PROVIDER` e `LLM_MODEL` vêm do ambiente via Zod
   (`lib/env.ts` → `lib/config.ts`). Trocar de provedor é instalar o pacote
   `@ai-sdk/<provedor>`, adicionar um `case` no adaptador e mudar duas env vars.
@@ -331,7 +335,7 @@ push (`git.deploymentEnabled: false`), e o `.vercelignore` é uma lista do que *
 
 1. **Uma vez só:** instale a CLI (`npm i -g vercel`), entre com `vercel login` e ligue a pasta a
    um projeto com `vercel link`. Não crie variáveis de ambiente: sem `ALLOW_SERVER_KEY` e sem
-   `ANTHROPIC_API_KEY`, cada pessoa usa a própria chave.
+   chave de provedor, cada pessoa usa a própria chave.
 2. **Antes de cada deploy:**
    ```bash
    npm test && npm run typecheck

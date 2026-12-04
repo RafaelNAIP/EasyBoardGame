@@ -28,10 +28,13 @@ Open `.env.local`, fill in **`ANTHROPIC_API_KEY`** with your Claude API key
 `.env.local` is in `.gitignore`; never commit the key.
 
 **Bring your own key.** The site pays for nobody's questions: each person sends their own
-key in the `x-anthropic-key` header. Without a key, the route answers 401 and the model is never
-called. With `ALLOW_SERVER_KEY=true`, requests without a key use the server's
-`ANTHROPIC_API_KEY` (local use and evals). **In production (Vercel) do not set
-`ALLOW_SERVER_KEY`** (it defaults to `false`) nor `ANTHROPIC_API_KEY`. There is no free tier: if
+key in the `x-llm-key` header. An Anthropic (Claude), Google (Gemini) or OpenAI (GPT) key works:
+the provider comes from the model name (`claude-…`, `gemini-…`, `gpt-…`), and the "Key and model"
+panel keeps one key per provider, only in the browser. Without a key, the route answers 401 and
+the model is never called. With `ALLOW_SERVER_KEY=true`, requests without a key use the server key
+of `LLM_PROVIDER` (`ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` or `OPENAI_API_KEY`; local
+use and evals). **In production (Vercel) do not set `ALLOW_SERVER_KEY`** (it defaults to `false`)
+nor the keys. There is no free tier: if
 the flag is turned on in a Vercel deploy (production or preview), the server rejects the
 configuration and nobody can use your key.
 
@@ -304,14 +307,16 @@ something in the prefix is changing. The log never includes the conversation's c
 
 ### (a) Switching LLM providers without rewriting the app
 
-- **A single adapter:** `lib/llm/provider.ts` is the only file that imports a provider SDK.
-  It exposes three things: `getLanguageModel(config, apiKey, model)`,
-  `cacheableSystemMessage(text, provider)` and `generationProviderOptions(provider)`.
+- **A single adapter:** `lib/llm/provider.ts` is the only file that imports a provider SDK
+  (today Anthropic, Google and OpenAI). It exposes three things:
+  `getLanguageModel(llm, apiKey, model)`, which picks the provider from the model name,
+  `cacheableSystemMessage(text, provider)` and `generationProviderOptions(llm)`.
 - **The AI SDK as the common contract:** the route uses `streamText` and `ModelMessage`, which
   are already provider-agnostic. The UI uses `useChat`, which doesn't even know which model is
   on the other side.
 - **Caching as a provider detail:** the route only says "this message is cacheable"; the
-  adapter turns that into `cache_control` (Anthropic) or nothing (OpenAI, automatic prefix caching).
+  adapter turns that into `cache_control` (Anthropic) or nothing (Google and OpenAI,
+  automatic prefix caching).
 - **Validated config:** `LLM_PROVIDER` and `LLM_MODEL` come from the environment through Zod
   (`lib/env.ts` → `lib/config.ts`). Switching providers means installing the
   `@ai-sdk/<provider>` package, adding a `case` to the adapter and changing two env vars.
@@ -344,7 +349,7 @@ uploaded once it gets a `!/manuais/<id>` line in `.vercelignore`.
 
 1. **Once:** install the CLI (`npm i -g vercel`), sign in with `vercel login` and link the folder
    to a project with `vercel link`. Don't create environment variables: with no
-   `ALLOW_SERVER_KEY` and no `ANTHROPIC_API_KEY`, everyone uses their own key.
+   `ALLOW_SERVER_KEY` and no provider key, everyone uses their own key.
 2. **Before each deploy:**
    ```bash
    npm test && npm run typecheck
