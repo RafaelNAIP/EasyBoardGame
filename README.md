@@ -31,6 +31,12 @@ Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a `ANTHROPIC_API_KEY` do 
 `false`) nem a `ANTHROPIC_API_KEY`. Não existe teste grátis: se a flag for ligada num deploy da
 Vercel (production ou preview), o servidor recusa a configuração e ninguém usa a sua chave.
 
+**Limites.** Cada pergunta tem até 2000 caracteres e só as últimas 20 mensagens da conversa vão
+para o modelo (`lib/core/limits.ts`). O limite de requisições por IP fica no firewall da Vercel,
+não no código: no painel do projeto, *Firewall → Configure → New Rule*, condição *Request Path*
+igual a `/api/chat`, ação *Rate Limit* por IP (ex.: 20 requisições a cada 60 s). O plano Hobby
+permite 1 regra de rate limit por projeto.
+
 ```bash
 npm run dev        # http://localhost:3000
 npm test           # Vitest (projetos "unit" e "components")

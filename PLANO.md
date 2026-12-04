@@ -195,7 +195,11 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       vem do navegador e pode ser forjado); as respostas do assistente não têm limite. Só as últimas
       20 mensagens vão para o modelo, começando por uma pergunta. O campo tem `maxLength` 2000.
       +10 testes, 11 mutações, todas pegas
-- [ ] Limite de requisições por IP (contra abuso do servidor, não de tokens)
+- [x] Limite de requisições por IP (contra abuso do servidor, não de tokens). Decisão de
+      2026-12-04: **regra no firewall da Vercel**, sem código (vale para todas as instâncias ao
+      mesmo tempo; um limitador em memória contaria cada instância separado). Disponível em todos os
+      planos; no Hobby, 1 regra de rate limit por projeto, janela fixa de 10 s a 10 min, chave por
+      IP. Passo a passo no README ("Limites"); criar a regra é um item da F11
 - [x] Modo local: sem chave no header, usa a `ANTHROPIC_API_KEY` do `.env.local`. **No deploy,
       a chave do servidor fica desligada**: `ALLOW_SERVER_KEY` só aceita `"true"`/`"false"`, o
       padrão é `false`, e a `ANTHROPIC_API_KEY` só é obrigatória com ela ligada (+12 testes em
@@ -219,6 +223,8 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       (ex.: deploy pela CLI do Vercel a partir da máquina local, conferindo antes o que sobe; ou um
       repositório privado só com os manuais). Conferir na documentação do Vercel, não supor
 - [ ] Vercel: env vars (`ALLOW_SERVER_KEY=false`), manuais incluídos no bundle, smoke test
+- [ ] Firewall da Vercel: regra de rate limit por IP em `/api/chat` (ex.: 20 a cada 60 s), como
+      no README; conferir com várias perguntas seguidas que a 21ª recebe 429
 - [ ] Plano de retirada: se chegar aviso, tirar o deploy do ar e remover o jogo (passo a passo no README)
 
 ## Fase L · Localização: português e inglês (pedida em 2026-12-03)

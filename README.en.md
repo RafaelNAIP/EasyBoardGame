@@ -35,6 +35,12 @@ called. With `ALLOW_SERVER_KEY=true`, requests without a key use the server's
 the flag is turned on in a Vercel deploy (production or preview), the server rejects the
 configuration and nobody can use your key.
 
+**Limits.** Each question is capped at 2000 characters and only the last 20 messages of the
+conversation go to the model (`lib/core/limits.ts`). The per-IP request limit lives in the Vercel
+firewall, not in the code: in the project dashboard, *Firewall → Configure → New Rule*, condition
+*Request Path* equals `/api/chat`, action *Rate Limit* by IP (e.g. 20 requests every 60 s). The
+Hobby plan allows 1 rate limiting rule per project.
+
 ```bash
 npm run dev        # http://localhost:3000
 npm test           # Vitest ("unit" and "components" projects)
