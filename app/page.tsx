@@ -1,4 +1,6 @@
 import { SiteHeader } from "@/components/brand/site-header";
+import { SiteFooter } from "@/components/brand/site-footer";
+import { DONATE_URL } from "@/lib/ui/site";
 import { GameGrid } from "@/components/catalog/game-grid";
 import { listGames } from "@/lib/core/catalog";
 import { getContainer } from "@/lib/server/container";
@@ -22,6 +24,7 @@ export default async function CatalogPage() {
         </div>
         <GameGrid games={games} />
       </main>
+      <SiteFooter donateUrl={DONATE_URL} />
     </>
   );
 }

@@ -19,13 +19,13 @@
   --primary-foreground: #181d27;
   --secondary: #3a7d44; /* fern */
   --secondary-foreground: #ffffff;
-  --muted: #1f2633; /* superfície neutra um pouco acima do fundo */
+  --muted: #1f2633; /* neutral surface slightly above the background */
   --muted-foreground: #b3bfa3;
   --accent: #d0db97; /* vanilla-custard */
   --accent-foreground: #181d27;
   --destructive: #f87171;
   --destructive-foreground: #181d27;
-  --border: #3a7d44; /* fern: só borda, nunca texto */
+  --border: #3a7d44; /* fern: borders only, never text */
   --input: #3a7d44;
   --ring: #69b578;
 }

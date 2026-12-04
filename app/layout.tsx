@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#181d27", // = --background (barra do navegador no celular)
+  themeColor: "#181d27", // = --background (browser bar on phones)
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // allows env(safe-area-inset-*) on iPhone
@@ -21,7 +21,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={`dark ${inter.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      {/* Column layout: the SiteFooter (mt-auto) stays at the bottom on short pages. */}
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

@@ -166,7 +166,7 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
 - [ ] Fallback de recusa: o Haiku 5.5 não tem fallback no servidor; tratar `refusal` como erro
       amigável se aparecer nos logs
 
-## F10 · Traga sua chave (BYOK)
+## F10 · Traga sua chave (BYOK) ✅
 Objetivo: quem usa paga os próprios tokens; o dono do site não paga nada pelos outros.
 Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md](docs/LIMITES.md)).
 - [x] Contrato da rota: a chave vem no header `x-anthropic-key`, nunca no corpo nem na URL;
@@ -222,7 +222,10 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       "A Anthropic não aceitou essa chave", o log não tem a chave) e no celular (375 px).
       Borda dos campos dentro do card trocada para `--primary`: `--input` sobre o card dá só 1,9
       (DESIGN.md). +56 testes (contando os de contraste); mutações pegas, exceto 2 equivalentes
-- [ ] Rodapé: "Código aberto" (link do GitHub) + "Apoie o projeto" (link de doação, opcional)
+- [x] Rodapé (`components/brand/site-footer.tsx`, no catálogo e no tutorial): "Código aberto no
+      GitHub" + "Os manuais pertencem às editoras de cada jogo". "Apoie o projeto" só aparece com
+      `DONATE_URL` preenchido em `lib/ui/site.ts` (hoje vazio: falta escolher o link de doação).
+      Fica no fim da tela mesmo em página curta (`body` em coluna). +6 testes
 
 ## F11 · Deploy
 - [x] Licença do código no repositório: MIT (feito na A5)

@@ -44,7 +44,7 @@ describe("Markdown", () => {
     const { container } = await renderStory(S.NaoEncontrado, meta, {
       text: 'Oi <script>alert(1)</script> <img src=x onerror="alert(2)"> <b>negrito</b>',
     });
-    expect(container).toHaveTextContent("Oi"); // o texto normal aparece
+    expect(container).toHaveTextContent("Oi"); // the plain text shows up
     expect(container.querySelector("script")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("b")).toBeNull();

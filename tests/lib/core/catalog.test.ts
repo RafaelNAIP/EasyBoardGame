@@ -95,7 +95,7 @@ describe("listGames", () => {
   it("ignora meta.json cujo id difere do nome da pasta", async () => {
     const store = new MemoryManualStore({
       azul: game(AZUL),
-      "outra-pasta": game(ZEBRA), // id "zebra" dentro da pasta "outra-pasta"
+      "outra-pasta": game(ZEBRA), // id "zebra" inside the "outra-pasta" folder
     });
     expect(await listGames(store)).toEqual([AZUL]);
     expect(warn).toHaveBeenCalledTimes(1);

@@ -26,7 +26,7 @@ export function parseCitations(text: string): Segment[] {
     last = m.index + m[0].length;
 
     if (sources.length === 0) {
-      buffer += m[0]; // "(Fonte: )" vazio: continua sendo texto
+      buffer += m[0]; // empty "(Fonte: )": stays as text
       continue;
     }
     if (buffer) out.push({ type: "text", text: buffer });

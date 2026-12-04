@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/brand/site-header";
+import { SiteFooter } from "@/components/brand/site-footer";
+import { DONATE_URL } from "@/lib/ui/site";
 import { TutorialView } from "@/components/tutorial/tutorial-view";
 import { loadTutorialPrompt } from "@/lib/server/tutorial-prompt";
 
@@ -17,6 +19,7 @@ export default async function TutorialPage() {
     <>
       <SiteHeader />
       <TutorialView prompt={prompt} />
+      <SiteFooter donateUrl={DONATE_URL} />
     </>
   );
 }
