@@ -1,5 +1,6 @@
 import { NOT_FOUND_ANSWERS } from "../lib/core/prompt";
 import { parseCitations } from "../lib/ui/citations";
+import { answerLanguage } from "./answer-language";
 import type { EvalCase, EvalResult } from "./types";
 
 /**
@@ -8,13 +9,15 @@ import type { EvalCase, EvalResult } from "./types";
  *   before it is hallucination; the other language's phrase is the wrong language).
  * - answer: must not start with a "not found" phrase in any language (refusal); required/forbidden
  *   terms are case-insensitive; the expected section/page must appear inside a `(Fonte: …)` or
- *   `(Source: …)`.
+ *   `(Source: …)`; and it must come in the case's language (when the text says enough to tell).
  * TODO (v2): LLM grader for "ensino" mode (step order, completeness).
  */
 export interface GradeOptions {
   /** Pages that exist in the manual (the validator's stats.pages). With them, a made-up page fails. */
   knownPages?: number[];
 }
+
+const LANGUAGE_NAMES = { "pt-BR": "português", en: "inglês" } as const;
 
 export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): EvalResult {
   const failures: string[] = [];
@@ -33,6 +36,11 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
     const refusal = Object.values(NOT_FOUND_ANSWERS).find((p) => head.toLowerCase().startsWith(p.toLowerCase()));
     if (refusal) {
       failures.push(`respondeu "${refusal}" para uma regra que existe no manual`);
+    }
+    const language = c.language ?? "pt-BR";
+    const answered = answerLanguage(answer);
+    if (answered && answered !== language) {
+      failures.push(`respondeu em ${LANGUAGE_NAMES[answered]}, mas a pergunta era em ${LANGUAGE_NAMES[language]}`);
     }
     for (const term of c.mustInclude ?? []) {
       if (!lower.includes(term.toLowerCase())) failures.push(`faltou: "${term}"`);

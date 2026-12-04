@@ -299,8 +299,13 @@ Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em 
             passaram, inclusive as 4 armadilhas (a frase "I couldn't find this in the rulebook"
             veio certa). A única falha foi em português: `consulta-tres-jogadores` citou
             "(Multijogador, p. 32)" sem o "Fonte:"
-      - [ ] o `grade()` ainda não confere o idioma das respostas com conteúdo (só o da frase de
-            "não encontrado"): uma resposta em português a uma pergunta em inglês passaria
+      - [x] o `grade()` confere o idioma das respostas com conteúdo (2026-12-04):
+            `evals/answer-language.ts` conta palavras comuns de cada idioma, sem contar citações,
+            marcadores `[ícone]` e código; pouco texto ou empate = sem veredito. Recorrigidas as
+            rodadas salvas de 02/12, sem gastar tokens: as 108 respostas com conteúdo saíram como
+            português e nenhuma reprovou por idioma (as 9 sem veredito são a frase curta de "não
+            encontrei"). A revisão em inglês de hoje não guardou as respostas (o `revisar` só grava
+            o texto das falhas): a checagem vale a partir da próxima rodada
 - [x] Stories e testes de componente nos dois idiomas (2026-12-04): SiteHeader, SiteFooter,
       GameCard, GameGrid, ChatView, KeySettings, TutorialView, ErrorState e CopyButton
 

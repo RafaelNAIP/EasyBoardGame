@@ -247,3 +247,33 @@ describe("grade · casos em inglês", () => {
     expect(r.invalidPages).toEqual([41]);
   });
 });
+
+// Phase L: an answer must come in the case's language (the bot answers in the question's language).
+describe("grade · idioma da resposta", () => {
+  const EN_ANSWER: EvalCase = { ...ANSWER, id: "ans-en", language: "en", mustInclude: ["3"], mustNotInclude: [] };
+
+  it("caso em inglês respondido em português → reprova", () => {
+    const r = grade(EN_ANSWER, GOOD);
+    expect(r.passed).toBe(false);
+    expect(r.failures).toEqual(["respondeu em português, mas a pergunta era em inglês"]);
+  });
+
+  it("caso em português respondido em inglês → reprova", () => {
+    const r = grade(ANSWER, "Each player starts with **3 moedas** from the Banco. (Source: 2. Preparação, p. 2)");
+    expect(r.failures).toEqual(["respondeu em inglês, mas a pergunta era em português"]);
+  });
+
+  it("caso em inglês respondido em inglês, citando títulos em português → aprova", () => {
+    const r = grade(EN_ANSWER, "Each player starts with **3 coins** from the bank. (Source: 2. Preparação, p. 2)");
+    expect(r).toMatchObject({ passed: true, failures: [] });
+  });
+
+  it("resposta curta demais para saber o idioma → não reprova por idioma", () => {
+    expect(grade(EN_ANSWER, "3 (Source: 2. Preparação, p. 2)").passed).toBe(true);
+  });
+
+  it("not_found não passa pela checagem de idioma (a frase já diz o idioma)", () => {
+    const r = grade(NOT_FOUND, `${NOT_FOUND_ANSWER}. The closest section is the one about the turn, and you can check it.`);
+    expect(r.failures).toEqual([]);
+  });
+});
