@@ -327,6 +327,28 @@ Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em 
 - [x] Stories e testes de componente nos dois idiomas (2026-12-04): SiteHeader, SiteFooter,
       GameCard, GameGrid, ChatView, KeySettings, TutorialView, ErrorState e CopyButton
 
+## Fase P · Vários provedores no "traga sua chave" (pedida em 2026-12-04)
+**Ordem:** depois de refazer a comparação de modelos (F9). Hoje o BYOK só aceita chave da
+Anthropic: o provedor é fixo no servidor, o nome do modelo precisa começar com `claude-` e o painel
+"Chave e modelo" só fala da Anthropic. O desenho já isola o provedor em `lib/llm/provider.ts`
+(decisão (a) do README), então a rota, o core e a UI mudam pouco.
+- [ ] Decisões (perguntar antes): quais provedores (ex.: Google Gemini e OpenAI) e quais modelos de
+      cada um. Conferir na documentação de cada provedor, não supor: formato da chave, nomes dos
+      modelos, preços, cache e se há cota grátis de API (ex.: Google AI Studio)
+- [ ] Provedor escolhido por quem usa o site: vai junto da chave em cada pergunta; a rota valida o
+      par provedor + modelo (`lib/core/model-name.ts` com um formato por provedor)
+- [ ] `lib/llm/provider.ts`: `@ai-sdk/google` e `@ai-sdk/openai`, criados por requisição com a
+      chave da pessoa, como o da Anthropic; cache e opções de geração de cada um
+- [ ] Mensagens de erro amigáveis por provedor (chave recusada, limite, sobrecarga), nos dois
+      idiomas (`lib/llm/friendly-errors.ts`)
+- [ ] Painel "Chave e modelo": escolher o provedor, link para criar a chave de cada um, modelos com
+      custo aproximado por pergunta; a chave continua só no navegador
+- [ ] Evals de cada modelo novo **antes de liberar** (gastam tokens: perguntar antes): responder só
+      pelo manual, citar a página, frase exata de "não encontrado", idioma da pergunta e ícones do
+      glossário. Modelo que não passar não entra na lista
+- [ ] Mesmo system prompt para todos (cache e um texto só); se algum modelo precisar de ajuste,
+      decidir com os evals, sem criar um prompt por provedor
+
 ## Pós-MVP · Conta e favoritos (planejado; telas ainda não)
 Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los rápido no catálogo.
 - [ ] Decisões (perguntar antes): provedor de login (ex.: Auth.js com Google / link por e-mail)
