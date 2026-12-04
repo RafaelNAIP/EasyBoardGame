@@ -56,3 +56,48 @@ describe("prompt · idioma da pergunta (Fase L)", () => {
     expect(PROMPT_VERSION).not.toBe("2026-11-09.1");
   });
 });
+
+// F8: every clean.md starts with a symbol glossary, and icons appear in the text as [name].
+// The model must read those markers through the glossary, never guess what they mean.
+describe("prompt · símbolos do glossário (F8)", () => {
+  const section = () => {
+    const start = SYSTEM_PROMPT.indexOf("# Símbolos do manual");
+    const end = SYSTEM_PROMPT.indexOf("\n# ", start + 1);
+    return start === -1 ? "" : SYSTEM_PROMPT.slice(start, end === -1 ? undefined : end);
+  };
+
+  it("tem uma seção sobre os símbolos, antes dos modos de resposta", () => {
+    expect(section()).not.toBe("");
+    expect(SYSTEM_PROMPT.indexOf("# Símbolos do manual")).toBeLessThan(
+      SYSTEM_PROMPT.indexOf("# Dois modos de resposta"),
+    );
+  });
+
+  it("explica que [nome] é um ícone definido no glossário, nos dois títulos que o validador aceita", () => {
+    expect(section()).toContain("[nome]");
+    expect(section()).toContain("Glossário de símbolos");
+    expect(section()).toContain("Symbol glossary");
+  });
+
+  it("manda dizer como o ícone é, para a pessoa achá-lo na mesa", () => {
+    expect(section()).toMatch(/descrição visual/i);
+    expect(section()).toMatch(/ao mencionar um ícone na resposta, use o marcador e diga .*como ele é/i);
+  });
+
+  it("reconhece o ícone quando a pessoa descreve o desenho em vez de dar o nome", () => {
+    expect(section()).toMatch(/descrev\w+ o desenho/i);
+  });
+
+  it("proíbe adivinhar o sentido de um marcador que não está no glossário", () => {
+    expect(section()).toMatch(/não estiver no glossário/i);
+    expect(section()).toMatch(/não (adivinhe|deduza)/i);
+  });
+
+  it("a página do glossário vale como fonte da citação", () => {
+    expect(section()).toMatch(/cite .*glossário/i);
+  });
+
+  it("nova versão do prompt", () => {
+    expect(PROMPT_VERSION).not.toBe("2026-12-04.1");
+  });
+});

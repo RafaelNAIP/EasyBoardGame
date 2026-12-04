@@ -148,9 +148,12 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
 - [x] Converter os manuais para `clean.md` no formato do README (glossário de símbolos no topo,
       marcadores `[nome]` no texto, seções e páginas originais): exemplo e 6: Siege, conferidos pelo
       `npm run validar` (Fase A)
-- [ ] Regra no system prompt: símbolos aparecem como `[nome]` e são explicados pelo glossário
-      (teste primeiro em `tests/lib/core/prompt.test.ts`). **Conferido em 2026-12-04: ainda falta**;
-      fazer antes de refazer a comparação de modelos (F9)
+- [x] Regra no system prompt (2026-12-04, `PROMPT_VERSION` 2026-12-04.2): seção "# Símbolos do
+      manual" antes dos modos de resposta. Todo `[nome]` é lido pelo glossário (aceita "Glossário de
+      símbolos" e "Symbol glossary"); ao citar um ícone, a resposta diz como ele é; reconhece o ícone
+      quando a pessoa descreve o desenho; cita a página do glossário; marcador fora do glossário não
+      é adivinhado. +7 testes; 7 mutações (uma linha removida por vez e a versão antiga) pegas, uma
+      delas só depois de reforçar o teste
 - [x] Gabarito por jogo (≥ 1/3 de casos "não encontrado"): `manuais/<id>/gabarito.json` (Fase A)
 
 ## F9 · Ajuste do modelo
