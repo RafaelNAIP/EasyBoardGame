@@ -11,6 +11,8 @@ import type { EvalCase } from "./types";
 export function loadCases(
   ids?: string[],
   root = path.resolve(process.env.MANUALS_DIR ?? "manuais"),
+  /** Also the standard questions in English (Phase L). */
+  english = false,
 ): { cases: EvalCase[]; knownPages: Record<string, number[]> } {
   const games =
     ids && ids.length > 0
@@ -30,6 +32,7 @@ export function loadCases(
       metaJson: readFileSync(path.join(dir, "meta.json"), "utf8"),
       cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"),
       ...(existsSync(gabaritoFile) && { gabaritoJson: readFileSync(gabaritoFile, "utf8") }),
+      english,
     });
     cases.push(...built.cases);
     knownPages[gameId] = built.knownPages;

@@ -23,3 +23,9 @@ const meta = {
 export default meta;
 
 export const Padrao: StoryObj<typeof meta> = {};
+
+/** English version (/en/tutorial): on the page, the prompt comes from docs/PROMPT-CLEAN-MD.en.md. */
+export const EmIngles: StoryObj<typeof meta> = {
+  parameters: { locale: "en" },
+  args: { prompt: "You are going to turn a board game rulebook into files for EasyBoardGame…" },
+};

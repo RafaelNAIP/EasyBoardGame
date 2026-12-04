@@ -22,3 +22,7 @@ type Story = StoryObj<typeof meta>;
 
 export const TresJogos: Story = {};
 export const Vazio: Story = { args: { games: [] } };
+
+/** English version, empty catalog. */
+export const VazioEmIngles: Story = { args: { games: [] }, parameters: { locale: "en" } };
+export const EmIngles: Story = { parameters: { locale: "en" } };

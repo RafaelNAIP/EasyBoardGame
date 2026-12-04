@@ -49,6 +49,8 @@ export const ConfigSchema = z.object({
 export const ChatRequestSchema = z.object({
   id: z.string().optional(),
   gameId: GameIdSchema,
+  /** Site language for error messages (Phase L). Free-form: an unknown one falls back to pt-BR. */
+  locale: z.unknown().optional(),
   /** Model chosen by the user (F10). The format is checked in the route, with its own message. */
   model: z.unknown().optional(),
   messages: z

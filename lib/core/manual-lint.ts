@@ -64,7 +64,8 @@ export interface LintInput {
   publishing?: boolean;
 }
 
-const GLOSSARY_HEADING = /^##\s+Glossário de símbolos\s*$/i;
+/** "Glossário de símbolos" or, for manuals prepared in English (Phase L), "Symbol glossary". */
+const GLOSSARY_HEADING = /^##\s+(?:Glossário de símbolos|Symbol glossary)\s*$/i;
 const PAGE_MARKER = /^<!--\s*p\.\s*(\d+)\s*-->$/;
 const HEADING_PAGE = /^#{1,6}\s.*\(p\.\s*(\d+)\)\s*$/;
 const MARKER = /\[([^[\]\n]+)\](?!\()/g;
@@ -174,7 +175,7 @@ export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintI
       const raw = m[1]!;
       const name = raw.trim();
       if (name === "") continue; // checkbox "- [ ]"
-      if (/^ileg[ií]vel/i.test(name)) {
+      if (/^(?:ileg[ií]vel|illegible)/i.test(name)) {
         error("illegible", `Trecho marcado como ilegível: [${raw}]. Transcreva ou remova.`, l.n);
       } else if (NOTE.test(name)) {
         error(

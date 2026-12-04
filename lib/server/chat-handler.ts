@@ -17,7 +17,8 @@ import { formatManualBlock, lastUserQuestion } from "../core/context";
 import { buildSystemPrompt } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { cacheableSystemMessage, generationProviderOptions } from "../llm/provider";
-import { FRIENDLY_ERRORS, friendlyErrorMessage } from "../llm/errors";
+import { friendlyErrorMessage } from "../llm/errors";
+import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 import { usageMetrics } from "../llm/usage";
 
 /** Chat dependencies: injected by the route (production) or by the tests (fakes + model mock). */
@@ -60,14 +61,19 @@ type ModelResult =
  * With their own key, the user pays: any Claude model. With the server key
  * (local mode), only the default, so nobody spends the owner's account on a pricier model.
  */
-function resolveModel(requested: unknown, defaultModel: string, ownKey: boolean): ModelResult {
+function resolveModel(
+  requested: unknown,
+  defaultModel: string,
+  ownKey: boolean,
+  errors: FriendlyErrorSet,
+): ModelResult {
   if (requested === undefined) return { ok: true, model: defaultModel };
   const model = typeof requested === "string" ? requested.trim() : "";
   if (!isClaudeModelName(model)) {
-    return { ok: false, code: "invalid_model", error: FRIENDLY_ERRORS.invalidModel };
+    return { ok: false, code: "invalid_model", error: errors.invalidModel };
   }
   if (!ownKey && model !== defaultModel) {
-    return { ok: false, code: "model_needs_own_key", error: FRIENDLY_ERRORS.modelNeedsOwnKey };
+    return { ok: false, code: "model_needs_own_key", error: errors.modelNeedsOwnKey };
   }
   return { ok: true, model };
 }
@@ -117,10 +123,16 @@ export async function handleChat(
   body: unknown,
   apiKeyHeader?: string | null,
 ): Promise<Response> {
+  // Site language, only for our error messages (Phase L). Read before validation so even the
+  // first errors come in it; unknown → pt-BR. It never reaches the model: the bot answers in the
+  // question's language and the system prompt stays the same (cache).
+  const locale = typeof body === "object" && body !== null && "locale" in body ? body.locale : undefined;
+  const errors = friendlyErrors(locale);
+
   // 0. Key: before anything else. Without a key nothing runs and the model is never created.
   const auth = resolveApiKey(apiKeyHeader, deps.serverApiKey);
   if (!auth.ok) {
-    const error = auth.code === "missing_key" ? FRIENDLY_ERRORS.missingKey : FRIENDLY_ERRORS.invalidKey;
+    const error = auth.code === "missing_key" ? errors.missingKey : errors.invalidKey;
     return Response.json({ code: auth.code, error }, { status: 401 });
   }
   const apiKey = auth.key;
@@ -136,7 +148,7 @@ export async function handleChat(
   const { gameId } = parsed.data;
 
   // 1b. Chosen model (F10)
-  const chosen = resolveModel(parsed.data.model, deps.llm.model, auth.own);
+  const chosen = resolveModel(parsed.data.model, deps.llm.model, auth.own, errors);
   if (!chosen.ok) {
     return Response.json({ code: chosen.code, error: chosen.error }, { status: 400 });
   }
@@ -148,7 +160,7 @@ export async function handleChat(
   //     the history comes from the client and can be forged. Answers have no cap.
   if (allMessages.some((m) => m.role === "user" && textOf(m).length > MAX_QUESTION_CHARS)) {
     return Response.json(
-      { code: "question_too_long", error: FRIENDLY_ERRORS.questionTooLong },
+      { code: "question_too_long", error: errors.questionTooLong },
       { status: 400 },
     );
   }
@@ -203,7 +215,7 @@ export async function handleChat(
 
     // Provider errors arrive INSIDE the stream (the HTTP status was already 200):
     // useChat only gets the friendly message in `errorText`.
-    return result.toUIMessageStreamResponse({ onError: friendlyErrorMessage });
+    return result.toUIMessageStreamResponse({ onError: (error) => friendlyErrorMessage(error, locale) });
   } catch (err) {
     if (err instanceof GameNotFoundError) {
       return Response.json({ error: err.message }, { status: 404 });

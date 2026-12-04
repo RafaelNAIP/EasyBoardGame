@@ -45,9 +45,10 @@ Arquitetura e como rodar: [README.md](README.md).
   (mesmas chaves nos dois; `tests/ui/messages.test.ts` e `tests/ui/no-hardcoded-text.test.ts` conferem)
   e entra com `useTranslations`/`getTranslations` da next-intl. Links internos usam o `Link` de
   `@/i18n/navigation` (põe o `/pt-BR` ou `/en`). Story em inglês: `parameters: { locale: "en" }`.
-- Ainda só em português, até os itens seguintes da Fase L: mensagens de erro da rota
-  (`FRIENDLY_ERRORS`), respostas do bot e saída dos comandos `npm run …`. Nomes de teste
-  (`it("…")`) continuam em português.
+- Mensagens de erro da rota: `lib/llm/friendly-errors.ts`, uma versão por idioma (mesmas chaves).
+- O bot responde no idioma da pergunta com **um system prompt só** (não criar prompt por idioma:
+  quebra o cache); a frase de "não encontrado" fica em `NOT_FOUND_ANSWERS`.
+- Ainda só em português: saída dos comandos `npm run …`. Nomes de teste (`it("…")`) também.
 - Documentação (README, PLANO, CONTRIBUTING) em português; o `README.en.md` acompanha o `README.md`:
   mudou um, atualizar o outro.
 

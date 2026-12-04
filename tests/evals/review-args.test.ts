@@ -36,3 +36,18 @@ describe("parseReviewArgs", () => {
     expect(parseReviewArgs(["rainbow-six-siege-2"]).gameId).toBe("rainbow-six-siege-2");
   });
 });
+
+// Phase L: --en also asks the standard questions in English.
+describe("parseReviewArgs · --en", () => {
+  it.each([[["azul", "--en"]], [["--en", "azul", "--sim"]]])("%j → também em inglês", (argv) => {
+    expect(parseReviewArgs(argv)).toMatchObject({ gameId: "azul", english: true });
+  });
+
+  it("sem --en → só português", () => {
+    expect(parseReviewArgs(["azul", "--sim"])).not.toHaveProperty("english");
+  });
+
+  it("o uso mostra a opção", () => {
+    expect(() => parseReviewArgs([])).toThrow(/\[--en\]/);
+  });
+});

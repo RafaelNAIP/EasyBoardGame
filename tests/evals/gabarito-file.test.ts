@@ -102,3 +102,22 @@ describe("parseGabarito · inválido (erro claro)", () => {
     expect(parse(VALID)).toHaveLength(3);
   });
 });
+
+describe("parseGabarito · idioma do caso (Fase L)", () => {
+  const file = (language: unknown) =>
+    JSON.stringify({
+      casos: [
+        { id: "e1", question: "Can I trade?", mode: "consulta", expect: "not_found", language },
+        { id: "e2", question: "Posso trocar?", mode: "consulta", expect: "not_found" },
+      ],
+    });
+
+  it("aceita language 'en' e 'pt-BR'; sem language fica sem", () => {
+    expect(parseGabarito("azul", file("en")).map((c) => c.language)).toEqual(["en", undefined]);
+    expect(parseGabarito("azul", file("pt-BR"))[0]!.language).toBe("pt-BR");
+  });
+
+  it("idioma que o bot não avalia → erro", () => {
+    expect(() => parseGabarito("azul", file("fr"))).toThrow(GabaritoError);
+  });
+});

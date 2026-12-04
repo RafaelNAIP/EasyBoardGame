@@ -2,13 +2,16 @@ export type Segment =
   | { type: "text"; text: string }
   | { type: "citation"; source: string; label: string };
 
-/** `(Fonte: …)` with up to one level of nested parentheses (e.g. "3. Turno (p. 3)"). */
-const CITATION = /\(\s*fonte:\s*((?:[^()]|\([^()]*\))*)\)/gi;
+/**
+ * `(Fonte: …)` (Portuguese answers) or `(Source: …)` (English and other languages, Phase L),
+ * with up to one level of nested parentheses (e.g. "3. Turno (p. 3)").
+ */
+const CITATION = /\(\s*(?:fonte|source):\s*((?:[^()]|\([^()]*\))*)\)/gi;
 const PAGE = /\bpp?\.\s*(\d+(?:\s*[-–]\s*\d+)?)/gi;
 const SECTION = /^§?\s*(\d+(?:\.\d+)*)\.?(?=\s|\(|$)/;
 
 /**
- * Splits a text into plain segments and `(Fonte: …)` citations, in order.
+ * Splits a text into plain segments and `(Fonte: …)` / `(Source: …)` citations, in order.
  * Several sources separated by ";" become separate citations. An empty "(Fonte: )"
  * or an unclosed one stays as text. Never produces an empty text segment.
  */

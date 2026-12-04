@@ -417,3 +417,17 @@ describe("lintManual · páginas", () => {
     expect(r.stats.pages).toEqual([]);
   });
 });
+
+// Phase L: English contributors write the glossary heading and the illegible note in English.
+describe("lintManual · manual preparado em inglês", () => {
+  it("'## Symbol glossary' vale como glossário", () => {
+    const r = lint(manual(BODY, GLOSSARY.replace("## Glossário de símbolos", "## Symbol glossary")));
+    expect(errors(r)).toEqual([]);
+    expect(r.stats.entries.map((e) => e.names[0])).toEqual(["moeda", "PV"]);
+  });
+
+  it("[illegible: p. 2] sobrando → illegible", () => {
+    const r = lint(manual(BODY.replace("Vence quem", "[illegible: p. 2] Vence quem")));
+    expect(codes(r)).toEqual(["illegible"]);
+  });
+});

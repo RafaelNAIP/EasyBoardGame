@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chatErrorMessage } from "@/lib/ui/chat-error";
-import { FRIENDLY_ERRORS } from "@/lib/llm/friendly-errors";
+import { FRIENDLY_ERRORS, friendlyErrors } from "@/lib/llm/friendly-errors";
 
 describe("chatErrorMessage", () => {
   it.each(Object.values(FRIENDLY_ERRORS))("mensagem amigável do servidor passa intacta: %s", (msg) => {
@@ -41,5 +41,25 @@ describe("chatErrorMessage", () => {
 
   it("mensagem amigável com espaços em volta ainda é reconhecida", () => {
     expect(chatErrorMessage(new Error(`  ${FRIENDLY_ERRORS.overloaded}\n`))).toBe(FRIENDLY_ERRORS.overloaded);
+  });
+});
+
+describe("chatErrorMessage · idioma do site", () => {
+  const EN = friendlyErrors("en");
+
+  it("mensagem em inglês do servidor passa intacta", () => {
+    expect(chatErrorMessage(new Error(EN.overloaded), "en")).toBe(EN.overloaded);
+    expect(chatErrorMessage(new Error(JSON.stringify({ code: "missing_key", error: EN.missingKey })), "en")).toBe(
+      EN.missingKey,
+    );
+  });
+
+  it("erro desconhecido em inglês → genérica em inglês", () => {
+    expect(chatErrorMessage(new TypeError("Failed to fetch"), "en")).toBe(EN.generic);
+    expect(chatErrorMessage(new Error('{"error":"Jogo não encontrado"}'), "en")).toBe(EN.generic);
+  });
+
+  it("sem idioma → genérica em português", () => {
+    expect(chatErrorMessage(new TypeError("Failed to fetch"))).toBe(FRIENDLY_ERRORS.generic);
   });
 });

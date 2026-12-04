@@ -44,7 +44,7 @@ async function main(): Promise<number> {
     }
     throw err;
   }
-  const { gameId, yes } = args;
+  const { gameId, yes, english = false } = args;
   const dir = path.join(ROOT, gameId);
 
   // 1. Validator: no tokens.
@@ -69,7 +69,7 @@ async function main(): Promise<number> {
     console.log(`  ! Para o Pull Request: ${i.message}`);
   }
 
-  const { cases, knownPages } = loadCases([gameId], ROOT);
+  const { cases, knownPages } = loadCases([gameId], ROOT, english);
   const meta = GameMetaSchema.parse(JSON.parse(metaJson));
   const tokens = lint.stats.tokensEstimate;
 

@@ -68,3 +68,14 @@ describe("buildGameCases", () => {
     ).toThrow(/azul-padrao-vitoria.*repetido/);
   });
 });
+
+describe("buildGameCases · inglês (Fase L)", () => {
+  it("english: true → perguntas padrão em português e em inglês, depois o gabarito", () => {
+    const pt = buildGameCases({ gameId: "azul", metaJson: META, cleanMd: CLEAN, gabaritoJson: GABARITO });
+    const both = buildGameCases({ gameId: "azul", metaJson: META, cleanMd: CLEAN, gabaritoJson: GABARITO, english: true });
+    const enCases = both.cases.filter((c) => c.language === "en");
+    expect(enCases.length).toBeGreaterThan(0);
+    expect(both.cases.length).toBe(pt.cases.length + enCases.length);
+    expect(both.cases.slice(-2).map((c) => c.id)).toEqual(["azul-a1", "azul-n1"]);
+  });
+});

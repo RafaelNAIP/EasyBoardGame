@@ -104,3 +104,38 @@ describe("TutorialView", () => {
     expect(container.textContent).not.toMatch(/RuleBot/);
   });
 });
+
+describe("TutorialView · em inglês", () => {
+  const enSteps = () => within(screen.getByRole("list", { name: "Step by step" })).getAllByRole("listitem");
+
+  it("título, 6 passos e 'It worked if:' em inglês", async () => {
+    await renderStory(S.EmIngles, meta);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Add a game");
+    expect(enSteps().map((li) => within(li).getByRole("heading", { level: 2 }).textContent)).toEqual([
+      "Pick the game and check the license",
+      "Generate the clean.md with AI",
+      "Check the meta.json",
+      "Save the test questions",
+      "Validate and review",
+      "Send it to EasyBoardGame",
+    ]);
+    for (const li of enSteps()) expect(within(li).getByText("It worked if:")).toBeInTheDocument();
+  });
+
+  it("códigos e link continuam iguais; o revisar em inglês usa --en", async () => {
+    await renderStory(S.EmIngles, meta);
+    const s = (n: number) => enSteps()[n - 1]!;
+    expect(s(3)).toHaveTextContent("manuais/<id>/");
+    const codes = within(s(5)).getAllByRole("code").map((c) => c.textContent);
+    expect(codes).toEqual(["npm run validar <id>", "npm run dev", "npm run revisar <id> --en"]);
+    expect(s(6)).toHaveTextContent("evals/results/revisao-<id>-");
+    expect(within(s(6)).getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", REPO_URL);
+  });
+
+  it("botão e bloco do prompt em inglês", async () => {
+    await renderStory(S.EmIngles, meta);
+    const region = screen.getByRole("region", { name: "Prompt for Claude" });
+    expect(within(region).getByRole("button", { name: "Copy prompt" })).toBeInTheDocument();
+    expect(region).toHaveTextContent("You are going to turn a board game rulebook");
+  });
+});

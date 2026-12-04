@@ -20,8 +20,10 @@ export function buildGameCases(input: {
   metaJson: string;
   cleanMd: string;
   gabaritoJson?: string;
+  /** Also the standard questions in English (Phase L, `npm run revisar <id> --en`). */
+  english?: boolean;
 }): GameCases {
-  const { gameId, metaJson, cleanMd, gabaritoJson } = input;
+  const { gameId, metaJson, cleanMd, gabaritoJson, english = false } = input;
   const report = lintManual({ dir: gameId, metaJson, cleanMd });
   if (!report.ok) {
     const errors = report.issues
@@ -34,6 +36,7 @@ export function buildGameCases(input: {
   const meta = GameMetaSchema.parse(JSON.parse(metaJson)); // the validator already made sure it's valid
   const cases = [
     ...standardCases(meta, report.stats.entries, cleanMd),
+    ...(english ? standardCases(meta, report.stats.entries, cleanMd, "en") : []),
     ...(gabaritoJson === undefined ? [] : parseGabarito(gameId, gabaritoJson)),
   ];
 

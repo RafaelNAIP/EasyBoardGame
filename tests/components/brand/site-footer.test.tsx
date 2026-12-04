@@ -47,3 +47,18 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("contentinfo").className).toMatch(/safe-area-inset-bottom/);
   });
 });
+
+describe("SiteFooter · em inglês", () => {
+  it("links e aviso em inglês, com os mesmos endereços", async () => {
+    await renderStory(S.EmIngles, meta);
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("navigation", { name: "Project" })).toBeInTheDocument();
+    expect(within(footer).getByRole("link", { name: "Open source on GitHub" })).toHaveAttribute("href", REPO_URL);
+    expect(within(footer).getByRole("link", { name: "Support the project" })).toHaveAttribute(
+      "href",
+      "https://exemplo.org/apoie",
+    );
+    expect(footer).toHaveTextContent("Rulebooks belong to each game’s publisher.");
+    expect(footer).not.toHaveTextContent(/editoras/);
+  });
+});

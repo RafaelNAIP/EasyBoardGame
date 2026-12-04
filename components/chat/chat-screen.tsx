@@ -3,6 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale } from "next-intl";
 import { chatErrorMessage } from "@/lib/ui/chat-error";
 import {
   forgetApiKey,
@@ -28,6 +29,7 @@ function toViewMessage(m: UIMessage): ChatViewMessage {
 
 /** Wires useChat (AI SDK) to ChatView. All presentation lives in ChatView (tested via stories). */
 export function ChatScreen({ game }: ChatScreenProps) {
+  const locale = useLocale();
   const [input, setInput] = useState("");
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [model, setModel] = useState(DEFAULT_MODEL);
@@ -46,7 +48,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
 
   // gameId goes in the body of EVERY request → the API validates it with Zod and picks the manual.
   // The key goes in a header (never in the body or URL). The model only goes with the user's own
-  // key: with the server key (local mode) only the default model is allowed.
+  // key: with the server key (local mode) only the default model is allowed. The site language
+  // goes along so the route's error messages come in it.
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
@@ -54,9 +57,11 @@ export function ChatScreen({ game }: ChatScreenProps) {
         headers: (): Record<string, string> =>
           keyRef.current ? { [API_KEY_HEADER]: keyRef.current } : {},
         body: () =>
-          keyRef.current ? { gameId: game.id, model: modelRef.current } : { gameId: game.id },
+          keyRef.current
+            ? { gameId: game.id, locale, model: modelRef.current }
+            : { gameId: game.id, locale },
       }),
-    [game.id],
+    [game.id, locale],
   );
 
   const { messages, sendMessage, status, error, stop, regenerate } = useChat({
@@ -77,7 +82,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
       game={game}
       messages={messages.map(toViewMessage)}
       status={status}
-      errorMessage={error ? chatErrorMessage(error) : undefined}
+      errorMessage={error ? chatErrorMessage(error, locale) : undefined}
       input={input}
       onInputChange={setInput}
       onSubmit={() => send(input)}

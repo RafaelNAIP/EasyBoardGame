@@ -7,7 +7,7 @@ import { TutorialView } from "@/components/tutorial/tutorial-view";
 import { loadTutorialPrompt } from "@/lib/server/tutorial-prompt";
 import type { Locale } from "@/i18n/routing";
 
-// The prompt is read from docs/PROMPT-CLEAN-MD.md at build time: the page is static.
+// The prompt is read from docs/PROMPT-CLEAN-MD(.en).md at build time: the page is static.
 export const dynamic = "force-static";
 
 type Params = { params: Promise<{ locale: Locale }> };
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function TutorialPage({ params }: Params) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const prompt = await loadTutorialPrompt();
+  const prompt = await loadTutorialPrompt(locale);
   return (
     <>
       <SiteHeader />

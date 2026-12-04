@@ -88,3 +88,19 @@ describe("CopyButton", () => {
     expect(screen.getByRole("button")).toHaveClass("h-11");
   });
 });
+
+describe("CopyButton · em inglês", () => {
+  it("'Copy' vira 'Copied!' e o aviso de falha sai em inglês", async () => {
+    await renderStory(S.EmIngles, meta);
+    await click("Copy");
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Copied!");
+  });
+
+  it("sem área de transferência → aviso em inglês", async () => {
+    setClipboard(undefined);
+    await renderStory(S.EmIngles, meta);
+    await click("Copy");
+    expect(screen.getByRole("alert")).toHaveTextContent("I couldn’t copy it. Select the text and copy it.");
+  });
+});

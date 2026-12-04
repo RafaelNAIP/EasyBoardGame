@@ -27,3 +27,21 @@ describe("GameGrid", () => {
     expect(screen.getByText("Nenhum jogo no catálogo ainda")).toBeInTheDocument();
   });
 });
+
+describe("GameGrid · em inglês", () => {
+  it("lista com rótulo em inglês e links /en/jogo/<id>", async () => {
+    await renderStory(S.EmIngles, meta);
+    const list = screen.getByRole("list", { name: "Available games" });
+    expect(within(list).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
+      "/en/jogo/azul",
+      "/en/jogo/catan",
+      "/en/jogo/exemplo",
+    ]);
+  });
+
+  it("catálogo vazio em inglês", async () => {
+    await renderStory(S.VazioEmIngles, meta);
+    expect(screen.getByRole("heading", { name: "No games in the catalog yet" })).toBeInTheDocument();
+    expect(screen.getByText("Rulebooks show up here as soon as they are added.")).toBeInTheDocument();
+  });
+});

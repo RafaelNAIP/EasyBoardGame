@@ -6,7 +6,7 @@ import { REPO_URL } from "@/lib/ui/site";
 import { TutorialStep } from "./tutorial-step";
 
 export interface TutorialViewProps {
-  /** Prompt text (on the page, it comes from docs/PROMPT-CLEAN-MD.md). */
+  /** Prompt text (on the page, it comes from docs/PROMPT-CLEAN-MD.md, or .en.md in English). */
   prompt: string;
 }
 

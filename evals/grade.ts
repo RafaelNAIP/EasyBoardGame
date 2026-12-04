@@ -1,12 +1,14 @@
-﻿import { NOT_FOUND_ANSWER } from "../lib/core/prompt";
+import { NOT_FOUND_ANSWERS } from "../lib/core/prompt";
 import { parseCitations } from "../lib/ui/citations";
 import type { EvalCase, EvalResult } from "./types";
 
 /**
  * Grades an answer against the gabarito (deterministic checks, no LLM).
- * - not_found: the answer must START with the exact phrase (making things up before it is hallucination).
- * - answer: must not start with "não encontrei" (refusal); required/forbidden terms are
- *   case-insensitive; the expected section/page must appear inside a `(Fonte: …)`.
+ * - not_found: the answer must START with the exact phrase of the case's language (making things up
+ *   before it is hallucination; the other language's phrase is the wrong language).
+ * - answer: must not start with a "not found" phrase in any language (refusal); required/forbidden
+ *   terms are case-insensitive; the expected section/page must appear inside a `(Fonte: …)` or
+ *   `(Source: …)`.
  * TODO (v2): LLM grader for "ensino" mode (step order, completeness).
  */
 export interface GradeOptions {
@@ -19,16 +21,18 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
   const lower = answer.toLowerCase();
   // Start of the answer without whitespace and bold/italic ("**Não encontrei…**").
   const head = answer.replace(/^[\s*_]+/, "");
+  const notFound = NOT_FOUND_ANSWERS[c.language ?? "pt-BR"];
 
   if (c.expect === "not_found") {
-    if (!head.startsWith(NOT_FOUND_ANSWER)) {
-      failures.push(`esperava "${NOT_FOUND_ANSWER}" no início da resposta`);
+    if (!head.startsWith(notFound)) {
+      failures.push(`esperava "${notFound}" no início da resposta`);
     }
   } else {
     // Only fails a refusal of the question (phrase at the start). The phrase further on points out gaps
     // in the manual (e.g. the "Detalhes" section in ensino mode), which is desired behavior.
-    if (head.toLowerCase().startsWith(NOT_FOUND_ANSWER.toLowerCase())) {
-      failures.push(`respondeu "${NOT_FOUND_ANSWER}" para uma regra que existe no manual`);
+    const refusal = Object.values(NOT_FOUND_ANSWERS).find((p) => head.toLowerCase().startsWith(p.toLowerCase()));
+    if (refusal) {
+      failures.push(`respondeu "${refusal}" para uma regra que existe no manual`);
     }
     for (const term of c.mustInclude ?? []) {
       if (!lower.includes(term.toLowerCase())) failures.push(`faltou: "${term}"`);
@@ -53,7 +57,7 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
   return { caseId: c.id, passed: failures.length === 0, answer, failures, invalidPages };
 }
 
-/** Pages cited inside (Fonte: …): "p. 7", "p. 7 e 17", "pp. 2–3", "p. 7, 99". No repeats, in order. */
+/** Pages cited inside (Fonte: …) or (Source: …): "p. 7", "p. 7 e 17", "pp. 2–3", "p. 7, 99". No repeats, in order. */
 function citedPages(answer: string): number[] {
   const pages = new Set<number>();
   for (const s of parseCitations(answer)) {

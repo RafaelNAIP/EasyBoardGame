@@ -21,6 +21,8 @@ const CaseSchema = z
     mustInclude: z.array(z.string().min(1)).optional(),
     mustNotInclude: z.array(z.string().min(1)).optional(),
     expectedCitation: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional(),
+    /** Language of the question (Phase L); without it, pt-BR. */
+    language: z.enum(["pt-BR", "en"]).optional(),
   })
   .strict();
 

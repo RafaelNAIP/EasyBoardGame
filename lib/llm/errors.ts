@@ -1,5 +1,5 @@
 import { APICallError, RetryError } from "ai";
-import { FRIENDLY_ERRORS } from "./friendly-errors";
+import { FRIENDLY_ERRORS, friendlyErrors } from "./friendly-errors";
 
 export { FRIENDLY_ERRORS };
 
@@ -13,30 +13,32 @@ export { FRIENDLY_ERRORS };
  * - error in the middle of Anthropic's stream ({ type: "overloaded_error" | "rate_limit_error" |
  *   "authentication_error" | "permission_error" | "billing_error" }).
  * Anything else → generic. The error content is never passed on.
+ * `locale` is the site language (Phase L); unknown → pt-BR.
  */
-export function friendlyErrorMessage(error: unknown): string {
+export function friendlyErrorMessage(error: unknown, locale?: unknown): string {
+  const msg = friendlyErrors(locale);
   const err = RetryError.isInstance(error) ? error.lastError : error;
 
   if (APICallError.isInstance(err)) {
     const status = err.statusCode;
-    if (status === 401) return FRIENDLY_ERRORS.keyRejected;
-    if (status === 402) return FRIENDLY_ERRORS.noCredit;
-    if (status === 403) return FRIENDLY_ERRORS.forbidden;
-    if (status === 404) return FRIENDLY_ERRORS.modelNotFound;
-    if (status === 429) return FRIENDLY_ERRORS.rateLimited;
-    if (status === 529 || status === 503) return FRIENDLY_ERRORS.overloaded;
-    if (status === 400 && /credit balance/i.test(err.responseBody ?? "")) return FRIENDLY_ERRORS.noCredit;
-    return FRIENDLY_ERRORS.generic;
+    if (status === 401) return msg.keyRejected;
+    if (status === 402) return msg.noCredit;
+    if (status === 403) return msg.forbidden;
+    if (status === 404) return msg.modelNotFound;
+    if (status === 429) return msg.rateLimited;
+    if (status === 529 || status === 503) return msg.overloaded;
+    if (status === 400 && /credit balance/i.test(err.responseBody ?? "")) return msg.noCredit;
+    return msg.generic;
   }
 
   if (typeof err === "object" && err !== null && "type" in err) {
-    if (err.type === "rate_limit_error") return FRIENDLY_ERRORS.rateLimited;
-    if (err.type === "overloaded_error") return FRIENDLY_ERRORS.overloaded;
-    if (err.type === "authentication_error") return FRIENDLY_ERRORS.keyRejected;
-    if (err.type === "permission_error") return FRIENDLY_ERRORS.forbidden;
-    if (err.type === "billing_error") return FRIENDLY_ERRORS.noCredit;
-    if (err.type === "not_found_error") return FRIENDLY_ERRORS.modelNotFound;
+    if (err.type === "rate_limit_error") return msg.rateLimited;
+    if (err.type === "overloaded_error") return msg.overloaded;
+    if (err.type === "authentication_error") return msg.keyRejected;
+    if (err.type === "permission_error") return msg.forbidden;
+    if (err.type === "billing_error") return msg.noCredit;
+    if (err.type === "not_found_error") return msg.modelNotFound;
   }
 
-  return FRIENDLY_ERRORS.generic;
+  return msg.generic;
 }

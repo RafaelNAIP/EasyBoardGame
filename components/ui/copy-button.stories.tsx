@@ -11,3 +11,6 @@ export default meta;
 export const Padrao: StoryObj<typeof meta> = {};
 
 export const RotuloPadrao: StoryObj<typeof meta> = { args: { label: undefined } };
+
+/** English version, with the default label. */
+export const EmIngles: StoryObj<typeof meta> = { args: { label: undefined }, parameters: { locale: "en" } };

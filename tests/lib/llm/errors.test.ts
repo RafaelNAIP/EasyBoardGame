@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APICallError, RetryError } from "ai";
 import { FRIENDLY_ERRORS, friendlyErrorMessage } from "@/lib/llm/errors";
+import { friendlyErrors } from "@/lib/llm/friendly-errors";
 
 const SECRET = "detalhe-interno-do-provedor sk-ant-xxx";
 
@@ -138,5 +139,28 @@ describe("friendlyErrorMessage", () => {
       expect(msg).toBe(FRIENDLY_ERRORS.generic);
       expect(msg).not.toContain("sk-ant");
     }
+  });
+});
+
+describe("friendlyErrorMessage · idioma do site", () => {
+  const EN = friendlyErrors("en");
+
+  it.each([
+    [401, EN.keyRejected],
+    [404, EN.modelNotFound],
+    [429, EN.rateLimited],
+    [529, EN.overloaded],
+    [500, EN.generic],
+  ])("em inglês, status %s → mensagem em inglês", (status, expected) => {
+    expect(friendlyErrorMessage(apiError(status), "en")).toBe(expected);
+  });
+
+  it("erro no meio do stream, em inglês", () => {
+    expect(friendlyErrorMessage({ type: "overloaded_error" }, "en")).toBe(EN.overloaded);
+    expect(friendlyErrorMessage(new Error(SECRET), "en")).toBe(EN.generic);
+  });
+
+  it("sem idioma → português", () => {
+    expect(friendlyErrorMessage(apiError(429))).toBe(FRIENDLY_ERRORS.rateLimited);
   });
 });

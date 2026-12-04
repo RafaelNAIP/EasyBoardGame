@@ -102,7 +102,8 @@ manuais/<game-id>/
    computador). `npm run validar -- <game-id> --publicar` confere, e é o que o GitHub roda em todo
    Pull Request. Passo a passo da contribuição: [CONTRIBUTING.md](CONTRIBUTING.md).
 8. **Revise:** com o `npm run dev` rodando, `npm run revisar <game-id>` valida o manual, mostra
-   quantas perguntas vai fazer e o custo estimado por modelo, e pede confirmação (`--sim` pula).
+   quantas perguntas vai fazer e o custo estimado por modelo, e pede confirmação (`--sim` pula;
+   `--en` também faz as perguntas padrão em inglês).
    Depois grava `evals/results/revisao-<game-id>-<data>.md`, o relatório para o Pull Request
    (também na tela `/tutorial` do site).
 
@@ -188,11 +189,16 @@ Veja um exemplo completo em `manuais/exemplo/`.
 
 ```
 app/
-  layout.tsx                 casca HTML, fonte Inter, tema escuro
   globals.css                Tailwind + tokens do tema (validados por tests/ui/theme.test.ts)
-  page.tsx                   catálogo estático (listGames no build)
-  jogo/[id]/page.tsx         página do jogo, pré-gerada por jogo; id desconhecido → 404
-  not-found.tsx              404
+  [locale]/layout.tsx        casca HTML com <html lang>, fonte Inter, tema escuro, mensagens
+  [locale]/page.tsx          catálogo estático (listGames no build), um por idioma
+  [locale]/jogo/[id]/page.tsx  página do jogo, pré-gerada por jogo e idioma; id desconhecido → 404
+  [locale]/tutorial/page.tsx "adicionar um jogo"; lê o prompt de docs/PROMPT-CLEAN-MD(.en).md
+  [locale]/not-found.tsx     404 no idioma do site
+  api/chat/route.ts          adaptador Next: lê o JSON e chama o handleChat
+i18n/                        next-intl: idiomas (routing.ts), mensagens por pedido, Link com idioma
+messages/pt-BR.json, en.json textos da tela (mesmas chaves nos dois)
+middleware.ts                / → /pt-BR ou /en (navegador ou cookie NEXT_LOCALE), hreflang
 components/                  UI (marca EasyBoardGame); cada componente tem *.stories.tsx
   ui/ brand/ catalog/ feedback/
   chat/chat-screen.tsx       liga o useChat ao ChatView (envia gameId no body)

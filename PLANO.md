@@ -273,17 +273,30 @@ Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em 
       - conferido no navegador: troca para inglês, cookie salvo, `<html lang="en">`, chat, tutorial
         e 404 em inglês, `/api/chat` fora do middleware
       - Ainda no mesmo caminho: `/en/jogo/<id>` (traduzir o caminho fica para depois, se valer a pena)
-- [ ] `FRIENDLY_ERRORS` por idioma: a rota recebe o idioma e devolve a mensagem nele
-- [ ] O bot responde no idioma da pessoa, qualquer que seja o idioma do manual, citando as mesmas
-      páginas. Um system prompt por idioma (estável, para não quebrar o cache); `NOT_FOUND_ANSWER`
-      e o `grade()` dos evals por idioma
-- [ ] Catálogo mostra o idioma de cada manual (`language` do `meta.json`)
-- [ ] Tutorial e prompt do `clean.md` em inglês (`docs/PROMPT-CLEAN-MD.en.md`), `CONTRIBUTING.en.md`
+- [x] `FRIENDLY_ERRORS` por idioma: a rota recebe o idioma e devolve a mensagem nele (2026-12-04):
+      `FRIENDLY_ERRORS_BY_LOCALE` (pt-BR e en, mesmas chaves) e `friendlyErrors(locale)`; o
+      `ChatScreen` manda `locale` no corpo; a rota responde 401/400 e os erros do stream no idioma
+      (desconhecido → pt-BR, sem recusar a pergunta); o idioma não vai ao modelo (cache intacto)
+- [x] O bot responde no idioma da pessoa, qualquer que seja o idioma do manual, citando as mesmas
+      páginas (2026-12-04, prompt `2026-12-04.1`): **um system prompt só** (decisão da Fase L),
+      que manda responder no idioma da última pergunta e citar os títulos no idioma do manual;
+      `NOT_FOUND_ANSWERS` (pt-BR "Não encontrei isso no manual", en "I couldn't find this in the
+      rulebook"); citação `(Source: …)` em inglês, lida pelo selo e pelo `grade()`; o `grade()`
+      cobra a frase do idioma do caso (`language` no `EvalCase` e no `gabarito.json`).
+      **Ainda não medido com evals reais** (gasta tokens: precisa de OK)
+- [x] Catálogo mostra o idioma de cada manual (`language` do `meta.json`) (2026-12-04):
+      "Manual em português (Brasil)" / "Rulebook in Brazilian Portuguese" com `Intl.DisplayNames`;
+      código inválido aparece como está
+- [x] Tutorial e prompt do `clean.md` em inglês (`docs/PROMPT-CLEAN-MD.en.md`), `CONTRIBUTING.en.md`
+      (2026-12-04): `/en/tutorial` mostra o prompt em inglês (perguntas de teste com
+      `"language": "en"`); o validador aceita `## Symbol glossary` e `[illegible: p. N]`
 - [ ] Perguntas padrão dos evals em inglês, e uma rodada de evals com perguntas em inglês sobre um
       manual em português (o caso mais comum para quem é de fora)
-- [ ] Stories e testes de componente nos dois idiomas
-      (começado em 2026-12-04: SiteHeader, GameCard, ChatView e KeySettings já têm story e teste
-      em inglês; faltam rodapé, tutorial, estados e botões)
+      - [x] perguntas padrão em inglês (`standardCases(..., "en")`, ids `-padrao-en-`) e
+            `npm run revisar <id> --en` (2026-12-04)
+      - [ ] rodar `npm run revisar rainbow-six-siege --en` (gasta tokens: pedir OK antes)
+- [x] Stories e testes de componente nos dois idiomas (2026-12-04): SiteHeader, SiteFooter,
+      GameCard, GameGrid, ChatView, KeySettings, TutorialView, ErrorState e CopyButton
 
 ## Pós-MVP · Conta e favoritos (planejado; telas ainda não)
 Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los rápido no catálogo.

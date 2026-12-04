@@ -63,3 +63,38 @@ describe("GameCard · em inglês", () => {
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 });
+
+// Phase L: the card says which language the rulebook is in (meta.json `language`), in the
+// site language. The bot answers in the question's language either way.
+describe("GameCard · idioma do manual", () => {
+  const game = (language: string) => ({ id: "x", name: "X", manualVersion: "1", language });
+
+  it("em português: 'Manual em português (Brasil)'", async () => {
+    await renderStory(S.Completo, meta);
+    expect(screen.getByText("Manual em português (Brasil)")).toBeInTheDocument();
+  });
+
+  it("em português, manual em inglês: 'Manual em inglês'", async () => {
+    await renderStory(S.Completo, meta, { game: game("en") });
+    expect(screen.getByText("Manual em inglês")).toBeInTheDocument();
+  });
+
+  it("em inglês: 'Rulebook in Brazilian Portuguese' e 'Rulebook in English'", async () => {
+    const { unmount } = await renderStory(S.EmIngles, meta);
+    expect(screen.getByText("Rulebook in Brazilian Portuguese")).toBeInTheDocument();
+    unmount();
+    await renderStory(S.EmIngles, meta, { game: game("en") });
+    expect(screen.getByText("Rulebook in English")).toBeInTheDocument();
+  });
+
+  it("código de idioma inválido não quebra o card: mostra o código", async () => {
+    await renderStory(S.Completo, meta, { game: game("pt_BR!") });
+    expect(screen.getByRole("heading", { name: "X" })).toBeInTheDocument();
+    expect(screen.getByText("Manual em pt_BR!")).toBeInTheDocument();
+  });
+
+  it("o idioma também aparece no card só com campos obrigatórios", async () => {
+    await renderStory(S.SoObrigatorios, meta);
+    expect(screen.getByText("Manual em português (Brasil)")).toBeInTheDocument();
+  });
+});

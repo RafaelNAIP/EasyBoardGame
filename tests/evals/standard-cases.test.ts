@@ -182,3 +182,56 @@ describe("standardCases · conjunto", () => {
     expect(cases).toHaveLength(3 + 3 + STANDARD_TRAPS.length);
   });
 });
+
+// Phase L: the same standard questions in English, to test English questions on any manual
+// (the most common case for people from abroad: English question, Portuguese manual).
+describe("standardCases · em inglês", () => {
+  const EN_TEXT = "# Azul\n\n- Players: 2-4\n- Time: 30 min\n";
+  const en = standardCases(META, ENTRIES, EN_TEXT, "en");
+
+  it("todas as perguntas marcadas como inglês, com ids próprios (-padrao-en-)", () => {
+    expect(en.every((c) => c.language === "en")).toBe(true);
+    expect(en.every((c) => c.id.startsWith("azul-padrao-en-"))).toBe(true);
+    const ptIds = new Set(standardCases(META, ENTRIES, TEXT).map((c) => c.id));
+    expect(en.filter((c) => ptIds.has(c.id))).toEqual([]);
+  });
+
+  it("básicas em inglês, com os mesmos critérios", () => {
+    expect(byId(en, "azul-padrao-en-jogadores")).toMatchObject({
+      question: "How many players can play?",
+      expect: "answer",
+      mustInclude: ["2", "4"],
+    });
+    expect(byId(en, "azul-padrao-en-vitoria")?.question).toBe("How do you win the game?");
+    expect(byId(en, "azul-padrao-en-preparacao")?.question).toBe("How do you set up the game?");
+  });
+
+  it("ícones: o nome do glossário fica como está, a pergunta em inglês", () => {
+    expect(byId(en, "azul-padrao-en-icone-moeda")).toMatchObject({
+      question: "What does the [moeda] icon mean?",
+      expectedCitation: ["2"],
+    });
+  });
+
+  it("armadilhas em inglês, todas not_found", () => {
+    const traps = en.filter((c) => c.id.includes("-armadilha-"));
+    expect(traps).toHaveLength(STANDARD_TRAPS.length);
+    expect(traps.every((c) => c.expect === "not_found")).toBe(true);
+    expect(traps.map((c) => c.question)).toContain("How much does the game cost in stores?");
+    expect(traps.some((c) => /[ãçéêíóú]/i.test(c.question))).toBe(false);
+  });
+
+  it("jogadores em português no manual também valem para a pergunta em inglês", () => {
+    expect(byId(standardCases(META, ENTRIES, TEXT, "en"), "azul-padrao-en-jogadores")).toBeDefined();
+  });
+
+  it("manual em inglês ('Players: 2-4') também conta para a pergunta em português", () => {
+    expect(byId(standardCases(META, ENTRIES, EN_TEXT), "azul-padrao-jogadores")).toBeDefined();
+  });
+
+  it("português continua o padrão, sem campo de idioma", () => {
+    const pt = standardCases(META, ENTRIES, TEXT);
+    expect(pt.every((c) => c.language === undefined)).toBe(true);
+    expect(byId(pt, "azul-padrao-vitoria")?.question).toBe("Como se vence o jogo?");
+  });
+});

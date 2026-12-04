@@ -1,5 +1,5 @@
-import { Clock, Users } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { BookOpen, Clock, Users } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { GameMeta } from "@/lib/core/types";
 
@@ -13,8 +13,19 @@ function formatPlayers(t: PlayersT, min?: number, max?: number): string | null {
   return null;
 }
 
+/** Language name in the site language ("pt-BR" → "português (Brasil)"); invalid code → the code itself. */
+function languageName(code: string, siteLocale: string): string {
+  try {
+    return new Intl.DisplayNames([siteLocale], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export function GameCard({ game }: { game: GameMeta }) {
   const t = useTranslations("catalog.players");
+  const tCatalog = useTranslations("catalog");
+  const locale = useLocale();
   const format = useFormatter();
   const players = formatPlayers(t, game.minPlayers, game.maxPlayers);
   return (
@@ -26,22 +37,24 @@ export function GameCard({ game }: { game: GameMeta }) {
         {game.name}
       </h2>
       {game.description && <p className="text-sm text-muted-foreground">{game.description}</p>}
-      {(players || game.playTimeMinutes) && (
-        <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm text-card-foreground">
-          {players && (
-            <span className="flex items-center gap-1.5">
-              <Users aria-hidden className="size-4 text-accent" />
-              <span>{players}</span>
-            </span>
-          )}
-          {game.playTimeMinutes && (
-            <span className="flex items-center gap-1.5">
-              <Clock aria-hidden className="size-4 text-accent" />
-              <span>{format.number(game.playTimeMinutes, { style: "unit", unit: "minute" })}</span>
-            </span>
-          )}
-        </div>
-      )}
+      <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm text-card-foreground">
+        <span className="flex items-center gap-1.5">
+          <BookOpen aria-hidden className="size-4 text-accent" />
+          <span>{tCatalog("manualLanguage", { language: languageName(game.language, locale) })}</span>
+        </span>
+        {players && (
+          <span className="flex items-center gap-1.5">
+            <Users aria-hidden className="size-4 text-accent" />
+            <span>{players}</span>
+          </span>
+        )}
+        {game.playTimeMinutes && (
+          <span className="flex items-center gap-1.5">
+            <Clock aria-hidden className="size-4 text-accent" />
+            <span>{format.number(game.playTimeMinutes, { style: "unit", unit: "minute" })}</span>
+          </span>
+        )}
+      </div>
     </Link>
   );
 }

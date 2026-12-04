@@ -1,5 +1,7 @@
 # Como contribuir com o EasyBoardGame
 
+Português · [English](CONTRIBUTING.en.md)
+
 O EasyBoardGame responde dúvidas de regras de board games lendo o manual do jogo. A forma mais
 útil de ajudar é **adicionar um jogo**. O passo a passo com o prompt pronto também está na
 página `/tutorial` do site.
@@ -39,7 +41,7 @@ Você vai precisar do Node 24, de uma chave da Anthropic e de umas duas horas pa
    ```
 6. **Revise** com o `npm run dev` rodando em outro terminal:
    ```bash
-   npm run revisar <id>
+   npm run revisar <id>        # acrescente --en para também perguntar em inglês
    ```
    Ele mostra o custo estimado e pede confirmação antes de gastar (no Haiku, poucos centavos).
    No fim, grava `evals/results/revisao-<id>-<data>.md`.

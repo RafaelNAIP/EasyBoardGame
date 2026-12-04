@@ -204,3 +204,46 @@ describe("grade · caso answer", () => {
     expect(grade(c, "Qualquer resposta.").passed).toBe(true);
   });
 });
+
+// Phase L: a case can be in English (the question's language). "Not found" must come in the
+// case's language, and English citations "(Source: …)" count like "(Fonte: …)".
+describe("grade · casos em inglês", () => {
+  const EN_NOT_FOUND: EvalCase = { ...NOT_FOUND, id: "nf-en", question: "Can I trade cards?", language: "en" };
+  const EN_ANSWER: EvalCase = {
+    ...ANSWER,
+    id: "ans-en",
+    question: "How many coins do you start with?",
+    language: "en",
+    mustInclude: ["3"],
+    mustNotInclude: ["5 coins"],
+  };
+
+  it("não encontrado em inglês → aprova com a frase em inglês no início", () => {
+    expect(grade(EN_NOT_FOUND, "**I couldn't find this in the rulebook.** The closest is 3. Turn.").passed).toBe(true);
+  });
+
+  it("caso em inglês respondido com a frase em português → reprova (idioma errado)", () => {
+    const r = grade(EN_NOT_FOUND, `${NOT_FOUND_ANSWER}.`);
+    expect(r.passed).toBe(false);
+    expect(r.failures).toEqual([`esperava "I couldn't find this in the rulebook" no início da resposta`]);
+  });
+
+  it("caso em português continua exigindo a frase em português", () => {
+    expect(grade(NOT_FOUND, "I couldn't find this in the rulebook.").passed).toBe(false);
+  });
+
+  it("resposta em inglês com (Source: …) cita a seção e a página", () => {
+    const r = grade(EN_ANSWER, "Each player starts with **3 coins**. (Source: 2. Setup, p. 2)", { knownPages: [2] });
+    expect(r).toMatchObject({ passed: true, invalidPages: [] });
+  });
+
+  it("recusa em inglês para regra que existe → reprova", () => {
+    const r = grade(EN_ANSWER, "I couldn't find this in the rulebook. (Source: 2. Setup, p. 2)");
+    expect(r.failures).toContain(`respondeu "I couldn't find this in the rulebook" para uma regra que existe no manual`);
+  });
+
+  it("página inventada em (Source: …) também reprova", () => {
+    const r = grade(EN_ANSWER, "3 coins. (Source: 2. Setup, p. 2; 9. Extra, p. 41)", { knownPages: [2] });
+    expect(r.invalidPages).toEqual([41]);
+  });
+});

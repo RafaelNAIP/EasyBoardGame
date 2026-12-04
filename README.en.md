@@ -73,15 +73,15 @@ manuais/<game-id>/
   gabarito.json  # the game's test questions (optional, recommended)
 ```
 
-The step-by-step guide with a ready-made AI prompt is also on the site's `/tutorial` page, and
-the contribution flow is in [CONTRIBUTING.md](CONTRIBUTING.md) (both in Portuguese for now).
+The step-by-step guide with a ready-made AI prompt is also on the site's `/en/tutorial` page, and
+the contribution flow is in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 
 ### Step by step
 1. **Pick the `<game-id>`:** a slug with `a-z`, `0-9` and hyphens (e.g. `ticket-to-ride`).
    It becomes the URL `/jogo/<game-id>`.
 2. **Create `manuais/<game-id>/meta.json`** (the `id` must be **equal** to the folder name).
 3. **Create `manuais/<game-id>/clean.md`** following the structure below. The prompt in
-   [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md) guides an AI conversation that builds it.
+   [docs/PROMPT-CLEAN-MD.en.md](docs/PROMPT-CLEAN-MD.en.md) guides an AI conversation that builds it.
 4. **Validate:** `npm run validar <game-id>` checks the format without spending tokens:
    - glossary at the top;
    - every `[marker]` defined in the glossary;
@@ -94,7 +94,7 @@ the contribution flow is in [CONTRIBUTING.md](CONTRIBUTING.md) (both in Portugue
 5. **Check it in the app:** run `npm run dev` and see if the game shows up in the catalog. If it
    doesn't, the terminal prints a warning `[catalog] jogo "<game-id>" ignorado: <reason>`.
 6. **Write the test questions** in `manuais/<game-id>/gabarito.json` (format in Step 6 of
-   [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md)), with at least 1/3 of questions whose
+   [docs/PROMPT-CLEAN-MD.en.md](docs/PROMPT-CLEAN-MD.en.md)), with at least 1/3 of questions whose
    answer is **not** in the manual.
 
    `npm run eval -- <game-id>` adds the **standard questions** the site generates for every game:
@@ -110,7 +110,7 @@ the contribution flow is in [CONTRIBUTING.md](CONTRIBUTING.md) (both in Portugue
    checks it, and it is what GitHub runs on every Pull Request.
 8. **Review:** with `npm run dev` running, `npm run revisar <game-id>` validates the manual,
    shows how many questions it will ask and the estimated cost per model, and asks for
-   confirmation (`--sim` skips it). Then it writes `evals/results/revisao-<game-id>-<date>.md`,
+   confirmation (`--sim` skips it; `--en` also asks the standard questions in English). Then it writes `evals/results/revisao-<game-id>-<date>.md`,
    the report for the Pull Request.
 
 ### `meta.json`
@@ -167,7 +167,8 @@ Pay 2 [coin] to play a card...
 ...
 ````
 
-The glossary heading must be exactly `## Glossário de símbolos` (the validator looks for it).
+The glossary heading must be exactly `## Glossário de símbolos` or, for a manual prepared in
+English, `## Symbol glossary` (the validator looks for one of them).
 
 **Format rules:**
 
@@ -200,13 +201,16 @@ See a complete example in `manuais/exemplo/`.
 
 ```
 app/
-  layout.tsx                 HTML shell, Inter font, dark theme
   globals.css                Tailwind + theme tokens (checked by tests/ui/theme.test.ts)
-  page.tsx                   static catalog (listGames at build time)
-  jogo/[id]/page.tsx         game page, pre-rendered per game; unknown id → 404
-  tutorial/page.tsx          "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD.md
-  not-found.tsx              404
+  [locale]/layout.tsx        HTML shell with <html lang>, Inter font, dark theme, messages
+  [locale]/page.tsx          static catalog (listGames at build time), one per language
+  [locale]/jogo/[id]/page.tsx  game page, pre-rendered per game and language; unknown id → 404
+  [locale]/tutorial/page.tsx "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD(.en).md
+  [locale]/not-found.tsx     404 in the site language
   api/chat/route.ts          Next adapter: reads the JSON and calls handleChat
+i18n/                        next-intl: languages (routing.ts), per-request messages, locale-aware Link
+messages/pt-BR.json, en.json on-screen texts (same keys in both)
+middleware.ts                / → /pt-BR or /en (browser or NEXT_LOCALE cookie), hreflang
 components/                  UI (EasyBoardGame brand); every component has a *.stories.tsx
   ui/ brand/ catalog/ feedback/ tutorial/
   chat/chat-screen.tsx       wires useChat to ChatView (sends gameId in the body)

@@ -45,3 +45,13 @@ describe("ErrorState", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 });
+
+describe("ErrorState · em inglês", () => {
+  it("botão 'Try again' chama onRetry", async () => {
+    const onRetry = vi.fn();
+    await renderStory(R.EmIngles, errorMeta, { onRetry });
+    expect(screen.getByRole("alert")).toHaveTextContent("I couldn't answer");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});

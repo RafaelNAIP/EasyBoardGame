@@ -27,6 +27,7 @@
   "catalog": {
     "title": "Qual jogo está na mesa?",
     "intro": "Escolha o jogo e pergunte qualquer regra. As respostas saem do manual oficial, com a seção e a página para você conferir.",
+    "manualLanguage": "Manual em {language}",
     "listLabel": "Jogos disponíveis",
     "emptyTitle": "Nenhum jogo no catálogo ainda",
     "emptyDescription": "Os manuais aparecem aqui assim que forem adicionados.",

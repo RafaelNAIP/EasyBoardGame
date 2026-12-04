@@ -9,6 +9,7 @@ import { ManualInvalidError } from "@/lib/core/errors";
 import type { Retriever } from "@/lib/core/retriever";
 import type { Config, ContextChunk, GameId, GameMeta } from "@/lib/core/types";
 import { FRIENDLY_ERRORS } from "@/lib/llm/errors";
+import { friendlyErrors } from "@/lib/llm/friendly-errors";
 import { MemoryManualStore } from "../../helpers/memory-manual-store";
 
 // ---------- fixtures ----------
@@ -782,5 +783,65 @@ describe("handleChat · erros do provedor viram mensagem amigável no stream", (
     const errors = (await sseChunks(res)).filter((c) => c.type === "error");
     expect(errors).toEqual([{ type: "error", errorText: expected }]);
     expect(raw).not.toContain(SECRET);
+  });
+});
+
+describe("handleChat · erros no idioma do site (Fase L)", () => {
+  const EN = friendlyErrors("en");
+  const enBody = (over: Record<string, unknown> = {}) => ({ ...body(), locale: "en", ...over });
+
+  it("sem chave, site em inglês → 401 com a mensagem em inglês", async () => {
+    const res = await handleChat(deps({ serverApiKey: undefined }), enBody(), null);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ code: "missing_key", error: EN.missingKey });
+  });
+
+  it("chave malformada, em inglês → invalid_key em inglês", async () => {
+    const res = await handleChat(deps(), enBody(), "sk ant com espaço");
+    expect(await res.json()).toEqual({ code: "invalid_key", error: EN.invalidKey });
+  });
+
+  it("modelo inválido e modelo sem chave própria, em inglês", async () => {
+    const bad = await handleChat(deps(), enBody({ model: "gpt-5" }), USER_KEY);
+    expect(await bad.json()).toEqual({ code: "invalid_model", error: EN.invalidModel });
+    const own = await handleChat(deps(), enBody({ model: "claude-opus-5-5" }), null);
+    expect(await own.json()).toEqual({ code: "model_needs_own_key", error: EN.modelNeedsOwnKey });
+  });
+
+  it("pergunta longa demais, em inglês", async () => {
+    const res = await handleChat(deps(), enBody({ messages: [user("u1", "a".repeat(2001))] }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ code: "question_too_long", error: EN.questionTooLong });
+  });
+
+  it("erro do provedor no stream, em inglês", async () => {
+    const error = new APICallError({
+      message: "x",
+      url: "https://api.example/v1/messages",
+      requestBodyValues: {},
+      statusCode: 429,
+      isRetryable: false,
+    });
+    const res = await handleChat(deps({ model: failingModel(error) }), enBody());
+    const errors = (await sseChunks(res)).filter((c) => c.type === "error");
+    expect(errors).toEqual([{ type: "error", errorText: EN.rateLimited }]);
+  });
+
+  it("idioma desconhecido ou inválido → português, sem recusar a pergunta", async () => {
+    for (const locale of ["fr", 42, null]) {
+      const res = await handleChat(deps({ serverApiKey: undefined }), { ...body(), locale }, null);
+      expect(await res.json()).toEqual({ code: "missing_key", error: FRIENDLY_ERRORS.missingKey });
+    }
+    const ok = await handleChat(deps(), { ...body(), locale: "fr" });
+    expect(ok.status).toBe(200);
+  });
+
+  it("o idioma do site não muda o que vai ao modelo (prompt único, cache intacto)", async () => {
+    const pt = deps();
+    await (await handleChat(pt, body())).text();
+    const en = deps();
+    await (await handleChat(en, enBody())).text();
+    expect(en.model.doStreamCalls[0]!.prompt).toEqual(pt.model.doStreamCalls[0]!.prompt);
+    expect(en.model.doStreamCalls[0]!.prompt[0]).toMatchObject({ role: "system", content: SYSTEM_PROMPT });
   });
 });

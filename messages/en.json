@@ -27,6 +27,7 @@
   "catalog": {
     "title": "Which game is on the table?",
     "intro": "Pick the game and ask about any rule. Answers come from the official rulebook, with the section and page so you can check.",
+    "manualLanguage": "Rulebook in {language}",
     "listLabel": "Available games",
     "emptyTitle": "No games in the catalog yet",
     "emptyDescription": "Rulebooks show up here as soon as they are added.",
@@ -124,7 +125,7 @@
       "title": "Validate and review",
       "check": "the validator reports no errors and the review shows the game as APPROVED.",
       "p1": "<code>npm run validar '<id>'</code> checks the format at no cost: glossary, icons, pages. Fix what it points out; if needed, paste the errors into the conversation with Claude.",
-      "p2": "With <code>npm run dev</code> running, <code>npm run revisar '<id>'</code> asks the chat the test questions, using your Anthropic key. Before spending anything, it shows the estimated cost and asks for confirmation. On Haiku it costs a few cents of a dollar."
+      "p2": "With <code>npm run dev</code> running, <code>npm run revisar '<id>' --en</code> asks the chat the test questions (and the standard questions in English), using your Anthropic key. Before spending anything, it shows the estimated cost and asks for confirmation. On Haiku it costs a few cents of a dollar."
     },
     "step6": {
       "title": "Send it to EasyBoardGame",

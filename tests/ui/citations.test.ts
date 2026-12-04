@@ -92,3 +92,26 @@ describe("parseCitations", () => {
     expect(parseCitations("a (Fonte: ) b")).toEqual([{ type: "text", text: "a (Fonte: ) b" }]);
   });
 });
+
+// Phase L: answers in English cite with "(Source: …)"; the badge and the evals read both.
+describe("parseCitations · em inglês", () => {
+  it("'(Source: …)' vira citação, com o mesmo rótulo curto", () => {
+    expect(parseCitations("Yes. (Source: 3. Turn, 3.1 Draw, p. 3)")).toEqual([
+      { type: "text", text: "Yes. " },
+      { type: "citation", source: "3. Turn, 3.1 Draw, p. 3", label: "§3.1 · p. 3" },
+    ]);
+  });
+
+  it("minúsculo e várias fontes", () => {
+    expect(parseCitations("(source: p. 2; 4. End, p. 7)").map((s) => s.type === "citation" && s.label)).toEqual([
+      "p. 2",
+      "§4 · p. 7",
+    ]);
+  });
+
+  it("palavras parecidas não são citação", () => {
+    for (const t of ["(Sources: p. 2)", "(Resource: p. 2)", "(Fontes: p. 2)"]) {
+      expect(parseCitations(t)).toEqual([{ type: "text", text: t }]);
+    }
+  });
+});

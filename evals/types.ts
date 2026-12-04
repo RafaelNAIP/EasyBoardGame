@@ -12,6 +12,8 @@ export interface EvalCase {
   mustInclude?: string[];
   /** Things that must NOT appear (known hallucinations). */
   mustNotInclude?: string[];
+  /** Language of the question, and so of the answer (Phase L). Default: pt-BR. */
+  language?: "pt-BR" | "en";
   /** Section/page that must be cited (e.g. "3"); a list = any of them will do. */
   expectedCitation?: string | string[];
 }
@@ -21,7 +23,7 @@ export interface EvalResult {
   passed: boolean;
   answer: string;
   failures: string[];
-  /** Pages cited in (Fonte: …) that don't exist in the manual. Only when grade() knows the pages. */
+  /** Pages cited in (Fonte: …) / (Source: …) that don't exist in the manual. Only when grade() knows the pages. */
   invalidPages?: number[];
   /** Tokens read from the cache: confirms prompt caching is working. */
   cachedInputTokens?: number;

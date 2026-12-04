@@ -1,5 +1,7 @@
 # Prompt para criar o `clean.md` de um jogo
 
+Português · [English](PROMPT-CLEAN-MD.en.md)
+
 Cole o bloco abaixo numa conversa nova com o Claude e anexe o manual (PDF ou fotos das páginas).
 O modelo trabalha em etapas e **para para perguntar** sempre que precisar de você. Só você vê os
 componentes na mesa: as perguntas sobre ícones são a parte mais importante.
