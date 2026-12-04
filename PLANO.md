@@ -245,10 +245,12 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       `next build` passa numa cópia só com os 101 arquivos da lista
 - [x] Jogos no primeiro deploy: exemplo e 6: Siege (decisão do usuário em 2026-12-04: o 6: Siege
       sobe sem licença livre, com crédito à editora; se chegar aviso, vale o plano de retirada)
-- [ ] Vercel: `vercel login`/`vercel link` (pelo usuário), sem env vars, `vercel --prod` e smoke
-      test (passo a passo no README, "Deploy")
-- [ ] Firewall da Vercel: regra de rate limit por IP em `/api/chat` (ex.: 20 a cada 60 s), como
-      no README; conferir com várias perguntas seguidas que a 21ª recebe 429
+- [x] Vercel (2026-12-04): `vercel link` e `vercel --prod` pelo usuário, sem env vars. No ar em
+      https://easyboardgamevercelapp.vercel.app (público, sem login); catálogo, páginas dos jogos e
+      crédito da editora conferidos
+- [x] Firewall da Vercel (2026-12-04): rate limit por IP em `/api/chat`, 20 a cada 60 s. Conferido
+      com 22 POSTs seguidos sem chave: 1–20 receberam 401 (a rota recusa sem chave, sem chamar a
+      Anthropic) e 21–22 receberam 429
 - [x] Plano de retirada no README ("Deploy"): tirar a linha do jogo do `.vercelignore`, publicar
       de novo e remover os deploys antigos (`vercel ls` / `vercel remove`), que guardam o manual
 
