@@ -260,3 +260,46 @@ describe("ChatView · em inglês", () => {
     expect(screen.getAllByRole("note")[0]).toHaveAccessibleName("Source: 3. Turno, 3.1 Comprar, p. 3");
   });
 });
+
+// F11: the game page credits the publisher and says under which license the manual is used.
+describe("ChatView · crédito da editora e licença do manual", () => {
+  const credit = () => screen.getByRole("contentinfo");
+
+  it("licença livre: editora e licença", async () => {
+    await renderStory(S.CreditoLicencaLivre, meta);
+    expect(credit()).toHaveTextContent("Manual de Editora Fictícia, sob a licença CC-BY-4.0.");
+  });
+
+  it("com autorização da editora", async () => {
+    await renderStory(S.CreditoComAutorizacao, meta);
+    expect(credit()).toHaveTextContent("Manual de Editora Fictícia, usado com autorização.");
+  });
+
+  it("sem licença (uso local): os direitos são da editora", async () => {
+    await renderStory(S.CreditoSemLicenca, meta);
+    expect(credit()).toHaveTextContent("Manual de Mythic Games / Ubisoft. Todos os direitos são da editora.");
+  });
+
+  it("em inglês", async () => {
+    await renderStory(S.CreditoEmIngles, meta);
+    expect(credit()).toHaveTextContent("Rulebook by Mythic Games / Ubisoft. All rights belong to the publisher.");
+  });
+
+  it("continua visível com a conversa em andamento", async () => {
+    await renderStory(S.CreditoConversa, meta);
+    expect(credit()).toHaveTextContent("Manual de Editora Fictícia, sob a licença CC0-1.0.");
+  });
+
+  it("sem editora no meta.json: sem linha de crédito", async () => {
+    await renderStory(S.Vazio, meta);
+    expect(credit()).not.toHaveTextContent(/Manual de|Rulebook by/);
+  });
+
+  it("editora sem licença declarada: só o nome", async () => {
+    await renderStory(S.Vazio, meta, {
+      game: { name: "Jogo de Exemplo", manualVersion: "1", publisher: "Editora Fictícia" },
+    });
+    expect(credit()).toHaveTextContent("Manual de Editora Fictícia.");
+    expect(credit()).not.toHaveTextContent(/licença|autorização|direitos/);
+  });
+});

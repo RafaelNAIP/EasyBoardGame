@@ -68,7 +68,13 @@
       "assistant": "Resposta do EasyBoardGame",
       "pending": "Consultando o manual…"
     },
-    "citation": "Fonte: {source}"
+    "citation": "Fonte: {source}",
+    "credit": {
+      "plain": "Manual de {publisher}.",
+      "open": "Manual de {publisher}, sob a licença {license}.",
+      "authorized": "Manual de {publisher}, usado com autorização.",
+      "reserved": "Manual de {publisher}. Todos os direitos são da editora."
+    }
   },
   "keySettings": {
     "title": "Chave e modelo",

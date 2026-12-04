@@ -29,6 +29,7 @@ export default defineConfig({
             "tests/ui/**/*.test.ts",
             "tests/evals/**/*.test.ts",
             "tests/manuais/**/*.test.ts",
+            "tests/scripts/**/*.test.ts",
           ],
         },
       },

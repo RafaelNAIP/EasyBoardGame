@@ -68,7 +68,13 @@
       "assistant": "EasyBoardGame's answer",
       "pending": "Checking the manual…"
     },
-    "citation": "Source: {source}"
+    "citation": "Source: {source}",
+    "credit": {
+      "plain": "Rulebook by {publisher}.",
+      "open": "Rulebook by {publisher}, under the {license} license.",
+      "authorized": "Rulebook by {publisher}, used with permission.",
+      "reserved": "Rulebook by {publisher}. All rights belong to the publisher."
+    }
   },
   "keySettings": {
     "title": "Key and model",

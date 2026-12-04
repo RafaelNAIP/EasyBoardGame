@@ -10,6 +10,7 @@ import { ChatInput } from "./chat-input";
 import { SuggestionChips } from "./suggestion-chips";
 import { shouldFollowScroll } from "./auto-scroll";
 import { KeySettings, type KeySettingsProps } from "@/components/settings/key-settings";
+import type { ManualLicense } from "@/lib/core/types";
 
 export interface ChatViewMessage {
   id: string;
@@ -18,7 +19,8 @@ export interface ChatViewMessage {
 }
 
 export interface ChatViewProps {
-  game: { name: string; manualVersion: string };
+  /** publisher/license come from meta.json: the page credits the publisher (F11). */
+  game: { name: string; manualVersion: string; publisher?: string; license?: ManualLicense };
   messages: ChatViewMessage[];
   status: "ready" | "submitted" | "streaming" | "error";
   errorMessage?: string;
@@ -37,6 +39,14 @@ export interface ChatViewProps {
  * Phone: full screen, thin header, scrolling messages and a field pinned to the bottom.
  * Tablet/desktop: same structure with the conversation column centered.
  */
+/** Credit line message key for each kind of license. */
+function creditKey(license: ManualLicense | undefined) {
+  if (license === undefined) return "credit.plain" as const;
+  if (license === "autorizacao") return "credit.authorized" as const;
+  if (license === "local") return "credit.reserved" as const;
+  return "credit.open" as const;
+}
+
 export function ChatView(props: ChatViewProps) {
   const { game, messages, status, errorMessage, input } = props;
   const t = useTranslations("chat");
@@ -150,6 +160,11 @@ export function ChatView(props: ChatViewProps) {
             busy={busy}
             placeholder={t("placeholder")}
           />
+          {game.publisher && (
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              {t(creditKey(game.license), { publisher: game.publisher, license: game.license ?? "" })}
+            </p>
+          )}
         </div>
       </footer>
     </div>

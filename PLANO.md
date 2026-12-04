@@ -229,15 +229,26 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
 
 ## F11 · Deploy
 - [x] Licença do código no repositório: MIT (feito na A5)
-- [ ] A página do jogo mostra o crédito da editora e a licença do manual (`publisher` e
-      `license` já existem no `meta.json` desde a A5)
-- [ ] Decidir como os manuais de editoras chegam ao Vercel **sem ir para o repositório público**
-      (ex.: deploy pela CLI do Vercel a partir da máquina local, conferindo antes o que sobe; ou um
-      repositório privado só com os manuais). Conferir na documentação do Vercel, não supor
-- [ ] Vercel: env vars (`ALLOW_SERVER_KEY=false`), manuais incluídos no bundle, smoke test
+- [x] A página do jogo mostra o crédito da editora e a licença do manual (2026-12-04): linha
+      embaixo do campo de pergunta, nos dois idiomas, conforme a `license` (livre: "sob a licença
+      X"; `autorizacao`: "usado com autorização"; `local`: "Todos os direitos são da editora";
+      sem `publisher`, sem linha). +7 testes de story; conferido no navegador
+- [x] Como os manuais chegam à Vercel sem ir para o repositório (decidido em 2026-12-04, conferido
+      na documentação da Vercel): **deploy pela CLI da máquina local**. O `.vercelignore` é uma
+      lista do que pode subir (`/*` e depois `!/pasta`), com os jogos um por um; o `vercel.json`
+      desliga o deploy a cada push (`git.deploymentEnabled: false`). `scripts/deploy-files.ts`
+      interpreta a lista e aponta o que nunca pode subir (`.env*`, `evals/results/`, `.vercel/`,
+      `node_modules/`, chaves); `npm run conferir-deploy` mostra os arquivos e os jogos antes do
+      deploy. +14 testes (incluindo o `.vercelignore` e o `vercel.json` reais). Conferido que o
+      `next build` passa numa cópia só com os 101 arquivos da lista
+- [x] Jogos no primeiro deploy: exemplo e 6: Siege (decisão do usuário em 2026-12-04: o 6: Siege
+      sobe sem licença livre, com crédito à editora; se chegar aviso, vale o plano de retirada)
+- [ ] Vercel: `vercel login`/`vercel link` (pelo usuário), sem env vars, `vercel --prod` e smoke
+      test (passo a passo no README, "Deploy")
 - [ ] Firewall da Vercel: regra de rate limit por IP em `/api/chat` (ex.: 20 a cada 60 s), como
       no README; conferir com várias perguntas seguidas que a 21ª recebe 429
-- [ ] Plano de retirada: se chegar aviso, tirar o deploy do ar e remover o jogo (passo a passo no README)
+- [x] Plano de retirada no README ("Deploy"): tirar a linha do jogo do `.vercelignore`, publicar
+      de novo e remover os deploys antigos (`vercel ls` / `vercel remove`), que guardam o manual
 
 ## Fase L · Localização: português e inglês (pedida em 2026-12-03)
 Objetivo: o site e o bot em **português (pt-BR) e inglês (en)**, para pessoas de outros países

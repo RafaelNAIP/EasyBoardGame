@@ -243,6 +243,13 @@ evals/
   runner.ts                  liga tudo: `npm run eval`
   regrade.ts                 recorrige uma rodada salva: `npm run eval:regrade`
   results/                   relatórios JSON de cada rodada
+scripts/
+  validar.ts                 npm run validar
+  revisar.ts                 npm run revisar
+  deploy-files.ts            o que o .vercelignore deixa subir e o que nunca pode subir
+  conferir-deploy.ts         npm run conferir-deploy
+.vercelignore                lista do que sobe no deploy (ver Deploy)
+vercel.json                  deploy só pela CLI
 ```
 
 ## Como o manual entra no prompt (e por que é cacheado)
@@ -311,6 +318,36 @@ prefixo está variando. O log nunca inclui o conteúdo da conversa.
   junto da pergunta. A mudança fica restrita ao `handleChat` (há uma nota no código).
 - **Domínio puro e testável:** `lib/core/` não depende de Node, Next nem SDK. O acesso
   a disco entra pela porta `ManualStore`, e os testes usam um fake em memória.
+
+## Deploy (Vercel, pela CLI)
+
+O deploy sai do seu computador, não do GitHub: o `vercel.json` desliga o deploy automático a cada
+push (`git.deploymentEnabled: false`), e o `.vercelignore` é uma lista do que **pode** subir
+(começa com `/*` e libera pasta por pasta). Assim os manuais que só existem na sua máquina chegam
+à Vercel sem passar pelo repositório público. Jogo novo só sobe se ganhar uma linha
+`!/manuais/<id>` no `.vercelignore`.
+
+1. **Uma vez só:** instale a CLI (`npm i -g vercel`), entre com `vercel login` e ligue a pasta a
+   um projeto com `vercel link`. Não crie variáveis de ambiente: sem `ALLOW_SERVER_KEY` e sem
+   `ANTHROPIC_API_KEY`, cada pessoa usa a própria chave.
+2. **Antes de cada deploy:**
+   ```bash
+   npm test && npm run typecheck
+   npm run conferir-deploy   # lista o que sobe e falha se houver .env, chave ou evals/results
+   ```
+3. **Publicar:** `vercel --prod`.
+4. **Smoke test** no endereço publicado: `/` leva a `/pt-BR` (ou `/en`); o catálogo mostra os
+   jogos; a página de um jogo mostra o crédito da editora embaixo do campo; sem chave, a tela pede
+   a chave; com a sua chave, uma pergunta volta com `(Fonte: …)`.
+5. **Rate limit (uma vez só):** crie a regra do firewall descrita em *Limites* e confira: com a
+   sua chave, mande perguntas seguidas; a 21ª dentro de 60 s precisa receber 429.
+
+**Plano de retirada.** Se uma editora pedir para tirar o manual:
+1. apague a linha `!/manuais/<id>` do `.vercelignore` e rode `npm run conferir-deploy` (o jogo
+   some da lista) e `vercel --prod`;
+2. os deploys antigos continuam no ar com o manual nos próprios endereços: liste com `vercel ls`
+   e remova cada um com `vercel remove <endereço-do-deploy>`;
+3. responda ao aviso dizendo o que foi removido e quando.
 
 ## Contribuir
 

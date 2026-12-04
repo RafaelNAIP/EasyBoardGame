@@ -65,3 +65,18 @@ export const Erro: Story = {
 export const VazioEmIngles: Story = { parameters: { locale: "en" } };
 export const ConsultandoEmIngles: Story = { ...Consultando, parameters: { locale: "en" } };
 export const ConversaEmIngles: Story = { ...Conversa, parameters: { locale: "en" } };
+
+/** F11: publisher credit and the manual's license, always visible under the question field. */
+export const CreditoLicencaLivre: Story = {
+  args: { game: { ...meta.args.game, publisher: "Editora Fictícia", license: "CC-BY-4.0" } },
+};
+export const CreditoComAutorizacao: Story = {
+  args: { game: { ...meta.args.game, publisher: "Editora Fictícia", license: "autorizacao" } },
+};
+export const CreditoSemLicenca: Story = {
+  args: { game: { ...meta.args.game, publisher: "Mythic Games / Ubisoft", license: "local" } },
+};
+export const CreditoEmIngles: Story = { ...CreditoSemLicenca, parameters: { locale: "en" } };
+export const CreditoConversa: Story = {
+  args: { messages: CONVERSA, game: { ...meta.args.game, publisher: "Editora Fictícia", license: "CC0-1.0" } },
+};

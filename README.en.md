@@ -259,6 +259,10 @@ evals/
 scripts/
   validar.ts                 npm run validar
   revisar.ts                 npm run revisar
+  deploy-files.ts            what .vercelignore lets through and what may never go up
+  conferir-deploy.ts         npm run conferir-deploy
+.vercelignore                list of what the deploy uploads (see Deploy)
+vercel.json                  CLI-only deploys
 ```
 
 ## How the manual gets into the prompt (and why it is cached)
@@ -327,6 +331,36 @@ something in the prefix is changing. The log never includes the conversation's c
   question. The change stays inside `handleChat` (there is a note in the code).
 - **Pure, testable domain:** `lib/core/` depends on neither Node, Next nor any SDK. Disk access
   goes through the `ManualStore` port, and the tests use an in-memory fake.
+
+## Deploy (Vercel, from the CLI)
+
+Deploys go out from your computer, not from GitHub: `vercel.json` turns off the automatic deploy
+on every push (`git.deploymentEnabled: false`), and `.vercelignore` is a list of what **may** be
+uploaded (it starts with `/*` and allows folder by folder). This way the rulebooks that only exist
+on your machine reach Vercel without going through the public repository. A new game is only
+uploaded once it gets a `!/manuais/<id>` line in `.vercelignore`.
+
+1. **Once:** install the CLI (`npm i -g vercel`), sign in with `vercel login` and link the folder
+   to a project with `vercel link`. Don't create environment variables: with no
+   `ALLOW_SERVER_KEY` and no `ANTHROPIC_API_KEY`, everyone uses their own key.
+2. **Before each deploy:**
+   ```bash
+   npm test && npm run typecheck
+   npm run conferir-deploy   # lists what gets uploaded; fails on .env, keys or evals/results
+   ```
+3. **Publish:** `vercel --prod`.
+4. **Smoke test** on the published address: `/` goes to `/pt-BR` (or `/en`); the catalog shows
+   the games; a game page shows the publisher credit under the question field; with no key, the
+   screen asks for one; with your key, a question comes back with `(Source: …)`.
+5. **Rate limit (once):** create the firewall rule described under *Limits* and check it: with
+   your key, send questions in a row; the 21st within 60 s must get a 429.
+
+**Takedown plan.** If a publisher asks for its rulebook to be removed:
+1. delete the `!/manuais/<id>` line from `.vercelignore`, run `npm run conferir-deploy` (the game
+   leaves the list) and `vercel --prod`;
+2. older deployments stay online with the rulebook at their own addresses: list them with
+   `vercel ls` and remove each one with `vercel remove <deployment-address>`;
+3. reply to the notice saying what was removed and when.
 
 ## Contributing
 

@@ -30,5 +30,10 @@ export default async function GamePage({ params }: Params) {
   if (!game) notFound();
 
   // Only what's needed goes down to the client; the gameId goes in the body of each POST /api/chat.
-  return <ChatScreen game={{ id: game.id, name: game.name, manualVersion: game.manualVersion }} />;
+  const { publisher, license } = game;
+  return (
+    <ChatScreen
+      game={{ id: game.id, name: game.name, manualVersion: game.manualVersion, publisher, license }}
+    />
+  );
 }

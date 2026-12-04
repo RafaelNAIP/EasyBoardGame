@@ -1,0 +1,29 @@
+# Allowlist for `vercel deploy` (F11): drop everything, then bring back only what the site needs
+# to build and run. Checked by tests/scripts/deploy-files.test.ts and `npm run conferir-deploy`.
+/*
+!/app
+!/components
+!/i18n
+!/lib
+!/messages
+!/middleware.ts
+!/next.config.ts
+!/next-env.d.ts
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/postcss.config.mjs
+!/components.json
+!/vercel.json
+
+# The /tutorial page reads the prompts at build time; nothing else from docs/.
+!/docs
+/docs/*
+!/docs/PROMPT-CLEAN-MD.md
+!/docs/PROMPT-CLEAN-MD.en.md
+
+# Published games, one by one: a new local manual never goes up by accident.
+!/manuais
+/manuais/*
+!/manuais/exemplo
+!/manuais/rainbow-six-siege

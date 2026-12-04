@@ -14,6 +14,7 @@
     "eval:regrade": "tsx evals/regrade.ts",
     "validar": "tsx scripts/validar.ts",
     "revisar": "tsx scripts/revisar.ts",
+    "conferir-deploy": "tsx scripts/conferir-deploy.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

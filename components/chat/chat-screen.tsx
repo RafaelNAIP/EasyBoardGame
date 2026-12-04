@@ -14,9 +14,10 @@ import {
 } from "@/lib/ui/key-storage";
 import { DEFAULT_MODEL } from "@/lib/ui/models";
 import { ChatView, type ChatViewMessage } from "./chat-view";
+import type { ManualLicense } from "@/lib/core/types";
 
 interface ChatScreenProps {
-  game: { id: string; name: string; manualVersion: string };
+  game: { id: string; name: string; manualVersion: string; publisher?: string; license?: ManualLicense };
 }
 
 /** Header the route reads the user's key from (lib/server/chat-handler.ts). */
