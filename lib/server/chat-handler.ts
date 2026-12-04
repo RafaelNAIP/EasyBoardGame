@@ -10,6 +10,7 @@ import type { ManualStore } from "../core/ports";
 import type { Retriever } from "../core/retriever";
 import type { Config, Message } from "../core/types";
 import { ChatRequestSchema } from "../core/schemas";
+import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
 import { getGame } from "../core/catalog";
 import { formatManualBlock, lastUserQuestion } from "../core/context";
 import { buildSystemPrompt } from "../core/prompt";
@@ -73,6 +74,20 @@ function resolveModel(requested: unknown, defaultModel: string, ownKey: boolean)
   return { ok: true, model };
 }
 
+function textOf(m: UIMessage): string {
+  return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+}
+
+/**
+ * The last MAX_HISTORY_MESSAGES messages, starting at a user message
+ * (a conversation sent to the model starts with the user).
+ */
+function recentHistory(messages: UIMessage[]): UIMessage[] {
+  const window = messages.slice(-MAX_HISTORY_MESSAGES);
+  const firstUser = window.findIndex((m) => m.role === "user");
+  return firstUser > 0 ? window.slice(firstUser) : window;
+}
+
 /** Replaces the key with "[chave]" in any text that goes to the log. */
 function redact(text: string, key: string): string {
   return text.split(key).join("[chave]");
@@ -129,7 +144,17 @@ export async function handleChat(
   }
   const modelId = chosen.model;
   // Zod validated the envelope; the detailed format of the parts is the AI SDK's job.
-  const uiMessages = parsed.data.messages as unknown as UIMessage[];
+  const allMessages = parsed.data.messages as unknown as UIMessage[];
+
+  // 1c. Per-request limits. Every user message is checked, not just the last one:
+  //     the history comes from the client and can be forged. Answers have no cap.
+  if (allMessages.some((m) => m.role === "user" && textOf(m).length > MAX_QUESTION_CHARS)) {
+    return Response.json(
+      { code: "question_too_long", error: FRIENDLY_ERRORS.questionTooLong },
+      { status: 400 },
+    );
+  }
+  const uiMessages = recentHistory(allMessages);
 
   try {
     // 2. Does the game exist?
@@ -196,6 +221,5 @@ export async function handleChat(
 
 /** UIMessage (AI SDK) → Message (domain): concatenates the text parts. */
 function toDomainMessage(m: UIMessage): Message {
-  const content = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-  return { role: m.role === "assistant" ? "assistant" : "user", content };
+  return { role: m.role === "assistant" ? "assistant" : "user", content: textOf(m) };
 }

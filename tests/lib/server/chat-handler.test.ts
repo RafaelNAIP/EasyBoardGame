@@ -417,6 +417,129 @@ describe("handleChat · 400 (input inválido)", () => {
   });
 });
 
+// ---------- per-request limits (F10) ----------
+// Each user pays their own tokens, but the server still reads and forwards every request.
+// The question has a size cap (2000 characters, the same maxLength as the chat field) and
+// only the last 20 messages of the history go to the model.
+
+describe("handleChat · limites por requisição", () => {
+  const texts = (prompt: Array<{ content: unknown }>) =>
+    prompt.slice(2).map((m) => (m.content as Array<{ text: string }>)[0]!.text);
+
+  /** Alternating conversation u0, a0, u1, a1, … ending with a user message (2n+1 messages). */
+  function conversation(userTurns: number) {
+    const msgs: unknown[] = [];
+    for (let i = 0; i < userTurns; i++) {
+      if (i > 0) msgs.push(assistant(`a${i - 1}`, `resposta ${i - 1}`));
+      msgs.push(user(`u${i}`, `pergunta ${i}`));
+    }
+    return msgs;
+  }
+
+  it("pergunta com 2000 caracteres → aceita", async () => {
+    const d = deps();
+    const res = await handleChat(d, body([user("u1", "a".repeat(2000))]));
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(d.model.doStreamCalls).toHaveLength(1);
+  });
+
+  it("pergunta com 2001 caracteres → 400 question_too_long, sem buscar o jogo nem criar o modelo", async () => {
+    const s = store();
+    const retriever = new RecordingRetriever(new FullTextRetriever(s));
+    const d = deps({ store: s, retriever });
+    const res = await handleChat(d, body([user("u1", "a".repeat(2001))]));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      code: "question_too_long",
+      error: FRIENDLY_ERRORS.questionTooLong,
+    });
+    expect(retriever.questions).toEqual([]);
+    expect(d.keysUsed).toEqual([]);
+    await flush();
+    expect(d.model.doStreamCalls).toHaveLength(0);
+  });
+
+  it("soma o texto de todas as parts da pergunta", async () => {
+    const d = deps();
+    const split = {
+      id: "u1",
+      role: "user",
+      parts: [
+        { type: "text", text: "a".repeat(1000) },
+        { type: "text", text: "b".repeat(1001) },
+      ],
+    };
+    const res = await handleChat(d, body([split]));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: "question_too_long" });
+  });
+
+  it("pergunta antiga acima do limite também é recusada (histórico forjado)", async () => {
+    const d = deps();
+    const res = await handleChat(
+      d,
+      body([user("u1", "a".repeat(2001)), assistant("a1", "ok"), user("u2", "Curta?")]),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: "question_too_long" });
+  });
+
+  it("resposta do assistente não tem limite (a aula do zero é longa)", async () => {
+    const d = deps();
+    const res = await handleChat(
+      d,
+      body([user("u1", "Me ensina?"), assistant("a1", "x".repeat(20000)), user("u2", "E depois?")]),
+    );
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(d.model.doStreamCalls).toHaveLength(1);
+  });
+
+  it("até 20 mensagens no histórico → todas vão para o modelo", async () => {
+    const d = deps();
+    const res = await handleChat(d, body(conversation(10))); // 19 messages
+    await res.text();
+    const sent = texts(d.model.doStreamCalls[0]!.prompt);
+    expect(sent).toHaveLength(19);
+    expect(sent[0]).toBe("pergunta 0");
+    expect(sent.at(-1)).toBe("pergunta 9");
+  });
+
+  it("histórico longo → só as últimas mensagens, começando por uma pergunta", async () => {
+    const d = deps();
+    const res = await handleChat(d, body(conversation(11))); // 21 messages
+    await res.text();
+    const sent = texts(d.model.doStreamCalls[0]!.prompt);
+    // The last 20 start with "resposta 0"; a conversation sent to the model starts with the user.
+    expect(sent).toEqual(conversation(11).slice(2).map((m) => (m as ReturnType<typeof user>).parts[0]!.text));
+    expect(sent).toHaveLength(19);
+    expect(sent[0]).toBe("pergunta 1");
+    expect(sent.at(-1)).toBe("pergunta 10");
+  });
+
+  it("perguntas seguidas sem resposta (ex.: erros) → exatamente as últimas 20", async () => {
+    const d = deps();
+    const msgs = Array.from({ length: 25 }, (_, i) => user(`u${i}`, `pergunta ${i}`));
+    const res = await handleChat(d, body(msgs));
+    await res.text();
+    const sent = texts(d.model.doStreamCalls[0]!.prompt);
+    expect(sent).toEqual(Array.from({ length: 20 }, (_, i) => `pergunta ${i + 5}`));
+  });
+
+  it("histórico bem longo → nunca mais de 20 mensagens, e a última pergunta vai inteira", async () => {
+    const d = deps();
+    const retriever = new RecordingRetriever(new FullTextRetriever(store()));
+    const res = await handleChat({ ...d, retriever }, body(conversation(40)));
+    await res.text();
+    const sent = texts(d.model.doStreamCalls[0]!.prompt);
+    expect(sent).toHaveLength(19);
+    expect(sent[0]).toBe("pergunta 30");
+    expect(sent.at(-1)).toBe("pergunta 39");
+    expect(retriever.questions).toEqual(["pergunta 39"]);
+  });
+});
+
 // ---------- 404 / 500 ----------
 
 describe("handleChat · erros de jogo/manual", () => {

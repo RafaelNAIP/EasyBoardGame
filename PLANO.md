@@ -189,7 +189,12 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       `model_needs_own_key`. Modelo que não existe na Anthropic (404 / `not_found_error`) →
       mensagem "esse modelo não existe". O log de uso mostra o modelo usado. 17 mutações, todas pegas.
       A UI (item abaixo) mostra Haiku, Sonnet e Opus com o custo, mais um campo livre
-- [ ] Limites por requisição: tamanho da pergunta e do histórico enviado ao modelo
+- [x] Limites por requisição (`lib/core/limits.ts`, usado pela rota e pelo campo do chat): cada
+      mensagem do usuário com até 2000 caracteres, senão 400 `question_too_long` antes de buscar o
+      jogo ou criar o modelo. Confere todas as mensagens do usuário, não só a última (o histórico
+      vem do navegador e pode ser forjado); as respostas do assistente não têm limite. Só as últimas
+      20 mensagens vão para o modelo, começando por uma pergunta. O campo tem `maxLength` 2000.
+      +10 testes, 11 mutações, todas pegas
 - [ ] Limite de requisições por IP (contra abuso do servidor, não de tokens)
 - [x] Modo local: sem chave no header, usa a `ANTHROPIC_API_KEY` do `.env.local`. **No deploy,
       a chave do servidor fica desligada**: `ALLOW_SERVER_KEY` só aceita `"true"`/`"false"`, o

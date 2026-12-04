@@ -13,5 +13,6 @@ export const FRIENDLY_ERRORS = {
   modelNotFound: "Esse modelo não existe ou sua chave não tem acesso a ele. Confira o nome do modelo.",
   invalidModel: "Nome de modelo inválido. Use um modelo Claude, como claude-haiku-5-5.",
   modelNeedsOwnKey: "Para escolher outro modelo, use sua própria chave da Anthropic.",
-  noCredit:"Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
+  questionTooLong: "Sua pergunta passou de 2.000 caracteres. Encurte e tente de novo.",
+  noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
 } as const;

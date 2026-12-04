@@ -3,6 +3,7 @@
 import { ArrowUp, Square } from "lucide-react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { MAX_QUESTION_CHARS } from "@/lib/core/limits";
 
 export interface ChatInputProps {
   value: string;
@@ -34,6 +35,7 @@ export function ChatInput({ value, onChange, onSubmit, onStop, busy, placeholder
       <textarea
         aria-label="Sua pergunta"
         rows={1}
+        maxLength={MAX_QUESTION_CHARS}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
