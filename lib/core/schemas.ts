@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { LLM_EFFORTS, MANUAL_LICENSES } from "./types";
+import { LLM_PROVIDERS } from "./providers";
 
 /** Slug seguro: impede path traversal (../) ao montar manuais/<gameId>/. */
 export const GameIdSchema = z
@@ -29,7 +30,7 @@ export const GameMetaSchema = z.object({
 
 export const ConfigSchema = z.object({
   llm: z.object({
-    provider: z.enum(["anthropic", "openai"]),
+    provider: z.enum(LLM_PROVIDERS),
     model: z.string().min(1),
     maxOutputTokens: z.number().int().positive(),
     effort: z.enum(LLM_EFFORTS).optional(),

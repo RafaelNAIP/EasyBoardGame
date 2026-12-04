@@ -70,7 +70,8 @@ export interface Message {
 /** Answer mode asked for by the user (the model can also infer it). */
 export type AnswerMode = "consulta" | "ensino";
 
-export type LlmProviderId = "anthropic" | "openai";
+export type { LlmProviderId } from "./providers";
+import type { LlmProviderId } from "./providers";
 export const LLM_EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 export type LlmEffort = (typeof LLM_EFFORTS)[number];
 export type RetrieverKind = "full-text" | "vector";

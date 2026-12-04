@@ -1,14 +1,22 @@
 import "server-only";
 import { z } from "zod";
 import { LLM_EFFORTS } from "./core/types";
+import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "./core/providers";
 
 /**
  * Environment variable validation (edge). Fails early with a clear message
  * if the chosen provider's API key is missing.
  */
+/** Environment variable holding each provider's server key. */
+const SERVER_KEY_VARS = {
+  anthropic: "ANTHROPIC_API_KEY",
+  google: "GOOGLE_GENERATIVE_AI_API_KEY",
+  openai: "OPENAI_API_KEY",
+} as const satisfies Record<LlmProviderId, string>;
+
 const EnvSchema = z
   .object({
-    LLM_PROVIDER: z.enum(["anthropic", "openai"]).default("anthropic"),
+    LLM_PROVIDER: z.enum(LLM_PROVIDERS).default("anthropic"),
     // Default model: Haiku 5.5 low (F9 comparison in docs/LIMITES.md). With their own
     // key, users can pick another one (F10).
     LLM_MODEL: z.string().min(1).default("claude-haiku-5-5"),
@@ -27,6 +35,7 @@ const EnvSchema = z
       .transform((v) => v === "true"),
     ANTHROPIC_API_KEY: z.string().optional(),
     OPENAI_API_KEY: z.string().optional(),
+    GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
@@ -44,18 +53,22 @@ const EnvSchema = z
           "ALLOW_SERVER_KEY=true não é permitido num deploy da Vercel: qualquer visitante usaria a chave do servidor. Remova a variável.",
       });
     }
-    if (env.LLM_PROVIDER === "anthropic" && env.ALLOW_SERVER_KEY && !env.ANTHROPIC_API_KEY) {
+    // The server key belongs to LLM_PROVIDER: it is only required with the flag on (local mode, evals).
+    const keyVar = SERVER_KEY_VARS[env.LLM_PROVIDER];
+    if (env.ALLOW_SERVER_KEY && !env[keyVar]) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["ANTHROPIC_API_KEY"],
-        message: "ANTHROPIC_API_KEY é obrigatória com ALLOW_SERVER_KEY=true (ver .env.example)",
+        path: [keyVar],
+        message: `${keyVar} é obrigatória com ALLOW_SERVER_KEY=true e LLM_PROVIDER=${env.LLM_PROVIDER} (ver .env.example)`,
       });
     }
-    if (env.LLM_PROVIDER === "openai" && !env.OPENAI_API_KEY) {
+    // The default model must belong to the server's provider (claude-… anthropic, gemini-… google, gpt-… openai).
+    const modelProvider = providerOfModel(env.LLM_MODEL);
+    if (modelProvider && modelProvider !== env.LLM_PROVIDER) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["OPENAI_API_KEY"],
-        message: "OPENAI_API_KEY é obrigatória com LLM_PROVIDER=openai",
+        path: ["LLM_MODEL"],
+        message: `LLM_MODEL=${env.LLM_MODEL} é um modelo de ${modelProvider}, mas LLM_PROVIDER=${env.LLM_PROVIDER}`,
       });
     }
   });
@@ -80,7 +93,7 @@ export function getEnv(): Env {
   return cached;
 }
 
-/** Key used when the user doesn't send theirs. Only exists with ALLOW_SERVER_KEY=true. */
+/** Key used when the user doesn't send theirs: LLM_PROVIDER's. Only exists with ALLOW_SERVER_KEY=true. */
 export function serverApiKey(env: Env): string | undefined {
-  return env.ALLOW_SERVER_KEY ? env.ANTHROPIC_API_KEY : undefined;
+  return env.ALLOW_SERVER_KEY ? env[SERVER_KEY_VARS[env.LLM_PROVIDER]] : undefined;
 }

@@ -12,11 +12,14 @@ export { FRIENDLY_ERRORS };
  * - RetryError (the SDK ran out of retries) → looks at the last error;
  * - error in the middle of Anthropic's stream ({ type: "overloaded_error" | "rate_limit_error" |
  *   "authentication_error" | "permission_error" | "billing_error" }).
+ * - OpenAI reports "no credit" as a 429 (credit_balance_exhausted / insufficient_quota), and Gemini
+ *   rejects a bad key with a 400 "API key not valid" / API_KEY_INVALID (Phase P).
  * Anything else → generic. The error content is never passed on.
- * `locale` is the site language (Phase L); unknown → pt-BR.
+ * `locale` is the site language (Phase L); unknown → pt-BR. `provider` picks the version of the
+ * messages that name the provider (Phase P); unknown → Anthropic.
  */
-export function friendlyErrorMessage(error: unknown, locale?: unknown): string {
-  const msg = friendlyErrors(locale);
+export function friendlyErrorMessage(error: unknown, locale?: unknown, provider?: unknown): string {
+  const msg = friendlyErrors(locale, provider);
   const err = RetryError.isInstance(error) ? error.lastError : error;
 
   if (APICallError.isInstance(err)) {
@@ -25,9 +28,12 @@ export function friendlyErrorMessage(error: unknown, locale?: unknown): string {
     if (status === 402) return msg.noCredit;
     if (status === 403) return msg.forbidden;
     if (status === 404) return msg.modelNotFound;
+    const body = err.responseBody ?? "";
+    if (status === 429 && /credit_balance_exhausted|insufficient_quota/.test(body)) return msg.noCredit;
     if (status === 429) return msg.rateLimited;
     if (status === 529 || status === 503) return msg.overloaded;
-    if (status === 400 && /credit balance/i.test(err.responseBody ?? "")) return msg.noCredit;
+    if (status === 400 && /credit balance/i.test(body)) return msg.noCredit;
+    if (status === 400 && /API key not valid|API_KEY_INVALID/i.test(body)) return msg.keyRejected;
     return msg.generic;
   }
 

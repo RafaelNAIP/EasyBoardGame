@@ -63,3 +63,18 @@ describe("chatErrorMessage · idioma do site", () => {
     expect(chatErrorMessage(new TypeError("Failed to fetch"))).toBe(FRIENDLY_ERRORS.generic);
   });
 });
+
+// Phase P: the Google and OpenAI versions of the messages also reach the screen as they are.
+describe("chatErrorMessage · mensagens de cada provedor", () => {
+  it.each([
+    ["pt-BR", "google"],
+    ["pt-BR", "openai"],
+    ["en", "google"],
+    ["en", "openai"],
+  ])("%s/%s: no meio do stream e no corpo de um 401", (locale, provider) => {
+    const set = friendlyErrors(locale, provider);
+    expect(chatErrorMessage(new Error(set.keyRejected), locale)).toBe(set.keyRejected);
+    const http = new Error(JSON.stringify({ code: "missing_key", error: set.missingKey }));
+    expect(chatErrorMessage(http, locale)).toBe(set.missingKey);
+  });
+});

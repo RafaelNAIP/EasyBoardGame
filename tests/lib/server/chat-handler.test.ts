@@ -269,7 +269,7 @@ describe("handleChat · modelo escolhido", () => {
   });
 
   it.each([
-    ["outro provedor", "gpt-4o"],
+    ["provedor sem suporte", "llama-3-70b"],
     ["maiúsculas", "Claude-Opus-5-5"],
     ["maiúscula logo depois do prefixo", "claude-Opus-5-5"],
     ["algo antes do prefixo", "anthropic.claude-opus-5-5"],
@@ -279,7 +279,7 @@ describe("handleChat · modelo escolhido", () => {
     ["caractere estranho", "claude-opus/../x"],
     ["longo demais", `claude-${"a".repeat(70)}`],
     ["não é texto", 42],
-  ])("nome fora do formato Claude (%s) → 400 invalid_model, modelo nunca criado", async (_n, model) => {
+  ])("nome fora dos formatos aceitos (%s) → 400 invalid_model, modelo nunca criado", async (_n, model) => {
     const d = deps({ serverApiKey: undefined });
     const res = await handleChat(d, withModel(model), USER_KEY);
     expect(res.status).toBe(400);
@@ -802,7 +802,7 @@ describe("handleChat · erros no idioma do site (Fase L)", () => {
   });
 
   it("modelo inválido e modelo sem chave própria, em inglês", async () => {
-    const bad = await handleChat(deps(), enBody({ model: "gpt-5" }), USER_KEY);
+    const bad = await handleChat(deps(), enBody({ model: "mistral-large" }), USER_KEY);
     expect(await bad.json()).toEqual({ code: "invalid_model", error: EN.invalidModel });
     const own = await handleChat(deps(), enBody({ model: "claude-opus-5-5" }), null);
     expect(await own.json()).toEqual({ code: "model_needs_own_key", error: EN.modelNeedsOwnKey });
@@ -843,5 +843,96 @@ describe("handleChat · erros no idioma do site (Fase L)", () => {
     await (await handleChat(en, enBody())).text();
     expect(en.model.doStreamCalls[0]!.prompt).toEqual(pt.model.doStreamCalls[0]!.prompt);
     expect(en.model.doStreamCalls[0]!.prompt[0]).toMatchObject({ role: "system", content: SYSTEM_PROMPT });
+  });
+});
+
+// ---------- Phase P: Gemini and OpenAI with the user's own key ----------
+
+describe("handleChat · vários provedores (Fase P)", () => {
+  const withModel = (model: unknown, over: Record<string, unknown> = {}) => ({ ...body(), model, ...over });
+  const G = friendlyErrors("pt-BR", "google");
+  const O = friendlyErrors("pt-BR", "openai");
+
+  it.each(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.1-pro-preview", "gpt-6-luna", "gpt-6.1-terra"])(
+    "com a própria chave, %s é usado",
+    async (model) => {
+      const d = deps({ serverApiKey: undefined });
+      const res = await handleChat(d, withModel(model), USER_KEY);
+      expect(res.status).toBe(200);
+      await res.text();
+      expect(d.modelsUsed).toEqual([model]);
+      expect(d.keysUsed).toEqual([USER_KEY]);
+    },
+  );
+
+  it.each(["gemini-3.5-flash-lite", "gpt-6-luna"])("%s: o manual vai sem marcação de cache (o provedor faz sozinho)", async (model) => {
+    const d = deps({ serverApiKey: undefined });
+    await (await handleChat(d, withModel(model), USER_KEY)).text();
+    const prompt = d.model.doStreamCalls[0]!.prompt;
+    expect(prompt[1]).toEqual({ role: "system", content: formatManualBlock(AZUL, [AZUL_CHUNK]) });
+    expect(prompt.every((m) => m.providerOptions === undefined)).toBe(true);
+  });
+
+  it("o prompt e o manual são os mesmos para qualquer provedor (um prompt só)", async () => {
+    const a = deps({ serverApiKey: undefined });
+    await (await handleChat(a, withModel("claude-haiku-5-5"), USER_KEY)).text();
+    const g = deps({ serverApiKey: undefined });
+    await (await handleChat(g, withModel("gemini-3.5-flash-lite"), USER_KEY)).text();
+    expect(g.model.doStreamCalls[0]!.prompt.map((m) => m.content)).toEqual(
+      a.model.doStreamCalls[0]!.prompt.map((m) => m.content),
+    );
+  });
+
+  it("o effort da config vai no formato de cada provedor", async () => {
+    const g = deps({ serverApiKey: undefined, llm: { ...LLM, effort: "low" } });
+    await (await handleChat(g, withModel("gemini-3.5-flash-lite"), USER_KEY)).text();
+    expect(g.model.doStreamCalls[0]!.providerOptions).toEqual({ google: { thinkingConfig: { thinkingLevel: "low" } } });
+    const o = deps({ serverApiKey: undefined, llm: { ...LLM, effort: "low" } });
+    await (await handleChat(o, withModel("gpt-6-luna"), USER_KEY)).text();
+    expect(o.model.doStreamCalls[0]!.providerOptions).toEqual({ openai: { reasoningEffort: "low" } });
+  });
+
+  it("sem chave e com um modelo Gemini → a mensagem pede a chave do Google", async () => {
+    const res = await handleChat(deps({ serverApiKey: undefined }), withModel("gemini-3.5-flash-lite"), null);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ code: "missing_key", error: G.missingKey });
+  });
+
+  it("nome com espaços nas pontas: o provedor é reconhecido do mesmo jeito", async () => {
+    const res = await handleChat(deps({ serverApiKey: undefined }), withModel("  gemini-3.5-flash-lite "), null);
+    expect(await res.json()).toEqual({ code: "missing_key", error: G.missingKey });
+  });
+
+  it("chave malformada com um modelo da OpenAI → a mensagem cita a OpenAI", async () => {
+    const res = await handleChat(deps(), withModel("gpt-6-luna"), "sk com espaço");
+    expect(await res.json()).toEqual({ code: "invalid_key", error: O.invalidKey });
+  });
+
+  it("chave do servidor (Anthropic) + modelo Gemini → model_needs_own_key, citando o Google", async () => {
+    const d = deps();
+    const res = await handleChat(d, withModel("gemini-3.5-flash-lite"), null);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ code: "model_needs_own_key", error: G.modelNeedsOwnKey });
+    await flush();
+    expect(d.model.doStreamCalls).toHaveLength(0);
+  });
+
+  it("erro do provedor no stream usa a mensagem do provedor do modelo", async () => {
+    const error = new APICallError({
+      message: "x",
+      url: "https://api.example",
+      requestBodyValues: {},
+      statusCode: 401,
+      isRetryable: false,
+    });
+    const d = deps({ serverApiKey: undefined, model: failingModel(error) });
+    const res = await handleChat(d, withModel("gpt-6-luna"), USER_KEY);
+    const errors = (await sseChunks(res)).filter((c) => c.type === "error");
+    expect(errors).toEqual([{ type: "error", errorText: O.keyRejected }]);
+  });
+
+  it("em inglês, com o Gemini", async () => {
+    const res = await handleChat(deps({ serverApiKey: undefined }), withModel("gemini-4-hydrogen", { locale: "en" }), null);
+    expect(await res.json()).toEqual({ code: "missing_key", error: friendlyErrors("en", "google").missingKey });
   });
 });

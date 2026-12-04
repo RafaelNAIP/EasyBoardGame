@@ -13,7 +13,7 @@ const PT_BR = {
   keyRejected: "A Anthropic não aceitou essa chave. Confira se ela está certa e ativa.",
   forbidden: "Essa chave da Anthropic não tem permissão para este modelo.",
   modelNotFound: "Esse modelo não existe ou sua chave não tem acesso a ele. Confira o nome do modelo.",
-  invalidModel: "Nome de modelo inválido. Use um modelo Claude, como claude-haiku-5-5.",
+  invalidModel: "Nome de modelo inválido. Use um modelo Claude, Gemini ou GPT, como claude-haiku-5-5.",
   modelNeedsOwnKey: "Para escolher outro modelo, use sua própria chave da Anthropic.",
   questionTooLong: "Sua pergunta passou de 2.000 caracteres. Encurte e tente de novo.",
   noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
@@ -31,7 +31,7 @@ const EN: FriendlyErrorSet = {
   keyRejected: "Anthropic didn't accept this key. Check that it's correct and active.",
   forbidden: "This Anthropic key doesn't have permission for this model.",
   modelNotFound: "This model doesn't exist or your key can't use it. Check the model name.",
-  invalidModel: "Invalid model name. Use a Claude model, such as claude-haiku-5-5.",
+  invalidModel: "Invalid model name. Use a Claude, Gemini or GPT model, such as claude-haiku-5-5.",
   modelNeedsOwnKey: "To pick another model, use your own Anthropic key.",
   questionTooLong: "Your question is over 2,000 characters. Shorten it and try again.",
   noCredit: "Your Anthropic account is out of credit. Add credits in the Anthropic Console.",
@@ -42,9 +42,75 @@ export const FRIENDLY_ERRORS_BY_LOCALE = { "pt-BR": PT_BR, en: EN } as const;
 /** The default (pt-BR) set, also used where no language is known. */
 export const FRIENDLY_ERRORS = PT_BR;
 
-/** Messages in the given site language; anything unknown (or not a string) → pt-BR. */
-export function friendlyErrors(locale: unknown): FriendlyErrorSet {
-  return typeof locale === "string" && Object.hasOwn(FRIENDLY_ERRORS_BY_LOCALE, locale)
-    ? FRIENDLY_ERRORS_BY_LOCALE[locale as keyof typeof FRIENDLY_ERRORS_BY_LOCALE]
-    : FRIENDLY_ERRORS;
+/** Messages that name the provider (Phase P). The sets above are Anthropic's. */
+type NamedKey = "missingKey" | "invalidKey" | "keyRejected" | "forbidden" | "modelNeedsOwnKey" | "noCredit";
+type Locale = keyof typeof FRIENDLY_ERRORS_BY_LOCALE;
+
+const NAMED_BY_PROVIDER: Record<Locale, Record<"google" | "openai", Record<NamedKey, string>>> = {
+  "pt-BR": {
+    google: {
+      missingKey: "Para usar o chat com o Gemini, informe sua chave do Google AI Studio.",
+      invalidKey: "Essa chave do Google não parece válida. Confira e cole de novo.",
+      keyRejected: "O Google não aceitou essa chave. Confira se ela está certa e ativa.",
+      forbidden: "Essa chave do Google não tem permissão para este modelo.",
+      modelNeedsOwnKey: "Para escolher outro modelo, use sua própria chave do Google.",
+      noCredit: "Sua conta do Google está sem saldo. Confira o faturamento no Google AI Studio.",
+    },
+    openai: {
+      missingKey: "Para usar o chat com a OpenAI, informe sua chave da OpenAI.",
+      invalidKey: "Essa chave da OpenAI não parece válida. Confira e cole de novo.",
+      keyRejected: "A OpenAI não aceitou essa chave. Confira se ela está certa e ativa.",
+      forbidden: "Essa chave da OpenAI não tem permissão para este modelo.",
+      modelNeedsOwnKey: "Para escolher outro modelo, use sua própria chave da OpenAI.",
+      noCredit: "Sua conta da OpenAI está sem saldo. Adicione créditos no painel da OpenAI.",
+    },
+  },
+  en: {
+    google: {
+      missingKey: "To use the chat with Gemini, enter your Google AI Studio key.",
+      invalidKey: "This Google key doesn't look valid. Check it and paste it again.",
+      keyRejected: "Google didn't accept this key. Check that it's correct and active.",
+      forbidden: "This Google key doesn't have permission for this model.",
+      modelNeedsOwnKey: "To pick another model, use your own Google key.",
+      noCredit: "Your Google account is out of credit. Check billing in Google AI Studio.",
+    },
+    openai: {
+      missingKey: "To use the chat with OpenAI, enter your OpenAI key.",
+      invalidKey: "This OpenAI key doesn't look valid. Check it and paste it again.",
+      keyRejected: "OpenAI didn't accept this key. Check that it's correct and active.",
+      forbidden: "This OpenAI key doesn't have permission for this model.",
+      modelNeedsOwnKey: "To pick another model, use your own OpenAI key.",
+      noCredit: "Your OpenAI account is out of credit. Add credits in the OpenAI dashboard.",
+    },
+  },
+};
+
+/** Full set per language and provider, built once (the same object on every call). */
+const SETS = Object.fromEntries(
+  (Object.keys(FRIENDLY_ERRORS_BY_LOCALE) as Locale[]).map((locale) => [
+    locale,
+    {
+      anthropic: FRIENDLY_ERRORS_BY_LOCALE[locale] as FriendlyErrorSet,
+      google: { ...FRIENDLY_ERRORS_BY_LOCALE[locale], ...NAMED_BY_PROVIDER[locale].google },
+      openai: { ...FRIENDLY_ERRORS_BY_LOCALE[locale], ...NAMED_BY_PROVIDER[locale].openai },
+    },
+  ]),
+) as Record<Locale, Record<"anthropic" | "google" | "openai", FriendlyErrorSet>>;
+
+/** Every message of every language and provider (the browser recognizes them by their text). */
+export const ALL_FRIENDLY_MESSAGES: readonly string[] = Object.values(SETS).flatMap((byProvider) =>
+  Object.values(byProvider).flatMap((set) => Object.values(set)),
+);
+
+/**
+ * Messages in the given site language and for the given provider. Anything unknown (or not a
+ * string) → pt-BR and Anthropic, the sets used before Phase P.
+ */
+export function friendlyErrors(locale: unknown, provider?: unknown): FriendlyErrorSet {
+  const lang: Locale =
+    typeof locale === "string" && Object.hasOwn(FRIENDLY_ERRORS_BY_LOCALE, locale) ? (locale as Locale) : "pt-BR";
+  const byProvider = SETS[lang];
+  return typeof provider === "string" && Object.hasOwn(byProvider, provider)
+    ? byProvider[provider as keyof typeof byProvider]
+    : byProvider.anthropic;
 }

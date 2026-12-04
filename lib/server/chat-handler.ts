@@ -11,7 +11,7 @@ import type { Retriever } from "../core/retriever";
 import type { Config, Message } from "../core/types";
 import { ChatRequestSchema } from "../core/schemas";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
-import { isClaudeModelName } from "../core/model-name";
+import { isModelName, providerOfModel, type LlmProviderId } from "../core/providers";
 import { getGame } from "../core/catalog";
 import { formatManualBlock, lastUserQuestion } from "../core/context";
 import { buildSystemPrompt } from "../core/prompt";
@@ -32,8 +32,11 @@ export interface ChatDeps {
   llm: Config["llm"];
 }
 
-/** Header in which the browser sends the user's key. Never in the body or the URL. */
-export const API_KEY_HEADER = "x-anthropic-key";
+/**
+ * Header in which the browser sends the user's key (any provider: the model name says which one).
+ * Never in the body or the URL.
+ */
+export const API_KEY_HEADER = "x-llm-key";
 
 /** Visible ASCII characters, no spaces, up to 256: rejects line breaks and pasted junk. */
 const KEY_FORMAT = /^[\x21-\x7E]{1,256}$/;
@@ -58,8 +61,8 @@ type ModelResult =
   | { ok: false; code: "invalid_model" | "model_needs_own_key"; error: string };
 
 /**
- * With their own key, the user pays: any Claude model. With the server key
- * (local mode), only the default, so nobody spends the owner's account on a pricier model.
+ * With their own key, the user pays: any Claude, Gemini or GPT model (Phase P). With the server
+ * key (local mode), only the default, so nobody spends the owner's account on a pricier model.
  */
 function resolveModel(
   requested: unknown,
@@ -69,7 +72,7 @@ function resolveModel(
 ): ModelResult {
   if (requested === undefined) return { ok: true, model: defaultModel };
   const model = typeof requested === "string" ? requested.trim() : "";
-  if (!isClaudeModelName(model)) {
+  if (!isModelName(model)) {
     return { ok: false, code: "invalid_model", error: errors.invalidModel };
   }
   if (!ownKey && model !== defaultModel) {
@@ -127,7 +130,12 @@ export async function handleChat(
   // first errors come in it; unknown → pt-BR. It never reaches the model: the bot answers in the
   // question's language and the system prompt stays the same (cache).
   const locale = typeof body === "object" && body !== null && "locale" in body ? body.locale : undefined;
-  const errors = friendlyErrors(locale);
+  // Provider of the requested model (Phase P), also read early: the key and credit messages name
+  // it. No model or an unknown name → the server's provider.
+  const requestedModel = typeof body === "object" && body !== null && "model" in body ? body.model : undefined;
+  const provider: LlmProviderId =
+    (typeof requestedModel === "string" ? providerOfModel(requestedModel.trim()) : undefined) ?? deps.llm.provider;
+  const errors = friendlyErrors(locale, provider);
 
   // 0. Key: before anything else. Without a key nothing runs and the model is never created.
   const auth = resolveApiKey(apiKeyHeader, deps.serverApiKey);
@@ -182,7 +190,7 @@ export async function handleChat(
     //    the TTL (~5 min, renewed on every hit): cache read (~0.1×).
     const messages: ModelMessage[] = [
       { role: "system", content: buildSystemPrompt() },
-      cacheableSystemMessage(formatManualBlock(game, chunks), deps.llm.provider),
+      cacheableSystemMessage(formatManualBlock(game, chunks), provider),
       ...convertToModelMessages(uiMessages),
     ];
     // RAG NOTE (v2): with VectorRetriever the chunks change on every question, so
@@ -194,7 +202,7 @@ export async function handleChat(
       model: deps.modelFor(apiKey, modelId),
       messages,
       maxOutputTokens: deps.llm.maxOutputTokens,
-      providerOptions: generationProviderOptions(deps.llm),
+      providerOptions: generationProviderOptions({ provider, effort: deps.llm.effort }),
       onFinish: ({ usage, providerMetadata }) => {
         // Confirms the prefix (system + manual) is being reused: from the
         // 2nd question on the same game (within the TTL), cacheReadTokens should be > 0.
@@ -215,7 +223,9 @@ export async function handleChat(
 
     // Provider errors arrive INSIDE the stream (the HTTP status was already 200):
     // useChat only gets the friendly message in `errorText`.
-    return result.toUIMessageStreamResponse({ onError: (error) => friendlyErrorMessage(error, locale) });
+    return result.toUIMessageStreamResponse({
+      onError: (error) => friendlyErrorMessage(error, locale, provider),
+    });
   } catch (err) {
     if (err instanceof GameNotFoundError) {
       return Response.json({ error: err.message }, { status: 404 });

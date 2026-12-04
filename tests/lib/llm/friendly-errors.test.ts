@@ -48,3 +48,75 @@ describe("mensagens de erro por idioma", () => {
     expect(friendlyErrors("__proto__")).toBe(FRIENDLY_ERRORS);
   });
 });
+
+// Phase P: the messages that name the provider (key, permission, credit) come in each provider's
+// version; the rest is the same for all. Anthropic keeps exactly the old set.
+describe("friendlyErrors · por provedor (Fase P)", () => {
+  const NAMED = ["missingKey", "invalidKey", "keyRejected", "forbidden", "modelNeedsOwnKey", "noCredit"] as const;
+
+  it("anthropic, ou sem provedor, devolve o mesmo conjunto de antes", () => {
+    for (const locale of ["pt-BR", "en"]) {
+      expect(friendlyErrors(locale, "anthropic")).toBe(friendlyErrors(locale));
+    }
+  });
+
+  it("provedor desconhecido → o conjunto da Anthropic", () => {
+    expect(friendlyErrors("pt-BR", "llama")).toBe(FRIENDLY_ERRORS);
+    expect(friendlyErrors("pt-BR", 42)).toBe(FRIENDLY_ERRORS);
+  });
+
+  it("Google e OpenAI em português", () => {
+    expect(friendlyErrors("pt-BR", "google").keyRejected).toBe(
+      "O Google não aceitou essa chave. Confira se ela está certa e ativa.",
+    );
+    expect(friendlyErrors("pt-BR", "openai").keyRejected).toBe(
+      "A OpenAI não aceitou essa chave. Confira se ela está certa e ativa.",
+    );
+    expect(friendlyErrors("pt-BR", "google").missingKey).toBe(
+      "Para usar o chat com o Gemini, informe sua chave do Google AI Studio.",
+    );
+    expect(friendlyErrors("pt-BR", "openai").noCredit).toBe(
+      "Sua conta da OpenAI está sem saldo. Adicione créditos no painel da OpenAI.",
+    );
+  });
+
+  it("Google e OpenAI em inglês", () => {
+    expect(friendlyErrors("en", "google").keyRejected).toBe(
+      "Google didn't accept this key. Check that it's correct and active.",
+    );
+    expect(friendlyErrors("en", "openai").forbidden).toBe(
+      "This OpenAI key doesn't have permission for this model.",
+    );
+  });
+
+  it.each(["pt-BR", "en"])("%s: cada mensagem com nome cita o próprio provedor e nenhum outro", (locale) => {
+    const names = { anthropic: "Anthropic", google: "Google", openai: "OpenAI" } as const;
+    for (const [provider, name] of Object.entries(names)) {
+      const set = friendlyErrors(locale, provider);
+      for (const key of NAMED) {
+        expect(set[key], `${provider}.${key}`).toContain(name);
+        for (const other of Object.values(names).filter((n) => n !== name)) {
+          expect(set[key], `${provider}.${key}`).not.toContain(other);
+        }
+      }
+    }
+  });
+
+  it("as mensagens sem nome de provedor são iguais para os três", () => {
+    for (const locale of ["pt-BR", "en"]) {
+      const a = friendlyErrors(locale, "anthropic");
+      for (const provider of ["google", "openai"]) {
+        const set = friendlyErrors(locale, provider);
+        for (const key of Object.keys(a) as (keyof typeof a)[]) {
+          if ((NAMED as readonly string[]).includes(key)) continue;
+          expect(set[key], `${provider}.${key}`).toBe(a[key]);
+        }
+      }
+    }
+  });
+
+  it("modelo inválido cita os três tipos de modelo aceitos", () => {
+    expect(FRIENDLY_ERRORS.invalidModel).toMatch(/Claude.*Gemini.*GPT/);
+    expect(friendlyErrors("en").invalidModel).toMatch(/Claude.*Gemini.*GPT/);
+  });
+});

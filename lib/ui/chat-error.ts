@@ -1,7 +1,7 @@
-import { FRIENDLY_ERRORS_BY_LOCALE, friendlyErrors } from "../llm/friendly-errors";
+import { ALL_FRIENDLY_MESSAGES, friendlyErrors } from "../llm/friendly-errors";
 
-/** Friendly messages in every language: any of them is passed through as is. */
-const KNOWN = new Set<string>(Object.values(FRIENDLY_ERRORS_BY_LOCALE).flatMap((set) => Object.values(set)));
+/** Friendly messages in every language and for every provider: any of them is passed through as is. */
+const KNOWN = new Set<string>(ALL_FRIENDLY_MESSAGES);
 
 /**
  * Message the screen shows for a useChat error.

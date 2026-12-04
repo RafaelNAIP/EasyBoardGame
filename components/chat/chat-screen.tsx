@@ -21,7 +21,7 @@ interface ChatScreenProps {
 }
 
 /** Header the route reads the user's key from (lib/server/chat-handler.ts). */
-const API_KEY_HEADER = "x-anthropic-key";
+const API_KEY_HEADER = "x-llm-key";
 
 function toViewMessage(m: UIMessage): ChatViewMessage {
   const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");

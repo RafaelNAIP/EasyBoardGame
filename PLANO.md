@@ -335,15 +335,34 @@ Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em 
 Anthropic: o provedor é fixo no servidor, o nome do modelo precisa começar com `claude-` e o painel
 "Chave e modelo" só fala da Anthropic. O desenho já isola o provedor em `lib/llm/provider.ts`
 (decisão (a) do README), então a rota, o core e a UI mudam pouco.
-- [ ] Decisões (perguntar antes): quais provedores (ex.: Google Gemini e OpenAI) e quais modelos de
-      cada um. Conferir na documentação de cada provedor, não supor: formato da chave, nomes dos
-      modelos, preços, cache e se há cota grátis de API (ex.: Google AI Studio)
-- [ ] Provedor escolhido por quem usa o site: vai junto da chave em cada pergunta; a rota valida o
-      par provedor + modelo (`lib/core/model-name.ts` com um formato por provedor)
-- [ ] `lib/llm/provider.ts`: `@ai-sdk/google` e `@ai-sdk/openai`, criados por requisição com a
-      chave da pessoa, como o da Anthropic; cache e opções de geração de cada um
-- [ ] Mensagens de erro amigáveis por provedor (chave recusada, limite, sobrecarga), nos dois
-      idiomas (`lib/llm/friendly-errors.ts`)
+- [x] Decisões (2026-12-04, conferido na documentação do AI SDK, do Gemini e da OpenAI):
+      - **Google Gemini**: `gemini-3.5-flash-lite` (padrão do Gemini), `gemini-3.8-flash`,
+        `gemini-4-hydrogen` e `gemini-3.1-pro-preview`. Pacote `@ai-sdk/google` 2.x (linha do AI SDK 5).
+        Tem **cota grátis de API**, mas nela o Google usa o conteúdo para melhorar os produtos dele:
+        o painel avisa. Cache implícito (automático, sem garantia). Chave criada no Google AI Studio
+      - **OpenAI**: `gpt-6-luna` (padrão da OpenAI) e `gpt-6.1-terra`. Pacote `@ai-sdk/openai` 2.x;
+        no AI SDK 5 usa a Responses API. Sem cota grátis documentada. Cache automático de prefixo
+      - Preço por 1M tokens (entrada / saída / entrada em cache), em 2026-12-04: flash-lite
+        0,30 / 2,50 / 0,03; 3.8-flash 0,75 / 3,75 / 0,075 até 31/12/2026 (depois o dobro);
+        4-hydrogen 1,50 / 7,50 / 0,075; 3.1-pro-preview 2 / 12 / 0,20; gpt-6-luna 0,10 / 0,50 / 0,01;
+        gpt-6.1-terra 1 / 5 / 0,05
+      - Erros: chave recusada 401 (Gemini às vezes 400/403); limite 429; sobrecarga 503; sem
+        crédito: OpenAI 429 `credit_balance_exhausted`, Gemini 402
+- [x] Provedor pelo nome do modelo (2026-12-04): `lib/core/providers.ts` (`claude-…` Anthropic,
+      `gemini-…` Google, `gpt-…` OpenAI). A rota aceita os três com a chave da pessoa; a chave vai no
+      header `x-llm-key` (era `x-anthropic-key`). Com a chave do servidor, só o modelo padrão
+      continua valendo. A chave do servidor (modo local, evals) segue `LLM_PROVIDER`, e `LLM_MODEL`
+      de outro provedor é recusado
+- [x] `lib/llm/provider.ts`: `@ai-sdk/google` 2.0.115 e `@ai-sdk/openai` 2.0.145, criados por
+      requisição com a chave da pessoa. Cache explícito só na Anthropic (Google e OpenAI fazem
+      sozinhos). `effort` vira `reasoningEffort` na OpenAI e `thinkingLevel` no Gemini (xhigh/max →
+      high, o máximo do Gemini)
+- [x] Mensagens de erro por provedor, nos dois idiomas (`lib/llm/friendly-errors.ts`): as que citam
+      o provedor (chave, permissão, saldo) têm versão do Google e da OpenAI; a Anthropic manteve as de
+      antes. OpenAI sem crédito (429 `credit_balance_exhausted`/`insufficient_quota`) e chave
+      recusada do Gemini (400 `API key not valid`) mapeados. Dois testes antigos usavam `gpt-*` como
+      modelo inválido: trocados por `llama-3-70b`/`mistral-large` com aprovação do usuário.
+      +80 testes; 16 mutações pegas (uma só depois de um teste novo)
 - [ ] Painel "Chave e modelo": escolher o provedor, link para criar a chave de cada um, modelos com
       custo aproximado por pergunta; a chave continua só no navegador
 - [ ] Evals de cada modelo novo **antes de liberar** (gastam tokens: perguntar antes): responder só

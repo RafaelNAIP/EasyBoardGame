@@ -90,3 +90,38 @@ describe("serverApiKey", () => {
     expect(serverApiKey(parseEnv({ ANTHROPIC_API_KEY: "sk-ant-servidor" }))).toBeUndefined();
   });
 });
+
+// Phase P: the server key (local mode and evals) follows LLM_PROVIDER.
+describe("parseEnv · provedor do servidor (Fase P)", () => {
+  it("google com a flag: usa GOOGLE_GENERATIVE_AI_API_KEY", () => {
+    const env = parseEnv({
+      LLM_PROVIDER: "google",
+      LLM_MODEL: "gemini-3.5-flash-lite",
+      ALLOW_SERVER_KEY: "true",
+      GOOGLE_GENERATIVE_AI_API_KEY: "g-key",
+      ANTHROPIC_API_KEY: "sk-ant-x",
+    });
+    expect(serverApiKey(env)).toBe("g-key");
+  });
+
+  it("openai com a flag: usa OPENAI_API_KEY", () => {
+    const env = parseEnv({ LLM_PROVIDER: "openai", LLM_MODEL: "gpt-6-luna", ALLOW_SERVER_KEY: "true", OPENAI_API_KEY: "o-key" });
+    expect(serverApiKey(env)).toBe("o-key");
+  });
+
+  it("google com a flag e sem a chave do Google → erro claro", () => {
+    expect(() =>
+      parseEnv({ LLM_PROVIDER: "google", LLM_MODEL: "gemini-3.5-flash-lite", ALLOW_SERVER_KEY: "true" }),
+    ).toThrow(/GOOGLE_GENERATIVE_AI_API_KEY/);
+  });
+
+  it("sem a flag, nenhum provedor exige chave (deploy)", () => {
+    expect(() => parseEnv({ LLM_PROVIDER: "openai", LLM_MODEL: "gpt-6-luna" })).not.toThrow();
+    expect(() => parseEnv({ LLM_PROVIDER: "google", LLM_MODEL: "gemini-3.5-flash-lite" })).not.toThrow();
+  });
+
+  it("modelo de um provedor com LLM_PROVIDER de outro → erro claro", () => {
+    expect(() => parseEnv({ LLM_PROVIDER: "anthropic", LLM_MODEL: "gemini-3.5-flash-lite" })).toThrow(/LLM_MODEL/);
+    expect(() => parseEnv({ LLM_PROVIDER: "google", LLM_MODEL: "claude-haiku-5-5" })).toThrow(/LLM_MODEL/);
+  });
+});

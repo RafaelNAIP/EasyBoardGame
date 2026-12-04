@@ -164,3 +164,52 @@ describe("friendlyErrorMessage · idioma do site", () => {
     expect(friendlyErrorMessage(apiError(429))).toBe(FRIENDLY_ERRORS.rateLimited);
   });
 });
+
+// Phase P: the same statuses, with the message of the provider that answered; and the ways
+// OpenAI and Gemini report "no credit" and "bad key".
+describe("friendlyErrorMessage · por provedor (Fase P)", () => {
+  const G = friendlyErrors("pt-BR", "google");
+  const O = friendlyErrors("pt-BR", "openai");
+  const bodyError = (statusCode: number, responseBody: string) =>
+    new APICallError({ message: "x", url: "https://api.example", requestBodyValues: {}, statusCode, responseBody });
+
+  it("401 com o Gemini → o Google não aceitou a chave", () => {
+    expect(friendlyErrorMessage(apiError(401), "pt-BR", "google")).toBe(G.keyRejected);
+  });
+
+  it("403 com a OpenAI → sem permissão, citando a OpenAI", () => {
+    expect(friendlyErrorMessage(apiError(403), "pt-BR", "openai")).toBe(O.forbidden);
+  });
+
+  it("OpenAI sem crédito chega como 429: credit_balance_exhausted ou insufficient_quota → sem saldo", () => {
+    expect(friendlyErrorMessage(bodyError(429, '{"error":{"code":"credit_balance_exhausted"}}'), "pt-BR", "openai")).toBe(
+      O.noCredit,
+    );
+    expect(friendlyErrorMessage(bodyError(429, '{"error":{"code":"insufficient_quota"}}'), "pt-BR", "openai")).toBe(
+      O.noCredit,
+    );
+  });
+
+  it("429 comum continua sendo limite", () => {
+    expect(friendlyErrorMessage(bodyError(429, '{"error":{"code":"rate_limit_exceeded"}}'), "pt-BR", "openai")).toBe(
+      O.rateLimited,
+    );
+  });
+
+  it("Gemini recusa a chave com 400 'API key not valid' → chave recusada", () => {
+    expect(
+      friendlyErrorMessage(bodyError(400, '{"error":{"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}'), "pt-BR", "google"),
+    ).toBe(G.keyRejected);
+    expect(friendlyErrorMessage(bodyError(400, '{"reason":"API_KEY_INVALID"}'), "pt-BR", "google")).toBe(G.keyRejected);
+  });
+
+  it("400 sem essas frases continua genérica", () => {
+    expect(friendlyErrorMessage(bodyError(400, '{"error":{"message":"bad request"}}'), "pt-BR", "google")).toBe(
+      G.generic,
+    );
+  });
+
+  it("em inglês, com o provedor", () => {
+    expect(friendlyErrorMessage(apiError(401), "en", "openai")).toBe(friendlyErrors("en", "openai").keyRejected);
+  });
+});
