@@ -290,11 +290,17 @@ Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em 
 - [x] Tutorial e prompt do `clean.md` em inglês (`docs/PROMPT-CLEAN-MD.en.md`), `CONTRIBUTING.en.md`
       (2026-12-04): `/en/tutorial` mostra o prompt em inglês (perguntas de teste com
       `"language": "en"`); o validador aceita `## Symbol glossary` e `[illegible: p. N]`
-- [ ] Perguntas padrão dos evals em inglês, e uma rodada de evals com perguntas em inglês sobre um
+- [x] Perguntas padrão dos evals em inglês, e uma rodada de evals com perguntas em inglês sobre um
       manual em português (o caso mais comum para quem é de fora)
       - [x] perguntas padrão em inglês (`standardCases(..., "en")`, ids `-padrao-en-`) e
             `npm run revisar <id> --en` (2026-12-04)
-      - [ ] rodar `npm run revisar rainbow-six-siege --en` (gasta tokens: pedir OK antes)
+      - [x] rodar `npm run revisar rainbow-six-siege --en` (2026-12-04, Haiku 5.5 effort low,
+            prompt 2026-12-04.1, ~US$ 0,06): **72/73, APROVADO**. As 29 perguntas padrão em inglês
+            passaram, inclusive as 4 armadilhas (a frase "I couldn't find this in the rulebook"
+            veio certa). A única falha foi em português: `consulta-tres-jogadores` citou
+            "(Multijogador, p. 32)" sem o "Fonte:"
+      - [ ] o `grade()` ainda não confere o idioma das respostas com conteúdo (só o da frase de
+            "não encontrado"): uma resposta em português a uma pergunta em inglês passaria
 - [x] Stories e testes de componente nos dois idiomas (2026-12-04): SiteHeader, SiteFooter,
       GameCard, GameGrid, ChatView, KeySettings, TutorialView, ErrorState e CopyButton
 
