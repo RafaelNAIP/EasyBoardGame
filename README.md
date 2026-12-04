@@ -73,7 +73,9 @@ manuais/<game-id>/
 1. **Escolha o `<game-id>`:** um slug com `a-z`, `0-9` e hífen (ex.: `ticket-to-ride`).
    Ele vira a URL `/jogo/<game-id>`.
 2. **Crie `manuais/<game-id>/meta.json`** (o `id` precisa ser **igual** ao nome da pasta).
-3. **Crie `manuais/<game-id>/clean.md`** seguindo a estrutura abaixo.
+3. **Crie `manuais/<game-id>/clean.md`** seguindo a estrutura abaixo. No Claude Code, a skill
+   `/criar-manual` (`.claude/skills/criar-manual/`) gera os três arquivos a partir do PDF em
+   `manuais-fonte/<game-id>/manual.pdf`, perguntando cada ícone com a página.
 4. **Valide:** `npm run validar <game-id>` confere o formato sem gastar tokens:
    - glossário no topo;
    - todo `[marcador]` definido no glossário;

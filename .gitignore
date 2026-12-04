@@ -12,5 +12,11 @@ evals/results/
 # Só entram no repositório os manuais liberados, listados um a um abaixo.
 manuais/*
 !manuais/exemplo/
+# Working material for a manual (rulebook PDF, survey, open questions): never versioned.
+manuais-fonte/
 storybook-static/
 *.log
+
+.vercel
+.env*
+!.env.example

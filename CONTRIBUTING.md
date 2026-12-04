@@ -31,6 +31,10 @@ Você vai precisar do Node 24, de uma chave da Anthropic e de umas duas horas pa
    Para gastar pouco, deixe `LLM_MODEL=claude-haiku-5-5` no `.env.local`.
 2. **Gere o `clean.md`** com o prompt de [docs/PROMPT-CLEAN-MD.md](docs/PROMPT-CLEAN-MD.md),
    numa conversa com o Claude. Ele também entrega o `meta.json` e o `gabarito.json`.
+   **No Claude Code**, dentro da pasta do projeto, a skill `/criar-manual` faz o mesmo e grava os
+   arquivos: salve o PDF em `manuais-fonte/<id>/manual.pdf` (fora do Git e do deploy) e peça para
+   criar o manual. As dúvidas sobre ícones ficam numeradas, com a página, em
+   `manuais-fonte/<id>/duvidas.md`, e dá para responder em outra conversa.
 3. **Salve os três arquivos** em `manuais/<id>/`. Acrescente no `meta.json` a editora
    (`publisher`) e a licença (`license`).
 4. **Libere a pasta no `.gitignore`**: os manuais são ignorados por padrão. Acrescente uma linha

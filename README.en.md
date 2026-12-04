@@ -82,6 +82,8 @@ the contribution flow is in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 2. **Create `manuais/<game-id>/meta.json`** (the `id` must be **equal** to the folder name).
 3. **Create `manuais/<game-id>/clean.md`** following the structure below. The prompt in
    [docs/PROMPT-CLEAN-MD.en.md](docs/PROMPT-CLEAN-MD.en.md) guides an AI conversation that builds it.
+   In Claude Code, the `/criar-manual` skill (`.claude/skills/criar-manual/`) builds the three files
+   from the PDF in `manuais-fonte/<game-id>/manual.pdf`, asking about each icon with its page.
 4. **Validate:** `npm run validar <game-id>` checks the format without spending tokens:
    - glossary at the top;
    - every `[marker]` defined in the glossary;

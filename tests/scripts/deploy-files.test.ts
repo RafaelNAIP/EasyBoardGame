@@ -131,6 +131,8 @@ describe("o .vercelignore do projeto", () => {
       "docs/DESIGN.md",
       "docs/GLOSSARIO-R6-PENDENTE.md",
       "manuais/outro-jogo/clean.md",
+      "manuais-fonte/outro-jogo/manual.pdf",
+      "manuais-fonte/outro-jogo/duvidas.md",
       "PLANO.md",
     ]) {
       expect(up(p), p).toBe(false);

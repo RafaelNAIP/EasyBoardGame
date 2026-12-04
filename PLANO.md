@@ -135,7 +135,7 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
       Aparece no catálogo e o chat abre
 - [x] Gabarito do 6: Siege em `evals/gabarito.ts` (10 com resposta + 5 "not_found", confirmados
       ausentes no texto). 1ª rodada (2026-11-18, Opus 5.5): **21/21 (100%)** com o jogo de exemplo
-- [ ] Usuário revisar as respostas esperadas do gabarito (conhece o jogo)
+- [x] Usuário revisar as respostas esperadas do gabarito (conhece o jogo): conferidas e corretas (2026-12-04)
 - Custo medido: manual = 46.071 tokens; aula "do zero" = 6.813 tokens de saída (~US$ 0,15).
   Detalhes em [docs/LIMITES.md](docs/LIMITES.md)
 - Observação: o manual não traz o *Guia de missões* nem os perfis dos agentes (pontuação das
@@ -145,11 +145,13 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
 - [x] Glossário de símbolos do 6: Siege (2026-12-01): 22 entradas descritas pelo usuário, conflitos
       resolvidos e texto com marcadores únicos `[nome]`. Mudanças: [docs/GLOSSARIO-R6-PENDENTE.md](docs/GLOSSARIO-R6-PENDENTE.md)
 - [x] Licença do 6: Siege: **só uso local** (ver "Direitos autorais" no topo)
-- [ ] Converter os manuais para `clean.md` no formato do README (glossário de símbolos no topo,
-      marcadores `[nome]` no texto, seções e páginas originais)
+- [x] Converter os manuais para `clean.md` no formato do README (glossário de símbolos no topo,
+      marcadores `[nome]` no texto, seções e páginas originais): exemplo e 6: Siege, conferidos pelo
+      `npm run validar` (Fase A)
 - [ ] Regra no system prompt: símbolos aparecem como `[nome]` e são explicados pelo glossário
-      (teste primeiro em `tests/lib/core/prompt.test.ts`)
-- [ ] Gabarito por jogo (≥ 1/3 de casos "não encontrado")
+      (teste primeiro em `tests/lib/core/prompt.test.ts`). **Conferido em 2026-12-04: ainda falta**;
+      fazer antes de refazer a comparação de modelos (F9)
+- [x] Gabarito por jogo (≥ 1/3 de casos "não encontrado"): `manuais/<id>/gabarito.json` (Fase A)
 
 ## F9 · Ajuste do modelo
 - [x] `effort` configurável: `LLM_EFFORT` (low | medium | high | xhigh | max; vazio = padrão do
@@ -462,6 +464,11 @@ modelo de verdade** (gasta tokens: pedir OK antes).
 - [x] Licença do código: **MIT** (decisão de 2026-12-03), no `LICENSE`, que exclui os manuais
 
 **A6 · Envio pelo site (depois da "Conta e favoritos")**
+- [x] Skill `/criar-manual` do Claude Code (2026-12-04, `.claude/skills/criar-manual/SKILL.md`): lê o
+      PDF de `manuais-fonte/<id>/` (fora do Git e do deploy), segue as regras do
+      `docs/PROMPT-CLEAN-MD.md`, grava os três arquivos e roda o validador. As dúvidas ficam numeradas
+      (D1, D2…) com página, local e pergunta direta em `manuais-fonte/<id>/duvidas.md`, para
+      responder pelo número e retomar em outra conversa
 - [ ] Upload do `clean.md` + `meta.json` + gabarito por quem está logado; validador no servidor
 - [ ] Fila "em revisão" visível só para o mantenedor; aprovar publica o jogo
 - [ ] Decidir antes onde ficam os arquivos enviados e quem responde pelos direitos (perguntar ao usuário)

@@ -32,6 +32,10 @@ You'll need Node 24, an Anthropic key and about two hours for the rulebook.
    To spend little, keep `LLM_MODEL=claude-haiku-5-5` in `.env.local`.
 2. **Generate the `clean.md`** with the prompt in [docs/PROMPT-CLEAN-MD.en.md](docs/PROMPT-CLEAN-MD.en.md),
    in a conversation with Claude. It also delivers the `meta.json` and the `gabarito.json`.
+   **In Claude Code**, inside the project folder, the `/criar-manual` skill does the same and writes
+   the files: save the PDF as `manuais-fonte/<id>/manual.pdf` (outside Git and the deploy) and ask
+   it to create the manual. Questions about icons are numbered, with their page, in
+   `manuais-fonte/<id>/duvidas.md`, and can be answered in a later conversation.
 3. **Save the three files** in `manuais/<id>/`. Add the publisher (`publisher`) and the license
    (`license`) to `meta.json`.
 4. **Unignore the folder in `.gitignore`**: rulebooks are ignored by default. Add a line
