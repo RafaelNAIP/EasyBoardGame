@@ -166,8 +166,11 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
       do Opus medium. As respostas do Haiku que li estavam certas e citadas
 - [x] Decisão (2026-11-18): plano grátis travado no **Haiku 5.5 · low** (padrão em `lib/env.ts`
       e `.env.example`). Escolha de modelo (Haiku / Sonnet / Opus) fica para quem compra créditos
-- [ ] Refazer a comparação depois do glossário e da revisão do gabarito, com casos de ícones
-      (o ponto onde um modelo menor tende a errar primeiro)
+- [x] Refazer a comparação depois do glossário e da revisão do gabarito, com casos de ícones
+      (2026-12-04, prompt 2026-12-04.2, 73 perguntas pt + en): Haiku low e Sonnet low fizeram
+      **72/73**, com o mesmo erro de página (p. 11 em vez de 12 em "Escolha da equipe"); ícones e
+      armadilhas 100%. Custo real ~US$ 0,05 (Haiku) contra ~US$ 0,96 (Sonnet). Haiku segue padrão.
+      Tabela em [docs/LIMITES.md](docs/LIMITES.md)
 - [ ] Fallback de recusa: o Haiku 5.5 não tem fallback no servidor; tratar `refusal` como erro
       amigável se aparecer nos logs
 

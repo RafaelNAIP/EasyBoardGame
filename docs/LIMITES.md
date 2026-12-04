@@ -79,6 +79,27 @@ Mesmos 21 casos, uma rodada cada. Custo das 15 perguntas do 6: Siege, com 1 escr
   (ex.: "Não encontrei isso no manual de forma explícita" no meio de uma resposta certa).
 - O gabarito só confere palavras-chave, página e recusa. Ainda não tem casos de ícones.
 
+### Comparação de modelos depois do glossário (F9, 2026-12-04)
+
+Prompt 2026-12-04.2 (com a seção de símbolos). Revisão do 6: Siege com 73 perguntas: 15 do
+gabarito + as padrão (jogadores, vitória, preparação, **cada ícone do glossário** e armadilhas), em
+português e em inglês. Custo real somado do log `[api/chat] uso` (manual de 48.567 tokens, 2
+escritas de cache porque a revisão roda 2 perguntas ao mesmo tempo).
+
+| Modelo · effort | Acerto | Armadilhas | Saída total | Maior resposta | Custo real |
+|---|---|---|---|---|---|
+| Haiku 5.5 · low | 72/73 | 13/13 | 49.216 tokens | 4.619 (aula) | **~US$ 0,05** |
+| Sonnet 5.5 · low | 72/73 | 13/13 | 36.694 tokens | 2.937 (aula) | ~US$ 0,96 |
+
+- **Empate no acerto**, com o mesmo erro nos dois: `consulta-cubos-de-carga` citou a p. 11 em vez
+  da p. 12. A regra ("Escolha da equipe") está na p. 12, mas a seção "Sequência da fase de
+  preparação" começa na p. 11: os dois modelos citaram o começo da seção. O gabarito está certo.
+- Nenhuma página inventada, nenhuma armadilha errada, todas as perguntas de ícone certas (pt e en).
+- O Sonnet custa ~18× mais e escreve ~25% menos. O Haiku continua sendo o padrão do site.
+- O corretor confere termos, página e idioma; ele **não** confere se a resposta descreve o ícone
+  como pede a regra nova do prompt. Isso só dá para ver lendo as respostas.
+- Opus não entrou nesta rodada (decisão do usuário, para economizar).
+
 ## Como funciona (arquitetura)
 
 Segue as regras do projeto: regra pura em `lib/core/`, I/O por portas, implementação em `lib/infra/`.
