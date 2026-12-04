@@ -11,6 +11,7 @@ import type { Retriever } from "../core/retriever";
 import type { Config, Message } from "../core/types";
 import { ChatRequestSchema } from "../core/schemas";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
+import { isClaudeModelName } from "../core/model-name";
 import { getGame } from "../core/catalog";
 import { formatManualBlock, lastUserQuestion } from "../core/context";
 import { buildSystemPrompt } from "../core/prompt";
@@ -51,9 +52,6 @@ function resolveApiKey(header: string | null | undefined, serverKey: string | un
   return serverKey ? { ok: true, key: serverKey, own: false } : { ok: false, code: "missing_key" };
 }
 
-/** Claude model name: "claude-" + lowercase letters, digits, dots and hyphens. Rejects junk and other providers. */
-const MODEL_FORMAT = /^claude-[a-z0-9][a-z0-9.-]{0,63}$/;
-
 type ModelResult =
   | { ok: true; model: string }
   | { ok: false; code: "invalid_model" | "model_needs_own_key"; error: string };
@@ -65,7 +63,7 @@ type ModelResult =
 function resolveModel(requested: unknown, defaultModel: string, ownKey: boolean): ModelResult {
   if (requested === undefined) return { ok: true, model: defaultModel };
   const model = typeof requested === "string" ? requested.trim() : "";
-  if (!MODEL_FORMAT.test(model)) {
+  if (!isClaudeModelName(model)) {
     return { ok: false, code: "invalid_model", error: FRIENDLY_ERRORS.invalidModel };
   }
   if (!ownKey && model !== defaultModel) {

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, BookOpen } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowLeft, BookOpen, KeyRound } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
 import { ChatBubble } from "./chat-bubble";
 import { ChatInput } from "./chat-input";
 import { DEFAULT_SUGGESTIONS, SuggestionChips } from "./suggestion-chips";
 import { shouldFollowScroll } from "./auto-scroll";
+import { KeySettings, type KeySettingsProps } from "@/components/settings/key-settings";
 
 export interface ChatViewMessage {
   id: string;
@@ -26,6 +27,8 @@ export interface ChatViewProps {
   onStop: () => void;
   onPick: (text: string) => void;
   onRetry: () => void;
+  /** Key and model panel (F10 · bring your own key). */
+  keySettings: KeySettingsProps;
 }
 
 /**
@@ -39,6 +42,11 @@ export function ChatView(props: ChatViewProps) {
   const last = messages.at(-1);
   const waitingFirstToken = status === "submitted" || (status === "streaming" && last?.role !== "assistant");
 
+  const panelId = useId();
+  const [panelOpen, setPanelOpen] = useState(false);
+  // No free trial: with no saved key, the empty chat asks for one (unless the header panel is open).
+  const askKeyInEmptyState = !props.keySettings.savedKey && !panelOpen;
+
   const logRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
 
@@ -49,9 +57,10 @@ export function ChatView(props: ChatViewProps) {
   }
 
   // New text arriving: scroll to the end only if the user was following along.
+  // An empty conversation stays at the top (the key panel and the welcome stay in view).
   useEffect(() => {
     const el = logRef.current;
-    if (el && followRef.current) el.scrollTop = el.scrollHeight;
+    if (el && followRef.current && messages.length > 0) el.scrollTop = el.scrollHeight;
   }, [messages, status]);
 
   return (
@@ -65,10 +74,20 @@ export function ChatView(props: ChatViewProps) {
           >
             <ArrowLeft aria-hidden className="size-5" />
           </Link>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h1 className="truncate text-base font-semibold leading-tight">{game.name}</h1>
             <p className="truncate text-xs text-muted-foreground">Manual: {game.manualVersion}</p>
           </div>
+          <button
+            type="button"
+            aria-label="Chave e modelo"
+            aria-expanded={panelOpen}
+            aria-controls={panelOpen ? panelId : undefined}
+            onClick={() => setPanelOpen((open) => !open)}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/60 aria-expanded:bg-muted"
+          >
+            <KeyRound aria-hidden className="size-5" />
+          </button>
         </div>
       </header>
 
@@ -81,8 +100,13 @@ export function ChatView(props: ChatViewProps) {
         className="flex-1 overflow-y-auto overscroll-contain"
       >
         <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-3 px-4 py-4 md:px-6">
+          {panelOpen && (
+            <div id={panelId}>
+              <KeySettings {...props.keySettings} />
+            </div>
+          )}
           {messages.length === 0 ? (
-            <div className="m-auto flex max-w-md flex-col items-center gap-4 py-8 text-center">
+            <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 py-8 text-center">
               <BookOpen aria-hidden className="size-10 text-accent" />
               <div className="space-y-1">
                 <h2 className="text-lg font-semibold">Pergunte qualquer regra de {game.name}</h2>
@@ -90,6 +114,7 @@ export function ChatView(props: ChatViewProps) {
                   Respondo só com o que está no manual e mostro a seção e a página de onde tirei.
                 </p>
               </div>
+              {askKeyInEmptyState && <KeySettings {...props.keySettings} />}
               <SuggestionChips suggestions={DEFAULT_SUGGESTIONS} onPick={props.onPick} />
             </div>
           ) : (

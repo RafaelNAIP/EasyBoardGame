@@ -62,11 +62,16 @@ describe("tema base: contraste WCAG AA", () => {
     ["accent-foreground", "accent", 4.5],
     ["destructive-foreground", "destructive", 4.5],
     ["destructive", "background", 4.5], // error message as text
-    ["primary", "background", 4.5], // links e destaques sobre o fundo
+    ["primary", "background", 4.5], // links and highlights on the background
     ["accent", "background", 4.5], // citation badge outside the bubble
     ["accent", "card", 4.5], // citation badge inside the assistant's bubble
     ["ring", "background", 3],
     ["input", "background", 3],
+    // Text fields (chat question, key and model name) use bg-muted. Inside the key panel
+    // (bg-card) their border is primary: input on card is only 1.9.
+    ["foreground", "muted", 4.5],
+    ["muted-foreground", "muted", 4.5], // placeholder
+    ["primary", "card", 3],
   ];
 
   it.each(pairs)("--%s sobre --%s ≥ %s", (fg, bg, min) => {

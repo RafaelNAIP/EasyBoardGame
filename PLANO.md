@@ -210,9 +210,18 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       o servidor recusar a configuração com erro claro. Só o `vercel dev` no computador pode usar
       a flag. +9 testes, 7 mutações pegas. Proteção final, fora do código: limite de gasto no
       Console da Anthropic
-- [ ] UI: campo "Sua chave da Anthropic" (salva só neste navegador, botão "esquecer chave"), link
-      para criar a chave, aviso curto de onde ela fica; seletor de modelo com custo aproximado
-      por pergunta (números da F9)
+- [x] UI: painel "Chave e modelo" (`components/settings/key-settings.tsx`): campo de senha "Sua
+      chave da Anthropic" (sem autocompletar), salva só neste navegador (`lib/ui/key-storage.ts`,
+      `localStorage` com falha silenciosa em modo privado), mostrada só mascarada (`sk-ant-…wxyz`),
+      botão "Esquecer chave", link para criar a chave no Console, aviso de onde ela fica e de quem
+      paga. Modelo: Haiku (padrão), Sonnet e Opus com o custo aproximado de uma consulta (F9) e
+      "Outro" com campo livre no formato `claude-…` (mesma regra da rota, `lib/core/model-name.ts`).
+      No chat: sem chave, a tela vazia já pede a chave; com chave, o botão de chave no cabeçalho
+      abre o painel. A chave vai no header `x-anthropic-key`; o modelo só vai junto da chave
+      própria. Conferido no navegador com uma chave falsa (a Anthropic recusa, a tela mostra
+      "A Anthropic não aceitou essa chave", o log não tem a chave) e no celular (375 px).
+      Borda dos campos dentro do card trocada para `--primary`: `--input` sobre o card dá só 1,9
+      (DESIGN.md). +56 testes (contando os de contraste); mutações pegas, exceto 2 equivalentes
 - [ ] Rodapé: "Código aberto" (link do GitHub) + "Apoie o projeto" (link de doação, opcional)
 
 ## F11 · Deploy

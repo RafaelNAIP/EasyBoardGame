@@ -63,8 +63,10 @@ Os valores vivem em `app/globals.css` e são conferidos por `tests/ui/theme.test
 | emerald sobre dark-spruce | **3,88** | ❌ texto normal; ok só para ícone/borda/texto grande |
 | fern sobre shadow-grey | **3,37** | ❌ texto; ok só para borda e foco |
 | vanilla sobre fern | **3,40** | ❌ texto normal |
+| fern sobre dark-spruce | **1,92** | ❌ nem borda: campo dentro de card usa borda emerald (3,88) |
 
-Links dentro de cards/balões usam `--accent` (vanilla), não emerald.
+Links dentro de cards/balões usam `--accent` (vanilla), não emerald. Campos de texto têm fundo
+`--muted`; dentro de um card (ex.: painel "Chave e modelo") a borda é `--primary`, não `--input`.
 
 ## Tema por jogo (pós-MVP)
 - `meta.json` ganha um campo opcional `theme` com os valores dos tokens do jogo.

@@ -2,13 +2,24 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { chatErrorMessage } from "@/lib/ui/chat-error";
+import {
+  forgetApiKey,
+  loadApiKey,
+  loadModel,
+  saveApiKey,
+  saveModel,
+} from "@/lib/ui/key-storage";
+import { DEFAULT_MODEL } from "@/lib/ui/models";
 import { ChatView, type ChatViewMessage } from "./chat-view";
 
 interface ChatScreenProps {
   game: { id: string; name: string; manualVersion: string };
 }
+
+/** Header the route reads the user's key from (lib/server/chat-handler.ts). */
+const API_KEY_HEADER = "x-anthropic-key";
 
 function toViewMessage(m: UIMessage): ChatViewMessage {
   const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
@@ -18,10 +29,33 @@ function toViewMessage(m: UIMessage): ChatViewMessage {
 /** Wires useChat (AI SDK) to ChatView. All presentation lives in ChatView (tested via stories). */
 export function ChatScreen({ game }: ChatScreenProps) {
   const [input, setInput] = useState("");
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [model, setModel] = useState(DEFAULT_MODEL);
+
+  // localStorage only exists in the browser: read it after mounting (no SSR mismatch).
+  useEffect(() => {
+    setApiKey(loadApiKey());
+    setModel(loadModel());
+  }, []);
+
+  // The transport is created once; it reads the current key and model on every request.
+  const keyRef = useRef(apiKey);
+  const modelRef = useRef(model);
+  keyRef.current = apiKey;
+  modelRef.current = model;
 
   // gameId goes in the body of EVERY request → the API validates it with Zod and picks the manual.
+  // The key goes in a header (never in the body or URL). The model only goes with the user's own
+  // key: with the server key (local mode) only the default model is allowed.
   const transport = useMemo(
-    () => new DefaultChatTransport({ api: "/api/chat", body: { gameId: game.id } }),
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        headers: (): Record<string, string> =>
+          keyRef.current ? { [API_KEY_HEADER]: keyRef.current } : {},
+        body: () =>
+          keyRef.current ? { gameId: game.id, model: modelRef.current } : { gameId: game.id },
+      }),
     [game.id],
   );
 
@@ -50,6 +84,23 @@ export function ChatScreen({ game }: ChatScreenProps) {
       onPick={send}
       onStop={() => void stop()}
       onRetry={() => void regenerate()}
+      keySettings={{
+        savedKey: apiKey,
+        model,
+        onSaveKey: (key) => {
+          saveApiKey(key);
+          // Even if the browser refuses to store it, the key works until the page is closed.
+          setApiKey(key);
+        },
+        onForgetKey: () => {
+          forgetApiKey();
+          setApiKey(null);
+        },
+        onModelChange: (next) => {
+          saveModel(next);
+          setModel(next);
+        },
+      }}
     />
   );
 }

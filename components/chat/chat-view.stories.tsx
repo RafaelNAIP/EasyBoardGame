@@ -30,12 +30,23 @@ const meta = {
     onStop: fn(),
     onPick: fn(),
     onRetry: fn(),
+    keySettings: {
+      // Fictitious key, only for the stories.
+      savedKey: "sk-ant-api03-exemplo-fict1cio-0000-wxyz",
+      model: "claude-haiku-5-5",
+      onSaveKey: fn(),
+      onForgetKey: fn(),
+      onModelChange: fn(),
+    },
   },
 } satisfies Meta<typeof ChatView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Vazio: Story = {};
+export const SemChave: Story = {
+  args: { keySettings: { ...meta.args.keySettings, savedKey: null } },
+};
 export const Conversa: Story = { args: { messages: CONVERSA } };
 export const Consultando: Story = {
   args: { messages: [CONVERSA[0]!], status: "submitted" },

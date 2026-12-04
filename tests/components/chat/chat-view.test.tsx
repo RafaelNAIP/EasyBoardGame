@@ -144,3 +144,78 @@ describe("ChatView · erro", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+// F10 · bring your own key: with no free trial, the chat asks for the key up front
+// and keeps "Chave e modelo" one tap away in the header.
+describe("ChatView · chave e modelo", () => {
+  it("sem chave e sem conversa: pede a chave na tela vazia, e as sugestões continuam", async () => {
+    await renderStory(S.SemChave, meta);
+    const log = screen.getByRole("log", { name: "Conversa" });
+    expect(within(log).getByLabelText("Sua chave da Anthropic")).toBeInTheDocument();
+    expect(within(log).getByRole("button", { name: "Como se vence?" })).toBeInTheDocument();
+  });
+
+  it("com chave salva: a tela vazia não pede a chave", async () => {
+    await renderStory(S.Vazio, meta);
+    expect(screen.getByRole("button", { name: "Como se vence?" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Chave e modelo" })).toBeNull();
+  });
+
+  it("botão 'Chave e modelo' no cabeçalho abre e fecha o painel", async () => {
+    await renderStory(S.Conversa, meta);
+    const button = within(screen.getByRole("banner")).getByRole("button", { name: "Chave e modelo" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: "Chave e modelo" })).toBeNull();
+
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByRole("region", { name: "Chave e modelo" });
+    expect(within(panel).getByRole("button", { name: "Esquecer chave" })).toBeInTheDocument();
+
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: "Chave e modelo" })).toBeNull();
+  });
+
+  it("sem chave e com o painel aberto: um painel só, não dois", async () => {
+    await renderStory(S.SemChave, meta);
+    await userEvent.click(screen.getByRole("button", { name: "Chave e modelo" }));
+    expect(screen.getAllByRole("region", { name: "Chave e modelo" })).toHaveLength(1);
+  });
+
+  it("o painel repassa as ações (salvar chave, trocar modelo)", async () => {
+    const onSaveKey = vi.fn();
+    const onModelChange = vi.fn();
+    await renderStory(S.SemChave, meta, {
+      keySettings: { ...S.SemChave.args!.keySettings!, onSaveKey, onModelChange },
+    });
+    await userEvent.type(screen.getByLabelText("Sua chave da Anthropic"), "sk-ant-x{Enter}");
+    expect(onSaveKey).toHaveBeenCalledWith("sk-ant-x");
+    await userEvent.click(screen.getByRole("radio", { name: "Opus 5.5" }));
+    expect(onModelChange).toHaveBeenCalledWith("claude-opus-5-5");
+  });
+});
+
+describe("ChatView · conversa vazia abre no topo", () => {
+  it("sem mensagens, não rola até o fim (o painel da chave e as boas-vindas ficam à vista)", async () => {
+    const Composed = composeStory(S.SemChave, meta) as any;
+    await Composed.load();
+    const view = render(<Composed />);
+    const log = screen.getByRole("log", { name: "Conversa" });
+    Object.defineProperty(log, "scrollHeight", { configurable: true, value: 1200 });
+    Object.defineProperty(log, "clientHeight", { configurable: true, value: 600 });
+    view.rerender(<Composed messages={[]} />);
+    expect(log.scrollTop).toBe(0);
+  });
+
+  it("com mensagens, continua descendo até o fim", async () => {
+    const Composed = composeStory(S.Conversa, meta) as any;
+    await Composed.load();
+    const view = render(<Composed />);
+    const log = screen.getByRole("log", { name: "Conversa" });
+    Object.defineProperty(log, "scrollHeight", { configurable: true, value: 1200 });
+    Object.defineProperty(log, "clientHeight", { configurable: true, value: 600 });
+    view.rerender(<Composed messages={[...Composed.args.messages]} />);
+    expect(log.scrollTop).toBe(1200);
+  });
+});
