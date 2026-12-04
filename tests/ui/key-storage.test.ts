@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   forgetApiKey,
+  forgetProviderKey,
   loadApiKey,
   loadModel,
+  loadProviderKey,
   maskKey,
   saveApiKey,
   saveModel,
+  saveProviderKey,
   type KeyValueStore,
 } from "@/lib/ui/key-storage";
 import { DEFAULT_MODEL } from "@/lib/ui/models";
@@ -112,10 +115,11 @@ describe("modelo escolhido no navegador", () => {
     expect(s.getItem("ebg.model")).toBe("claude-sonnet-5-5");
   });
 
-  it("nome fora do formato Claude não é salvo", () => {
+  // Phase P: gpt-* became valid, so the invalid example is now llama-3-70b (approved by the user).
+  it("nome fora dos formatos aceitos não é salvo", () => {
     const s = new MemoryStore();
     saveModel("claude-opus-5-5", s);
-    expect(saveModel("gpt-5", s)).toBe(false);
+    expect(saveModel("llama-3-70b", s)).toBe(false);
     expect(saveModel("", s)).toBe(false);
     expect(loadModel(s)).toBe("claude-opus-5-5");
   });
@@ -124,6 +128,72 @@ describe("modelo escolhido no navegador", () => {
     const s = new MemoryStore();
     s.setItem("ebg.model", "Claude Opus");
     expect(loadModel(s)).toBe(DEFAULT_MODEL);
+  });
+});
+
+// Phase P: one key per provider, each in its own entry. The old functions stay as the
+// Anthropic ones (same entry as before, so keys saved before Phase P keep working).
+describe("uma chave por provedor (Fase P)", () => {
+  const GOOGLE = "AIzaSyExemploFicticio-0000000000000";
+  const OPENAI = "sk-proj-exemplo-ficticio-000000000000";
+
+  it("cada provedor tem a sua entrada; a da Anthropic é a mesma de antes", () => {
+    const s = new MemoryStore();
+    expect(saveProviderKey("anthropic", KEY, s)).toBe(true);
+    expect(saveProviderKey("google", GOOGLE, s)).toBe(true);
+    expect(saveProviderKey("openai", OPENAI, s)).toBe(true);
+    expect(Object.fromEntries(s.data)).toEqual({
+      "ebg.anthropicKey": KEY,
+      "ebg.googleKey": GOOGLE,
+      "ebg.openaiKey": OPENAI,
+    });
+    expect(loadProviderKey("anthropic", s)).toBe(KEY);
+    expect(loadProviderKey("google", s)).toBe(GOOGLE);
+    expect(loadProviderKey("openai", s)).toBe(OPENAI);
+  });
+
+  it("as funções antigas continuam sendo as da Anthropic", () => {
+    const s = new MemoryStore();
+    saveApiKey(KEY, s);
+    expect(loadProviderKey("anthropic", s)).toBe(KEY);
+    expect(loadProviderKey("google", s)).toBeNull();
+    saveProviderKey("anthropic", "sk-ant-outra-chave-000000000", s);
+    expect(loadApiKey(s)).toBe("sk-ant-outra-chave-000000000");
+  });
+
+  it("esquecer a chave de um provedor não apaga a dos outros", () => {
+    const s = new MemoryStore();
+    saveProviderKey("anthropic", KEY, s);
+    saveProviderKey("google", GOOGLE, s);
+    saveProviderKey("openai", OPENAI, s);
+    forgetProviderKey("google", s);
+    expect(loadProviderKey("google", s)).toBeNull();
+    expect(loadProviderKey("anthropic", s)).toBe(KEY);
+    expect(loadProviderKey("openai", s)).toBe(OPENAI);
+  });
+
+  it("salva sem espaços nas pontas; vazia não é salva nem apaga a que existe", () => {
+    const s = new MemoryStore();
+    saveProviderKey("openai", `  ${OPENAI}\n`, s);
+    expect(s.getItem("ebg.openaiKey")).toBe(OPENAI);
+    expect(saveProviderKey("openai", "  ", s)).toBe(false);
+    expect(loadProviderKey("openai", s)).toBe(OPENAI);
+  });
+
+  it("sem armazenamento ou com armazenamento que lança erro: nada quebra", () => {
+    for (const store of [null, throwing]) {
+      expect(loadProviderKey("google", store)).toBeNull();
+      expect(saveProviderKey("google", GOOGLE, store)).toBe(false);
+      expect(() => forgetProviderKey("google", store)).not.toThrow();
+    }
+  });
+
+  it("o modelo salvo pode ser do Gemini ou da OpenAI", () => {
+    const s = new MemoryStore();
+    expect(saveModel("gemini-3.8-flash", s)).toBe(true);
+    expect(loadModel(s)).toBe("gemini-3.8-flash");
+    expect(saveModel(" gpt-6.1-terra ", s)).toBe(true);
+    expect(loadModel(s)).toBe("gpt-6.1-terra");
   });
 });
 

@@ -154,6 +154,151 @@ describe("KeySettings · modelo", () => {
   });
 });
 
+// Phase P: the provider comes from the model name. Picking a provider switches to its default
+// model; the key field, the link to create a key and the model list follow the provider.
+describe("KeySettings · provedor (Fase P)", () => {
+  it("Anthropic, Google e OpenAI; marca o provedor do modelo atual", async () => {
+    await renderStory(S.SemChave, meta);
+    const group = screen.getByRole("radiogroup", { name: "Provedor" });
+    expect(within(group).getAllByRole("radio").map((r) => r.getAttribute("value"))).toEqual([
+      "anthropic",
+      "google",
+      "openai",
+    ]);
+    expect(within(group).getByRole("radio", { name: "Anthropic (Claude)" })).toBeChecked();
+    expect(within(group).getByRole("radio", { name: "Google (Gemini)" })).not.toBeChecked();
+    expect(within(group).getByRole("radio", { name: "OpenAI (GPT)" })).not.toBeChecked();
+  });
+
+  it("escolher um provedor troca para o modelo padrão dele", async () => {
+    const onModelChange = vi.fn();
+    await renderStory(S.SemChave, meta, { onModelChange });
+    await userEvent.click(screen.getByRole("radio", { name: "Google (Gemini)" }));
+    expect(onModelChange).toHaveBeenLastCalledWith("gemini-3.5-flash-lite");
+    await userEvent.click(screen.getByRole("radio", { name: "OpenAI (GPT)" }));
+    expect(onModelChange).toHaveBeenLastCalledWith("gpt-6-luna");
+    expect(onModelChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("clicar no provedor já marcado não troca o modelo", async () => {
+    const onModelChange = vi.fn();
+    await renderStory(S.ComChave, meta, { onModelChange });
+    await userEvent.click(screen.getByRole("radio", { name: "Anthropic (Claude)" }));
+    expect(onModelChange).not.toHaveBeenCalled();
+  });
+
+  it("Gemini: lista do Gemini com custo, e o modelo atual marcado", async () => {
+    await renderStory(S.ComGemini, meta);
+    expect(screen.getByRole("radio", { name: "Google (Gemini)" })).toBeChecked();
+    const group = screen.getByRole("radiogroup", { name: "Modelo" });
+    expect(within(group).getAllByRole("radio").map((r) => r.getAttribute("value"))).toEqual([
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-4-hydrogen",
+      "gemini-3.1-pro-preview",
+      "outro",
+    ]);
+    expect(screen.getByRole("radio", { name: "Gemini 3.8 Flash" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Gemini 3.5 Flash-Lite" })).toHaveAccessibleDescription(
+      "~US$ 0,003 por pergunta",
+    );
+  });
+
+  it("Gemini: campo, explicação e link falam do Google", async () => {
+    await renderStory(S.ComGemini, meta);
+    expect(screen.getByLabelText("Sua chave do Google")).toHaveAttribute("placeholder", "AIza…");
+    expect(screen.queryByLabelText("Sua chave da Anthropic")).toBeNull();
+    expect(screen.getByText(/repassa ao Google/i)).toBeInTheDocument();
+    expect(screen.getByText(/sua conta do Google/i)).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Criar uma chave no Google AI Studio" });
+    expect(link).toHaveAttribute("href", "https://aistudio.google.com/apikey");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("Gemini: avisa que no plano grátis o Google usa o conteúdo", async () => {
+    await renderStory(S.ComGemini, meta);
+    expect(screen.getByText(/plano gratuito/i)).toHaveTextContent(
+      /Google pode usar suas perguntas e respostas para melhorar os produtos dele/,
+    );
+  });
+
+  it("o aviso do plano grátis só aparece com o Gemini", async () => {
+    await renderStory(S.SemChave, meta);
+    expect(screen.queryByText(/plano gratuito/i)).toBeNull();
+    await renderStory(S.ComOpenAI, meta);
+    expect(screen.queryByText(/plano gratuito/i)).toBeNull();
+  });
+
+  it("OpenAI: lista, custo, campo e link da OpenAI", async () => {
+    await renderStory(S.ComOpenAI, meta);
+    expect(screen.getByRole("radio", { name: "OpenAI (GPT)" })).toBeChecked();
+    const group = screen.getByRole("radiogroup", { name: "Modelo" });
+    expect(within(group).getAllByRole("radio").map((r) => r.getAttribute("value"))).toEqual([
+      "gpt-6-luna",
+      "gpt-6.1-terra",
+      "outro",
+    ]);
+    expect(screen.getByRole("radio", { name: "GPT-6.1 Terra" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "GPT-6 Luna" })).toHaveAccessibleDescription(
+      "~US$ 0,0008 por pergunta",
+    );
+    expect(screen.getByLabelText("Sua chave da OpenAI")).toHaveAttribute("placeholder", "sk-…");
+    expect(screen.getByText(/sua conta da OpenAI/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Criar uma chave no painel da OpenAI" })).toHaveAttribute(
+      "href",
+      "https://platform.openai.com/settings/organization/api-keys",
+    );
+  });
+
+  it("Anthropic continua como antes (placeholder e textos)", async () => {
+    await renderStory(S.SemChave, meta);
+    expect(screen.getByLabelText("Sua chave da Anthropic")).toHaveAttribute("placeholder", "sk-ant-…");
+    expect(screen.getByText(/repassa à Anthropic/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Criar uma chave no Console da Anthropic" })).toBeInTheDocument();
+  });
+
+  it("'Outro' com o Gemini: só aceita nome do Gemini", async () => {
+    const onModelChange = vi.fn();
+    await renderStory(S.ComGemini, meta, { onModelChange });
+    await userEvent.click(screen.getByRole("radio", { name: "Outro" }));
+    const field = screen.getByLabelText("Nome do modelo");
+    expect(field).toHaveAttribute("placeholder", "gemini-…");
+    await userEvent.type(field, "claude-opus-4-8");
+    expect(screen.getByRole("button", { name: "Usar" })).toBeDisabled();
+    await userEvent.clear(field);
+    await userEvent.type(field, "gemini-2.5-pro");
+    await userEvent.click(screen.getByRole("button", { name: "Usar" }));
+    expect(onModelChange).toHaveBeenCalledWith("gemini-2.5-pro");
+  });
+
+  it("'Outro' com a OpenAI: placeholder gpt-… e recusa nome do Gemini", async () => {
+    await renderStory(S.ComOpenAI, meta);
+    await userEvent.click(screen.getByRole("radio", { name: "Outro" }));
+    const field = screen.getByLabelText("Nome do modelo");
+    expect(field).toHaveAttribute("placeholder", "gpt-…");
+    await userEvent.type(field, "gemini-2.5-pro");
+    expect(screen.getByRole("button", { name: "Usar" })).toBeDisabled();
+  });
+
+  it("modelo do Gemini fora da lista: Google marcado, 'Outro' marcado e o nome no campo", async () => {
+    await renderStory(S.GeminiPersonalizado, meta);
+    expect(screen.getByRole("radio", { name: "Google (Gemini)" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Outro" })).toBeChecked();
+    expect(screen.getByLabelText("Nome do modelo")).toHaveValue("gemini-2.5-pro");
+  });
+
+  it("trocar de provedor limpa a chave digitada e não salvada", async () => {
+    const onSaveKey = vi.fn();
+    await renderStory(S.SemChave, meta, { onSaveKey });
+    const field = screen.getByLabelText("Sua chave da Anthropic");
+    await userEvent.type(field, "sk-ant-meio-digitada");
+    await userEvent.click(screen.getByRole("radio", { name: "Google (Gemini)" }));
+    expect(field).toHaveValue("");
+    expect(onSaveKey).not.toHaveBeenCalled();
+  });
+});
+
 describe("KeySettings · em inglês", () => {
   it("rótulos e botões em inglês", async () => {
     await renderStory(S.SemChaveEmIngles, meta);
@@ -165,6 +310,33 @@ describe("KeySettings · em inglês", () => {
       "https://console.anthropic.com/settings/keys",
     );
     expect(screen.getByRole("radio", { name: "Other" })).toBeInTheDocument();
+  });
+
+  it("provedor em inglês; Gemini com campo, link e aviso em inglês", async () => {
+    await renderStory(S.ComGeminiEmIngles, meta);
+    const group = screen.getByRole("radiogroup", { name: "Provider" });
+    expect(within(group).getByRole("radio", { name: "Google (Gemini)" })).toBeChecked();
+    expect(screen.getByLabelText("Your Google key")).toHaveAttribute("type", "password");
+    expect(screen.getByText(/passes it on to Google/i)).toBeInTheDocument();
+    expect(screen.getByText(/your Google account/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create a key in Google AI Studio" })).toHaveAttribute(
+      "href",
+      "https://aistudio.google.com/apikey",
+    );
+    expect(screen.getByText(/free tier/i)).toHaveTextContent(
+      /Google may use your questions and answers to improve its products/,
+    );
+    expect(screen.getByRole("radio", { name: "Gemini 3.5 Flash-Lite" })).toHaveAccessibleDescription(
+      "~US$ 0.003 per question",
+    );
+  });
+
+  it("OpenAI em inglês", async () => {
+    await renderStory(S.ComOpenAIEmIngles, meta);
+    expect(screen.getByLabelText("Your OpenAI key")).toBeInTheDocument();
+    expect(screen.getByText(/your OpenAI account/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create a key in the OpenAI dashboard" })).toBeInTheDocument();
+    expect(screen.queryByText(/free tier/i)).toBeNull();
   });
 
   it("custo com ponto decimal e 'per question'", async () => {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MODEL, MODEL_OPTIONS, isClaudeModelName } from "@/lib/ui/models";
+import {
+  DEFAULT_MODEL,
+  DEFAULT_MODELS,
+  MODEL_OPTIONS,
+  PROVIDER_MODELS,
+  isClaudeModelName,
+} from "@/lib/ui/models";
+import { LLM_PROVIDERS, providerOfModel } from "@/lib/core/providers";
 
 // Model picker (F10): with their own key the user picks any Claude model. The list shows
 // Haiku, Sonnet and Opus with the approximate cost of a lookup question (F9 numbers,
@@ -28,6 +35,47 @@ describe("lista de modelos", () => {
   it("todos os ids passam no formato que o servidor aceita", () => {
     expect(MODEL_OPTIONS).toHaveLength(3);
     for (const m of MODEL_OPTIONS) expect(isClaudeModelName(m.id)).toBe(true);
+  });
+});
+
+// Phase P: each provider has its own list and default. The Anthropic list is MODEL_OPTIONS
+// (unchanged). Gemini and OpenAI costs are estimates from the price table (PLANO.md, Phase P)
+// until the evals measure them.
+describe("modelos por provedor (Fase P)", () => {
+  it("a lista da Anthropic é a de antes", () => {
+    expect(PROVIDER_MODELS.anthropic).toBe(MODEL_OPTIONS);
+  });
+
+  it("Gemini: os quatro modelos escolhidos, do mais barato ao mais caro, com o custo", () => {
+    expect(PROVIDER_MODELS.google.map((m) => [m.id, m.label, m.costUsd])).toEqual([
+      ["gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", 0.003],
+      ["gemini-3.8-flash", "Gemini 3.8 Flash", 0.006],
+      ["gemini-4-hydrogen", "Gemini 4 Hydrogen", 0.008],
+      ["gemini-3.1-pro-preview", "Gemini 3.1 Pro (preview)", 0.017],
+    ]);
+  });
+
+  it("OpenAI: os dois modelos escolhidos, com o custo", () => {
+    expect(PROVIDER_MODELS.openai.map((m) => [m.id, m.label, m.costUsd])).toEqual([
+      ["gpt-6-luna", "GPT-6 Luna", 0.0008],
+      ["gpt-6.1-terra", "GPT-6.1 Terra", 0.005],
+    ]);
+  });
+
+  it("todo modelo da lista é do provedor dela (o servidor descobre o provedor pelo nome)", () => {
+    for (const p of LLM_PROVIDERS) {
+      for (const m of PROVIDER_MODELS[p]) expect(providerOfModel(m.id)).toBe(p);
+    }
+  });
+
+  it("padrão de cada provedor = o primeiro da lista dele", () => {
+    expect(DEFAULT_MODELS).toEqual({
+      anthropic: "claude-haiku-5-5",
+      google: "gemini-3.5-flash-lite",
+      openai: "gpt-6-luna",
+    });
+    for (const p of LLM_PROVIDERS) expect(PROVIDER_MODELS[p][0]!.id).toBe(DEFAULT_MODELS[p]);
+    expect(DEFAULT_MODELS.anthropic).toBe(DEFAULT_MODEL);
   });
 });
 

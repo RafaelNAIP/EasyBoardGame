@@ -363,8 +363,15 @@ Anthropic: o provedor é fixo no servidor, o nome do modelo precisa começar com
       recusada do Gemini (400 `API key not valid`) mapeados. Dois testes antigos usavam `gpt-*` como
       modelo inválido: trocados por `llama-3-70b`/`mistral-large` com aprovação do usuário.
       +80 testes; 16 mutações pegas (uma só depois de um teste novo)
-- [ ] Painel "Chave e modelo": escolher o provedor, link para criar a chave de cada um, modelos com
-      custo aproximado por pergunta; a chave continua só no navegador
+- [x] Painel "Chave e modelo" (2026-12-04): escolha do provedor (Anthropic, Google, OpenAI); o
+      provedor vem do nome do modelo, e trocar de provedor passa para o modelo padrão dele. Campo,
+      explicação e link para criar a chave mudam por provedor; com o Gemini aparece o aviso do plano
+      grátis. Uma chave por provedor no navegador (`ebg.anthropicKey`, a mesma de antes,
+      `ebg.googleKey`, `ebg.openaiKey`); "Outro" só aceita nome do provedor escolhido. Custos do
+      Gemini e da OpenAI estimados pela tabela de preços até os evals medirem; o custo agora mostra
+      até 4 casas (US$ 0,0008). Um teste antigo usava `gpt-5` como modelo inválido no navegador:
+      trocado por `llama-3-70b` com aprovação do usuário. +26 testes; 15 de 16 mutações pegas (a
+      que sobrou era uma linha que nunca roda e saiu do código)
 - [ ] Evals de cada modelo novo **antes de liberar** (gastam tokens: perguntar antes): responder só
       pelo manual, citar a página, frase exata de "não encontrado", idioma da pergunta e ícones do
       glossário. Modelo que não passar não entra na lista

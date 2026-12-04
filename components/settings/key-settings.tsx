@@ -3,27 +3,42 @@
 import { useId, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "@/lib/core/providers";
 import { maskKey } from "@/lib/ui/key-storage";
-import { MODEL_OPTIONS, isClaudeModelName } from "@/lib/ui/models";
+import {
+  DEFAULT_MODELS,
+  KEY_PLACEHOLDERS,
+  MODEL_PLACEHOLDERS,
+  PROVIDER_LABELS,
+  PROVIDER_MODELS,
+} from "@/lib/ui/models";
 
 export interface KeySettingsProps {
-  /** The saved key (only shown masked), or null when there is none. */
+  /** The saved key of the current model's provider (only shown masked), or null when there is none. */
   savedKey: string | null;
+  /** The current model; its name picks the provider (Phase P). */
   model: string;
+  /** Saves the key for the current model's provider. */
   onSaveKey: (key: string) => void;
   onForgetKey: () => void;
   onModelChange: (model: string) => void;
 }
 
-const CREATE_KEY_URL = "https://console.anthropic.com/settings/keys";
+const CREATE_KEY_URLS: Record<LlmProviderId, string> = {
+  anthropic: "https://console.anthropic.com/settings/keys",
+  google: "https://aistudio.google.com/apikey",
+  openai: "https://platform.openai.com/settings/organization/api-keys",
+};
 const OTHER = "outro";
 
 const fieldClass =
   "min-h-11 min-w-0 flex-1 rounded-xl border border-primary bg-muted px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60";
 
 /**
- * F10 · bring your own key: paste the Anthropic key (kept only in this browser)
- * and pick the model. Presentation only: storage lives in ChatScreen.
+ * F10 · bring your own key: pick the provider (Phase P), paste its key (kept only in this
+ * browser) and pick the model. The provider is not separate state: it comes from the model
+ * name, and picking a provider switches to its default model. Presentation only: storage
+ * lives in ChatScreen.
  */
 export function KeySettings({
   savedKey,
@@ -34,12 +49,14 @@ export function KeySettings({
 }: KeySettingsProps) {
   const t = useTranslations("keySettings");
   const id = useId();
+  const provider = providerOfModel(model) ?? "anthropic";
+  const options = PROVIDER_MODELS[provider];
   const [draftKey, setDraftKey] = useState("");
-  const inList = MODEL_OPTIONS.some((m) => m.id === model);
+  const inList = options.some((m) => m.id === model);
   const [otherChecked, setOtherChecked] = useState(!inList);
   const [otherName, setOtherName] = useState(inList ? "" : model);
   const canSaveKey = draftKey.trim() !== "";
-  const canUseOther = isClaudeModelName(otherName.trim());
+  const canUseOther = providerOfModel(otherName.trim()) === provider;
 
   function saveKey(e: FormEvent) {
     e.preventDefault();
@@ -53,15 +70,46 @@ export function KeySettings({
     if (canUseOther) onModelChange(otherName.trim());
   }
 
+  // Only runs for another provider: a checked radio fires no change event when clicked again.
+  function pickProvider(next: LlmProviderId) {
+    // A half-typed key belongs to the old provider: never save it under the new one.
+    setDraftKey("");
+    setOtherChecked(false);
+    setOtherName("");
+    onModelChange(DEFAULT_MODELS[next]);
+  }
+
   return (
     <section
       aria-labelledby={`${id}-title`}
       className="w-full space-y-5 rounded-2xl border border-border bg-card p-4 text-left"
     >
+      <h2 id={`${id}-title`} className="text-base font-semibold">
+        {t("title")}
+      </h2>
+
+      <div role="radiogroup" aria-labelledby={`${id}-provider`} className="space-y-2">
+        <h3 id={`${id}-provider`} className="text-sm font-semibold">
+          {t("provider")}
+        </h3>
+        <div className="flex flex-wrap gap-x-5">
+          {LLM_PROVIDERS.map((p) => (
+            <label key={p} className="flex min-h-11 items-center gap-3 text-sm">
+              <input
+                type="radio"
+                name={`${id}-provider`}
+                value={p}
+                checked={provider === p}
+                onChange={() => pickProvider(p)}
+                className="size-4 accent-primary"
+              />
+              <span>{PROVIDER_LABELS[p]}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
       <div className="space-y-3">
-        <h2 id={`${id}-title`} className="text-base font-semibold">
-          {t("title")}
-        </h2>
         {savedKey ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm">
@@ -75,14 +123,14 @@ export function KeySettings({
         ) : (
           <form onSubmit={saveKey} className="flex gap-2">
             <label htmlFor={`${id}-key`} className="sr-only">
-              {t("keyLabel")}
+              {t("keyLabel", { provider })}
             </label>
             <input
               id={`${id}-key`}
               type="password"
               autoComplete="off"
               spellCheck={false}
-              placeholder="sk-ant-…"
+              placeholder={KEY_PLACEHOLDERS[provider]}
               value={draftKey}
               onChange={(e) => setDraftKey(e.target.value)}
               className={fieldClass}
@@ -93,16 +141,19 @@ export function KeySettings({
           </form>
         )}
         <p className="text-sm text-muted-foreground">
-          {t("explanation")}{" "}
+          {t("explanation", { provider })}{" "}
           <a
-            href={CREATE_KEY_URL}
+            href={CREATE_KEY_URLS[provider]}
             target="_blank"
             rel="noopener noreferrer"
             className="text-accent underline underline-offset-4"
           >
-            {t("createKey")}
+            {t("createKey", { provider })}
           </a>
         </p>
+        {provider === "google" && (
+          <p className="text-sm text-muted-foreground">{t("geminiFreeTier")}</p>
+        )}
       </div>
 
       <div
@@ -113,7 +164,7 @@ export function KeySettings({
         <h3 id={`${id}-model`} className="text-sm font-semibold">
           {t("model")}
         </h3>
-        {MODEL_OPTIONS.map((m) => (
+        {options.map((m) => (
           <div
             key={m.id}
             className="flex min-h-11 flex-wrap items-center gap-x-3 text-sm"
@@ -158,7 +209,7 @@ export function KeySettings({
               id={`${id}-other`}
               autoComplete="off"
               spellCheck={false}
-              placeholder="claude-…"
+              placeholder={MODEL_PLACEHOLDERS[provider]}
               value={otherName}
               onChange={(e) => setOtherName(e.target.value)}
               className={fieldClass}

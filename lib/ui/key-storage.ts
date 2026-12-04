@@ -1,7 +1,8 @@
-import { DEFAULT_MODEL, isClaudeModelName } from "./models";
+import { isModelName, type LlmProviderId } from "@/lib/core/providers";
+import { DEFAULT_MODEL } from "./models";
 
 /**
- * The user's Anthropic key and chosen model, kept only in this browser (localStorage).
+ * The user's keys (one per provider) and chosen model, kept only in this browser (localStorage).
  * Storage may be missing or throw (private mode, blocked site data): every access
  * fails softly, and the chat keeps working without a saved key.
  */
@@ -13,7 +14,12 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
-const API_KEY_ENTRY = "ebg.anthropicKey";
+/** One entry per provider (Phase P). The Anthropic one is the entry used before Phase P. */
+const KEY_ENTRIES: Record<LlmProviderId, string> = {
+  anthropic: "ebg.anthropicKey",
+  google: "ebg.googleKey",
+  openai: "ebg.openaiKey",
+};
 const MODEL_ENTRY = "ebg.model";
 
 /** localStorage when the browser allows it; null on the server or when access throws. */
@@ -43,33 +49,56 @@ function write(store: KeyValueStore | null, entry: string, value: string): boole
   }
 }
 
-export function loadApiKey(store: KeyValueStore | null = browserStore()): string | null {
-  return read(store, API_KEY_ENTRY);
+export function loadProviderKey(
+  provider: LlmProviderId,
+  store: KeyValueStore | null = browserStore(),
+): string | null {
+  return read(store, KEY_ENTRIES[provider]);
 }
 
 /** Saves the key without surrounding whitespace. An empty key is not saved. */
-export function saveApiKey(key: string, store: KeyValueStore | null = browserStore()): boolean {
+export function saveProviderKey(
+  provider: LlmProviderId,
+  key: string,
+  store: KeyValueStore | null = browserStore(),
+): boolean {
   const trimmed = key.trim();
-  return trimmed !== "" && write(store, API_KEY_ENTRY, trimmed);
+  return trimmed !== "" && write(store, KEY_ENTRIES[provider], trimmed);
 }
 
-export function forgetApiKey(store: KeyValueStore | null = browserStore()): void {
+export function forgetProviderKey(
+  provider: LlmProviderId,
+  store: KeyValueStore | null = browserStore(),
+): void {
   try {
-    store?.removeItem(API_KEY_ENTRY);
+    store?.removeItem(KEY_ENTRIES[provider]);
   } catch {
     // Nothing else to do: the key could not have been read either.
   }
 }
 
-/** The saved model, or DEFAULT_MODEL when there is none or it isn't a Claude model name. */
+/** The Anthropic key (F10 API, kept for callers from before Phase P). */
+export function loadApiKey(store: KeyValueStore | null = browserStore()): string | null {
+  return loadProviderKey("anthropic", store);
+}
+
+export function saveApiKey(key: string, store: KeyValueStore | null = browserStore()): boolean {
+  return saveProviderKey("anthropic", key, store);
+}
+
+export function forgetApiKey(store: KeyValueStore | null = browserStore()): void {
+  forgetProviderKey("anthropic", store);
+}
+
+/** The saved model, or DEFAULT_MODEL when there is none or it isn't a supported model name. */
 export function loadModel(store: KeyValueStore | null = browserStore()): string {
   const saved = read(store, MODEL_ENTRY);
-  return saved && isClaudeModelName(saved) ? saved : DEFAULT_MODEL;
+  return saved && isModelName(saved) ? saved : DEFAULT_MODEL;
 }
 
 export function saveModel(model: string, store: KeyValueStore | null = browserStore()): boolean {
   const trimmed = model.trim();
-  return isClaudeModelName(trimmed) && write(store, MODEL_ENTRY, trimmed);
+  return isModelName(trimmed) && write(store, MODEL_ENTRY, trimmed);
 }
 
 /**

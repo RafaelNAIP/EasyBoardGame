@@ -6,15 +6,27 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { chatErrorMessage } from "@/lib/ui/chat-error";
 import {
-  forgetApiKey,
-  loadApiKey,
+  forgetProviderKey,
   loadModel,
-  saveApiKey,
+  loadProviderKey,
   saveModel,
+  saveProviderKey,
 } from "@/lib/ui/key-storage";
 import { DEFAULT_MODEL } from "@/lib/ui/models";
+import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "@/lib/core/providers";
 import { ChatView, type ChatViewMessage } from "./chat-view";
 import type { ManualLicense } from "@/lib/core/types";
+
+type ProviderKeys = Partial<Record<LlmProviderId, string>>;
+
+function loadAllKeys(): ProviderKeys {
+  const keys: ProviderKeys = {};
+  for (const p of LLM_PROVIDERS) {
+    const key = loadProviderKey(p);
+    if (key) keys[p] = key;
+  }
+  return keys;
+}
 
 interface ChatScreenProps {
   game: { id: string; name: string; manualVersion: string; publisher?: string; license?: ManualLicense };
@@ -32,12 +44,15 @@ function toViewMessage(m: UIMessage): ChatViewMessage {
 export function ChatScreen({ game }: ChatScreenProps) {
   const locale = useLocale();
   const [input, setInput] = useState("");
-  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [keys, setKeys] = useState<ProviderKeys>({});
   const [model, setModel] = useState(DEFAULT_MODEL);
+  // Phase P: the model name picks the provider, and the key sent is that provider's.
+  const provider = providerOfModel(model) ?? "anthropic";
+  const apiKey = keys[provider] ?? null;
 
   // localStorage only exists in the browser: read it after mounting (no SSR mismatch).
   useEffect(() => {
-    setApiKey(loadApiKey());
+    setKeys(loadAllKeys());
     setModel(loadModel());
   }, []);
 
@@ -94,13 +109,13 @@ export function ChatScreen({ game }: ChatScreenProps) {
         savedKey: apiKey,
         model,
         onSaveKey: (key) => {
-          saveApiKey(key);
+          saveProviderKey(provider, key);
           // Even if the browser refuses to store it, the key works until the page is closed.
-          setApiKey(key);
+          setKeys((prev) => ({ ...prev, [provider]: key }));
         },
         onForgetKey: () => {
-          forgetApiKey();
-          setApiKey(null);
+          forgetProviderKey(provider);
+          setKeys((prev) => ({ ...prev, [provider]: undefined }));
         },
         onModelChange: (next) => {
           saveModel(next);
