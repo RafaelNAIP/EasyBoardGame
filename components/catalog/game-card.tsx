@@ -1,18 +1,22 @@
-import Link from "next/link";
 import { Clock, Users } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { GameMeta } from "@/lib/core/types";
 
-/** "2–4 jogadores", "2 jogadores", "3+ jogadores", "até 4 jogadores" or nothing. */
-function formatPlayers(min?: number, max?: number): string | null {
-  const plural = (n: number) => (n === 1 ? "jogador" : "jogadores");
-  if (min && max) return min === max ? `${min} ${plural(min)}` : `${min}–${max} jogadores`;
-  if (min) return `${min}+ jogadores`;
-  if (max) return `até ${max} ${plural(max)}`;
+type PlayersT = ReturnType<typeof useTranslations<"catalog.players">>;
+
+/** "2–4 players", "2 players", "3+ players", "up to 4 players" (in the site language) or nothing. */
+function formatPlayers(t: PlayersT, min?: number, max?: number): string | null {
+  if (min && max) return min === max ? t("exact", { count: min }) : t("range", { min, max });
+  if (min) return t("atLeast", { min });
+  if (max) return t("upTo", { max });
   return null;
 }
 
 export function GameCard({ game }: { game: GameMeta }) {
-  const players = formatPlayers(game.minPlayers, game.maxPlayers);
+  const t = useTranslations("catalog.players");
+  const format = useFormatter();
+  const players = formatPlayers(t, game.minPlayers, game.maxPlayers);
   return (
     <Link
       href={`/jogo/${game.id}`}
@@ -33,7 +37,7 @@ export function GameCard({ game }: { game: GameMeta }) {
           {game.playTimeMinutes && (
             <span className="flex items-center gap-1.5">
               <Clock aria-hidden className="size-4 text-accent" />
-              <span>{game.playTimeMinutes} min</span>
+              <span>{format.number(game.playTimeMinutes, { style: "unit", unit: "minute" })}</span>
             </span>
           )}
         </div>

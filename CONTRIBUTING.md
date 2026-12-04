@@ -62,7 +62,8 @@ relatório vai no Pull Request. Um mantenedor confere a licença e as respostas 
   antes do código), sem enfraquecer testes existentes.
 - Roadmap em [PLANO.md](PLANO.md); arquitetura e comandos no [README.md](README.md).
 - **Comentários do código em inglês** (`//`, `/** */`, `#`), para qualquer pessoa conseguir ler.
-  Textos que aparecem para quem usa o site ficam em português até a localização (ver PLANO, Fase L).
+  Textos que aparecem para quem usa o site vão nos catálogos `messages/pt-BR.json` e
+  `messages/en.json`, com as mesmas chaves nos dois idiomas (ver PLANO, Fase L).
 - Nunca commite chaves, `.env.local` nem `evals/results/`.
 
 Ao contribuir, você concorda que o seu código segue a licença do projeto, a [MIT](LICENSE).

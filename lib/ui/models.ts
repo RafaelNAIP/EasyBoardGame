@@ -6,8 +6,9 @@ export const DEFAULT_MODEL = "claude-haiku-5-5";
 export interface ModelOption {
   id: string;
   label: string;
-  /** Approximate cost of a lookup question, from the F9 measurements (docs/LIMITES.md). */
-  cost: string;
+  /** Approximate cost of a lookup question in US$, from the F9 measurements (docs/LIMITES.md).
+   *  The screen formats it in the site language. */
+  costUsd: number;
 }
 
 /**
@@ -15,7 +16,7 @@ export interface ModelOption {
  * Opus ≈ US$ 0.02, Sonnet about half of Opus. A full lesson costs several times more.
  */
 export const MODEL_OPTIONS: readonly ModelOption[] = [
-  { id: "claude-haiku-5-5", label: "Haiku 5.5", cost: "~US$ 0,001 por pergunta" },
-  { id: "claude-sonnet-5-5", label: "Sonnet 5.5", cost: "~US$ 0,01 por pergunta" },
-  { id: "claude-opus-5-5", label: "Opus 5.5", cost: "~US$ 0,02 por pergunta" },
+  { id: "claude-haiku-5-5", label: "Haiku 5.5", costUsd: 0.001 },
+  { id: "claude-sonnet-5-5", label: "Sonnet 5.5", costUsd: 0.01 },
+  { id: "claude-opus-5-5", label: "Opus 5.5", costUsd: 0.02 },
 ];

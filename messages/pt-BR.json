@@ -1,0 +1,135 @@
+{
+  "brand": {
+    "pageTitle": "{name} · EasyBoardGame"
+  },
+  "metadata": {
+    "siteDescription": "Tire dúvidas de regras de board games com o manual oficial.",
+    "tutorialTitle": "Adicionar um jogo · EasyBoardGame",
+    "tutorialDescription": "Passo a passo para preparar o manual de um jogo e mandar para o EasyBoardGame."
+  },
+  "header": {
+    "nav": "Menu do site",
+    "addGame": "Adicionar um jogo"
+  },
+  "localeSwitcher": {
+    "label": "Idioma",
+    "names": {
+      "pt-BR": "Português",
+      "en": "English"
+    }
+  },
+  "footer": {
+    "nav": "Projeto",
+    "openSource": "Código aberto no GitHub",
+    "donate": "Apoie o projeto",
+    "manuals": "Os manuais pertencem às editoras de cada jogo."
+  },
+  "catalog": {
+    "title": "Qual jogo está na mesa?",
+    "intro": "Escolha o jogo e pergunte qualquer regra. As respostas saem do manual oficial, com a seção e a página para você conferir.",
+    "listLabel": "Jogos disponíveis",
+    "emptyTitle": "Nenhum jogo no catálogo ainda",
+    "emptyDescription": "Os manuais aparecem aqui assim que forem adicionados.",
+    "players": {
+      "range": "{min}–{max} jogadores",
+      "exact": "{count, plural, one {# jogador} other {# jogadores}}",
+      "atLeast": "{min}+ jogadores",
+      "upTo": "até {max, plural, one {# jogador} other {# jogadores}}"
+    }
+  },
+  "notFound": {
+    "title": "Esse jogo não está no catálogo",
+    "description": "Confira o endereço ou escolha um dos jogos disponíveis.",
+    "back": "Ver o catálogo"
+  },
+  "chat": {
+    "back": "Voltar ao catálogo",
+    "rulebook": "Manual: {version}",
+    "keySettings": "Chave e modelo",
+    "conversation": "Conversa",
+    "emptyTitle": "Pergunte qualquer regra de {game}",
+    "emptyDescription": "Respondo só com o que está no manual e mostro a seção e a página de onde tirei.",
+    "errorTitle": "Não consegui responder",
+    "placeholder": "Pergunte uma regra…",
+    "suggestionsLabel": "Sugestões de pergunta",
+    "suggestions": {
+      "learn": "Me ensina a jogar do zero",
+      "turn": "Como funciona um turno?",
+      "win": "Como se vence?"
+    },
+    "input": {
+      "label": "Sua pergunta",
+      "stop": "Parar",
+      "send": "Enviar"
+    },
+    "bubble": {
+      "user": "Sua pergunta",
+      "assistant": "Resposta do EasyBoardGame",
+      "pending": "Consultando o manual…"
+    },
+    "citation": "Fonte: {source}"
+  },
+  "keySettings": {
+    "title": "Chave e modelo",
+    "saved": "Chave salva:",
+    "forget": "Esquecer chave",
+    "keyLabel": "Sua chave da Anthropic",
+    "save": "Salvar chave",
+    "explanation": "A chave fica salva só neste navegador. Ela vai junto de cada pergunta para o nosso servidor, que a repassa à Anthropic e não guarda. As perguntas são cobradas na sua conta da Anthropic.",
+    "createKey": "Criar uma chave no Console da Anthropic",
+    "model": "Modelo",
+    "other": "Outro",
+    "modelName": "Nome do modelo",
+    "use": "Usar",
+    "cost": "~US$ {price, number} por pergunta",
+    "costNote": "Custo de uma consulta. Uma aula \"do zero\" custa várias vezes mais."
+  },
+  "feedback": {
+    "retry": "Tentar de novo"
+  },
+  "copy": {
+    "copy": "Copiar",
+    "copied": "Copiado!",
+    "failed": "Não consegui copiar. Selecione o texto e copie."
+  },
+  "tutorial": {
+    "title": "Adicionar um jogo",
+    "intro": "Qualquer pessoa pode preparar um jogo para o EasyBoardGame. Você transforma o manual num texto que o chat consegue ler, testa se as respostas saem certas e manda para revisão.",
+    "stepsLabel": "Passo a passo",
+    "check": "Deu certo se:",
+    "step1": {
+      "title": "Escolha o jogo e confira a licença",
+      "check": "o manual tem licença livre ou você tem a autorização por escrito da editora.",
+      "p1": "O manual inteiro fica público no projeto. Por isso só entram manuais com licença livre (por exemplo, Creative Commons) ou com autorização por escrito da editora.",
+      "p2": "Manual de editora sem licença não entra, mesmo que o PDF seja grátis no site dela."
+    },
+    "step2": {
+      "title": "Gere o clean.md com IA",
+      "check": "você aprovou o glossário de ícones e recebeu o clean.md, o meta.json e o gabarito.json.",
+      "p1": "Abra uma conversa nova com o Claude, cole o prompt abaixo e anexe o manual (PDF ou fotos das páginas). Ele trabalha em etapas e para para perguntar sobre cada ícone: só você vê os componentes na mesa, e essa é a parte mais importante.",
+      "promptLabel": "Prompt para o Claude",
+      "copyPrompt": "Copiar prompt"
+    },
+    "step3": {
+      "title": "Confira o meta.json",
+      "check": "o <code>id</code> do <code>meta.json</code> é igual ao nome da pasta.",
+      "p1": "Crie a pasta <code>manuais/'<id>'/</code> no projeto e salve nela o <code>meta.json</code>, o <code>clean.md</code> e o <code>gabarito.json</code>. Confira no <code>meta.json</code> o nome, a edição do manual e o número de jogadores. O <code>id</code> usa só letras minúsculas, números e hífen, e vira o endereço do jogo no site."
+    },
+    "step4": {
+      "title": "Salve as perguntas de teste",
+      "check": "pelo menos 1/3 das perguntas tem resposta fora do manual.",
+      "p1": "O <code>gabarito.json</code> traz perguntas sobre o jogo para testar o chat: algumas com resposta no manual e outras sem, em que o certo é dizer que não encontrou. O site ainda acrescenta perguntas padrão para todo jogo (jogadores, vitória, preparação e cada ícone)."
+    },
+    "step5": {
+      "title": "Valide e revise",
+      "check": "o validador não aponta erro e a revisão mostra o jogo como APROVADO.",
+      "p1": "<code>npm run validar '<id>'</code> confere o formato sem gastar nada: glossário, ícones, páginas. Corrija o que ele apontar; se precisar, cole os erros na conversa com o Claude.",
+      "p2": "Com o <code>npm run dev</code> rodando, <code>npm run revisar '<id>'</code> faz as perguntas de teste ao chat, com a sua chave da Anthropic. Antes de gastar, ele mostra o custo estimado e pede confirmação. No Haiku custa poucos centavos de dólar."
+    },
+    "step6": {
+      "title": "Envie para o EasyBoardGame",
+      "check": "o Pull Request está aberto com o relatório da revisão.",
+      "p1": "Abra um Pull Request no <repo>repositório do EasyBoardGame no GitHub</repo> com a pasta do jogo e a licença do manual. Cole na descrição o relatório que a revisão gravou em <code>evals/results/revisao-'<id>'-…md</code>. Um mantenedor confere e publica."
+    }
+  }
+}

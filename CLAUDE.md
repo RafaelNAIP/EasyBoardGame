@@ -41,8 +41,13 @@ Arquitetura e como rodar: [README.md](README.md).
 ## Idioma no código
 - **Comentários e docstrings em inglês** (`//`, `/** */`, `#` em YAML e CSS), em todo arquivo novo
   ou alterado. Vale para quem contribuir também (está no CONTRIBUTING.md).
-- Textos que a pessoa vê (tela, chat, mensagens de erro, saída dos comandos `npm run …`) continuam
-  em português até a Fase L (localização) trazer o inglês. Nomes de teste (`it("…")`) também.
+- **Texto da tela nunca fica solto no componente**: vai em `messages/pt-BR.json` e `messages/en.json`
+  (mesmas chaves nos dois; `tests/ui/messages.test.ts` e `tests/ui/no-hardcoded-text.test.ts` conferem)
+  e entra com `useTranslations`/`getTranslations` da next-intl. Links internos usam o `Link` de
+  `@/i18n/navigation` (põe o `/pt-BR` ou `/en`). Story em inglês: `parameters: { locale: "en" }`.
+- Ainda só em português, até os itens seguintes da Fase L: mensagens de erro da rota
+  (`FRIENDLY_ERRORS`), respostas do bot e saída dos comandos `npm run …`. Nomes de teste
+  (`it("…")`) continuam em português.
 - Documentação (README, PLANO, CONTRIBUTING) em português; o `README.en.md` acompanha o `README.md`:
   mudou um, atualizar o outro.
 

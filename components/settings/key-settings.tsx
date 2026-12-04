@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { maskKey } from "@/lib/ui/key-storage";
 import { MODEL_OPTIONS, isClaudeModelName } from "@/lib/ui/models";
@@ -31,6 +32,7 @@ export function KeySettings({
   onForgetKey,
   onModelChange,
 }: KeySettingsProps) {
+  const t = useTranslations("keySettings");
   const id = useId();
   const [draftKey, setDraftKey] = useState("");
   const inList = MODEL_OPTIONS.some((m) => m.id === model);
@@ -58,22 +60,22 @@ export function KeySettings({
     >
       <div className="space-y-3">
         <h2 id={`${id}-title`} className="text-base font-semibold">
-          Chave e modelo
+          {t("title")}
         </h2>
         {savedKey ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm">
-              Chave salva:{" "}
+              {t("saved")}{" "}
               <span className="font-mono">{maskKey(savedKey)}</span>
             </p>
             <Button type="button" variant="outline" onClick={onForgetKey}>
-              Esquecer chave
+              {t("forget")}
             </Button>
           </div>
         ) : (
           <form onSubmit={saveKey} className="flex gap-2">
             <label htmlFor={`${id}-key`} className="sr-only">
-              Sua chave da Anthropic
+              {t("keyLabel")}
             </label>
             <input
               id={`${id}-key`}
@@ -86,21 +88,19 @@ export function KeySettings({
               className={fieldClass}
             />
             <Button type="submit" disabled={!canSaveKey}>
-              Salvar chave
+              {t("save")}
             </Button>
           </form>
         )}
         <p className="text-sm text-muted-foreground">
-          A chave fica salva só neste navegador. Ela vai junto de cada pergunta
-          para o nosso servidor, que a repassa à Anthropic e não guarda. As
-          perguntas são cobradas na sua conta da Anthropic.{" "}
+          {t("explanation")}{" "}
           <a
             href={CREATE_KEY_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="text-accent underline underline-offset-4"
           >
-            Criar uma chave no Console da Anthropic
+            {t("createKey")}
           </a>
         </p>
       </div>
@@ -111,7 +111,7 @@ export function KeySettings({
         className="space-y-2"
       >
         <h3 id={`${id}-model`} className="text-sm font-semibold">
-          Modelo
+          {t("model")}
         </h3>
         {MODEL_OPTIONS.map((m) => (
           <div
@@ -134,7 +134,7 @@ export function KeySettings({
               <span>{m.label}</span>
             </label>
             <span id={`${id}-${m.id}-cost`} className="text-muted-foreground">
-              {m.cost}
+              {t("cost", { price: m.costUsd })}
             </span>
           </div>
         ))}
@@ -147,12 +147,12 @@ export function KeySettings({
             onChange={() => setOtherChecked(true)}
             className="size-4 accent-primary"
           />
-          <span>Outro</span>
+          <span>{t("other")}</span>
         </label>
         {otherChecked && (
           <form onSubmit={useOther} className="flex gap-2 pl-7">
             <label htmlFor={`${id}-other`} className="sr-only">
-              Nome do modelo
+              {t("modelName")}
             </label>
             <input
               id={`${id}-other`}
@@ -164,13 +164,12 @@ export function KeySettings({
               className={fieldClass}
             />
             <Button type="submit" variant="outline" disabled={!canUseOther}>
-              Usar
+              {t("use")}
             </Button>
           </form>
         )}
         <p className="text-xs text-muted-foreground">
-          Custo de uma consulta. Uma aula &quot;do zero&quot; custa várias vezes
-          mais.
+          {t("costNote")}
         </p>
       </div>
     </section>

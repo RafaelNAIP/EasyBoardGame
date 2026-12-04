@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 export interface TutorialStepProps {
   number: number;
@@ -11,6 +12,7 @@ export interface TutorialStepProps {
 
 /** One tutorial step: a numbered card. Goes inside an <ol>, which gives screen readers the order. */
 export function TutorialStep({ number, title, children, check }: TutorialStepProps) {
+  const t = useTranslations("tutorial");
   return (
     <li className="flex gap-4 rounded-xl border border-border/60 bg-card p-4 text-card-foreground md:p-6">
       <span
@@ -24,7 +26,7 @@ export function TutorialStep({ number, title, children, check }: TutorialStepPro
         <div className="space-y-3 text-sm leading-relaxed">{children}</div>
         {check && (
           <p className="text-sm text-muted-foreground">
-            <strong className="font-semibold text-accent">Deu certo se:</strong> {check}
+            <strong className="font-semibold text-accent">{t("check")}</strong> {check}
           </p>
         )}
       </div>

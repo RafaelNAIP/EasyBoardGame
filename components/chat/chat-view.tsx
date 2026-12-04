@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowLeft, BookOpen, KeyRound } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
 import { ChatBubble } from "./chat-bubble";
 import { ChatInput } from "./chat-input";
-import { DEFAULT_SUGGESTIONS, SuggestionChips } from "./suggestion-chips";
+import { SuggestionChips } from "./suggestion-chips";
 import { shouldFollowScroll } from "./auto-scroll";
 import { KeySettings, type KeySettingsProps } from "@/components/settings/key-settings";
 
@@ -38,6 +39,9 @@ export interface ChatViewProps {
  */
 export function ChatView(props: ChatViewProps) {
   const { game, messages, status, errorMessage, input } = props;
+  const t = useTranslations("chat");
+  // First-question suggestions in the site language (the bot answers in the question's language).
+  const suggestions = [t("suggestions.learn"), t("suggestions.turn"), t("suggestions.win")];
   const busy = status === "submitted" || status === "streaming";
   const last = messages.at(-1);
   const waitingFirstToken = status === "submitted" || (status === "streaming" && last?.role !== "assistant");
@@ -69,18 +73,18 @@ export function ChatView(props: ChatViewProps) {
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-2 md:px-4">
           <Link
             href="/"
-            aria-label="Voltar ao catálogo"
+            aria-label={t("back")}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/60"
           >
             <ArrowLeft aria-hidden className="size-5" />
           </Link>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-base font-semibold leading-tight">{game.name}</h1>
-            <p className="truncate text-xs text-muted-foreground">Manual: {game.manualVersion}</p>
+            <p className="truncate text-xs text-muted-foreground">{t("rulebook", { version: game.manualVersion })}</p>
           </div>
           <button
             type="button"
-            aria-label="Chave e modelo"
+            aria-label={t("keySettings")}
             aria-expanded={panelOpen}
             aria-controls={panelOpen ? panelId : undefined}
             onClick={() => setPanelOpen((open) => !open)}
@@ -95,7 +99,7 @@ export function ChatView(props: ChatViewProps) {
         ref={logRef}
         onScroll={onScroll}
         role="log"
-        aria-label="Conversa"
+        aria-label={t("conversation")}
         aria-live="polite"
         className="flex-1 overflow-y-auto overscroll-contain"
       >
@@ -109,13 +113,11 @@ export function ChatView(props: ChatViewProps) {
             <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 py-8 text-center">
               <BookOpen aria-hidden className="size-10 text-accent" />
               <div className="space-y-1">
-                <h2 className="text-lg font-semibold">Pergunte qualquer regra de {game.name}</h2>
-                <p className="text-sm text-muted-foreground">
-                  Respondo só com o que está no manual e mostro a seção e a página de onde tirei.
-                </p>
+                <h2 className="text-lg font-semibold">{t("emptyTitle", { game: game.name })}</h2>
+                <p className="text-sm text-muted-foreground">{t("emptyDescription")}</p>
               </div>
               {askKeyInEmptyState && <KeySettings {...props.keySettings} />}
-              <SuggestionChips suggestions={DEFAULT_SUGGESTIONS} onPick={props.onPick} />
+              <SuggestionChips suggestions={suggestions} onPick={props.onPick} />
             </div>
           ) : (
             messages.map((m) => (
@@ -130,7 +132,7 @@ export function ChatView(props: ChatViewProps) {
           {waitingFirstToken && <ChatBubble role="assistant" text="" pending />}
           {status === "error" && (
             <ErrorState
-              title="Não consegui responder"
+              title={t("errorTitle")}
               description={errorMessage}
               onRetry={props.onRetry}
             />
@@ -146,7 +148,7 @@ export function ChatView(props: ChatViewProps) {
             onSubmit={props.onSubmit}
             onStop={props.onStop}
             busy={busy}
-            placeholder="Pergunte uma regra…"
+            placeholder={t("placeholder")}
           />
         </div>
       </footer>

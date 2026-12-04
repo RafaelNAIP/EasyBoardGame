@@ -326,8 +326,9 @@ something in the prefix is changing. The log never includes the conversation's c
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Code comments are written in **English**; texts shown to
-users are in Portuguese until the localization phase adds English.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Code comments are written in **English**; the site is in
+Portuguese and English (`/pt-BR/…` and `/en/…`): every on-screen text lives in
+`messages/pt-BR.json` and `messages/en.json`, never hard-coded in a component.
 
 ## License
 

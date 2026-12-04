@@ -245,13 +245,34 @@ usarem o EasyBoardGame. Outros idiomas ficam para depois, mas o desenho já acei
 Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em português.
 - [x] `README.en.md` ao lado do `README.md`, com links entre os dois (2026-12-03)
 - [x] Comentários do código em inglês (regra no `CLAUDE.md` e no `CONTRIBUTING.md`, 2026-12-03)
-- [ ] Decidir a abordagem antes de codar, conferindo a documentação (não supor): biblioteca de
-      i18n para o App Router (ex.: `next-intl`), formato das URLs (ex.: `/en/...` com o português
-      sem prefixo) e como escolher o idioma (`Accept-Language` na primeira visita, escolha salva
-      depois). Perguntar ao usuário
-- [ ] Textos da UI em catálogos de mensagens (`pt-BR` e `en`), com teste que garante as mesmas
-      chaves nos dois idiomas e nenhum texto solto nos componentes
-- [ ] Seletor de idioma no cabeçalho; `<html lang>` e `hreflang` certos em cada página
+- [x] Decidir a abordagem (2026-12-04, conferido na documentação do Next.js e da next-intl):
+      - **`next-intl` 4** (suporta Next 15; resolve detecção, cookie e `hreflang`);
+      - **os dois idiomas com prefixo**: `/pt-BR/...` e `/en/...`; `/` redireciona;
+      - **primeira visita pelo navegador** (`Accept-Language`); trocar no seletor salva a escolha
+        no cookie `NEXT_LOCALE` e vale nas próximas visitas;
+      - **o bot responde no idioma da pergunta** (não no do site): um system prompt só, que manda
+        responder na língua de quem pergunta; o "não encontrei" existe nos dois idiomas e o
+        `grade()` aceita o do idioma do caso. Mensagens de erro da tela seguem o idioma do site
+- [x] Textos da UI em catálogos de mensagens (`pt-BR` e `en`), com teste que garante as mesmas
+      chaves nos dois idiomas e nenhum texto solto nos componentes (2026-12-04):
+      - `messages/pt-BR.json` e `messages/en.json` (inclui o tutorial, com `<code>` em rich text);
+        `tests/ui/messages.test.ts` confere mesmas chaves, nada vazio, mesmos argumentos ICU e tags,
+        e que o inglês é tradução de verdade;
+      - `tests/ui/no-hardcoded-text.test.ts` varre o TSX de `components/` e `app/` (AST do
+        TypeScript) atrás de texto no JSX, em atributos de texto e em frases soltas;
+      - custo dos modelos virou número (`costUsd`) e a tela escreve "0,001 por pergunta" ou
+        "0.001 per question"; jogadores com plural do ICU; minutos com `Intl` (`45 min`)
+- [x] Seletor de idioma no cabeçalho; `<html lang>` e `hreflang` certos em cada página (2026-12-04):
+      - páginas em `app/[locale]/` (estáticas, uma por idioma), `middleware.ts` da next-intl,
+        `i18n/routing.ts` / `request.ts` / `navigation.ts`; 404 traduzido também para caminhos
+        desconhecidos (`app/[locale]/[...rest]`);
+      - `LocaleSwitcher` no `SiteHeader`: link para a mesma página no outro idioma, com o nome
+        escrito na própria língua e `lang`/`hreflang`; o middleware grava `NEXT_LOCALE`;
+      - `tests/ui/i18n-middleware.test.ts`: redireciona pelo navegador, cookie vale mais, idioma
+        desconhecido cai no pt-BR, caminho mantido, header `link` com `hreflang` e `x-default`;
+      - conferido no navegador: troca para inglês, cookie salvo, `<html lang="en">`, chat, tutorial
+        e 404 em inglês, `/api/chat` fora do middleware
+      - Ainda no mesmo caminho: `/en/jogo/<id>` (traduzir o caminho fica para depois, se valer a pena)
 - [ ] `FRIENDLY_ERRORS` por idioma: a rota recebe o idioma e devolve a mensagem nele
 - [ ] O bot responde no idioma da pessoa, qualquer que seja o idioma do manual, citando as mesmas
       páginas. Um system prompt por idioma (estável, para não quebrar o cache); `NOT_FOUND_ANSWER`
@@ -261,6 +282,8 @@ Hoje todo texto da tela, as mensagens de erro e as respostas do bot são só em 
 - [ ] Perguntas padrão dos evals em inglês, e uma rodada de evals com perguntas em inglês sobre um
       manual em português (o caso mais comum para quem é de fora)
 - [ ] Stories e testes de componente nos dois idiomas
+      (começado em 2026-12-04: SiteHeader, GameCard, ChatView e KeySettings já têm story e teste
+      em inglês; faltam rodapé, tutorial, estados e botões)
 
 ## Pós-MVP · Conta e favoritos (planejado; telas ainda não)
 Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los rápido no catálogo.

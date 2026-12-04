@@ -1,0 +1,46 @@
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import "../globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+type Props = { children: ReactNode; params: Promise<{ locale: string }> };
+
+/** One static version of each page per language. */
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale, namespace: "metadata" });
+  return { title: "EasyBoardGame", description: t("siteDescription") };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#181d27", // = --background (browser bar on phones)
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover", // allows env(safe-area-inset-*) on iPhone
+};
+
+/** Each page renders its own header: the catalog uses SiteHeader; the chat, a full-screen header. */
+export default async function LocaleLayout({ children, params }: Props) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  return (
+    <html lang={locale} className={`dark ${inter.variable}`}>
+      {/* Column layout: the SiteFooter (mt-auto) stays at the bottom on short pages. */}
+      <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,6 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Dices } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { LocaleSwitcher } from "./locale-switcher";
 
 export interface SiteHeaderProps {
   /** Right side of the header: reserved for the user's account (login, see PLANO). */
@@ -13,6 +15,7 @@ export interface SiteHeaderProps {
  * regardless of the centered content column.
  */
 export function SiteHeader({ actions }: SiteHeaderProps) {
+  const t = useTranslations("header");
   return (
     <header className="sticky top-0 z-10 border-b border-border/60 bg-background/90 backdrop-blur pt-[env(safe-area-inset-top)]">
       <div className="flex h-14 w-full items-center gap-4 px-4 md:px-6">
@@ -25,13 +28,14 @@ export function SiteHeader({ actions }: SiteHeaderProps) {
             Easy<span className="text-primary">BoardGame</span>
           </span>
         </Link>
-        <nav aria-label="Site" className="ml-auto flex items-center gap-2">
+        <nav aria-label={t("nav")} className="ml-auto flex items-center gap-2">
           <Link
             href="/tutorial"
             className="flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
           >
-            Adicionar um jogo
+            {t("addGame")}
           </Link>
+          <LocaleSwitcher />
           {actions}
         </nav>
       </div>

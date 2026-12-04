@@ -60,3 +60,8 @@ export const Respondendo: Story = {
 export const Erro: Story = {
   args: { messages: [CONVERSA[0]!], status: "error", errorMessage: FRIENDLY_ERRORS.overloaded },
 };
+
+/** English version of the site: empty chat (the game name stays as in the catalog). */
+export const VazioEmIngles: Story = { parameters: { locale: "en" } };
+export const ConsultandoEmIngles: Story = { ...Consultando, parameters: { locale: "en" } };
+export const ConversaEmIngles: Story = { ...Conversa, parameters: { locale: "en" } };

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "./button";
 
 export interface CopyButtonProps {
@@ -13,10 +14,11 @@ export interface CopyButtonProps {
 const RESET_MS = 2000;
 
 /**
- * Copies a text to the clipboard. Announces "Copiado!" (also to screen readers)
+ * Copies a text to the clipboard. Announces "copied" (also to screen readers)
  * and goes back to the label after 2 s. If the browser won't allow copying, shows a notice to copy by hand.
  */
-export function CopyButton({ text, label = "Copiar" }: CopyButtonProps) {
+export function CopyButton({ text, label }: CopyButtonProps) {
+  const t = useTranslations("copy");
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -42,14 +44,14 @@ export function CopyButton({ text, label = "Copiar" }: CopyButtonProps) {
     <div className="flex flex-col items-start gap-2">
       <Button variant="outline" onClick={copy}>
         {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-        {copied ? "Copiado!" : label}
+        {copied ? t("copied") : (label ?? t("copy"))}
       </Button>
       <span role="status" className="sr-only">
-        {copied ? "Copiado!" : ""}
+        {copied ? t("copied") : ""}
       </span>
       {failed && (
         <p role="alert" className="text-sm text-destructive">
-          Não consegui copiar. Selecione o texto e copie.
+          {t("failed")}
         </p>
       )}
     </div>

@@ -1,8 +1,4 @@
-export const DEFAULT_SUGGESTIONS = [
-  "Me ensina a jogar do zero",
-  "Como funciona um turno?",
-  "Como se vence?",
-] as const;
+import { useTranslations } from "next-intl";
 
 export interface SuggestionChipsProps {
   suggestions: readonly string[];
@@ -11,8 +7,9 @@ export interface SuggestionChipsProps {
 
 /** First-question suggestions: one tap sends it. */
 export function SuggestionChips({ suggestions, onPick }: SuggestionChipsProps) {
+  const t = useTranslations("chat");
   return (
-    <div role="group" aria-label="Sugestões de pergunta" className="flex flex-wrap justify-center gap-2">
+    <div role="group" aria-label={t("suggestionsLabel")} className="flex flex-wrap justify-center gap-2">
       {suggestions.map((s) => (
         <button
           key={s}

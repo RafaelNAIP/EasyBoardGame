@@ -1,8 +1,10 @@
 import { BookOpen } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 /** Manual citation badge: short visible label, full source in the title and for screen readers. */
 export function Citation({ source, label }: { source: string; label: string }) {
-  const full = `Fonte: ${source}`;
+  const t = useTranslations("chat");
+  const full = t("citation", { source });
   return (
     <span
       role="note"

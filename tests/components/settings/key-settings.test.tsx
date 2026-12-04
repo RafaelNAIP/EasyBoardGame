@@ -153,3 +153,31 @@ describe("KeySettings · modelo", () => {
     expect(screen.getByRole("button", { name: "Usar" })).toBeDisabled();
   });
 });
+
+describe("KeySettings · em inglês", () => {
+  it("rótulos e botões em inglês", async () => {
+    await renderStory(S.SemChaveEmIngles, meta);
+    expect(screen.getByRole("heading", { name: "Key and model" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Your Anthropic key")).toHaveAttribute("type", "password");
+    expect(screen.getByRole("button", { name: "Save key" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: /create a key/i })).toHaveAttribute(
+      "href",
+      "https://console.anthropic.com/settings/keys",
+    );
+    expect(screen.getByRole("radio", { name: "Other" })).toBeInTheDocument();
+  });
+
+  it("custo com ponto decimal e 'per question'", async () => {
+    await renderStory(S.SemChaveEmIngles, meta);
+    const group = screen.getByRole("radiogroup", { name: "Model" });
+    expect(within(group).getByRole("radio", { name: "Haiku 5.5" })).toHaveAccessibleDescription(
+      "~US$ 0.001 per question",
+    );
+    expect(within(group).getByRole("radio", { name: "Sonnet 5.5" })).toHaveAccessibleDescription(
+      "~US$ 0.01 per question",
+    );
+    expect(within(group).getByRole("radio", { name: "Opus 5.5" })).toHaveAccessibleDescription(
+      "~US$ 0.02 per question",
+    );
+  });
+});

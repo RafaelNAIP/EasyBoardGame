@@ -309,7 +309,8 @@ prefixo está variando. O log nunca inclui o conteúdo da conversa.
 ## Contribuir
 
 Veja o [CONTRIBUTING.md](CONTRIBUTING.md). Os comentários do código são escritos em **inglês**;
-os textos que a pessoa vê ficam em português até a fase de localização acrescentar o inglês.
+o site está em português e inglês (`/pt-BR/…` e `/en/…`): todo texto da tela fica em
+`messages/pt-BR.json` e `messages/en.json`, nunca solto no componente.
 
 ## Licença
 

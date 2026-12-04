@@ -1,0 +1,135 @@
+{
+  "brand": {
+    "pageTitle": "{name} · EasyBoardGame"
+  },
+  "metadata": {
+    "siteDescription": "Settle board game rule questions with the official rulebook.",
+    "tutorialTitle": "Add a game · EasyBoardGame",
+    "tutorialDescription": "Step by step guide to preparing a game’s rulebook and sending it to EasyBoardGame."
+  },
+  "header": {
+    "nav": "Site menu",
+    "addGame": "Add a game"
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "names": {
+      "pt-BR": "Português",
+      "en": "English"
+    }
+  },
+  "footer": {
+    "nav": "Project",
+    "openSource": "Open source on GitHub",
+    "donate": "Support the project",
+    "manuals": "Rulebooks belong to each game’s publisher."
+  },
+  "catalog": {
+    "title": "Which game is on the table?",
+    "intro": "Pick the game and ask about any rule. Answers come from the official rulebook, with the section and page so you can check.",
+    "listLabel": "Available games",
+    "emptyTitle": "No games in the catalog yet",
+    "emptyDescription": "Rulebooks show up here as soon as they are added.",
+    "players": {
+      "range": "{min}–{max} players",
+      "exact": "{count, plural, one {# player} other {# players}}",
+      "atLeast": "{min}+ players",
+      "upTo": "up to {max, plural, one {# player} other {# players}}"
+    }
+  },
+  "notFound": {
+    "title": "This game isn’t in the catalog",
+    "description": "Check the address or pick one of the available games.",
+    "back": "See the catalog"
+  },
+  "chat": {
+    "back": "Back to catalog",
+    "rulebook": "Rulebook: {version}",
+    "keySettings": "Key and model",
+    "conversation": "Conversation",
+    "emptyTitle": "Ask about any rule of {game}",
+    "emptyDescription": "I answer only with what is in the rulebook and show the section and page I took it from.",
+    "errorTitle": "I couldn’t answer",
+    "placeholder": "Ask about a rule…",
+    "suggestionsLabel": "Question suggestions",
+    "suggestions": {
+      "learn": "Teach me to play from scratch",
+      "turn": "How does a turn work?",
+      "win": "How do you win?"
+    },
+    "input": {
+      "label": "Your question",
+      "stop": "Stop",
+      "send": "Send"
+    },
+    "bubble": {
+      "user": "Your question",
+      "assistant": "EasyBoardGame's answer",
+      "pending": "Checking the manual…"
+    },
+    "citation": "Source: {source}"
+  },
+  "keySettings": {
+    "title": "Key and model",
+    "saved": "Saved key:",
+    "forget": "Forget key",
+    "keyLabel": "Your Anthropic key",
+    "save": "Save key",
+    "explanation": "The key is saved only in this browser. It goes with each question to our server, which passes it on to Anthropic and doesn’t store it. Questions are billed to your Anthropic account.",
+    "createKey": "Create a key in the Anthropic Console",
+    "model": "Model",
+    "other": "Other",
+    "modelName": "Model name",
+    "use": "Use",
+    "cost": "~US$ {price, number} per question",
+    "costNote": "Cost of a lookup question. A lesson \"from scratch\" costs several times more."
+  },
+  "feedback": {
+    "retry": "Try again"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied!",
+    "failed": "I couldn’t copy it. Select the text and copy it."
+  },
+  "tutorial": {
+    "title": "Add a game",
+    "intro": "Anyone can prepare a game for EasyBoardGame. You turn the rulebook into text the chat can read, test that the answers come out right and send it for review.",
+    "stepsLabel": "Step by step",
+    "check": "It worked if:",
+    "step1": {
+      "title": "Pick the game and check the license",
+      "check": "the rulebook has an open license or you have written permission from the publisher.",
+      "p1": "The whole rulebook becomes public in the project. That’s why only rulebooks with an open license (for example, Creative Commons) or with written permission from the publisher get in.",
+      "p2": "A publisher’s rulebook without a license doesn’t get in, even if the PDF is free on their website."
+    },
+    "step2": {
+      "title": "Generate the clean.md with AI",
+      "check": "you approved the icon glossary and got the clean.md, the meta.json and the gabarito.json.",
+      "p1": "Start a new conversation with Claude, paste the prompt below and attach the rulebook (PDF or photos of the pages). It works in stages and stops to ask about each icon: only you can see the components on the table, and that is the most important part.",
+      "promptLabel": "Prompt for Claude",
+      "copyPrompt": "Copy prompt"
+    },
+    "step3": {
+      "title": "Check the meta.json",
+      "check": "the <code>id</code> in <code>meta.json</code> matches the folder name.",
+      "p1": "Create the folder <code>manuais/'<id>'/</code> in the project and save the <code>meta.json</code>, the <code>clean.md</code> and the <code>gabarito.json</code> in it. Check the name, the rulebook edition and the number of players in <code>meta.json</code>. The <code>id</code> uses only lowercase letters, numbers and hyphens, and becomes the game’s address on the site."
+    },
+    "step4": {
+      "title": "Save the test questions",
+      "check": "at least 1/3 of the questions have no answer in the rulebook.",
+      "p1": "The <code>gabarito.json</code> holds questions about the game to test the chat: some answered in the rulebook and some not, where the right answer is to say it wasn’t found. The site also adds standard questions for every game (players, winning, setup and each icon)."
+    },
+    "step5": {
+      "title": "Validate and review",
+      "check": "the validator reports no errors and the review shows the game as APPROVED.",
+      "p1": "<code>npm run validar '<id>'</code> checks the format at no cost: glossary, icons, pages. Fix what it points out; if needed, paste the errors into the conversation with Claude.",
+      "p2": "With <code>npm run dev</code> running, <code>npm run revisar '<id>'</code> asks the chat the test questions, using your Anthropic key. Before spending anything, it shows the estimated cost and asks for confirmation. On Haiku it costs a few cents of a dollar."
+    },
+    "step6": {
+      "title": "Send it to EasyBoardGame",
+      "check": "the Pull Request is open with the review report.",
+      "p1": "Open a Pull Request on the <repo>EasyBoardGame repository on GitHub</repo> with the game folder and the rulebook license. Paste into the description the report the review saved in <code>evals/results/revisao-'<id>'-…md</code>. A maintainer checks it and publishes it."
+    }
+  }
+}

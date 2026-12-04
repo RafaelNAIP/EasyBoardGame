@@ -22,6 +22,8 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
+          // next-intl imports "next/server" without an extension, which only Vite resolves.
+          server: { deps: { inline: [/next-intl/] } },
           include: [
             "tests/lib/**/*.test.ts",
             "tests/ui/**/*.test.ts",
@@ -45,7 +47,7 @@ export default defineConfig({
           // New UI package that imports React? Add it here.
           server: {
             deps: {
-              inline: [/vite-plugin-storybook-nextjs/, /@storybook\//, /react-markdown/, /@radix-ui\//, /lucide-react/],
+              inline: [/vite-plugin-storybook-nextjs/, /@storybook\//, /react-markdown/, /@radix-ui\//, /lucide-react/, /next-intl/, /use-intl/],
             },
           },
         },

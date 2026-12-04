@@ -26,3 +26,6 @@ export const ComChave: Story = {
 export const ModeloPersonalizado: Story = {
   args: { savedKey: "sk-ant-api03-exemplo-fict1cio-0000-wxyz", model: "claude-opus-4-8" },
 };
+
+/** English version of the site. */
+export const SemChaveEmIngles: Story = { parameters: { locale: "en" } };

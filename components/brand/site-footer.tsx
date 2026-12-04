@@ -1,7 +1,8 @@
+import { useTranslations } from "next-intl";
 import { REPO_URL } from "@/lib/ui/site";
 
 export interface SiteFooterProps {
-  /** Donation page. Absent = the "Apoie o projeto" link is hidden. */
+  /** Donation page. Absent = the donation link is hidden. */
   donateUrl?: string;
 }
 
@@ -10,21 +11,22 @@ const linkClass =
 
 /** Site footer (catalog and tutorial): open-source repository and, if configured, donations. */
 export function SiteFooter({ donateUrl }: SiteFooterProps) {
+  const t = useTranslations("footer");
   return (
     <footer className="mt-auto border-t border-border/60 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <nav aria-label="Projeto" className="flex flex-wrap items-center gap-x-6">
+        <nav aria-label={t("nav")} className="flex flex-wrap items-center gap-x-6">
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            Código aberto no GitHub
+            {t("openSource")}
           </a>
           {donateUrl && (
             <a href={donateUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              Apoie o projeto
+              {t("donate")}
             </a>
           )}
         </nav>
         <p className="text-xs text-muted-foreground">
-          Os manuais pertencem às editoras de cada jogo.
+          {t("manuals")}
         </p>
       </div>
     </footer>

@@ -21,3 +21,11 @@ export const ComAcoes: StoryObj<typeof meta> = {
     ),
   },
 };
+
+/** English version of the site (/en/...). */
+export const EmIngles: StoryObj<typeof meta> = { parameters: { locale: "en" } };
+
+/** On the tutorial page: the language switch keeps the user on the same page. */
+export const NoTutorial: StoryObj<typeof meta> = {
+  parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/pt-BR/tutorial" } } },
+};

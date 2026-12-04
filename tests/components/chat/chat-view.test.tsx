@@ -9,7 +9,7 @@ describe("ChatView · estrutura de tela cheia", () => {
   it("cabeçalho com voltar ao catálogo, nome do jogo e versão do manual", async () => {
     await renderStory(S.Vazio, meta);
     const header = screen.getByRole("banner");
-    expect(within(header).getByRole("link", { name: "Voltar ao catálogo" })).toHaveAttribute("href", "/");
+    expect(within(header).getByRole("link", { name: "Voltar ao catálogo" })).toHaveAttribute("href", "/pt-BR");
     expect(within(header).getByRole("heading", { level: 1, name: "Jogo de Exemplo" })).toBeInTheDocument();
     expect(header).toHaveTextContent("1ª edição (fictício)");
   });
@@ -217,5 +217,46 @@ describe("ChatView · conversa vazia abre no topo", () => {
     Object.defineProperty(log, "clientHeight", { configurable: true, value: 600 });
     view.rerender(<Composed messages={[...Composed.args.messages]} />);
     expect(log.scrollTop).toBe(1200);
+  });
+});
+
+describe("ChatView · em inglês", () => {
+  it("cabeçalho, conversa e campo em inglês", async () => {
+    await renderStory(S.VazioEmIngles, meta);
+    const header = screen.getByRole("banner");
+    expect(within(header).getByRole("link", { name: "Back to catalog" })).toHaveAttribute("href", "/en");
+    expect(within(header).getByRole("button", { name: "Key and model" })).toBeInTheDocument();
+    expect(header).toHaveTextContent("Rulebook: 1ª edição (fictício)");
+    expect(screen.getByRole("log", { name: "Conversation" })).toBeInTheDocument();
+    const field = screen.getByRole("textbox", { name: "Your question" });
+    expect(field).toHaveAttribute("placeholder", "Ask about a rule…");
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+  });
+
+  it("boas-vindas com o nome do jogo e sugestões em inglês (o bot responde no idioma da pergunta)", async () => {
+    const onPick = vi.fn();
+    await renderStory(S.VazioEmIngles, meta, { onPick });
+    expect(screen.getByRole("heading", { level: 2, name: "Ask about any rule of Jogo de Exemplo" })).toBeInTheDocument();
+    const chips = within(screen.getByRole("group", { name: "Question suggestions" })).getAllByRole("button");
+    expect(chips.map((c) => c.textContent)).toEqual([
+      "Teach me to play from scratch",
+      "How does a turn work?",
+      "How do you win?",
+    ]);
+    await userEvent.click(chips[1]!);
+    expect(onPick).toHaveBeenCalledWith("How does a turn work?");
+  });
+
+  it("enquanto consulta: 'Checking the manual…' e o botão 'Stop'", async () => {
+    await renderStory(S.ConsultandoEmIngles, meta);
+    expect(screen.getByRole("status")).toHaveTextContent("Checking the manual…");
+    expect(screen.getByRole("button", { name: "Stop" })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Your question" })).toBeInTheDocument();
+  });
+
+  it("citações com o rótulo 'Source' para leitores de tela", async () => {
+    await renderStory(S.ConversaEmIngles, meta);
+    expect(screen.getByRole("article", { name: "EasyBoardGame's answer" })).toBeInTheDocument();
+    expect(screen.getAllByRole("note")[0]).toHaveAccessibleName("Source: 3. Turno, 3.1 Comprar, p. 3");
   });
 });

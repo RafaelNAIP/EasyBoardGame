@@ -46,3 +46,6 @@ export const NomeLongo: Story = {
     },
   },
 };
+
+/** English version of the site: same game, players and time in English. */
+export const EmIngles: Story = { parameters: { locale: "en" } };

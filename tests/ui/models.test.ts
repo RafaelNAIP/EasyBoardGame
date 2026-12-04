@@ -15,11 +15,13 @@ describe("lista de modelos", () => {
     expect(MODEL_OPTIONS[0]!.id).toBe(DEFAULT_MODEL);
   });
 
-  it("cada opção tem nome e custo aproximado por pergunta", () => {
-    expect(MODEL_OPTIONS.map((m) => [m.label, m.cost])).toEqual([
-      ["Haiku 5.5", "~US$ 0,001 por pergunta"],
-      ["Sonnet 5.5", "~US$ 0,01 por pergunta"],
-      ["Opus 5.5", "~US$ 0,02 por pergunta"],
+  // Phase L: the cost is a number (US$ per question); the screen writes it in each language
+  // (tests/components/settings/key-settings.test.tsx checks "0,001 por pergunta" / "0.001 per question").
+  it("cada opção tem nome e custo aproximado por pergunta, em dólares", () => {
+    expect(MODEL_OPTIONS.map((m) => [m.label, m.costUsd])).toEqual([
+      ["Haiku 5.5", 0.001],
+      ["Sonnet 5.5", 0.01],
+      ["Opus 5.5", 0.02],
     ]);
   });
 
