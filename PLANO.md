@@ -380,22 +380,80 @@ Anthropic: o provedor é fixo no servidor, o nome do modelo precisa começar com
 - [ ] Mesmo system prompt para todos (cache e um texto só); se algum modelo precisar de ajuste,
       decidir com os evals, sem criar um prompt por provedor
 
-## Pós-MVP · Conta e favoritos (planejado; telas ainda não)
-Objetivo: o usuário entra na conta e salva os jogos favoritos para achá-los rápido no catálogo.
-- [ ] Decisões (perguntar antes): provedor de login (ex.: Auth.js com Google / link por e-mail)
-      e banco para os favoritos (ex.: Postgres na Vercel); registrar em `docs/DESIGN.md`
-- [ ] Porta `FavoritesStore` em `lib/core/ports.ts` (`list(userId)`, `add`, `remove`) +
-      fake em memória para os testes; implementação real em `lib/infra/`
-- [ ] Regras em `lib/core/favorites.ts`: só ids do catálogo, sem duplicar, ordem estável
-- [ ] Rotas protegidas (`/api/favoritos`): 401 sem sessão, 404 para jogo fora do catálogo
-- [ ] UI: "Entrar"/avatar no `actions` do `SiteHeader`; estrela no `GameCard`;
-      seção "Seus favoritos" no topo do catálogo (o catálogo deixa de ser 100% estático:
-      a lista de jogos continua estática, os favoritos carregam no cliente)
-- [ ] Chat continua funcionando sem login (favoritos são opcionais)
-- [ ] (Opcional) guardar a chave na conta, criptografada, para usar em outros aparelhos
-- ~~Créditos pré-pagos~~: descartado em 2026-12-01 (substituído pelo "traga sua chave", F10)
+## Fase C · Conta e favoritos (planejada em 2026-12-05)
+Objetivo: a pessoa entra com Google ou GitHub e salva os jogos favoritos para achá-los rápido no
+catálogo. O resto do site continua funcionando sem conta.
 
-## Pós-MVP · App Android nativo (começa depois da "Conta e favoritos")
+**C0 · Decisões**
+- [x] Decisões do usuário (2026-12-05):
+      - **Login: Better Auth** com **Google e GitHub** (sem senha, sem e-mail). O Auth.js só recebe
+        correções de segurança desde set/2025 e o próprio time recomenda o Better Auth para projetos
+        novos
+      - **Banco: Postgres no Neon**, pelo Marketplace da Vercel (plano grátis: 1 GB por projeto,
+        desliga sozinho sem uso). Guarda contas, sessões e favoritos; serve depois para a A6 e o app
+      - **Favoritar só com login**: sem conta, a estrela leva para "Entrar"
+      - **A chave do provedor de LLM continua só no navegador**: guardar a chave na conta ficou fora
+        (vira alvo de ataque e muda a promessa de privacidade do site)
+      - ~~Créditos pré-pagos~~: descartado em 2026-12-01 (substituído pelo "traga sua chave", F10)
+- [ ] Registrar as decisões em `docs/DESIGN.md` (telas) e no README (arquitetura)
+- [ ] **Tarefas do usuário** (contas são dele; o Claude passa o passo a passo):
+      criar o banco Neon pela Vercel; criar o app OAuth do Google (Google Cloud Console) e o do
+      GitHub (Developer settings), cada um com a URL de retorno local (`http://localhost:3100`) e a
+      do site. Variáveis: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
+      `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` (no `.env.local` e na Vercel; nunca no Git)
+
+**C1 · Regras dos favoritos** (`lib/core/favorites.ts`, puro)
+- [ ] Porta `FavoritesStore` em `lib/core/ports.ts`: `list(userId)`, `add(userId, gameId)`,
+      `remove(userId, gameId)`; fake em memória para os testes
+- [ ] Regras: só ids que existem no catálogo; favoritar duas vezes não duplica; remover o que não
+      está lá não é erro; ordem estável (mais recente primeiro); jogo que saiu do catálogo some da
+      lista sem quebrar; teto de favoritos por pessoa (ex.: 100)
+
+**C2 · Banco** (`lib/infra/`)
+- [ ] Postgres com Drizzle (o Better Auth tem adaptador para ele) e migrações versionadas em
+      `drizzle/`. Tabela `favorite` (`user_id`, `game_id`, `created_at`, chave única nos dois ids,
+      apaga junto com o usuário)
+- [ ] Os **mesmos testes de contrato** rodam no fake e no Postgres de verdade em memória (PGlite),
+      sem rede e sem gastar o banco do Neon
+
+**C3 · Login** (`lib/server/auth.ts`, o único arquivo que importa o Better Auth, como o
+`lib/llm/provider.ts` faz com os SDKs)
+- [ ] Better Auth com Google e GitHub, sessão em cookie `httpOnly`, `secure`, `sameSite=lax`;
+      rota `app/api/auth/[...all]/route.ts`
+- [ ] `lib/env.ts` valida as variáveis novas com Zod. **Sem elas, o login fica desligado** e o site
+      funciona como hoje (dev local e CI sem banco); ligado pela metade (uma variável faltando) → erro
+      claro na subida
+- [ ] Nenhum dado da sessão, e-mail ou token nos logs
+
+**C4 · API dos favoritos** (`lib/server/favorites-handler.ts`, testável sem Next, como o `handleChat`)
+- [ ] `GET /api/favoritos` (lista), `PUT` e `DELETE /api/favoritos/<gameId>`
+- [ ] 401 sem sessão; 404 para jogo fora do catálogo; 400 para id inválido; 503 com o login desligado
+- [ ] Mudanças só com `Origin` do próprio site (proteção contra CSRF); respostas sem cache
+
+**C5 · Telas** (stories e testes pt/en antes do componente; textos nos catálogos de mensagens)
+- [ ] `SiteHeader`: "Entrar" abre a escolha Google / GitHub; logado, avatar com menu (nome, "Sair")
+- [ ] Estrela no `GameCard`: hoje o card inteiro é um link, e botão dentro de link não vale (HTML e
+      acessibilidade). O card vira um bloco com o link no título esticado sobre o card e a estrela
+      como botão irmão, com `aria-pressed` e rótulo "Favoritar <jogo>" / "Remover <jogo> dos favoritos"
+- [ ] Sem login, a estrela leva para "Entrar" e volta ao catálogo depois
+- [ ] Seção "Seus favoritos" no topo do catálogo, carregada no navegador: o catálogo continua
+      estático (`force-static`), só os favoritos vêm da API. Erro ao carregar não esconde o catálogo
+- [ ] Estrela atualiza na hora e volta atrás se a API falhar
+- [ ] Contraste AA de todo par novo (tabela no `DESIGN.md`)
+
+**C6 · Privacidade e conta**
+- [ ] Página "Sua conta": o que guardamos (nome, e-mail e foto vindos do Google/GitHub, favoritos),
+      "Sair" e **"Excluir minha conta"** (apaga usuário, sessões e favoritos; direito previsto na LGPD)
+- [ ] Texto curto de privacidade nos dois idiomas, ligado no rodapé
+- [ ] O chat continua funcionando sem login (teste de regressão)
+
+**C7 · Fechamento**
+- [ ] README / README.en (como configurar o login e o banco), `.env.example`, `npm run
+      conferir-deploy` sem mudanças no que sobe
+- [ ] Conferência no navegador com login de verdade (o usuário entra com a conta dele; o Claude
+      não digita senha) e depois no site publicado
+
+## Pós-MVP · App Android nativo (começa depois da Fase C, "Conta e favoritos")
 Objetivo: um app Android nativo que faz o mesmo que o site: catálogo, chat com o manual,
 "traga sua chave", conta e favoritos. Ordem decidida em 2026-12-01: o site vai até a fase de
 conta; depois disso começa o nativo.
