@@ -475,8 +475,12 @@ inicial: manual pequeno e cacheado vai melhor inteiro; manual grande ou busca em
 RAG. O modo padrão só muda se os números mandarem.
 - [ ] Decisões (2026-12-07): **busca híbrida** (pgvector + full-text do Postgres, juntando as duas
       listas por ranking); **o servidor paga os embeddings** (a Anthropic não tem API de
-      embeddings), com limite por IP. Falta escolher: OpenAI `text-embedding-3-small` ou Voyage
-      (perguntar). **Tarefa do usuário:** criar o banco no Neon (pela Vercel) e a chave de embeddings
+      embeddings), com limite por IP. **Embeddings: OpenAI `text-embedding-3-small`** (decidido em
+      2026-12-07: US$ 0,02/1M tokens, multilíngue, `@ai-sdk/openai` já no projeto). O embedding só
+      serve para achar os trechos; quem responde continua sendo o modelo escolhido pela pessoa
+      (Claude, Gemini ou GPT). Ingestão e pergunta usam o mesmo modelo de embedding; trocar exige
+      refazer a ingestão. **Tarefa do usuário (agora):** criar o banco no Neon pela Vercel e uma
+      chave da OpenAI só para embeddings (`EMBEDDINGS_API_KEY`), num projeto com limite de gasto
 - [ ] Neon com `pgvector`. Tabelas `games` e `chunks` (`game_id`, `section`, `page`, `text`,
       `embedding`, `tsv`), com migrações versionadas. Testes de contrato no PGlite (tem pgvector), sem rede
 - [ ] `VectorRetriever` na porta `Retriever` que já existe (`RETRIEVER=full-text | vector` já está no
