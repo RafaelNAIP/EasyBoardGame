@@ -422,25 +422,41 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
 ## Fase M · Métricas de produto (pedida em 2026-12-07)
 Objetivo: saber quantas pessoas usam, quantas fazem a segunda pergunta, se gostam da resposta e
 quanto custa cada uma.
-- [ ] Decisões (perguntar antes): PostHog Cloud **EU** ou US; nome do projeto. **Tarefa do usuário:**
-      criar a conta e o projeto no PostHog e passar a chave pública (`NEXT_PUBLIC_POSTHOG_KEY`,
-      `NEXT_PUBLIC_POSTHOG_HOST`); sem elas, nada é enviado e o site funciona como hoje
-- [ ] Plano de eventos tipado com Zod num arquivo só (`lib/analytics/events.ts`), em inglês:
-      - `question_asked` { game, lang, model, isFirstQuestionInSession }
-      - `answer_received` { game, model, provider, latencyMs, outputTokens, costUsd, cacheHit } (servidor)
-      - `answer_not_found_shown` { game, lang }
-      - `answer_feedback` { game, model, value: "up" | "down" }
+- [x] Decisão (2026-12-07): **PostHog Cloud EU** (`https://eu.i.posthog.com`)
+- [ ] **Tarefa do usuário:** criar a conta e o projeto no PostHog (região EU); nas configurações do
+      projeto, ligar o **cookieless mode** (sem isso o PostHog ignora os eventos) e o **"Discard
+      client IP data"**; passar a chave pública em `NEXT_PUBLIC_POSTHOG_KEY` (`.env.local` e Vercel).
+      Sem ela, nada é enviado e o site funciona como hoje
+- [x] Plano de eventos tipado com Zod num arquivo só (`lib/analytics/events.ts`), 2026-12-07:
+      - `question_asked` { game, lang, model, isFirstQuestionInSession } ("sessão" = a visita, na memória)
+      - `answer_received` { game, model, provider, latencyMs, outputTokens, costUsd, cacheHit }
+      - `answer_not_found_shown` { game, lang } (lang = idioma da frase de "não encontrei")
+      - `answer_feedback` { game, model, value: "up" | "down" } (model = quem escreveu a resposta)
       - `model_switched` { from, to } e `byok_key_added` { provider } (só o provedor)
-      - `chat_error` { kind, provider } (o tipo do erro amigável, sem a mensagem do provedor)
-- [ ] Porta `Analytics` em `lib/core/ports.ts` (fake nos testes); o SDK do PostHog só em
-      `lib/analytics/`. Testes: todo evento passa pelo schema; **nenhum evento carrega chave,
-      pergunta ou texto de resposta** (teste com uma chave falsa procurada em todo payload)
-- [ ] Modo sem cookies (persistência só em memória), IP não guardado, sem gravação de sessão
-- [ ] 👍/👎 em cada resposta do chat (story e teste antes; textos nos catálogos; AA)
-- [ ] Preço por modelo numa tabela só (hoje está espalhado em `lib/ui/models.ts` e no LIMITES.md)
-      para o `costUsd`
-- [ ] No PostHog: funil visita → 1ª pergunta → 2ª pergunta; dashboard com perguntas por jogo, taxa
-      de 👍, taxa de "não encontrei", custo médio e latência p50/p95
+      - `chat_error` { kind, provider } (a chave da mensagem amigável; texto desconhecido vira `generic`)
+      Schemas `.strict()` e todo campo de texto é id, enum ou nome de modelo: não existe campo onde
+      caiba pergunta, resposta ou chave. Evento fora do schema é descartado, nunca "limpo" e enviado
+- [x] Métricas medidas no servidor: o `handleChat` manda latência, tokens de saída, custo e cache
+      no `messageMetadata` do "finish" do stream; o navegador só repassa (`lib/ui/chat-analytics.ts`).
+      Assim fica um SDK só (o do navegador) e os eventos ficam na mesma visita do funil. A escrita no
+      cache vem do `finish-step` (metadados da Anthropic)
+- [x] Interface `AnalyticsClient` + `track()` em `lib/analytics/events.ts` (fake nos testes; o
+      `track` nunca lança erro). O SDK do PostHog só em `lib/analytics/posthog.ts`, baixado só com
+      chave. Ficou fora de `lib/core/ports.ts` porque quem usa é a tela, não o core
+- [x] Modo mais privado (`posthogSettings`): `cookieless_mode: "always"`, persistência em memória,
+      sem perfis de pessoa, sem autocapture (mandaria o texto clicado), sem gravação de sessão,
+      pesquisas, flags no navegador ou scripts extras; host só `https://`. Page views por
+      `history_change` (`components/analytics/analytics-init.tsx` no layout)
+- [x] 👍/👎 em cada resposta pronta (`ChatBubble`/`ChatView`): grupo "Avalie a resposta", botões
+      com `aria-pressed`, 44 px, textos pt/en; clicar de novo no mesmo não manda outro evento
+- [x] Preços numa tabela só: `lib/core/pricing.ts` (`MODEL_PRICES`, `answerCostUsd`). Conta do jeito
+      de cada provedor no AI SDK 5: na Anthropic a entrada não inclui o cache; no Google e na OpenAI
+      inclui; no Google o pensamento vem fora da saída. Modelo fora da tabela → `null`, nunca um
+      número inventado. +72 testes; 11 de 12 mutações pegas (a que sobrou era uma checagem
+      repetida na `ChatView` e saiu do código)
+- [ ] No PostHog (depois da conta): funil visita → 1ª pergunta → 2ª pergunta; dashboard com
+      perguntas por jogo, taxa de 👍, taxa de "não encontrei", custo médio e latência p50/p95
+- [ ] Conferência no navegador com uma resposta de verdade (eventos chegando no PostHog)
 - [ ] Texto de privacidade curto (pt/en) dizendo o que é medido
 - [ ] Resultado em `docs/RESULTADOS.md`
 

@@ -4,7 +4,12 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { chatErrorMessage } from "@/lib/ui/chat-error";
+import { chatErrorKind, chatErrorMessage } from "@/lib/ui/chat-error";
+import { answerEvents, nextQuestionIsFirst } from "@/lib/ui/chat-analytics";
+import { track } from "@/lib/analytics/events";
+import { analyticsClient } from "@/lib/analytics/posthog";
+import type { Locale } from "@/i18n/routing";
+import type { FeedbackValue } from "./chat-bubble";
 import {
   forgetProviderKey,
   loadModel,
@@ -35,9 +40,12 @@ interface ChatScreenProps {
 /** Header the route reads the user's key from (lib/server/chat-handler.ts). */
 const API_KEY_HEADER = "x-llm-key";
 
+function textOf(m: UIMessage): string {
+  return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+}
+
 function toViewMessage(m: UIMessage): ChatViewMessage {
-  const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-  return { id: m.id, role: m.role === "user" ? "user" : "assistant", text };
+  return { id: m.id, role: m.role === "user" ? "user" : "assistant", text: textOf(m) };
 }
 
 /** Wires useChat (AI SDK) to ChatView. All presentation lives in ChatView (tested via stories). */
@@ -80,10 +88,26 @@ export function ChatScreen({ game }: ChatScreenProps) {
     [game.id, locale],
   );
 
+  // Phase M: ratings given in this conversation, by message id.
+  const [feedback, setFeedback] = useState<Record<string, FeedbackValue>>({});
+  const providerRef = useRef(provider);
+  providerRef.current = provider;
+
   const { messages, sendMessage, status, error, stop, regenerate } = useChat({
     // MVP without a database: 1 conversation per game, lost on refresh.
     id: `game-${game.id}`,
     transport,
+    // Phase M: the answer's numbers come from the server in the metadata; none on abort or error.
+    onFinish: ({ message, isAbort, isError }) => {
+      if (isAbort || isError) return;
+      const client = analyticsClient();
+      for (const [name, props] of answerEvents(game.id, { text: textOf(message), metadata: message.metadata })) {
+        track(client, name, props as never);
+      }
+    },
+    onError: (err) => {
+      track(analyticsClient(), "chat_error", { kind: chatErrorKind(err), provider: providerRef.current });
+    },
   });
 
   function send(text: string) {
@@ -91,6 +115,21 @@ export function ChatScreen({ game }: ChatScreenProps) {
     if (!t || status === "submitted" || status === "streaming") return;
     void sendMessage({ text: t });
     setInput("");
+    track(analyticsClient(), "question_asked", {
+      game: game.id,
+      lang: locale as Locale,
+      model,
+      isFirstQuestionInSession: nextQuestionIsFirst(),
+    });
+  }
+
+  function rate(messageId: string, value: FeedbackValue) {
+    setFeedback((prev) => ({ ...prev, [messageId]: value }));
+    // The model that wrote this answer (from its metadata), or the current one.
+    const answer = messages.find((m) => m.id === messageId);
+    const meta = answer?.metadata as { model?: unknown } | undefined;
+    const answeredBy = typeof meta?.model === "string" ? meta.model : model;
+    track(analyticsClient(), "answer_feedback", { game: game.id, model: answeredBy, value });
   }
 
   return (
@@ -105,6 +144,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
       onPick={send}
       onStop={() => void stop()}
       onRetry={() => void regenerate()}
+      feedback={feedback}
+      onFeedback={rate}
       keySettings={{
         savedKey: apiKey,
         model,
@@ -112,6 +153,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
           saveProviderKey(provider, key);
           // Even if the browser refuses to store it, the key works until the page is closed.
           setKeys((prev) => ({ ...prev, [provider]: key }));
+          // Only the provider: the key never goes to the analytics.
+          track(analyticsClient(), "byok_key_added", { provider });
         },
         onForgetKey: () => {
           forgetProviderKey(provider);
@@ -120,6 +163,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
         onModelChange: (next) => {
           saveModel(next);
           setModel(next);
+          if (next !== model) track(analyticsClient(), "model_switched", { from: model, to: next });
         },
       }}
     />

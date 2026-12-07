@@ -1,3 +1,4 @@
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Markdown } from "./markdown";
@@ -7,11 +8,25 @@ export interface ChatBubbleProps {
   text: string;
   /** Answer still being generated with no text yet: shows "checking the manual". */
   pending?: boolean;
+  /** Phase M: rating already given to this answer (null = none yet). */
+  feedback?: FeedbackValue | null;
+  /** Phase M: shows 👍/👎 under a finished answer. Absent = no rating (questions, old answers). */
+  onFeedback?: (value: FeedbackValue) => void;
 }
 
-export function ChatBubble({ role, text, pending = false }: ChatBubbleProps) {
+export type FeedbackValue = "up" | "down";
+
+const RATE_BUTTON =
+  "inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60 aria-pressed:text-accent";
+
+export function ChatBubble({ role, text, pending = false, feedback = null, onFeedback }: ChatBubbleProps) {
   const t = useTranslations("chat.bubble");
   const isUser = role === "user";
+  const showFeedback = !isUser && !pending && onFeedback !== undefined;
+  // Clicking the rating already given does nothing: no duplicate events.
+  const rate = (value: FeedbackValue) => {
+    if (value !== feedback) onFeedback?.(value);
+  };
   return (
     <article
       aria-label={isUser ? t("user") : t("assistant")}
@@ -35,6 +50,28 @@ export function ChatBubble({ role, text, pending = false }: ChatBubbleProps) {
         </span>
       ) : (
         <Markdown text={text} />
+      )}
+      {showFeedback && (
+        <div role="group" aria-label={t("feedback.label")} className="-mb-2 mt-1 flex justify-end gap-1">
+          <button
+            type="button"
+            aria-label={t("feedback.up")}
+            aria-pressed={feedback === "up"}
+            onClick={() => rate("up")}
+            className={RATE_BUTTON}
+          >
+            <ThumbsUp aria-hidden className="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label={t("feedback.down")}
+            aria-pressed={feedback === "down"}
+            onClick={() => rate("down")}
+            className={RATE_BUTTON}
+          >
+            <ThumbsDown aria-hidden className="size-4" />
+          </button>
+        </div>
       )}
     </article>
   );

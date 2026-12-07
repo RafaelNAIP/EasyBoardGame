@@ -102,6 +102,17 @@ export const ALL_FRIENDLY_MESSAGES: readonly string[] = Object.values(SETS).flat
   Object.values(byProvider).flatMap((set) => Object.values(set)),
 );
 
+/** Key of a friendly message (any language or provider), or undefined for any other text. */
+export function friendlyErrorKey(message: string): FriendlyErrorKey | undefined {
+  for (const byProvider of Object.values(SETS)) {
+    for (const set of Object.values(byProvider)) {
+      const key = (Object.keys(set) as FriendlyErrorKey[]).find((k) => set[k] === message);
+      if (key) return key;
+    }
+  }
+  return undefined;
+}
+
 /**
  * Messages in the given site language and for the given provider. Anything unknown (or not a
  * string) → pt-BR and Anthropic, the sets used before Phase P.

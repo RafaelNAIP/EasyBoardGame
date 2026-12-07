@@ -290,6 +290,19 @@ Na 1ª pergunta de um jogo, `cacheWriteTokens > 0`; nas seguintes (dentro do TTL
 `cacheReadTokens > 0`. Se `cacheReadTokens` ficar 0 entre perguntas do mesmo jogo, algo no
 prefixo está variando. O log nunca inclui o conteúdo da conversa.
 
+## Métricas de produto (PostHog)
+
+Com `NEXT_PUBLIC_POSTHOG_KEY` definida, o site manda eventos para o PostHog (região EU); sem ela,
+nada é enviado. Os eventos ficam em `lib/analytics/events.ts`, cada um com um schema Zod estrito:
+`question_asked`, `answer_received` (latência, tokens de saída, custo e cache, medidos no
+servidor), `answer_not_found_shown`, `answer_feedback` (👍/👎), `model_switched`, `byok_key_added`
+(só o provedor) e `chat_error` (só o tipo). Não existe campo onde caiba a pergunta, a resposta ou a
+chave; evento fora do schema é descartado.
+
+Modo mais privado: sem cookies nem armazenamento no navegador (cookieless), sem perfis, sem
+autocapture e sem gravação de sessão. No projeto do PostHog, ligue o "cookieless mode" e o
+"Discard client IP data". O custo de cada resposta sai de `lib/core/pricing.ts`.
+
 ## Decisões de arquitetura
 
 ### (a) Trocar de provedor de LLM sem reescrever o app

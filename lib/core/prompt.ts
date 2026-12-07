@@ -23,6 +23,16 @@ export const NOT_FOUND_ANSWERS = {
 /** The Portuguese phrase (the default language of the evals). */
 export const NOT_FOUND_ANSWER = NOT_FOUND_ANSWERS["pt-BR"];
 
+/**
+ * Language of the "not found" phrase when the answer STARTS with it (ignoring spaces and
+ * bold/italic, case-insensitive), or null. The phrase further on is a gap warning, not a refusal.
+ */
+export function notFoundLanguage(answer: string): keyof typeof NOT_FOUND_ANSWERS | null {
+  const head = answer.replace(/^[\s*_]+/, "").toLowerCase();
+  const langs = Object.keys(NOT_FOUND_ANSWERS) as (keyof typeof NOT_FOUND_ANSWERS)[];
+  return langs.find((l) => head.startsWith(NOT_FOUND_ANSWERS[l].toLowerCase())) ?? null;
+}
+
 export const PROMPT_VERSION = "2026-12-04.2";
 
 export const SYSTEM_PROMPT = `Você é o RuleBot, um assistente que tira dúvidas de regras de board games.

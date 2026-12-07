@@ -4,6 +4,7 @@ import {
   streamText,
   type LanguageModel,
   type ModelMessage,
+  type ProviderMetadata,
   type UIMessage,
 } from "ai";
 import type { ManualStore } from "../core/ports";
@@ -20,6 +21,7 @@ import { cacheableSystemMessage, generationProviderOptions } from "../llm/provid
 import { friendlyErrorMessage } from "../llm/errors";
 import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 import { usageMetrics } from "../llm/usage";
+import { answerCostUsd } from "../core/pricing";
 
 /** Chat dependencies: injected by the route (production) or by the tests (fakes + model mock). */
 export interface ChatDeps {
@@ -30,6 +32,23 @@ export interface ChatDeps {
   /** Server key, used only when no key comes in the header. Absent on deploy. */
   serverApiKey?: string;
   llm: Config["llm"];
+  /** Clock in ms for the answer latency (Phase M). Default: Date.now. */
+  now?: () => number;
+}
+
+/**
+ * Measurements of one answer, sent to the browser in the metadata of the stream's "finish"
+ * (Phase M). The browser forwards them to the analytics as answer_received: numbers measured here,
+ * never by the page. No text of the conversation, the manual or the key.
+ */
+export interface AnswerMetrics {
+  model: string;
+  provider: LlmProviderId;
+  latencyMs: number;
+  outputTokens: number | null;
+  costUsd: number | null;
+  /** true = the prefix (system + manual) came from the cache; null = the provider didn't say. */
+  cacheHit: boolean | null;
 }
 
 /**
@@ -126,6 +145,8 @@ export async function handleChat(
   body: unknown,
   apiKeyHeader?: string | null,
 ): Promise<Response> {
+  const now = deps.now ?? Date.now;
+  const startedAt = now();
   // Site language, only for our error messages (Phase L). Read before validation so even the
   // first errors come in it; unknown → pt-BR. It never reaches the model: the bot answers in the
   // question's language and the system prompt stays the same (cache).
@@ -223,8 +244,24 @@ export async function handleChat(
 
     // Provider errors arrive INSIDE the stream (the HTTP status was already 200):
     // useChat only gets the friendly message in `errorText`.
+    // Only the cache WRITE is outside the usage (Anthropic's provider metadata, on finish-step).
+    let lastStepMetadata: ProviderMetadata | undefined;
     return result.toUIMessageStreamResponse({
       onError: (error) => friendlyErrorMessage(error, locale, provider),
+      // Called for every part; only the final "finish" carries metrics.
+      messageMetadata: ({ part }): AnswerMetrics | undefined => {
+        if (part.type === "finish-step") lastStepMetadata = part.providerMetadata;
+        if (part.type !== "finish") return undefined;
+        const m = usageMetrics(part.totalUsage, lastStepMetadata);
+        return {
+          model: modelId,
+          provider,
+          latencyMs: Math.max(0, Math.round(now() - startedAt)),
+          outputTokens: m.outputTokens,
+          costUsd: answerCostUsd(modelId, { ...m, reasoningTokens: part.totalUsage.reasoningTokens ?? null }),
+          cacheHit: m.cacheReadTokens === null ? null : m.cacheReadTokens > 0,
+        };
+      },
     });
   } catch (err) {
     if (err instanceof GameNotFoundError) {

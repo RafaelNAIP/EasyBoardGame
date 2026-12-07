@@ -303,6 +303,19 @@ On the first question about a game, `cacheWriteTokens > 0`; on the next ones (wi
 `cacheReadTokens > 0`. If `cacheReadTokens` stays at 0 between questions about the same game,
 something in the prefix is changing. The log never includes the conversation's content.
 
+## Product analytics (PostHog)
+
+With `NEXT_PUBLIC_POSTHOG_KEY` set, the site sends events to PostHog (EU region); without it,
+nothing is sent. The events live in `lib/analytics/events.ts`, each with a strict Zod schema:
+`question_asked`, `answer_received` (latency, output tokens, cost and cache, measured on the
+server), `answer_not_found_shown`, `answer_feedback` (👍/👎), `model_switched`, `byok_key_added`
+(provider only) and `chat_error` (kind only). There is no field that could hold the question, the
+answer or the key; an event that doesn't match its schema is dropped.
+
+Most private mode: no cookies or browser storage (cookieless), no person profiles, no autocapture
+and no session recording. In the PostHog project, turn on "cookieless mode" and "Discard client IP
+data". Each answer's cost comes from `lib/core/pricing.ts`.
+
 ## Architecture decisions
 
 ### (a) Switching LLM providers without rewriting the app

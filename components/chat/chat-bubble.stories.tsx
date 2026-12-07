@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
 import { ChatBubble } from "./chat-bubble";
 
 const meta = {
@@ -13,3 +14,8 @@ type Story = StoryObj<typeof meta>;
 export const Assistente: Story = {};
 export const Usuario: Story = { args: { role: "user", text: "posso comprar duas cartas no mesmo **turno**?" } };
 export const Pensando: Story = { args: { text: "", pending: true } };
+
+/** Phase M: 👍/👎 under a finished answer. */
+export const ComAvaliacao: Story = { args: { feedback: null, onFeedback: fn() } };
+export const AvaliadaUtil: Story = { args: { feedback: "up", onFeedback: fn() } };
+export const ComAvaliacaoEmIngles: Story = { ...ComAvaliacao, parameters: { locale: "en" } };

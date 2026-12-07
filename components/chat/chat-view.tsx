@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
-import { ChatBubble } from "./chat-bubble";
+import { ChatBubble, type FeedbackValue } from "./chat-bubble";
 import { ChatInput } from "./chat-input";
 import { SuggestionChips } from "./suggestion-chips";
 import { shouldFollowScroll } from "./auto-scroll";
@@ -32,6 +32,10 @@ export interface ChatViewProps {
   onRetry: () => void;
   /** Key and model panel (F10 · bring your own key). */
   keySettings: KeySettingsProps;
+  /** Phase M: ratings already given, by message id. */
+  feedback?: Readonly<Record<string, FeedbackValue>>;
+  /** Phase M: 👍/👎 on finished answers. Absent = no rating. */
+  onFeedback?: (messageId: string, value: FeedbackValue) => void;
 }
 
 /**
@@ -130,14 +134,21 @@ export function ChatView(props: ChatViewProps) {
               <SuggestionChips suggestions={suggestions} onPick={props.onPick} />
             </div>
           ) : (
-            messages.map((m) => (
-              <ChatBubble
-                key={m.id}
-                role={m.role}
-                text={m.text}
-                pending={busy && m === last && m.role === "assistant"}
-              />
-            ))
+            messages.map((m) => {
+              const pending = busy && m === last && m.role === "assistant";
+              const { onFeedback } = props;
+              return (
+                <ChatBubble
+                  key={m.id}
+                  role={m.role}
+                  text={m.text}
+                  pending={pending}
+                  feedback={props.feedback?.[m.id] ?? null}
+                  // ChatBubble itself hides the rating while the answer is pending.
+                  onFeedback={onFeedback ? (value) => onFeedback(m.id, value) : undefined}
+                />
+              );
+            })
           )}
           {waitingFirstToken && <ChatBubble role="assistant" text="" pending />}
           {status === "error" && (

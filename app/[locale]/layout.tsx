@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { AnalyticsInit } from "@/components/analytics/analytics-init";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -40,6 +41,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       {/* Column layout: the SiteFooter (mt-auto) stays at the bottom on short pages. */}
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <AnalyticsInit />
       </body>
     </html>
   );

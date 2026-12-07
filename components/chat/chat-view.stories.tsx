@@ -61,6 +61,14 @@ export const Erro: Story = {
   args: { messages: [CONVERSA[0]!], status: "error", errorMessage: FRIENDLY_ERRORS.overloaded },
 };
 
+/** Phase M: 👍/👎 on finished answers; "a1" already rated as helpful. */
+export const ConversaComAvaliacao: Story = {
+  args: { messages: CONVERSA, feedback: { a1: "up" }, onFeedback: fn() },
+};
+export const RespondendoComAvaliacao: Story = {
+  args: { ...Respondendo.args, feedback: {}, onFeedback: fn() },
+};
+
 /** English version of the site: empty chat (the game name stays as in the catalog). */
 export const VazioEmIngles: Story = { parameters: { locale: "en" } };
 export const ConsultandoEmIngles: Story = { ...Consultando, parameters: { locale: "en" } };

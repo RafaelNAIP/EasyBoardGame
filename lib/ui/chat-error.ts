@@ -1,4 +1,9 @@
-import { ALL_FRIENDLY_MESSAGES, friendlyErrors } from "../llm/friendly-errors";
+import {
+  ALL_FRIENDLY_MESSAGES,
+  friendlyErrorKey,
+  friendlyErrors,
+  type FriendlyErrorKey,
+} from "../llm/friendly-errors";
 
 /** Friendly messages in every language and for every provider: any of them is passed through as is. */
 const KNOWN = new Set<string>(ALL_FRIENDLY_MESSAGES);
@@ -15,6 +20,16 @@ export function chatErrorMessage(error: unknown, locale?: string): string {
   if (KNOWN.has(msg)) return msg;
   const fromJson = jsonErrorField(msg);
   return fromJson !== undefined && KNOWN.has(fromJson) ? fromJson : friendlyErrors(locale).generic;
+}
+
+/**
+ * Kind of a useChat error for the analytics (Phase M): the friendly message's key, found the same
+ * way as chatErrorMessage. Any unknown text → "generic": the text itself never leaves the page.
+ */
+export function chatErrorKind(error: unknown): FriendlyErrorKey {
+  const msg = error instanceof Error ? error.message.trim() : "";
+  const fromJson = jsonErrorField(msg);
+  return friendlyErrorKey(msg) ?? (fromJson !== undefined ? friendlyErrorKey(fromJson) : undefined) ?? "generic";
 }
 
 function jsonErrorField(raw: string): string | undefined {
