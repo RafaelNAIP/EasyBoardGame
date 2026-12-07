@@ -508,14 +508,27 @@ RAG. O modo padrão só muda se os números mandarem.
 - [ ] Resultado em `docs/RESULTADOS.md`
 
 ## Fase Py · Ingestão em Python (junto com a Fase R)
-- [ ] `ingestion/` com `uv` e `pytest`: `clean.md` → chunks por seção e página → embeddings → upsert
-      no Neon. CLI: `uv run ingest --game 6-siege`
-- [ ] Contrato entre as linguagens: um fixture `clean.md` com os chunks esperados, conferido no
-      `pytest`; o lado TypeScript testa a leitura desses chunks e a citação de página
+- [x] `ingestion/` com `uv` e `pytest`: `clean.md` → chunks por seção e página → embeddings → upsert
+      no Neon. CLI: `uv run ingest --game rainbow-six-siege` (`--dry-run` sem gasto, `--force`).
+      Trecho = título `##` ou mais fundo, com o caminho dos títulos pais (`2. Turno › 2.1 Comprar`)
+      e a página (`(p. N)` do título ou marcador `<!-- p. N -->`; intervalo se atravessar páginas);
+      seção acima de 1200 caracteres é dividida entre parágrafos; o glossário é um trecho fixo só.
+      O texto do embedding leva a seção na frente. Manual sem mudança (hash + modelo) não gasta
+      embedding de novo; a troca é numa transação só (falha no meio mantém a versão anterior).
+      Driver `pg8000` (Python puro, roda no 3.15 do Windows). Testes num Postgres de verdade: o
+      PGlite com pgvector atrás de um socket local (`@electric-sql/pglite-socket`), com as mesmas
+      migrações; sem Docker. 27 testes; 10 de 11 mutações pegas (a que sobrou era código morto,
+      removido). No Siege: 183 trechos
+- [x] Contrato entre as linguagens: `contracts/chunks/clean.md` + `expected.json` (regras no
+      `LEIA.md`), conferido no `pytest`; o Vitest carrega o mesmo `expected.json` e confere
+      glossário fixo, busca e citação com página (`tests/lib/infra/chunk-contract.test.ts`)
 - [ ] Relatório comparativo dos evals em Python (lê `evals/results/*.json`, gera as tabelas e
       gráficos da Fase R; os resultados continuam fora do Git)
-- [ ] Job do `pytest` no `.github/workflows/ci.yml`, junto dos testes TypeScript
-- [ ] README: como ingerir um jogo; resultado em `docs/RESULTADOS.md`
+- [x] Job do `pytest` no `.github/workflows/ci.yml`, junto dos testes TypeScript (job `ingestion`,
+      com Node para o PGlite e `uv run --locked`)
+- [x] README: como ingerir um jogo (seção "RAG: ingerir um jogo", também no README.en)
+- [ ] Ingerir de verdade no Neon (`exemplo` e `rainbow-six-siege`; custo estimado < US$ 0,001)
+- [ ] Resultado em `docs/RESULTADOS.md` (junto com o da Fase R, depois dos evals)
 
 ## Fase X · Feature flags e experimento A/B (pedida em 2026-12-07)
 - [ ] Identificador anônimo de sessão (sem cookie) enviado à rota, para a flag ser estável na conversa

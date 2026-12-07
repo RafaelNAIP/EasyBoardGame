@@ -20,3 +20,8 @@ storybook-static/
 .vercel
 .env*
 !.env.example
+
+# Python (ingestion/)
+.venv/
+__pycache__/
+.pytest_cache/

@@ -316,6 +316,30 @@ Most private mode: no cookies or browser storage (cookieless), no person profile
 and no session recording. In the PostHog project, turn on "cookieless mode" and "Discard client IP
 data". Each answer's cost comes from `lib/core/pricing.ts`.
 
+## RAG: ingesting a game (Phases R and Py)
+
+The default mode sends the whole manual (`RETRIEVER=full-text`). With `RETRIEVER=vector`, each
+question fetches only the closest chunks from a Postgres with pgvector (Neon). The search combines
+meaning (embeddings) and exact words (full-text). The symbol glossary is always included.
+
+1. In `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `EMBEDDINGS_API_KEY` (see `.env.example`).
+2. Create the tables (once, and again whenever a new migration shows up in `db/migrations/`):
+   `npm run db:migrate`.
+3. Ingest a game with [uv](https://docs.astral.sh/uv/) (the `ingestion/` folder, in Python):
+
+   ```bash
+   cd ingestion
+   uv run ingest --game exemplo --dry-run   # only lists the chunks: no database, no cost
+   uv run ingest --game exemplo             # embeddings (text-embedding-3-small) + writes to the database
+   ```
+
+   An unchanged manual is skipped (`--force` redoes it). If Windows blocks `ingest.exe`, use
+   `uv run python -m ingestion.cli --game exemplo`.
+
+The chunking rules (section, page, pinned glossary) are a contract between Python and TypeScript,
+in `contracts/chunks/`; pytest and Vitest check the same file. Ingestion tests:
+`cd ingestion && uv run pytest` (needs `npm ci` at the root: the test Postgres is PGlite, in memory).
+
 ## Architecture decisions
 
 ### (a) Switching LLM providers without rewriting the app

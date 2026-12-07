@@ -1,0 +1,26 @@
+[project]
+name = "rulebot-ingestion"
+version = "0.1.0"
+description = "Ingestão dos manuais do EasyBoardGame: clean.md → chunks → embeddings → Postgres (Fase Py)"
+requires-python = ">=3.12"
+dependencies = [
+  "openai>=1.60",
+  "pg8000>=1.31",
+  "python-dotenv>=1.0",
+]
+
+[project.scripts]
+ingest = "ingestion.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ingestion"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

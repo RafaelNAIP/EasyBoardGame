@@ -1,0 +1,54 @@
+{
+  "maxChars": 1200,
+  "chunks": [
+    {
+      "ord": 0,
+      "section": "Glossário de símbolos",
+      "page": null,
+      "pinned": true,
+      "text": "- **[moeda]**: círculo dourado. Paga o custo das cartas. (p. 1)\n\n### Cores\n- **[vermelho]**: borda vermelha na carta. (p. 1)"
+    },
+    {
+      "ord": 1,
+      "section": "1. Objetivo (p. 2)",
+      "page": 2,
+      "pinned": false,
+      "text": "Vence quem tiver mais [moeda] no fim."
+    },
+    {
+      "ord": 2,
+      "section": "2. Turno › 2.1 Comprar (p. 3)",
+      "page": 3,
+      "pinned": false,
+      "text": "Compre 2 cartas do baralho."
+    },
+    {
+      "ord": 3,
+      "section": "2. Turno › 2.2 Jogar (p. 3-4)",
+      "page": 3,
+      "pinned": false,
+      "text": "Jogue 1 carta pagando o custo em [moeda].\nCartas jogadas ficam viradas para cima na mesa."
+    },
+    {
+      "ord": 4,
+      "section": "Fim de jogo (p. 5)",
+      "page": 5,
+      "pinned": false,
+      "text": "O jogo acaba quando o baralho termina. Empate: vence quem tiver mais cartas [vermelho]."
+    },
+    {
+      "ord": 5,
+      "section": "Variantes (p. 5)",
+      "page": 5,
+      "pinned": false,
+      "text": "Partida longa: cada jogador recebe uma carta extra no início de cada rodada. Partida longa: cada jogador recebe uma carta extra no início de cada rodada. Partida longa: cada jogador recebe uma carta extra no início de cada rodada. Partida longa: cada jogador recebe uma carta extra no início de cada rodada. Partida longa: cada jogador recebe uma carta extra no início de cada rodada. Partida longa: cada jogador recebe uma carta extra no início de cada rodada. Partida longa: cada jogador recebe uma carta extra no início de cada rodada. Partida longa: cada jogador recebe uma carta extra no início de cada rodada."
+    },
+    {
+      "ord": 6,
+      "section": "Variantes (p. 5)",
+      "page": 5,
+      "pinned": false,
+      "text": "Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho. Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho. Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho. Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho. Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho. Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho. Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho. Partida curta: o jogo acaba depois de 3 rodadas, mesmo com cartas no baralho.\n\nEm qualquer variante, o desempate continua o mesmo."
+    }
+  ]
+}

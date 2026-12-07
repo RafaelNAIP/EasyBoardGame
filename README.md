@@ -303,6 +303,31 @@ Modo mais privado: sem cookies nem armazenamento no navegador (cookieless), sem 
 autocapture e sem gravação de sessão. No projeto do PostHog, ligue o "cookieless mode" e o
 "Discard client IP data". O custo de cada resposta sai de `lib/core/pricing.ts`.
 
+## RAG: ingerir um jogo (Fases R e Py)
+
+O modo padrão manda o manual inteiro (`RETRIEVER=full-text`). Com `RETRIEVER=vector`, cada pergunta
+busca só os trechos mais próximos num Postgres com pgvector (Neon). A busca junta sentido
+(embeddings) e palavra exata (full-text). O glossário de símbolos vai sempre junto.
+
+1. No `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e `EMBEDDINGS_API_KEY` (ver `.env.example`).
+2. Criar as tabelas (uma vez, e de novo quando surgir migração nova em `db/migrations/`):
+   `npm run db:migrate`.
+3. Ingerir um jogo com o [uv](https://docs.astral.sh/uv/) (pasta `ingestion/`, em Python):
+
+   ```bash
+   cd ingestion
+   uv run ingest --game exemplo --dry-run   # só mostra os trechos: sem banco e sem gasto
+   uv run ingest --game exemplo             # embeddings (text-embedding-3-small) + grava no banco
+   ```
+
+   Manual sem mudança não é reprocessado (`--force` refaz). Se o Windows bloquear o `ingest.exe`,
+   use `uv run python -m ingestion.cli --game exemplo`.
+
+As regras de divisão em trechos (seção, página, glossário fixo) são um contrato entre o Python e o
+TypeScript, em `contracts/chunks/`; o `pytest` e o Vitest conferem o mesmo arquivo. Testes da
+ingestão: `cd ingestion && uv run pytest` (precisa do `npm ci` na raiz: o Postgres de teste é o
+PGlite, em memória).
+
 ## Decisões de arquitetura
 
 ### (a) Trocar de provedor de LLM sem reescrever o app

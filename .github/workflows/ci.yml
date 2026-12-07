@@ -37,3 +37,29 @@ jobs:
       # Publisher and license required; the "local" license is rejected (unlicensed manuals stay out).
       - name: Validador dos manuais
         run: npm run validar -- --publicar
+
+  # Phase Py: the Python ingestion. Node is needed too: the database tests run PGlite (Postgres
+  # with pgvector, in memory) behind a local socket, with the project's real migrations.
+  ingestion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ingestion
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        working-directory: .
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+
+      - name: Testes da ingestão (pytest)
+        run: uv run --locked pytest -q
