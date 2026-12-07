@@ -42,6 +42,20 @@ describe("PgChunkIndex.search", () => {
     expect(hits.map((h) => h.id)).toEqual(["azul#3"]);
   });
 
+  it("pergunta em linguagem natural: basta uma palavra importante bater (não precisa de todas)", async () => {
+    // Found against Neon on 2026-12-07: with AND semantics no chunk had every word of a real
+    // question, so the keyword half never contributed. "moeda" alone must still pull chunk 3.
+    const hits = await index.search("azul", { text: "Como se resolve o empate usando moeda?", embedding: axis(0) }, 1);
+    expect(hits.map((h) => h.id)).toEqual(["azul#3"]);
+  });
+
+  it("palavras curtas e comuns (com, de, a) não puxam trecho pela palavra", async () => {
+    // "com" only exists in chunk 4; the meaning points at chunk 1. Short words are ignored, so
+    // the keyword half adds nothing and the meaning wins.
+    const hits = await index.search("azul", { text: "com", embedding: axis(0) }, 1);
+    expect(hits.map((h) => h.id)).toEqual(["azul#1"]);
+  });
+
   it("nunca mistura jogos", async () => {
     const hits = await index.search("azul", { text: "comprar cartas outro jogo moeda", embedding: axis(1) }, 10);
     expect(hits.every((h) => h.gameId === "azul")).toBe(true);

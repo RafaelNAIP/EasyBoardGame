@@ -527,7 +527,14 @@ RAG. O modo padrão só muda se os números mandarem.
 - [x] Job do `pytest` no `.github/workflows/ci.yml`, junto dos testes TypeScript (job `ingestion`,
       com Node para o PGlite e `uv run --locked`)
 - [x] README: como ingerir um jogo (seção "RAG: ingerir um jogo", também no README.en)
-- [ ] Ingerir de verdade no Neon (`exemplo` e `rainbow-six-siege`; custo estimado < US$ 0,001)
+- [x] Ingerir de verdade no Neon (2026-12-07): `exemplo` (5 trechos) e `rainbow-six-siege` (183);
+      rodar de novo pula o manual sem mudança. `npm run buscar -- <jogo> "<pergunta>" [topK]` mostra
+      o que o `VectorRetriever` mandaria ao modelo (~1 s por busca). A conferência achou um defeito:
+      com `websearch_to_tsquery` puro a parte de palavras exigia **todas** as palavras da pergunta
+      e nunca contribuía; agora vira OR das palavras com 4+ letras (`keywordQuery`, 2 testes novos).
+      Pergunta em inglês acha o trecho em português (embedding multilíngue). Ainda falta corrigir
+      os níveis de título do `clean.md` do Siege (Introdução dentro de Sumário; Piso principal
+      dentro de Linha de visão), o que deixa a seção citada errada
 - [ ] Resultado em `docs/RESULTADOS.md` (junto com o da Fase R, depois dos evals)
 
 ## Fase X · Feature flags e experimento A/B (pedida em 2026-12-07)

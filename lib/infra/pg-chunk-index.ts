@@ -46,7 +46,7 @@ export class PgChunkIndex implements ChunkIndex {
        from fused f join chunks c on c.id = f.id
        order by f.rrf desc, c.ord
        limit $5`,
-      [gameId, toVector(query.embedding), query.text, candidates, topK],
+      [gameId, toVector(query.embedding), keywordQuery(query.text), candidates, topK],
     );
     return rows.map((r) => ({ ...toChunk(r), score: Math.min(1, Number(r.score)) }));
   }
@@ -61,6 +61,19 @@ export class PgChunkIndex implements ChunkIndex {
 }
 
 const toVector = (v: number[]) => `[${v.join(",")}]`;
+
+/** Words shorter than this are mostly connectives (a, de, com, que, uma) in pt-BR and en. */
+const MIN_KEYWORD_LENGTH = 4;
+
+/**
+ * Turns a natural-language question into an OR query in websearch syntax ("empate or moeda"):
+ * a chunk needs only one important word, not all of them. Only letters and digits survive, so the
+ * user can't inject query operators.
+ */
+export function keywordQuery(question: string): string {
+  const words = question.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return [...new Set(words.filter((w) => w.length >= MIN_KEYWORD_LENGTH))].join(" or ");
+}
 
 function toChunk(r: ChunkRow): ContextChunk {
   return { id: r.id, gameId: r.game_id as GameId, source: r.section, text: r.text };

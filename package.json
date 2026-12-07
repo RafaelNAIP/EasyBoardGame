@@ -16,6 +16,7 @@
     "revisar": "tsx scripts/revisar.ts",
     "conferir-deploy": "tsx scripts/conferir-deploy.ts",
     "db:migrate": "tsx scripts/db-migrate.ts",
+    "buscar": "tsx scripts/buscar.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
