@@ -456,7 +456,11 @@ quanto custa cada uma.
       repetida na `ChatView` e saiu do código)
 - [ ] No PostHog (depois da conta): funil visita → 1ª pergunta → 2ª pergunta; dashboard com
       perguntas por jogo, taxa de 👍, taxa de "não encontrei", custo médio e latência p50/p95
-- [ ] Conferência no navegador com uma resposta de verdade (eventos chegando no PostHog)
+- [x] Conferência no navegador (2026-12-07, jogo exemplo, Haiku com a chave do servidor): resposta
+      com 👍/👎, clique em 👍 marcado; 4 envios para `eu.i.posthog.com/e/`, todos 200; nenhum
+      cookie, `localStorage` ou `sessionStorage` do PostHog. Custo da 1ª pergunta (escrita no cache
+      de 2.211 tokens): ~US$ 0,00037. Falta conferir no painel do PostHog (Activity) se os eventos
+      chegaram com as propriedades certas
 - [ ] Texto de privacidade curto (pt/en) dizendo o que é medido
 - [ ] Resultado em `docs/RESULTADOS.md`
 
