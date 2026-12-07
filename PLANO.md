@@ -379,8 +379,125 @@ Anthropic: o provedor é fixo no servidor, o nome do modelo precisa começar com
       glossário. Modelo que não passar não entra na lista
 - [ ] Mesmo system prompt para todos (cache e um texto só); se algum modelo precisar de ajuste,
       decidir com os evals, sem criar um prompt por provedor
+- **Adiado pelo usuário (2026-12-07):** ele vai providenciar as chaves do Google e da OpenAI. O
+  Claude lembra no fim da Fase R (antes do experimento da Fase X), sem insistir antes
 
-## Fase C · Conta e favoritos (planejada em 2026-12-05)
+## Ordem das próximas fases (revista em 2026-12-07)
+Foco novo: **produto medido**, para o portfólio de Product Engineer / AI Product Engineer. O site
+passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
+1. **Fase M** · métricas de produto (PostHog) e 👍/👎 nas respostas
+2. **Fase R + Fase Py** · RAG (Postgres + pgvector no Neon) contra o manual inteiro no prompt, com a
+   ingestão em Python. Traz as feature flags (`retrieval_mode`)
+3. **Fase X** · experimento A/B com hipótese escrita antes (estrutura; tráfego ainda pequeno)
+4. **Fase O** · observabilidade do LLM em produção (traces, custo, latência, erros)
+5. **Fase C** · conta e favoritos (o Neon já vai existir por causa da Fase R)
+6. Depois: app Android, o resto da Fase A, tema por jogo
+
+**Regras que valem para todas essas fases**
+- TDD e suíte verde, como sempre (CLAUDE.md)
+- Nunca mandar a chave BYOK, o texto da pergunta, o texto do manual ou dados pessoais para
+  analytics, logs ou traces. Só números, ids de jogo, modelo e provedor
+- Texto de tela em pt e en
+- Mudou o comportamento do chat → evals antes do commit, comparando com a rodada anterior (gastam
+  tokens: perguntar antes, como sempre)
+- Ao fechar cada fase: um parágrafo de **resultado** em `docs/RESULTADOS.md` (o que mudou, os
+  números reais e o que ficou parcial). É a fonte do currículo: nada ali além do que existe
+
+**Ajustes feitos no plano sugerido (análise de 2026-12-07)**
+- O plano dizia "Vercel Analytics ativo". Não está: o pacote `@vercel/analytics` não existe no
+  código, então ninguém está medido hoje. O PostHog entra no lugar (não os dois)
+- Ele chamava o RAG de "a Fase C que já estava planejada". Não era: a Fase C é conta e favoritos. O
+  RAG estava no fim, como "v2"; agora é a Fase R
+- Rollout de "modelo padrão novo para 20% das sessões" saiu: com BYOK a pessoa escolhe o modelo, e o
+  padrão só vale no primeiro acesso. A primeira flag é a `retrieval_mode`, que tem efeito real
+- O Python **não** substitui o PDF → `clean.md`: esse passo precisa de revisão humana dos ícones e
+  das páginas (skill `criar-manual`). O Python começa no `clean.md` pronto
+- Custo e latência saem do servidor (`onFinish` do `handleChat`), não do navegador: número que o
+  navegador manda pode ser forjado e não conta o tempo do servidor
+- Os traces da Fase O desligam a gravação de entrada e saída: o prompt carrega o manual da editora e
+  a pergunta da pessoa
+- O experimento A/B com menos de 10 visitantes não chega a significância. Fica a estrutura, a
+  hipótese escrita, os guardrails e a decisão justificada, com esse aviso no documento
+
+## Fase M · Métricas de produto (pedida em 2026-12-07)
+Objetivo: saber quantas pessoas usam, quantas fazem a segunda pergunta, se gostam da resposta e
+quanto custa cada uma.
+- [ ] Decisões (perguntar antes): PostHog Cloud **EU** ou US; nome do projeto. **Tarefa do usuário:**
+      criar a conta e o projeto no PostHog e passar a chave pública (`NEXT_PUBLIC_POSTHOG_KEY`,
+      `NEXT_PUBLIC_POSTHOG_HOST`); sem elas, nada é enviado e o site funciona como hoje
+- [ ] Plano de eventos tipado com Zod num arquivo só (`lib/analytics/events.ts`), em inglês:
+      - `question_asked` { game, lang, model, isFirstQuestionInSession }
+      - `answer_received` { game, model, provider, latencyMs, outputTokens, costUsd, cacheHit } (servidor)
+      - `answer_not_found_shown` { game, lang }
+      - `answer_feedback` { game, model, value: "up" | "down" }
+      - `model_switched` { from, to } e `byok_key_added` { provider } (só o provedor)
+      - `chat_error` { kind, provider } (o tipo do erro amigável, sem a mensagem do provedor)
+- [ ] Porta `Analytics` em `lib/core/ports.ts` (fake nos testes); o SDK do PostHog só em
+      `lib/analytics/`. Testes: todo evento passa pelo schema; **nenhum evento carrega chave,
+      pergunta ou texto de resposta** (teste com uma chave falsa procurada em todo payload)
+- [ ] Modo sem cookies (persistência só em memória), IP não guardado, sem gravação de sessão
+- [ ] 👍/👎 em cada resposta do chat (story e teste antes; textos nos catálogos; AA)
+- [ ] Preço por modelo numa tabela só (hoje está espalhado em `lib/ui/models.ts` e no LIMITES.md)
+      para o `costUsd`
+- [ ] No PostHog: funil visita → 1ª pergunta → 2ª pergunta; dashboard com perguntas por jogo, taxa
+      de 👍, taxa de "não encontrei", custo médio e latência p50/p95
+- [ ] Texto de privacidade curto (pt/en) dizendo o que é medido
+- [ ] Resultado em `docs/RESULTADOS.md`
+
+## Fase R · RAG contra o manual inteiro (pedida em 2026-12-07; era o "v2 · RAG")
+Objetivo: testar duas arquiteturas com os evals que já existem e escolher pelos números. Hipótese
+inicial: manual pequeno e cacheado vai melhor inteiro; manual grande ou busca em vários jogos pede
+RAG. O modo padrão só muda se os números mandarem.
+- [ ] Decisões (2026-12-07): **busca híbrida** (pgvector + full-text do Postgres, juntando as duas
+      listas por ranking); **o servidor paga os embeddings** (a Anthropic não tem API de
+      embeddings), com limite por IP. Falta escolher: OpenAI `text-embedding-3-small` ou Voyage
+      (perguntar). **Tarefa do usuário:** criar o banco no Neon (pela Vercel) e a chave de embeddings
+- [ ] Neon com `pgvector`. Tabelas `games` e `chunks` (`game_id`, `section`, `page`, `text`,
+      `embedding`, `tsv`), com migrações versionadas. Testes de contrato no PGlite (tem pgvector), sem rede
+- [ ] `VectorRetriever` na porta `Retriever` que já existe (`RETRIEVER=full-text | vector` já está no
+      `lib/env.ts`); o embedding da pergunta entra por uma porta `Embedder`
+- [ ] Cuidados que os evals vão cobrar: o **glossário de símbolos vai sempre** no contexto; o
+      `(Fonte: …)` continua com a seção e a página certas; o modo "aula do zero" precisa do manual
+      quase inteiro (medir; se perder, ele fica no modo inteiro)
+- [ ] Flag `retrieval_mode = full_context | rag` lida no servidor (PostHog), com o padrão
+      `full_context` se o PostHog estiver fora. É o primeiro uso de feature flag
+- [ ] Evals medem também latência (p50/p95) e tokens de entrada, nos dois modos
+- [ ] `docs/decisions/rag-vs-full-context.md`: acerto, citação certa, alucinação em pergunta fora do
+      manual, tokens de entrada, custo com e sem cache, latência. Termina com a decisão
+- [ ] Resultado em `docs/RESULTADOS.md`
+
+## Fase Py · Ingestão em Python (junto com a Fase R)
+- [ ] `ingestion/` com `uv` e `pytest`: `clean.md` → chunks por seção e página → embeddings → upsert
+      no Neon. CLI: `uv run ingest --game 6-siege`
+- [ ] Contrato entre as linguagens: um fixture `clean.md` com os chunks esperados, conferido no
+      `pytest`; o lado TypeScript testa a leitura desses chunks e a citação de página
+- [ ] Relatório comparativo dos evals em Python (lê `evals/results/*.json`, gera as tabelas e
+      gráficos da Fase R; os resultados continuam fora do Git)
+- [ ] Job do `pytest` no `.github/workflows/ci.yml`, junto dos testes TypeScript
+- [ ] README: como ingerir um jogo; resultado em `docs/RESULTADOS.md`
+
+## Fase X · Feature flags e experimento A/B (pedida em 2026-12-07)
+- [ ] Identificador anônimo de sessão (sem cookie) enviado à rota, para a flag ser estável na conversa
+- [ ] `docs/experiments/001-resposta-curta-primeiro.md` escrito **antes** de rodar: hipótese
+      ("uma frase de resposta primeiro e os detalhes depois aumenta a taxa de 👍 sem piorar o
+      acerto"), variantes, métrica primária (taxa de 👍), guardrails (taxa de "não encontrei" e
+      evals offline) e o aviso sobre o tráfego pequeno
+- [ ] A variante muda o system prompt: cada variante tem o próprio cache. O prompt continua um só
+      por idioma (as duas variantes passam nos evals antes de ir ao ar)
+- [ ] Rodar, registrar o resultado e a decisão no mesmo documento; resultado em `docs/RESULTADOS.md`
+
+## Fase O · Observabilidade do LLM (pedida em 2026-12-07)
+Complementa a F5 (log de uso) com traces em produção.
+- [ ] Telemetria do AI SDK (OpenTelemetry) exportada para o Langfuse (plano grátis; decidir antes).
+      `recordInputs: false` e `recordOutputs: false`: nada do manual nem da pergunta. A rota já roda
+      em `nodejs`
+- [ ] Cada trace: modelo, provedor, tokens de entrada e saída, cache, custo, latência,
+      `retrieval_mode` e ids dos chunks usados. Teste: nenhum atributo carrega a chave
+- [ ] Sentry para erros do servidor e do navegador (opcional; decidir com o usuário)
+- [ ] Alertas simples: erro por provedor subindo, custo médio acima de um limite, p95 alto
+- [ ] Resultado em `docs/RESULTADOS.md`
+
+## Fase C · Conta e favoritos (planejada em 2026-12-05; movida para depois da Fase O em 2026-12-07)
 Objetivo: a pessoa entra com Google ou GitHub e salva os jogos favoritos para achá-los rápido no
 catálogo. O resto do site continua funcionando sem conta.
 
@@ -594,5 +711,5 @@ modelo de verdade** (gasta tokens: pedir OK antes).
 - [ ] Aplicar o tema do jogo como variáveis CSS no container do chat
 - [ ] Stories de cada componente com o tema de cada jogo
 
-## v2 · RAG (só depois do MVP validado)
-- [ ] Portas `Embedder` / `VectorIndex`, script de indexação, `VectorRetriever`, mover o breakpoint de cache
+## ~~v2 · RAG~~
+Virou a Fase R (2026-12-07).
