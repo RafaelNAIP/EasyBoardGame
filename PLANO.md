@@ -473,7 +473,7 @@ quanto custa cada uma.
 Objetivo: testar duas arquiteturas com os evals que já existem e escolher pelos números. Hipótese
 inicial: manual pequeno e cacheado vai melhor inteiro; manual grande ou busca em vários jogos pede
 RAG. O modo padrão só muda se os números mandarem.
-- [ ] Decisões (2026-12-07): **busca híbrida** (pgvector + full-text do Postgres, juntando as duas
+- [x] Decisões (2026-12-07): **busca híbrida** (pgvector + full-text do Postgres, juntando as duas
       listas por ranking); **o servidor paga os embeddings** (a Anthropic não tem API de
       embeddings), com limite por IP. **Embeddings: OpenAI `text-embedding-3-small`** (decidido em
       2026-12-07: US$ 0,02/1M tokens, multilíngue, `@ai-sdk/openai` já no projeto). O embedding só
@@ -481,10 +481,22 @@ RAG. O modo padrão só muda se os números mandarem.
       (Claude, Gemini ou GPT). Ingestão e pergunta usam o mesmo modelo de embedding; trocar exige
       refazer a ingestão. **Tarefa do usuário (agora):** criar o banco no Neon pela Vercel e uma
       chave da OpenAI só para embeddings (`EMBEDDINGS_API_KEY`), num projeto com limite de gasto
-- [ ] Neon com `pgvector`. Tabelas `games` e `chunks` (`game_id`, `section`, `page`, `text`,
-      `embedding`, `tsv`), com migrações versionadas. Testes de contrato no PGlite (tem pgvector), sem rede
-- [ ] `VectorRetriever` na porta `Retriever` que já existe (`RETRIEVER=full-text | vector` já está no
-      `lib/env.ts`); o embedding da pergunta entra por uma porta `Embedder`
+      (feito pelo usuário: banco no Neon, crédito pré-pago e chave de 60 dias)
+- [x] Neon com `pgvector`. Tabelas `games` e `chunks` (`game_id`, `section`, `page`, `pinned`,
+      `text`, `embedding vector(1536)`, `tsv` gerado com a config `simple`), índices HNSW e GIN.
+      **Migrações em SQL puro** (`db/migrations/*.sql`, tabela `schema_migrations`,
+      `npm run db:migrate` com a URL sem pooler) em vez de Drizzle: o esquema é o contrato com a
+      ingestão em Python, e SQL é lido igual pelos dois lados. Aplicada no Neon em 2026-12-07.
+      Busca híbrida em `lib/infra/pg-chunk-index.ts`: cosseno + `websearch_to_tsquery`, juntadas
+      por Reciprocal Rank Fusion (k = 60), score de 0 a 1; trechos fixos (glossário) fora da busca.
+      Testes no PGlite com pgvector, sem rede (16 testes; 4 mutações pegas)
+- [x] `VectorRetriever` na porta `Retriever`, com as portas `Embedder` e `ChunkIndex`: glossário
+      primeiro, depois até `topK` trechos da busca, sem repetir; pergunta vazia não gasta embedding;
+      jogo não indexado vira `ManualInvalidError`. Embedder em `lib/llm/embeddings.ts` (confere as
+      1536 dimensões). `RETRIEVER=vector` exige `DATABASE_URL` e `EMBEDDINGS_API_KEY` no boot.
+      Com RAG o breakpoint de cache vai para o system prompt (o bloco do manual muda a cada
+      pergunta). Os 4 `it.todo` antigos do `vector.test.ts` viraram 7 testes reais.
+      Falta: limite de embeddings por IP, e a ingestão (Fase Py) para o banco ter trechos
 - [ ] Cuidados que os evals vão cobrar: o **glossário de símbolos vai sempre** no contexto; o
       `(Fonte: …)` continua com a seção e a página certas; o modo "aula do zero" precisa do manual
       quase inteiro (medir; se perder, ele fica no modo inteiro)
@@ -556,7 +568,9 @@ catálogo. O resto do site continua funcionando sem conta.
       lista sem quebrar; teto de favoritos por pessoa (ex.: 100)
 
 **C2 · Banco** (`lib/infra/`)
-- [ ] Postgres com Drizzle (o Better Auth tem adaptador para ele) e migrações versionadas em
+- [ ] (Rever: a Fase R adotou migrações em SQL puro em `db/migrations/`; decidir aqui se o
+      Drizzle ainda vale a pena ou se o Better Auth usa o adaptador Postgres direto.)
+      Postgres com Drizzle (o Better Auth tem adaptador para ele) e migrações versionadas em
       `drizzle/`. Tabela `favorite` (`user_id`, `game_id`, `created_at`, chave única nos dois ids,
       apaga junto com o usuário)
 - [ ] Os **mesmos testes de contrato** rodam no fake e no Postgres de verdade em memória (PGlite),

@@ -2,7 +2,8 @@ import "server-only";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
-import type { LanguageModel, ModelMessage, streamText } from "ai";
+import type { EmbeddingModel, LanguageModel, ModelMessage, streamText } from "ai";
+import { EMBEDDING_MODEL } from "./embeddings";
 import type { Config, LlmEffort, LlmProviderId } from "../core/types";
 import { providerOfModel } from "../core/providers";
 
@@ -22,6 +23,11 @@ export function getLanguageModel(llm: Config["llm"], apiKey: string, model: stri
       // AI SDK 5: the default OpenAI model uses the Responses API.
       return createOpenAI({ apiKey })(model);
   }
+}
+
+/** The server's embedding model (Phase R): OpenAI, paid by the server key EMBEDDINGS_API_KEY. */
+export function getEmbeddingModel(apiKey: string): EmbeddingModel<string> {
+  return createOpenAI({ apiKey }).textEmbeddingModel(EMBEDDING_MODEL);
 }
 
 /**

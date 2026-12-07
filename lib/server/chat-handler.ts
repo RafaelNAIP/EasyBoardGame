@@ -209,14 +209,16 @@ export async function handleChat(
     //    the history (which changes every turn) comes after.
     //    A game's 1st request: cache write (~1.25× the manual's input); the following ones, within
     //    the TTL (~5 min, renewed on every hit): cache read (~0.1×).
+    //    RAG (Phase R): the chunks change on every question, so the manual block is not a
+    //    stable prefix. The breakpoint moves to the system prompt and the block stays uncached.
+    const stableManual = deps.retriever.stablePerGame !== false;
+    const systemPrompt = buildSystemPrompt();
+    const manualBlock = formatManualBlock(game, chunks);
     const messages: ModelMessage[] = [
-      { role: "system", content: buildSystemPrompt() },
-      cacheableSystemMessage(formatManualBlock(game, chunks), provider),
+      stableManual ? { role: "system", content: systemPrompt } : cacheableSystemMessage(systemPrompt, provider),
+      stableManual ? cacheableSystemMessage(manualBlock, provider) : { role: "system", content: manualBlock },
       ...convertToModelMessages(uiMessages),
     ];
-    // RAG NOTE (v2): with VectorRetriever the chunks change on every question, so
-    // the manual block is no longer stable. In that case, move the breakpoint to
-    // the SYSTEM_PROMPT and inject the chunks next to the user's last question.
 
     // 5. Streaming generation
     const result = streamText({

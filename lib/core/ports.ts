@@ -3,6 +3,7 @@
  * Concrete implementations live outside lib/core (see lib/infra/).
  * This keeps the core testable with in-memory fakes.
  */
+import type { ContextChunk, GameId } from "./types";
 
 /** Read-only access to the manuals folder. */
 export interface ManualStore {
@@ -12,6 +13,25 @@ export interface ManualStore {
   readFile(gameId: string, fileName: string): Promise<string>;
   /** true if manuais/<gameId>/<fileName> exists. */
   exists(gameId: string, fileName: string): Promise<boolean>;
+}
+
+/** Turns texts into embedding vectors (one per text, same order). Phase R. */
+export interface Embedder {
+  embed(texts: string[]): Promise<number[][]>;
+}
+
+/** A search query: the raw text (exact words) and its embedding (meaning). */
+export interface ChunkQuery {
+  text: string;
+  embedding: number[];
+}
+
+/** Index of manual chunks (Postgres + pgvector in production). Phase R. */
+export interface ChunkIndex {
+  /** The up-to-topK chunks of `gameId` closest to the query, best first, score in 0..1. Never pinned ones. */
+  search(gameId: GameId, query: ChunkQuery, topK: number): Promise<ContextChunk[]>;
+  /** Chunks always sent with any question (the symbol glossary), in manual order. */
+  pinned(gameId: GameId): Promise<ContextChunk[]>;
 }
 
 /** Conventional file names inside manuais/<gameId>/. */

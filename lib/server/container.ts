@@ -4,6 +4,10 @@ import { getEnv, serverApiKey } from "../env";
 import { FsManualStore } from "../infra/fs-manual-store";
 import { FullTextRetriever } from "../core/retrievers/full-text";
 import { VectorRetriever } from "../core/retrievers/vector";
+import { PgChunkIndex } from "../infra/pg-chunk-index";
+import { neonSql } from "../infra/db/neon";
+import { aiSdkEmbedder } from "../llm/embeddings";
+import { getEmbeddingModel } from "../llm/provider";
 import type { Retriever } from "../core/retriever";
 import type { ManualStore } from "../core/ports";
 import type { Config } from "../core/types";
@@ -27,11 +31,17 @@ export function getContainer(): Container {
 
   const config = loadConfig();
   const store = new FsManualStore(config.retriever.manualsDir);
+  const env = getEnv();
+  // parseEnv already guarantees DATABASE_URL and EMBEDDINGS_API_KEY when RETRIEVER=vector.
   const retriever: Retriever =
     config.retriever.kind === "vector"
-      ? new VectorRetriever({ topK: config.retriever.topK ?? 8 }) // TODO v2: inject embedder + index
+      ? new VectorRetriever({
+          embedder: aiSdkEmbedder(getEmbeddingModel(env.EMBEDDINGS_API_KEY!)),
+          index: new PgChunkIndex(neonSql(env.DATABASE_URL!)),
+          topK: config.retriever.topK ?? 8,
+        })
       : new FullTextRetriever(store);
 
-  container = { config, store, retriever, serverApiKey: serverApiKey(getEnv()) };
+  container = { config, store, retriever, serverApiKey: serverApiKey(env) };
   return container;
 }

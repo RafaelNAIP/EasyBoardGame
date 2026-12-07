@@ -650,6 +650,18 @@ describe("handleChat · mensagens enviadas ao modelo", () => {
     expect(prompt.every((m) => m.providerOptions === undefined)).toBe(true);
   });
 
+  it("RAG (trechos mudam a cada pergunta): o cache vai no system prompt e o bloco do manual fica fora dele", async () => {
+    // Phase R: with a retriever that is not stable per game, caching the manual block would only
+    // pay the cache write on every question. The stable prefix is the system prompt alone.
+    const retriever: Retriever = { stablePerGame: false, getContext: async () => [AZUL_CHUNK] };
+    const d = deps({ retriever });
+    await (await handleChat(d, body())).text();
+    const prompt = d.model.doStreamCalls[0]!.prompt;
+    expect(prompt[0]).toEqual({ role: "system", content: SYSTEM_PROMPT, providerOptions: CACHE });
+    expect(prompt[1]).toEqual({ role: "system", content: formatManualBlock(AZUL, [AZUL_CHUNK]) });
+    expect(prompt.filter((m) => m.providerOptions !== undefined)).toEqual([prompt[0]]);
+  });
+
   it("passa a última pergunta do usuário para o retriever", async () => {
     const s = store();
     const retriever = new RecordingRetriever(new FullTextRetriever(s));

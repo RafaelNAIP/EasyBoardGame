@@ -1,39 +1,40 @@
 import type { Retriever } from "../retriever";
 import type { ContextChunk, GameId } from "../types";
-import { NotImplementedError } from "../errors";
+import type { ChunkIndex, Embedder } from "../ports";
+import { ManualInvalidError } from "../errors";
 
-/**
- * v2 (RAG): STUB. Not to be implemented in the MVP.
- *
- * Ports RAG will need (define them when the time comes):
- *   - Embedder:    embed(texts: string[]): Promise<number[][]>
- *   - VectorIndex: query(gameId, vector, topK): Promise<ContextChunk[]>
- * Both come in through the constructor, keeping this file free of SDKs.
- */
+/** Phase R (RAG). Ports come in through the constructor, keeping this file free of SDKs and SQL. */
 export interface VectorRetrieverDeps {
-  // TODO: embedder: Embedder;
-  // TODO: index: VectorIndex;
+  embedder: Embedder;
+  index: ChunkIndex;
+  /** How many search chunks per question (the pinned ones don't count). */
   topK: number;
 }
 
+/**
+ * The question becomes an embedding; the index returns the closest chunks (hybrid search).
+ * The pinned chunks (symbol glossary) always come first, so [markers] in any chunk make sense.
+ */
 export class VectorRetriever implements Retriever {
+  readonly stablePerGame = false;
+
   constructor(private readonly deps: VectorRetrieverDeps) {}
 
   async getContext(question: string, gameId: GameId): Promise<ContextChunk[]> {
-    // TODO: offline indexing (script scripts/index-manuals.ts):
-    //       - split clean.md by Markdown heading (## / ###), keeping
-    //         the section label in ContextChunk.source for citations;
-    //       - chunks of ~500–1000 tokens with a small overlap;
-    //       - generate embeddings and write them to the index, partitioned by gameId.
-    // TODO: at runtime:
-    //       - embed(question) → query(gameId, vector, deps.topK);
-    //       - sort by score desc and return;
-    //       - if no chunk passes a minimum score, return []: the prompt
-    //         already tells the model to answer "Não encontrei isso no manual".
-    // TODO: consider rewriting the question using the history (follow-up
-    //       questions like "e se for no meu turno?").
-    void this.deps;
-    void question;
-    throw new NotImplementedError(`VectorRetriever.getContext(${gameId})`);
+    const text = question.trim();
+    const [pinned, hits] = await Promise.all([
+      this.deps.index.pinned(gameId),
+      text ? this.search(text, gameId) : Promise.resolve([]),
+    ]);
+    if (pinned.length === 0 && hits.length === 0 && text) {
+      throw new ManualInvalidError(gameId, "jogo sem trechos indexados (rodar a ingestão)");
+    }
+    const pinnedIds = new Set(pinned.map((c) => c.id));
+    return [...pinned, ...hits.filter((c) => !pinnedIds.has(c.id))];
+  }
+
+  private async search(text: string, gameId: GameId): Promise<ContextChunk[]> {
+    const [embedding] = await this.deps.embedder.embed([text]);
+    return this.deps.index.search(gameId, { text, embedding: embedding! }, this.deps.topK);
   }
 }

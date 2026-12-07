@@ -36,6 +36,9 @@ const EnvSchema = z
     ANTHROPIC_API_KEY: z.string().optional(),
     OPENAI_API_KEY: z.string().optional(),
     GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
+    // Phase R (RETRIEVER=vector): Neon Postgres + the server's OpenAI key for embeddings only.
+    DATABASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
+    EMBEDDINGS_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
@@ -61,6 +64,23 @@ const EnvSchema = z
         path: [keyVar],
         message: `${keyVar} é obrigatória com ALLOW_SERVER_KEY=true e LLM_PROVIDER=${env.LLM_PROVIDER} (ver .env.example)`,
       });
+    }
+    // RAG needs the database and the embeddings key; checked here so the server fails at boot, not mid-question.
+    if (env.RETRIEVER === "vector") {
+      if (!env.DATABASE_URL || !/^postgres(ql)?:\/\//.test(env.DATABASE_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["DATABASE_URL"],
+          message: "DATABASE_URL (postgresql://…) é obrigatória com RETRIEVER=vector (ver .env.example)",
+        });
+      }
+      if (!env.EMBEDDINGS_API_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["EMBEDDINGS_API_KEY"],
+          message: "EMBEDDINGS_API_KEY é obrigatória com RETRIEVER=vector (ver .env.example)",
+        });
+      }
     }
     // The default model must belong to the server's provider (claude-… anthropic, gemini-… google, gpt-… openai).
     const modelProvider = providerOfModel(env.LLM_MODEL);
