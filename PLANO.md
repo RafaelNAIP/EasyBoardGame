@@ -454,15 +454,20 @@ quanto custa cada uma.
       inclui; no Google o pensamento vem fora da saída. Modelo fora da tabela → `null`, nunca um
       número inventado. +72 testes; 11 de 12 mutações pegas (a que sobrou era uma checagem
       repetida na `ChatView` e saiu do código)
-- [ ] No PostHog (depois da conta): funil visita → 1ª pergunta → 2ª pergunta; dashboard com
-      perguntas por jogo, taxa de 👍, taxa de "não encontrei", custo médio e latência p50/p95
+- [x] No PostHog (2026-12-07, feito pelo usuário): funil abriu um jogo → 1ª pergunta → 2ª
+      pergunta; dashboard com perguntas por jogo, taxa de 👍, custo médio e latência p50/p95. A taxa
+      de "não encontrei" espera o primeiro `answer_not_found_shown` (o PostHog só lista evento já
+      recebido)
 - [x] Conferência no navegador (2026-12-07, jogo exemplo, Haiku com a chave do servidor): resposta
       com 👍/👎, clique em 👍 marcado; 4 envios para `eu.i.posthog.com/e/`, todos 200; nenhum
       cookie, `localStorage` ou `sessionStorage` do PostHog. Custo da 1ª pergunta (escrita no cache
       de 2.211 tokens): ~US$ 0,00037. Falta conferir no painel do PostHog (Activity) se os eventos
       chegaram com as propriedades certas
-- [ ] Texto de privacidade curto (pt/en) dizendo o que é medido
-- [ ] Resultado em `docs/RESULTADOS.md`
+- [x] Página `/privacidade` (pt/en, link no rodapé, 2026-12-07): chave, perguntas (com o aviso da
+      cota grátis do Google), métricas (PostHog na UE, sem cookies, sem IP, sem o texto) e link para
+      as issues. +8 testes
+- [x] Resultado em `docs/RESULTADOS.md`
+- [ ] Publicar: `NEXT_PUBLIC_POSTHOG_KEY` na Vercel (Production) e `vercel --prod` (usuário)
 
 ## Fase R · RAG contra o manual inteiro (pedida em 2026-12-07; era o "v2 · RAG")
 Objetivo: testar duas arquiteturas com os evals que já existem e escolher pelos números. Hipótese

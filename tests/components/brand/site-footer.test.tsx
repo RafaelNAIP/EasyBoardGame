@@ -48,6 +48,20 @@ describe("SiteFooter", () => {
   });
 });
 
+describe("SiteFooter · privacidade (Fase M)", () => {
+  it("link 'Privacidade' para a página do site, na mesma aba", async () => {
+    await renderStory(S.SemDoacao, meta);
+    const link = within(screen.getByRole("navigation", { name: "Projeto" })).getByRole("link", { name: "Privacidade" });
+    expect(link).toHaveAttribute("href", "/pt-BR/privacidade");
+    expect(link).not.toHaveAttribute("target");
+  });
+
+  it("em inglês: 'Privacy' em /en/privacidade", async () => {
+    await renderStory(S.EmIngles, meta);
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/en/privacidade");
+  });
+});
+
 describe("SiteFooter · em inglês", () => {
   it("links e aviso em inglês, com os mesmos endereços", async () => {
     await renderStory(S.EmIngles, meta);

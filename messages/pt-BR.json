@@ -22,7 +22,21 @@
     "nav": "Projeto",
     "openSource": "Código aberto no GitHub",
     "donate": "Apoie o projeto",
+    "privacy": "Privacidade",
     "manuals": "Os manuais pertencem às editoras de cada jogo."
+  },
+  "privacy": {
+    "title": "Privacidade",
+    "intro": "O EasyBoardGame não tem conta nem login. Esta página diz o que sai do seu navegador e para onde vai.",
+    "keyTitle": "Sua chave de API",
+    "key": "A chave fica salva só neste navegador. Ela vai junto de cada pergunta para o nosso servidor, que a repassa ao provedor do modelo e não a guarda nem a registra. Você pode apagá-la a qualquer momento no painel \"Chave e modelo\".",
+    "questionsTitle": "Suas perguntas",
+    "questions": "Cada pergunta vai para o nosso servidor e para o provedor que você escolheu (Anthropic, Google ou OpenAI), que gera a resposta seguindo a política de privacidade dele. Não guardamos a conversa: ela some quando você fecha a página. Na cota grátis do Google, o Google pode usar o conteúdo para melhorar os produtos dele.",
+    "metricsTitle": "Métricas de uso",
+    "metrics": "Para saber se o site está ajudando, contamos o uso com o PostHog, em servidores na União Europeia: páginas abertas, perguntas feitas (sem o texto), tempo e custo de cada resposta, avaliações 👍/👎 e tipos de erro. Sem cookies, sem guardar seu IP, sem gravar a tela e sem identificar você.",
+    "hosting": "A hospedagem (Vercel) registra dados técnicos de cada acesso, como qualquer site.",
+    "contactTitle": "Dúvidas",
+    "contact": "Abra uma issue no GitHub"
   },
   "catalog": {
     "title": "Qual jogo está na mesa?",

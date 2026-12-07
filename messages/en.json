@@ -22,7 +22,21 @@
     "nav": "Project",
     "openSource": "Open source on GitHub",
     "donate": "Support the project",
+    "privacy": "Privacy",
     "manuals": "Rulebooks belong to each game’s publisher."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "EasyBoardGame has no accounts or sign-in. This page says what leaves your browser and where it goes.",
+    "keyTitle": "Your API key",
+    "key": "The key is stored only in this browser. It goes with each question to our server, which passes it to the model's provider and neither stores nor logs it. You can delete it at any time in the \"Key and model\" panel.",
+    "questionsTitle": "Your questions",
+    "questions": "Each question goes to our server and to the provider you chose (Anthropic, Google or OpenAI), which writes the answer under its own privacy policy. We don't keep the conversation: it's gone when you close the page. On Google's free tier, Google may use the content to improve its products.",
+    "metricsTitle": "Usage metrics",
+    "metrics": "To know whether the site is helping, we count usage with PostHog, on servers in the European Union: pages opened, questions asked (without their text), time and cost of each answer, 👍/👎 ratings and kinds of error. No cookies, no storing your IP, no screen recording and nothing that identifies you.",
+    "hosting": "The host (Vercel) logs technical data of each visit, like any website.",
+    "contactTitle": "Questions?",
+    "contact": "Open an issue on GitHub"
   },
   "catalog": {
     "title": "Which game is on the table?",

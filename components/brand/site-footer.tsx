@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { REPO_URL } from "@/lib/ui/site";
 
 export interface SiteFooterProps {
@@ -19,6 +20,9 @@ export function SiteFooter({ donateUrl }: SiteFooterProps) {
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
             {t("openSource")}
           </a>
+          <Link href="/privacidade" className={linkClass}>
+            {t("privacy")}
+          </Link>
           {donateUrl && (
             <a href={donateUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
               {t("donate")}
