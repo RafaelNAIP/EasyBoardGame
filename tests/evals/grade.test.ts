@@ -277,3 +277,41 @@ describe("grade · idioma da resposta", () => {
     expect(r.failures).toEqual([]);
   });
 });
+
+// Phase R: in RAG mode the model sometimes says "o trecho que tenho não menciona…". The person only
+// knows the manual, so talking about what the retrieval handed over fails any answer. Plain
+// "trecho" stays allowed: "o trecho mais próximo é a seção 4" is ordinary Portuguese for a passage
+// of the manual (the full_context run of 2026-12-08 said exactly that). Approved by the user on
+// 2026-12-08 ("fechar a parte R"). Neither manual uses these words.
+describe("grade · resposta não fala da busca (Fase R)", () => {
+  it("resposta certa que fala do 'trecho que tenho' → reprova com o trecho da frase", () => {
+    const r = grade(ANSWER, `${GOOD} O trecho que tenho não fala de empate.`);
+    expect(r.passed).toBe(false);
+    expect(r.failures).toEqual(['falou da busca para a pessoa: "trecho que tenho"']);
+  });
+
+  it("'não encontrei' certo que fala dos 'trechos disponíveis' também reprova", () => {
+    const r = grade(NOT_FOUND, `${NOT_FOUND_ANSWER}. Os trechos disponíveis não falam disso.`);
+    expect(r.failures).toEqual(['falou da busca para a pessoa: "trechos disponíveis"']);
+  });
+
+  it.each([
+    ["Os trechos do manual que tenho aqui não cobrem isso.", "trechos do manual que tenho"],
+    ["O trecho que li não diz.", "trecho que li"],
+    ["Nos trechos que encontrei, nada.", "trechos que encontrei"],
+    ["No contexto fornecido não há isso.", "contexto fornecido"],
+    ["The excerpts I have agree.", "excerpts i have"],
+    ["The provided context does not say.", "provided context"],
+  ])("outras formas também contam, sem diferença de maiúsculas: %s", (extra, found) => {
+    expect(grade(ANSWER, `${GOOD} ${extra}`).failures).toEqual([`falou da busca para a pessoa: "${found}"`]);
+  });
+
+  it.each([
+    "O trecho mais próximo é a seção 4.",
+    "O manual não menciona isso em nenhum trecho.",
+    "Rule excerpted from the rulebook.",
+    "No contexto do jogo, isso vale.",
+  ])("'trecho' no sentido comum (parte do manual) não conta: %s", (extra) => {
+    expect(grade(ANSWER, `${GOOD} ${extra}`).failures).toEqual([]);
+  });
+});

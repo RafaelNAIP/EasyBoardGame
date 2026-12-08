@@ -303,6 +303,16 @@ export async function handleChat(
 }
 
 /** UIMessage (AI SDK) → Message (domain): concatenates the text parts. */
+/**
+ * Text of the last user message in a /api/chat body, or "" if the body is invalid. The route uses it
+ * to pick the retrieval mode before handleChat (Phase R); handleChat still validates everything.
+ */
+export function chatQuestion(body: unknown): string {
+  const parsed = ChatRequestSchema.safeParse(body);
+  if (!parsed.success) return "";
+  return lastUserQuestion((parsed.data.messages as UIMessage[]).map(toDomainMessage));
+}
+
 function toDomainMessage(m: UIMessage): Message {
   return { role: m.role === "assistant" ? "assistant" : "user", content: textOf(m) };
 }

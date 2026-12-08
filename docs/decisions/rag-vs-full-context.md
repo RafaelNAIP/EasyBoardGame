@@ -117,3 +117,42 @@ tokens. Mesmo assim, o **`full_context` continua o padrão** até três coisas a
    correção e precisa de aprovação.
 2. A aula do zero passar a usar sempre o manual inteiro, ou a busca trazer mais trechos nesse modo.
 3. A flag `retrieval_mode` mostrar, com tráfego real, que o 👍 não cai.
+
+## Fechamento da Fase R (2026-12-08)
+
+**1. O gabarito reprova resposta que fala da busca** (aprovado pelo usuário).
+- Vale para "o trecho que tenho", "os trechos disponíveis", "o contexto fornecido" e "the excerpts
+  I have".
+- "Trecho" sozinho continua valendo: o `full_context` escreveu "o trecho mais próximo é o Módulo
+  Partidas competitivas", e isso é português comum. A primeira versão da checagem pegava a palavra
+  solta e reprovou essa frase, por isso foi estreitada.
+- Com a regra nova, as duas rodadas `rag` anteriores teriam ficado em 39/44 e 40/44.
+
+**2. Aula do zero vai sempre com o manual inteiro.**
+- `isTeachingRequest` reconhece pedidos claros de aula em português e inglês.
+- Nesses pedidos, `chooseRetrieval` usa o manual inteiro, sem embedding, sem cota e sem consultar
+  o PostHog.
+
+**3. Reforço do prompt testado e desfeito.**
+- O prompt `2026-12-08.2` trocava "o trecho que tenho não diz" por "o manual não diz".
+- No `full_context` o resultado caiu para 41/44: a armadilha do torneio passou a abrir com "O
+  manual não define…" em vez da frase-padrão.
+- Voltamos ao `2026-12-08.1`. O vazamento de "trecho" no `rag` fica como problema conhecido,
+  agora reprovado pelo gabarito.
+
+**4. Rodada final do `rag`** (16:00 UTC, prompt `2026-12-08.1`, já com 1 e 2). Relatório
+`2026-12-08T16-00-07-794Z`.
+- **Resultado:** 38/44, reprovado.
+- **As 6 falhas** são todas a regra da busca: "os trechos que tenho", em 3 armadilhas e 3 perguntas
+  comuns.
+- **Nenhuma resposta inventou regra.** O relatório de aprovação chama as 3 armadilhas de
+  "respondidas em vez de não encontrei", mas elas abriram com a frase-padrão e reprovaram só por
+  falar em trechos.
+- **Aula do zero:** foi com o manual inteiro (48.758 tokens) e passou.
+- **Médias da rodada:** 7.967 tokens de entrada, p50 de 7.002 tokens, p50 de 3,3 s e p95 de 8,2 s,
+  US$ 0,042 no total.
+
+**Decisão final da fase.** O `full_context` continua o padrão. O `rag` só vai para o site quando
+passar no gabarito completo, incluindo a regra da busca, em 2 rodadas seguidas. Mesmo assim, vai
+primeiro para uma parte do tráfego pela flag `retrieval_mode`, comparando 👍/👎 e "não
+encontrei". Manual pequeno, como o exemplo, fica sempre em `full_context`.

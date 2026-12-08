@@ -157,3 +157,30 @@ describe("chooseRetrieval", () => {
     expect(r.ids).toEqual([]);
   });
 });
+
+// Phase R: a lesson from scratch needs almost the whole manual, so it never goes to RAG.
+describe("chooseRetrieval · aula do zero vai sempre com o manual inteiro", () => {
+  const base = { full, rag: { retriever: rag, limiter }, secret: "s" };
+
+  it("modo rag + pedido de aula → manual inteiro, sem gastar cota", async () => {
+    expect(await chooseRetrieval({ ...base, forced: "rag" }, "203.0.113.7", "Me ensina a jogar do zero")).toEqual({
+      mode: "full_context",
+      retriever: full,
+    });
+  });
+
+  it("modo rag + pergunta pontual → RAG com o limite", async () => {
+    expect(await chooseRetrieval({ ...base, forced: "rag" }, "203.0.113.7", "Posso atirar duas vezes?")).toEqual({
+      mode: "rag",
+      retriever: rag,
+      embeddingLimiter: limiter,
+    });
+  });
+
+  it("pedido de aula nem pergunta ao PostHog (a resposta seria a mesma)", async () => {
+    const r = recordingFlag("rag");
+    const choice = await chooseRetrieval({ ...base, flag: r.flag }, "203.0.113.7", "Teach me to play");
+    expect(choice).toEqual({ mode: "full_context", retriever: full });
+    expect(r.ids).toEqual([]);
+  });
+});

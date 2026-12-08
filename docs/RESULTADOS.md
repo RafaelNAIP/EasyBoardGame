@@ -31,3 +31,57 @@ eventos só valem no site publicado depois do deploy com `NEXT_PUBLIC_POSTHOG_KE
 strict event schema that makes leaking prompts or API keys impossible by construction; server-side
 cost, latency and cache metrics per answer; activation funnel and quality dashboard (feedback rate,
 cost, p50/p95 latency).
+
+## Fase R · RAG contra o manual inteiro (2026-12-08)
+
+**O que mudou.** O bot ganhou um segundo modo de contexto, ao lado do manual inteiro com prompt
+cache (`full_context`). O modo `rag` funciona assim:
+- os manuais viram trechos com embedding (OpenAI `text-embedding-3-small`) no Neon com pgvector;
+- a busca é híbrida, por sentido (cosseno) e por palavra exata (full-text do Postgres), e as duas
+  listas se juntam por Reciprocal Rank Fusion;
+- o modelo recebe o glossário de símbolos, que vai sempre, e os 4 trechos mais próximos.
+
+O resto da fase:
+- **Escolha do modo:** uma feature flag do PostHog escolhe o modo por visitante, com id anônimo
+  (HMAC do IP) e queda para `full_context` em qualquer falha. Pedido de aula do zero vai sempre
+  com o manual inteiro.
+- **Limite:** o embedding é pago pelo servidor, por isso há um limite de 60 perguntas por hora por
+  IP, contado no Postgres com HMAC do IP.
+- **Evals:** passaram a medir latência p50/p95, tokens de entrada e custo, nos dois modos.
+- **Gabarito:** passou a reprovar respostas que falam da busca para a pessoa ("o trecho que
+  tenho…").
+- **Migrações:** em SQL puro, lidas igual pelo TypeScript e pela ingestão em Python (Fase Py).
+
+**Números (6: Siege, 44 casos, Haiku 5.5 effort low).** O `full_context` passou 44/44:
+- 48,8 mil tokens de entrada por pergunta;
+- US$ 0,046 pelas 44 perguntas;
+- p50 de 2,9 s.
+
+O `rag` usa cerca de 7 mil tokens (−86%) e custa US$ 0,036 com o cache quente. Com o cache frio,
+que é o caso comum com pouco tráfego, sai cerca de 9 vezes mais barato só na entrada. Os
+problemas que o eval mostrou no `rag`:
+- **Armadilha:** a pergunta da Valkyrie não abriu com a frase-padrão. Foi corrigido com uma
+  versão nova do prompt, a `2026-12-08.1`.
+- **Aula do zero incompleta:** levou à regra de mandar o manual inteiro nesse caso.
+- **Respostas que dizem "o trecho que tenho":** 4 a 5 de 44 por rodada.
+
+Um reforço no prompt contra esse último problema piorou o `full_context` (41/44) e foi desfeito:
+o eval pegou a regressão antes de ela chegar ao site.
+
+Na rodada final, já com a aula do zero no manual inteiro, o `rag` fez 38/44. As 6 falhas foram
+todas por dizer "os trechos que tenho", sem nenhuma regra inventada.
+
+**Decisão.** O `full_context` continua o padrão. O motivo e o próximo passo estão em
+`docs/decisions/rag-vs-full-context.md`.
+
+**Parcial.** O modo `rag` ainda não foi ligado para ninguém no site: a flag `retrieval_mode` não
+existe no PostHog, e `RETRIEVER=vector` não está em produção. Cada modo rodou poucas vezes (n de 1
+a 3), então diferença de um caso pode ser sorte. O `clean.md` do Siege ainda tem um trecho com
+títulos em nível errado.
+
+**Para o currículo (en).** Built and evaluated a hybrid RAG pipeline (pgvector + Postgres
+full-text, Reciprocal Rank Fusion) against full-context prompting with prompt caching. Decided by
+eval numbers (accuracy, hallucination traps, citation correctness, p50/p95 latency, input tokens,
+cached and uncached cost) instead of assumptions. Cut input tokens by 86% while keeping the
+full-context mode as the default until the RAG mode passes every trap. Server-side feature flag
+with a privacy-preserving visitor id, and a per-IP rate limit for the server-paid embeddings.

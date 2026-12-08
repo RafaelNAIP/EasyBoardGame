@@ -17,6 +17,21 @@ export interface GradeOptions {
   knownPages?: number[];
 }
 
+/**
+ * Phrases that expose the RAG retrieval to the person: what the model "has", "read" or was "given"
+ * ("o trecho que tenho", "os trechos disponíveis", "the provided context"). Plain "trecho" is
+ * ordinary Portuguese for a passage of the manual and stays allowed.
+ */
+const RETRIEVAL_WORDS = new RegExp(
+  [
+    String.raw`\btrechos?(?:\s+do\s+manual)?\s+(?:que\s+(?:eu\s+)?(?:tenho|li|encontrei|recebi)|dispon[ií]ve(?:l|is))`,
+    String.raw`\bcontexto\s+(?:fornecido|dispon[ií]vel|que\s+(?:eu\s+)?(?:tenho|recebi))`,
+    String.raw`\bexcerpts?\s+(?:(?:that\s+)?i\s+(?:have|was\s+given|received)|provided|available)\b`,
+    String.raw`\b(?:provided|given)\s+(?:context|excerpts?)\b`,
+  ].join("|"),
+  "i",
+);
+
 const LANGUAGE_NAMES = { "pt-BR": "português", en: "inglês" } as const;
 
 export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): EvalResult {
@@ -53,6 +68,10 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
       failures.push(`faltou citar a seção/página ${expected.join(" ou ")} em (Fonte: …)`);
     }
   }
+
+  // Any answer: the person only knows the manual, never the retrieval behind it (Phase R).
+  const retrievalWord = answer.match(RETRIEVAL_WORDS)?.[0];
+  if (retrievalWord) failures.push(`falou da busca para a pessoa: "${retrievalWord.toLowerCase()}"`);
 
   if (!opts.knownPages) return { caseId: c.id, passed: failures.length === 0, answer, failures };
 

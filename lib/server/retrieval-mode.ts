@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import type { RateLimiter } from "../core/ports";
 import type { Retriever } from "../core/retriever";
+import { isTeachingRequest } from "../core/answer-mode";
 
 /** How the manual reaches the model: whole (cached) or only the chunks found by the search. */
 export type RetrievalMode = "full_context" | "rag";
@@ -78,9 +79,14 @@ export interface RetrievalChoice {
 }
 
 /** Picks this request's retriever. The flag sees an anonymous id (HMAC of the IP), never the IP. */
-export async function chooseRetrieval(opts: RetrievalOptions, ip: string | null): Promise<RetrievalChoice> {
+export async function chooseRetrieval(
+  opts: RetrievalOptions,
+  ip: string | null,
+  question = "",
+): Promise<RetrievalChoice> {
   const fullChoice: RetrievalChoice = { mode: "full_context", retriever: opts.full };
-  if (!opts.rag) return fullChoice;
+  // A lesson from scratch needs almost the whole manual: never RAG, and no flag call.
+  if (!opts.rag || isTeachingRequest(question)) return fullChoice;
   const mode = opts.forced ?? (opts.flag ? await opts.flag(anonymousId(ip ?? "unknown", opts.secret)) : "full_context");
   return mode === "rag" ? { mode, retriever: opts.rag.retriever, embeddingLimiter: opts.rag.limiter } : fullChoice;
 }

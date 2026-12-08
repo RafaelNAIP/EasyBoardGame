@@ -503,9 +503,12 @@ RAG. O modo padrão só muda se os números mandarem.
       Acima do limite: 429 `too_many_questions` com `Retry-After`, antes do embedding e do modelo;
       requisição inválida não gasta cota; vale também com a chave da própria pessoa (o embedding é
       do servidor). IP do `x-forwarded-for` (a Vercel escreve), senão `x-real-ip`, senão `unknown`
-- [ ] Cuidados que os evals vão cobrar: o **glossário de símbolos vai sempre** no contexto; o
+- [x] Cuidados que os evals vão cobrar: o **glossário de símbolos vai sempre** no contexto; o
       `(Fonte: …)` continua com a seção e a página certas; o modo "aula do zero" precisa do manual
-      quase inteiro (medir; se perder, ele fica no modo inteiro)
+      quase inteiro (medir; se perder, ele fica no modo inteiro). Conferido em 2026-12-08:
+      - o glossário vai como trecho fixo, e os 9 casos de ícone passam nos dois modos;
+      - as citações passam (35/35 no `rag`);
+      - a aula do zero saía incompleta no `rag`, então agora vai sempre com o manual inteiro.
 - [x] Flag `retrieval_mode = full_context | rag` lida no servidor (PostHog), com o padrão
       `full_context` se o PostHog estiver fora. É o primeiro uso de feature flag (2026-12-07):
       `lib/server/retrieval-mode.ts`, um POST no `/flags?v=2` com a chave pública, sem SDK novo;
@@ -544,9 +547,25 @@ RAG. O modo padrão só muda se os números mandarem.
       - 6 a 8 respostas por rodada ainda falam em "trecho";
       - a busca às vezes não traz a parte certa (preparação, aula do zero).
       Detalhes em `docs/decisions/rag-vs-full-context.md`
-- [ ] Gabarito reprovar resposta que fala em "trecho"/"contexto" (muda o critério: pedir aprovação)
-- [ ] Aula do zero no modo `rag`: manual inteiro, ou mais trechos
-- [ ] Resultado em `docs/RESULTADOS.md`
+- [x] Gabarito reprova resposta que fala da busca (aprovado pelo usuário em 2026-12-08). Vale para
+      "o trecho que tenho", "os trechos disponíveis", "o contexto fornecido" e "the excerpts I have".
+      "Trecho" sozinho continua valendo: "o trecho mais próximo é a seção X" é português comum, e o
+      `full_context` disse isso. A primeira versão, que pegava a palavra solta, reprovou essa frase
+      e foi estreitada. Ao regradar as rodadas `rag` de antes, 4 a 5 de 44 respostas reprovam.
+      Tentei reforçar o prompt com "escreva 'o manual não diz'" (`2026-12-08.2`), mas o
+      `full_context` caiu para 41/44: a armadilha do torneio deixou de abrir com a frase-padrão.
+      Voltei ao `2026-12-08.1`
+- [x] Aula do zero no modo `rag` vai com o manual inteiro (2026-12-08):
+      - `isTeachingRequest` (`lib/core/answer-mode.ts`) reconhece "me ensina a jogar", "como se
+        joga", "explica do zero", "teach me", "how to play" e "explain from scratch";
+      - `chooseRetrieval` recebe a pergunta (`chatQuestion(body)` na rota) e devolve o manual
+        inteiro, sem gastar cota nem consultar o PostHog;
+      - pergunta pontual continua no `rag`.
+- [x] Resultado em `docs/RESULTADOS.md` (2026-12-08). Rodada final do `rag`: 38/44, com as 6
+      falhas todas por falar em "trechos que tenho" e nenhuma regra inventada. A aula do zero foi
+      com o manual inteiro e passou. **Fase R fechada: `full_context` continua o padrão**
+- [ ] Depois (fora da fase): fazer o `rag` parar de falar em "trechos" sem piorar o `full_context`;
+      no relatório de aprovação, separar "falou da busca" de "respondeu em vez de não encontrei"
 
 ## Fase Py · Ingestão em Python (junto com a Fase R)
 - [x] `ingestion/` com `uv` e `pytest`: `clean.md` → chunks por seção e página → embeddings → upsert
