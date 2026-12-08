@@ -414,8 +414,8 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
   das páginas (skill `criar-manual`). O Python começa no `clean.md` pronto
 - Custo e latência saem do servidor (`onFinish` do `handleChat`), não do navegador: número que o
   navegador manda pode ser forjado e não conta o tempo do servidor
-- Os traces da Fase O desligam a gravação de entrada e saída: o prompt carrega o manual da editora e
-  a pergunta da pessoa
+- Os traces da Fase O não gravam entrada nem saída: o prompt carrega o manual da editora e a
+  pergunta da pessoa
 - O experimento A/B com menos de 10 visitantes não chega a significância. Fica a estrutura, a
   hipótese escrita, os guardrails e a decisão justificada, com esse aviso no documento
 
@@ -663,15 +663,19 @@ RAG. O modo padrão só muda se os números mandarem.
 - [ ] Rodar, registrar o resultado e a decisão no mesmo documento; resultado em `docs/RESULTADOS.md`
 
 ## Fase O · Observabilidade do LLM (pedida em 2026-12-07)
-Complementa a F5 (log de uso) com traces em produção.
-- [ ] Telemetria do AI SDK (OpenTelemetry) exportada para o Langfuse (plano grátis; decidir antes).
-      `recordInputs: false` e `recordOutputs: false`: nada do manual nem da pergunta. A rota já roda
-      em `nodejs`
-- [ ] Cada trace: modelo, provedor, tokens de entrada e saída, cache, custo, latência,
-      `retrieval_mode` e ids dos chunks usados. Teste: nenhum atributo carrega a chave
-- [ ] Sentry para erros do servidor e do navegador (opcional; decidir com o usuário)
-- [ ] Alertas simples: erro por provedor subindo, custo médio acima de um limite, p95 alto
-- [ ] Resultado em `docs/RESULTADOS.md`
+Complementa a F5 (log de uso) com traces em produção. Detalhes em `docs/observabilidade.md`.
+- [x] ~~Telemetria do AI SDK (OpenTelemetry) exportada para o Langfuse~~ → **PostHog** (decidido em
+      2026-12-08): o site já usa, é uma conta a menos. Um `$ai_generation` por resposta, enviado pelo
+      servidor com um POST, sem SDK. Sem `$ai_input`/`$ai_output_choices`: nada do manual nem da pergunta
+- [x] Cada trace: modelo, provedor, tokens de entrada e saída, cache, custo, latência,
+      `retrieval_mode`, `answer_style` e ids dos chunks usados. Erro do provedor: só o tipo e o
+      status. Testes: a chave não aparece no registro; gravador que falha não quebra a resposta;
+      pedido inválido não vira trace. O id é o mesmo das flags (HMAC da sessão)
+- [x] ~~Sentry~~: **agora não** (decidido em 2026-12-08)
+- [ ] Alertas simples: erro por provedor subindo, custo médio acima de um limite, p95 alto.
+      Definidos em `docs/observabilidade.md`; **falta você criar no PostHog** (precisa da conta)
+- [ ] Ver os primeiros traces chegando em produção (depende de `NEXT_PUBLIC_POSTHOG_KEY` na Vercel)
+- [x] Resultado em `docs/RESULTADOS.md`
 
 ## Fase C · Conta e favoritos (planejada em 2026-12-05; movida para depois da Fase O em 2026-12-07)
 Objetivo: a pessoa entra com Google ou GitHub e salva os jogos favoritos para achá-los rápido no

@@ -14,6 +14,7 @@ import { posthogSettings } from "../analytics/posthog";
 import { retrievalModeOf, type RetrievalOptions } from "./retrieval-mode";
 import { answerStyleOf, type AnswerStyleOptions } from "./answer-style";
 import { posthogFlags } from "./flags";
+import { posthogCapture, visitorTraces, type GenerationRecord } from "./llm-telemetry";
 import { randomBytes } from "node:crypto";
 import type { ManualStore } from "../core/ports";
 import type { Config } from "../core/types";
@@ -29,6 +30,8 @@ export interface Container {
   retrieval: RetrievalOptions;
   /** How each conversation gets its answer style (answer_style flag, Phase X). */
   answerStyle: AnswerStyleOptions;
+  /** Phase O: the trace recorder for one visitor. Absent without PostHog settings. */
+  traces?: (ip: string | null, sessionId: string | null) => (record: GenerationRecord) => Promise<void>;
   /** Only with ALLOW_SERVER_KEY=true (local mode). Undefined on deploy. */
   serverApiKey?: string;
 }
@@ -51,6 +54,10 @@ export function getContainer(): Container {
   // HMAC secret of the anonymous flag id. Without the embeddings key, a per-process random one: the
   // session id is random already; only the IP fallback changes id between instances.
   const flagSecret = env.EMBEDDINGS_API_KEY ?? randomBytes(32).toString("hex");
+  // Phase O: one $ai_generation per answer, under the same anonymous id as the flags.
+  const traces = posthog
+    ? visitorTraces(posthogCapture({ host: String(posthog.config.api_host), key: posthog.key }), flagSecret)
+    : undefined;
   const answerStyle: AnswerStyleOptions = {
     forced: env.ANSWER_STYLE,
     secret: flagSecret,
@@ -76,6 +83,6 @@ export function getContainer(): Container {
     if (flags) retrieval.flag = async (id) => retrievalModeOf(await flags(id));
   }
 
-  container = { config, store, retrieval, answerStyle, serverApiKey: serverApiKey(env) };
+  container = { config, store, retrieval, answerStyle, traces, serverApiKey: serverApiKey(env) };
   return container;
 }

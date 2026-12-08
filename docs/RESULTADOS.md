@@ -116,3 +116,25 @@ page-aware chunking, idempotent re-ingestion with atomic swaps, and a cross-lang
 contract checked by both pytest and Vitest. Database tests run against real Postgres + pgvector
 (PGlite over a socket) without Docker. Also wrote a stdlib-only eval report generator (Markdown
 tables and SVG charts) that compares retrieval modes.
+
+## Fase O · Observabilidade do LLM (2026-12-08)
+
+**O que mudou.** Cada resposta do bot vira um trace no PostHog (`$ai_generation`), enviado pelo
+servidor: modelo, tokens, cache, custo, latência, modo de busca, variante do experimento e ids dos
+trechos. Um erro do provedor também vira trace, só com o tipo e o status HTTP.
+- Sem SDK: um POST para o endpoint de captura, com 1 s de limite. Se o PostHog falhar, o trace se
+  perde e a resposta segue.
+- O id do trace é o mesmo id anônimo das feature flags, então custo e latência se quebram por
+  variante.
+- Langfuse e Sentry ficaram de fora: seriam mais contas para números que o PostHog já mostra.
+
+**Números.** 13 testes novos (1.203 no total). Mutações: 7 de 7 pegas. Os testes conferem que a
+chave do usuário, ecoada na mensagem de erro do provedor, não chega ao trace.
+
+**Parcial.** Ainda sem traces de produção: falta a chave do PostHog na Vercel. Os 3 alertas (erros,
+custo médio, p95) estão definidos em `docs/observabilidade.md` e precisam ser criados no PostHog.
+
+**Para o currículo (en).** Added server-side LLM tracing to PostHog AI observability: one
+`$ai_generation` per answer with tokens, cache hits, cost, latency, retrieval mode, A/B variant and
+retrieved chunk ids, keyed by the same anonymous id as the feature flags. Prompts, answers and API
+keys never leave the server, enforced by tests; telemetry failures never affect the answer.

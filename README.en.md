@@ -326,6 +326,11 @@ HMAC of it, never the id or the IP. If PostHog fails, the default applies (`full
 `control`). `RETRIEVAL_MODE` and `ANSWER_STYLE` fix each one, for evals. To record the variant in
 the eval report, run `npm run eval` with the same `ANSWER_STYLE` as the server.
 
+**LLM traces (Phase O).** With PostHog on, the server sends one `$ai_generation` per answer (AI
+observability): model, tokens, cache, cost, latency, mode, variant, chunk ids and, on error, only its
+kind and status. Never the question, the answer, the manual or the key. Suggested alerts are in
+`docs/observabilidade.md`.
+
 ## RAG: ingesting a game (Phases R and Py)
 
 The default mode sends the whole manual (`RETRIEVER=full-text`). With `RETRIEVER=vector`, each

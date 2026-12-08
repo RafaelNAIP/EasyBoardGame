@@ -312,6 +312,11 @@ dele, nunca o id nem o IP. Se o PostHog falhar, vale o padrão (`full_context` e
 `RETRIEVAL_MODE` e `ANSWER_STYLE` fixam cada um, para os evals. Para gravar a variante no relatório
 do eval, rode `npm run eval` com o mesmo `ANSWER_STYLE` do servidor.
 
+**Traces do LLM (Fase O).** Com o PostHog ligado, o servidor manda um `$ai_generation` por resposta
+(AI observability): modelo, tokens, cache, custo, latência, modo, variante, ids dos trechos e, em
+caso de erro, só o tipo e o status. Nunca a pergunta, a resposta, o manual ou a chave. Os alertas
+sugeridos estão em `docs/observabilidade.md`.
+
 ## RAG: ingerir um jogo (Fases R e Py)
 
 O modo padrão manda o manual inteiro (`RETRIEVER=full-text`). Com `RETRIEVER=vector`, cada pergunta

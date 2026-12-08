@@ -14,7 +14,7 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request): Promise<Response> {
   const body: unknown = await req.json().catch(() => null);
-  const { config, store, retrieval, answerStyle: styleOptions, serverApiKey } = getContainer();
+  const { config, store, retrieval, answerStyle: styleOptions, traces, serverApiKey } = getContainer();
   const ip = clientIp(req.headers);
   // retrieval_mode flag (Phase R): whole manual or RAG, per conversation (Phase X: the anonymous
   // session id; the IP without one); a lesson from scratch always gets the whole manual. Never throws.
@@ -32,6 +32,8 @@ export async function POST(req: Request): Promise<Response> {
       serverApiKey,
       embeddingLimiter,
       answerStyle,
+      // Phase O: one trace per answer in PostHog (numbers and ids only), when it is configured.
+      recordGeneration: traces?.(ip, sessionId),
       modelFor: (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
     },
     body,

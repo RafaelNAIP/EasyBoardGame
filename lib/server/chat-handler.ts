@@ -1,5 +1,7 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import {
+  APICallError,
   convertToModelMessages,
   streamText,
   type LanguageModel,
@@ -19,9 +21,10 @@ import { buildSystemPrompt, type AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { cacheableSystemMessage, generationProviderOptions } from "../llm/provider";
 import { friendlyErrorMessage } from "../llm/errors";
-import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
+import { friendlyErrorKey, friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 import { usageMetrics } from "../llm/usage";
 import { answerCostUsd, promptTokens } from "../core/pricing";
+import type { GenerationRecord } from "./llm-telemetry";
 
 /** Chat dependencies: injected by the route (production) or by the tests (fakes + model mock). */
 export interface ChatDeps {
@@ -41,6 +44,11 @@ export interface ChatDeps {
   answerStyle?: AnswerStyle;
   /** Clock in ms for the answer latency (Phase M). Default: Date.now. */
   now?: () => number;
+  /**
+   * Trace of each model call (Phase O): one record per answer, success or provider error. Absent =
+   * no traces. Its failures are swallowed: the answer never depends on the telemetry.
+   */
+  recordGeneration?: (record: GenerationRecord) => void | Promise<void>;
 }
 
 /**
@@ -247,12 +255,27 @@ export async function handleChat(
     ];
 
     // 5. Streaming generation
+    const traceId = randomUUID();
+    const retrievalMode = stableManual ? "full_context" : "rag";
+    const answerStyle = deps.answerStyle ?? "control";
+    const trace = (fields: Omit<GenerationRecord, "traceId" | "gameId" | "model" | "provider" | "latencyMs" | "retrievalMode" | "answerStyle" | "chunkIds">) =>
+      safeRecord(deps.recordGeneration, {
+        traceId,
+        gameId,
+        model: modelId,
+        provider,
+        latencyMs: Math.max(0, Math.round(now() - startedAt)),
+        retrievalMode,
+        answerStyle,
+        chunkIds: chunks.map((c) => c.id),
+        ...fields,
+      });
     const result = streamText({
       model: deps.modelFor(apiKey, modelId),
       messages,
       maxOutputTokens: deps.llm.maxOutputTokens,
       providerOptions: generationProviderOptions({ provider, effort: deps.llm.effort }),
-      onFinish: ({ usage, providerMetadata }) => {
+      onFinish: ({ usage, providerMetadata, finishReason }) => {
         // Confirms the prefix (system + manual) is being reused: from the
         // 2nd question on the same game (within the TTL), cacheReadTokens should be > 0.
         // If it stays 0, something in the prefix is changing (see lib/core/prompt.ts).
@@ -262,11 +285,32 @@ export async function handleChat(
           model: modelId,
           ...usageMetrics(usage, providerMetadata),
         });
+        const m = usageMetrics(usage, providerMetadata);
+        trace({
+          ...m,
+          costUsd: answerCostUsd(modelId, { ...m, reasoningTokens: usage.reasoningTokens ?? null }),
+          finishReason,
+          error: null,
+        });
       },
       onError: ({ error }) => {
         // TODO: structured logger (no conversation content in production).
         // The provider error may echo the key: only the cleaned version goes to the log.
         console.error("[api/chat] erro no stream", loggableError(error, apiKey));
+        // Only the kind of the friendly message and the HTTP status: never the provider's text,
+        // which may echo the key.
+        trace({
+          inputTokens: null,
+          outputTokens: null,
+          cacheReadTokens: null,
+          cacheWriteTokens: null,
+          costUsd: null,
+          finishReason: null,
+          error: {
+            kind: friendlyErrorKey(friendlyErrorMessage(error, "pt-BR", provider)) ?? "unknown",
+            httpStatus: APICallError.isInstance(error) ? (error.statusCode ?? null) : null,
+          },
+        });
       },
     });
 
@@ -289,8 +333,8 @@ export async function handleChat(
           outputTokens: m.outputTokens,
           costUsd: answerCostUsd(modelId, { ...m, reasoningTokens: part.totalUsage.reasoningTokens ?? null }),
           cacheHit: m.cacheReadTokens === null ? null : m.cacheReadTokens > 0,
-          retrievalMode: stableManual ? "full_context" : "rag",
-          answerStyle: deps.answerStyle ?? "control",
+          retrievalMode,
+          answerStyle,
         };
       },
     });
@@ -307,7 +351,16 @@ export async function handleChat(
   }
 }
 
-/** UIMessage (AI SDK) → Message (domain): concatenates the text parts. */
+/** Calls the recorder without ever letting it throw or reject into the answer. */
+function safeRecord(record: ChatDeps["recordGeneration"], r: GenerationRecord): void {
+  if (!record) return;
+  try {
+    void Promise.resolve(record(r)).catch(() => {});
+  } catch {
+    // A lost trace is fine; a broken answer is not.
+  }
+}
+
 /**
  * Text of the last user message in a /api/chat body, or "" if the body is invalid. The route uses it
  * to pick the retrieval mode before handleChat (Phase R); handleChat still validates everything.
