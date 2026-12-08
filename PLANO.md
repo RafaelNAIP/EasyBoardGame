@@ -762,16 +762,21 @@ catálogo. O resto do site continua funcionando sem conta.
 - [ ] Conferência no navegador com login de verdade (o usuário entra com a conta dele; o Claude
       não digita senha) e depois no site publicado
 
-## Pós-MVP · App Android nativo (começa depois da Fase C, "Conta e favoritos")
+## Fase D · App Android nativo (antecipada em 2026-12-08, antes da Fase C)
 Objetivo: um app Android nativo que faz o mesmo que o site: catálogo, chat com o manual,
-"traga sua chave", conta e favoritos. Ordem decidida em 2026-12-01: o site vai até a fase de
-conta; depois disso começa o nativo.
-- [ ] Decisões (perguntar antes): Kotlin + Jetpack Compose? Versão mínima do Android?
-      Repositório próprio ou pasta neste? Publicar na Play Store ou só APK?
-      Registrar em `docs/DESIGN.md`
+"traga sua chave", conta e favoritos. Ordem decidida em 2026-12-01: o site ia até a fase de
+conta. **Em 2026-12-08 o usuário antecipou o app:** catálogo, chat e chave agora; login e
+favoritos do app entram depois da Fase C.
+- [x] Decisões (2026-12-08): **Kotlin + Jetpack Compose**; mínimo **Android 8 (API 26)**; pasta
+      **`android/` neste repositório** (CI e contrato da API juntos); distribuição por **APK no
+      GitHub Releases**, Play Store depois. Registradas em `docs/DESIGN.md`
+- [ ] Ferramentas nesta máquina: JDK 17 e Android SDK (hoje não há nenhum dos dois)
 - [ ] O app usa o mesmo servidor: o manual nunca vai para o aparelho, só as respostas
-- [ ] API para o app (com testes antes): `GET /api/jogos` (catálogo em JSON) e o `/api/chat` atual,
-      com o contrato da F10 (chave no cabeçalho `x-anthropic-key`, mesmos erros amigáveis)
+- [x] `GET /api/jogos` (2026-12-08): catálogo em JSON na ordem do site, só com uma lista fechada de
+      campos públicos do `meta.json` (nunca o manual), cache público de 5 min, 500 sem detalhes.
+      5 testes; conferido no servidor local
+- [ ] API para o app (com testes antes): o `/api/chat` atual,
+      com o contrato da F10 (chave no cabeçalho `x-llm-key`, mesmos erros amigáveis)
 - [ ] Chave da Anthropic guardada só no aparelho, cifrada pelo Android Keystore; botão "esquecer chave"
 - [ ] Chat com a resposta chegando em partes (stream), Markdown e destaque de `(Fonte: …)`, como no site
 - [ ] Login com o mesmo provedor da "Conta e favoritos"; favoritos sincronizados com o site

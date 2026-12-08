@@ -80,3 +80,13 @@ Links dentro de cards/balões usam `--accent` (vanilla), não emerald. Campos de
 Button, Card (do catálogo), ChatBubble (usuário/assistente), Citation, ChatInput,
 GameGrid (grid responsivo do catálogo), EmptyState/ErrorState.
 Cada componente tem story no Storybook e teste escrito **antes** do componente (ver CLAUDE.md).
+
+## App Android (Fase D, decidido em 2026-12-08)
+
+- **Kotlin + Jetpack Compose**, mínimo **Android 8 (API 26)**. Código em `android/` neste
+  repositório; distribuição por APK no GitHub Releases (Play Store depois).
+- Mesmo servidor do site: o manual nunca vai para o aparelho. O app usa `GET /api/jogos` e o
+  `/api/chat` de sempre, com a chave no cabeçalho `x-llm-key`.
+- A chave fica só no aparelho, cifrada pelo Android Keystore.
+- Mesmo tema escuro e os mesmos tokens semânticos deste documento, com contraste AA.
+- Login e favoritos do app entram depois da Fase C.
