@@ -16,7 +16,7 @@ import { ChatRequestSchema } from "../core/schemas";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
 import { isModelName, providerOfModel, type LlmProviderId } from "../core/providers";
 import { getGame } from "../core/catalog";
-import { formatManualBlock, lastUserQuestion } from "../core/context";
+import { PARTIAL_MANUAL_NOTE, formatManualBlock, lastUserQuestion } from "../core/context";
 import { buildSystemPrompt, type AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { cacheableSystemMessage, generationProviderOptions } from "../llm/provider";
@@ -251,6 +251,7 @@ export async function handleChat(
     const messages: ModelMessage[] = [
       stableManual ? { role: "system", content: systemPrompt } : cacheableSystemMessage(systemPrompt, provider),
       stableManual ? cacheableSystemMessage(manualBlock, provider) : { role: "system", content: manualBlock },
+      ...(stableManual ? [] : [{ role: "system" as const, content: PARTIAL_MANUAL_NOTE }]),
       ...convertToModelMessages(uiMessages),
     ];
 

@@ -3,7 +3,7 @@ import { APICallError, simulateReadableStream } from "ai";
 import { MockLanguageModelV2 } from "ai/test";
 import { handleChat, type ChatDeps } from "@/lib/server/chat-handler";
 import { FullTextRetriever } from "@/lib/core/retrievers/full-text";
-import { formatManualBlock } from "@/lib/core/context";
+import { PARTIAL_MANUAL_NOTE, formatManualBlock } from "@/lib/core/context";
 import { SYSTEM_PROMPT } from "@/lib/core/prompt";
 import { ManualInvalidError } from "@/lib/core/errors";
 import type { Retriever } from "@/lib/core/retriever";
@@ -660,6 +660,27 @@ describe("handleChat · mensagens enviadas ao modelo", () => {
     expect(prompt[0]).toEqual({ role: "system", content: SYSTEM_PROMPT, providerOptions: CACHE });
     expect(prompt[1]).toEqual({ role: "system", content: formatManualBlock(AZUL, [AZUL_CHUNK]) });
     expect(prompt.filter((m) => m.providerOptions !== undefined)).toEqual([prompt[0]]);
+  });
+
+  it("RAG: uma nota fixa depois do bloco pede para não falar da busca; o histórico vem depois dela", async () => {
+    // The rag mode used to tell people about "os trechos que tenho". The note lives only in rag
+    // mode, after the (uncached) manual block: the system prompt and full_context stay as they are.
+    const retriever: Retriever = { stablePerGame: false, getContext: async () => [AZUL_CHUNK] };
+    const d = deps({ retriever });
+    await (await handleChat(d, body())).text();
+    const prompt = d.model.doStreamCalls[0]!.prompt;
+    expect(prompt[2]).toEqual({ role: "system", content: PARTIAL_MANUAL_NOTE });
+    expect(prompt[3]?.role).toBe("user");
+    expect(PARTIAL_MANUAL_NOTE).toMatch(/nunca/i);
+    expect(PARTIAL_MANUAL_NOTE).toMatch(/trechos/);
+  });
+
+  it("manual inteiro: sem a nota do RAG", async () => {
+    const d = deps();
+    await (await handleChat(d, body())).text();
+    const prompt = d.model.doStreamCalls[0]!.prompt;
+    expect(JSON.stringify(prompt)).not.toContain(PARTIAL_MANUAL_NOTE);
+    expect(prompt[2]?.role).toBe("user");
   });
 
   it("passa a última pergunta do usuário para o retriever", async () => {

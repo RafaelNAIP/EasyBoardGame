@@ -3,6 +3,15 @@ import type { ContextChunk, GameMeta } from "./types";
 export const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
 
 /**
+ * Sent right after the manual block only when it holds selected parts of the manual (RAG). The
+ * rag mode used to tell people about "os trechos que tenho"; this sits next to the parts, outside
+ * the shared system prompt, so the full-manual mode and its cache are untouched. Fixed text.
+ */
+export const PARTIAL_MANUAL_NOTE =
+  "As partes do manual acima foram escolhidas para esta pergunta. Responda como quem conhece o " +
+  "manual: nunca diga à pessoa que recebeu trechos, partes, um contexto ou resultados de uma busca.";
+
+/**
  * Serializes the retrieved chunks into the MANUAL block sent to the model.
  * Format (stable, byte for byte, so the cache works):
  *
