@@ -673,6 +673,9 @@ describe("handleChat · mensagens enviadas ao modelo", () => {
     expect(prompt[3]?.role).toBe("user");
     expect(PARTIAL_MANUAL_NOTE).toMatch(/nunca/i);
     expect(PARTIAL_MANUAL_NOTE).toMatch(/trechos/);
+    // Eval 2026-12-08: the 2 remaining leaks came in the explanation after the not-found phrase.
+    expect(PARTIAL_MANUAL_NOTE).toMatch(/depois da frase de "não encontrado"/);
+    expect(PARTIAL_MANUAL_NOTE).toMatch(/"o manual não traz/);
   });
 
   it("manual inteiro: sem a nota do RAG", async () => {

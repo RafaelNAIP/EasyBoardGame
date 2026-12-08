@@ -9,7 +9,9 @@ export const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
  */
 export const PARTIAL_MANUAL_NOTE =
   "As partes do manual acima foram escolhidas para esta pergunta. Responda como quem conhece o " +
-  "manual: nunca diga à pessoa que recebeu trechos, partes, um contexto ou resultados de uma busca.";
+  "manual: nunca diga à pessoa que recebeu trechos, partes, um contexto ou resultados de uma busca. " +
+  'Isso vale também na explicação que vem depois da frase de "não encontrado": fale do manual ' +
+  '("o manual não traz…"), nunca do que você recebeu.';
 
 /**
  * Serializes the retrieved chunks into the MANUAL block sent to the model.
