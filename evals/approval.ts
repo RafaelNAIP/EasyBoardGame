@@ -1,4 +1,5 @@
 import type { EvalCase, EvalResult } from "./types";
+import { RETRIEVAL_LEAK } from "./grade";
 
 /**
  * Approval criteria for a game (A3):
@@ -33,9 +34,23 @@ export function approve(cases: EvalCase[], results: EvalResult[]): Approval {
   if (traps.total === 0) {
     reasons.push("nenhuma armadilha rodou (precisa de pelo menos 1)");
   } else if (traps.passed < traps.total) {
-    reasons.push(
-      `${traps.total - traps.passed} armadilha(s) respondida(s) em vez de "não encontrei" (precisa ser 0)`,
-    );
+    // A trap that only mentioned the search kept the right "não encontrei": a different problem
+    // from making up an answer, so it gets its own reason (both still fail the game).
+    const failedTraps = cases.filter((c) => c.expect === "not_found" && byId.get(c.id)?.passed !== true);
+    const onlyLeak = (c: EvalCase) => {
+      const failures = byId.get(c.id)?.failures ?? [];
+      return failures.length > 0 && failures.every((f) => f.startsWith(RETRIEVAL_LEAK));
+    };
+    const leaked = failedTraps.filter(onlyLeak).length;
+    const answered = failedTraps.length - leaked;
+    if (answered > 0) {
+      reasons.push(`${answered} armadilha(s) respondida(s) em vez de "não encontrei" (precisa ser 0)`);
+    }
+    if (leaked > 0) {
+      reasons.push(
+        `${leaked} armadilha(s) com "não encontrei" certo, mas falando da busca para a pessoa (precisa ser 0)`,
+      );
+    }
   }
   if (invalidPages.length > 0) {
     reasons.push(`citou página que não existe no manual: ${invalidPages.join(", ")} (precisa ser nenhuma)`);

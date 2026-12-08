@@ -18,6 +18,7 @@ const PT_BR = {
   questionTooLong: "Sua pergunta passou de 2.000 caracteres. Encurte e tente de novo.",
   tooManyQuestions: "Você fez muitas perguntas na última hora. Tente de novo mais tarde.",
   noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
+  refused: "O modelo se recusou a responder essa pergunta. Tente perguntar de outro jeito.",
 } as const;
 
 export type FriendlyErrorKey = keyof typeof PT_BR;
@@ -37,6 +38,7 @@ const EN: FriendlyErrorSet = {
   questionTooLong: "Your question is over 2,000 characters. Shorten it and try again.",
   tooManyQuestions: "You asked too many questions in the last hour. Try again later.",
   noCredit: "Your Anthropic account is out of credit. Add credits in the Anthropic Console.",
+  refused: "The model declined to answer this question. Try asking it another way.",
 };
 
 export const FRIENDLY_ERRORS_BY_LOCALE = { "pt-BR": PT_BR, en: EN } as const;

@@ -171,8 +171,13 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
       **72/73**, com o mesmo erro de página (p. 11 em vez de 12 em "Escolha da equipe"); ícones e
       armadilhas 100%. Custo real ~US$ 0,05 (Haiku) contra ~US$ 0,96 (Sonnet). Haiku segue padrão.
       Tabela em [docs/LIMITES.md](docs/LIMITES.md)
-- [ ] Fallback de recusa: o Haiku 5.5 não tem fallback no servidor; tratar `refusal` como erro
-      amigável se aparecer nos logs
+- [x] Recusa do modelo vira erro amigável (2026-12-08): os 3 provedores mandam
+      `finishReason: "content-filter"` (Anthropic `refusal`, filtros da OpenAI e do Gemini). O
+      `handleChat` põe um erro no stream antes do fim da etapa → mensagem `refused` em pt e en, com
+      o botão de tentar de novo e o `chat_error` de sempre. O trace sai com `error: refused` e os
+      tokens gastos. 4 testes; mutações 5 de 6 (a viva troca só a ordem, sem efeito visível).
+      Fallback de modelo no servidor (`fallbacks` da Anthropic, beta) ficou de fora: com BYOK, a
+      conta seria da pessoa num modelo que ela não escolheu
 
 ## F10 · Traga sua chave (BYOK) ✅
 Objetivo: quem usa paga os próprios tokens; o dono do site não paga nada pelos outros.
@@ -564,8 +569,10 @@ RAG. O modo padrão só muda se os números mandarem.
 - [x] Resultado em `docs/RESULTADOS.md` (2026-12-08). Rodada final do `rag`: 38/44, com as 6
       falhas todas por falar em "trechos que tenho" e nenhuma regra inventada. A aula do zero foi
       com o manual inteiro e passou. **Fase R fechada: `full_context` continua o padrão**
-- [ ] Depois (fora da fase): fazer o `rag` parar de falar em "trechos" sem piorar o `full_context`;
-      no relatório de aprovação, separar "falou da busca" de "respondeu em vez de não encontrei"
+- [ ] Depois (fora da fase): fazer o `rag` parar de falar em "trechos" sem piorar o `full_context`
+- [x] No relatório de aprovação, separar "falou da busca" de "respondeu em vez de não encontrei"
+      (2026-12-08): armadilha que só falou da busca ganha motivo próprio; as duas continuam
+      reprovando. 3 testes; mutações 5 de 5
 
 ## Fase Py · Ingestão em Python (junto com a Fase R)
 - [x] `ingestion/` com `uv` e `pytest`: `clean.md` → chunks por seção e página → embeddings → upsert

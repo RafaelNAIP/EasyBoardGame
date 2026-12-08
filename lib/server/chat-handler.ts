@@ -20,7 +20,7 @@ import { formatManualBlock, lastUserQuestion } from "../core/context";
 import { buildSystemPrompt, type AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { cacheableSystemMessage, generationProviderOptions } from "../llm/provider";
-import { friendlyErrorMessage } from "../llm/errors";
+import { AnswerRefusedError, friendlyErrorMessage } from "../llm/errors";
 import { friendlyErrorKey, friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 import { usageMetrics } from "../llm/usage";
 import { answerCostUsd, promptTokens } from "../core/pricing";
@@ -275,6 +275,17 @@ export async function handleChat(
       messages,
       maxOutputTokens: deps.llm.maxOutputTokens,
       providerOptions: generationProviderOptions({ provider, effort: deps.llm.effort }),
+      // F9: a refusal ends the stream "normally" with finishReason content-filter, leaving an empty
+      // or cut answer. An error part right before the step's end turns it into a friendly error.
+      experimental_transform: () =>
+        new TransformStream({
+          transform(part, controller) {
+            if (part.type === "finish-step" && part.finishReason === "content-filter") {
+              controller.enqueue({ type: "error", error: new AnswerRefusedError() });
+            }
+            controller.enqueue(part);
+          },
+        }),
       onFinish: ({ usage, providerMetadata, finishReason }) => {
         // Confirms the prefix (system + manual) is being reused: from the
         // 2nd question on the same game (within the TTL), cacheReadTokens should be > 0.
@@ -290,13 +301,15 @@ export async function handleChat(
           ...m,
           costUsd: answerCostUsd(modelId, { ...m, reasoningTokens: usage.reasoningTokens ?? null }),
           finishReason,
-          error: null,
+          error: finishReason === "content-filter" ? { kind: "refused", httpStatus: null } : null,
         });
       },
       onError: ({ error }) => {
         // TODO: structured logger (no conversation content in production).
         // The provider error may echo the key: only the cleaned version goes to the log.
         console.error("[api/chat] erro no stream", loggableError(error, apiKey));
+        // The refusal has its trace in onFinish, with the tokens it spent.
+        if (error instanceof AnswerRefusedError) return;
         // Only the kind of the friendly message and the HTTP status: never the provider's text,
         // which may echo the key.
         trace({

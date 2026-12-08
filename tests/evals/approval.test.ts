@@ -92,4 +92,44 @@ describe("approve", () => {
     const r = approve(cases, [...results.slice(1), ok("intruso")]);
     expect(r.answers).toEqual({ passed: 9, total: 10 });
   });
+
+  // Phase R follow-up: a trap can fail only because the answer mentioned the search ("os trechos que
+  // tenho"), with the right "não encontrei". That is not making up a rule and gets its own reason.
+  const leak = (id: string): EvalResult => ({
+    caseId: id,
+    passed: false,
+    answer: "",
+    failures: ['falou da busca para a pessoa: "os trechos que tenho"'],
+    invalidPages: [],
+  });
+
+  it("armadilha que só falou da busca → motivo próprio, não conta como resposta inventada", () => {
+    const { cases, results } = scenario(10, 0, 4, 0);
+    results[10] = leak("n0");
+    results[11] = leak("n1");
+    const r = approve(cases, results);
+    expect(r.approved).toBe(false);
+    expect(r.traps).toEqual({ passed: 2, total: 4 });
+    expect(r.reasons).toEqual([
+      '2 armadilha(s) com "não encontrei" certo, mas falando da busca para a pessoa (precisa ser 0)',
+    ]);
+  });
+
+  it("armadilhas dos dois tipos → um motivo para cada, com a contagem certa", () => {
+    const { cases, results } = scenario(10, 0, 4, 0);
+    results[10] = leak("n0");
+    results[11] = fail("n1");
+    results[12] = { ...fail("n2"), failures: ['esperava "não encontrei" no início da resposta', 'falou da busca para a pessoa: "o contexto fornecido"'] };
+    expect(approve(cases, results).reasons).toEqual([
+      '2 armadilha(s) respondida(s) em vez de "não encontrei" (precisa ser 0)',
+      '1 armadilha(s) com "não encontrei" certo, mas falando da busca para a pessoa (precisa ser 0)',
+    ]);
+  });
+
+  it("armadilha sem resultado continua contando como respondida, não como fala da busca", () => {
+    const { cases, results } = scenario(10, 0, 4, 0);
+    expect(approve(cases, results.slice(0, 13)).reasons).toEqual([
+      '1 armadilha(s) respondida(s) em vez de "não encontrei" (precisa ser 0)',
+    ]);
+  });
 });

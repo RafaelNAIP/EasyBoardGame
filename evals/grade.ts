@@ -22,6 +22,9 @@ export interface GradeOptions {
  * ("o trecho que tenho", "os trechos disponíveis", "the provided context"). Plain "trecho" is
  * ordinary Portuguese for a passage of the manual and stays allowed.
  */
+/** Start of the failure for an answer that talks about the search; approval.ts counts these apart. */
+export const RETRIEVAL_LEAK = "falou da busca para a pessoa:";
+
 const RETRIEVAL_WORDS = new RegExp(
   [
     String.raw`\btrechos?(?:\s+do\s+manual)?\s+(?:que\s+(?:eu\s+)?(?:tenho|li|encontrei|recebi)|dispon[ií]ve(?:l|is))`,
@@ -71,7 +74,7 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
 
   // Any answer: the person only knows the manual, never the retrieval behind it (Phase R).
   const retrievalWord = answer.match(RETRIEVAL_WORDS)?.[0];
-  if (retrievalWord) failures.push(`falou da busca para a pessoa: "${retrievalWord.toLowerCase()}"`);
+  if (retrievalWord) failures.push(`${RETRIEVAL_LEAK} "${retrievalWord.toLowerCase()}"`);
 
   if (!opts.knownPages) return { caseId: c.id, passed: failures.length === 0, answer, failures };
 

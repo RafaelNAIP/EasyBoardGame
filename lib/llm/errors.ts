@@ -4,6 +4,17 @@ import { FRIENDLY_ERRORS, friendlyErrors } from "./friendly-errors";
 export { FRIENDLY_ERRORS };
 
 /**
+ * The model refused to answer (F9): finishReason "content-filter" (Anthropic's stop_reason
+ * "refusal", OpenAI's and Gemini's content filters). handleChat puts it in the stream as an error.
+ */
+export class AnswerRefusedError extends Error {
+  constructor() {
+    super("model refused to answer (content-filter)");
+    this.name = "AnswerRefusedError";
+  }
+}
+
+/**
  * Turns a provider error into a friendly message:
  * - APICallError: 401 → key rejected; 402 → no credit; 403 → no permission;
  *   404 → model doesn't exist (the user picks the model, F10); 429 → rate limit;
@@ -21,6 +32,7 @@ export { FRIENDLY_ERRORS };
 export function friendlyErrorMessage(error: unknown, locale?: unknown, provider?: unknown): string {
   const msg = friendlyErrors(locale, provider);
   const err = RetryError.isInstance(error) ? error.lastError : error;
+  if (err instanceof AnswerRefusedError) return msg.refused;
 
   if (APICallError.isInstance(err)) {
     const status = err.statusCode;
