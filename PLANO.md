@@ -496,7 +496,13 @@ RAG. O modo padrão só muda se os números mandarem.
       1536 dimensões). `RETRIEVER=vector` exige `DATABASE_URL` e `EMBEDDINGS_API_KEY` no boot.
       Com RAG o breakpoint de cache vai para o system prompt (o bloco do manual muda a cada
       pergunta). Os 4 `it.todo` antigos do `vector.test.ts` viraram 7 testes reais.
-      Falta: limite de embeddings por IP, e a ingestão (Fase Py) para o banco ter trechos
+      Ingestão feita na Fase Py. **Limite por IP** (2026-12-07): 60 perguntas por hora por IP com
+      `RETRIEVER=vector` (`EMBEDDING_QUESTIONS_PER_HOUR`), contadas no Postgres (janela fixa,
+      `db/migrations/0002_rate_limits.sql`), porque cada instância da Vercel tem memória própria.
+      A tabela guarda um HMAC do IP, nunca o IP; janelas velhas são apagadas a cada contagem.
+      Acima do limite: 429 `too_many_questions` com `Retry-After`, antes do embedding e do modelo;
+      requisição inválida não gasta cota; vale também com a chave da própria pessoa (o embedding é
+      do servidor). IP do `x-forwarded-for` (a Vercel escreve), senão `x-real-ip`, senão `unknown`
 - [ ] Cuidados que os evals vão cobrar: o **glossário de símbolos vai sempre** no contexto; o
       `(Fonte: …)` continua com a seção e a página certas; o modo "aula do zero" precisa do manual
       quase inteiro (medir; se perder, ele fica no modo inteiro)

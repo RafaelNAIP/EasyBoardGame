@@ -307,7 +307,8 @@ autocapture e sem gravação de sessão. No projeto do PostHog, ligue o "cookiel
 
 O modo padrão manda o manual inteiro (`RETRIEVER=full-text`). Com `RETRIEVER=vector`, cada pergunta
 busca só os trechos mais próximos num Postgres com pgvector (Neon). A busca junta sentido
-(embeddings) e palavra exata (full-text). O glossário de símbolos vai sempre junto.
+(embeddings) e palavra exata (full-text). O glossário de símbolos vai sempre junto. Como o servidor
+paga os embeddings, cada IP tem até 60 perguntas por hora nesse modo (contadas no Postgres).
 
 1. No `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e `EMBEDDINGS_API_KEY` (ver `.env.example`).
 2. Criar as tabelas (uma vez, e de novo quando surgir migração nova em `db/migrations/`):

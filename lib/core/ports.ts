@@ -39,3 +39,15 @@ export const MANUAL_FILES = {
   meta: "meta.json",
   clean: "clean.md",
 } as const;
+
+/** Result of counting one request against a limit. */
+export interface RateLimitResult {
+  allowed: boolean;
+  /** Seconds until the current window ends (0 when allowed). */
+  retryAfterSeconds: number;
+}
+
+/** Counts requests per key (the client IP) in a time window. Phase R: embeddings cost the server. */
+export interface RateLimiter {
+  hit(key: string): Promise<RateLimitResult>;
+}

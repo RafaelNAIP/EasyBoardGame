@@ -16,6 +16,7 @@ const PT_BR = {
   invalidModel: "Nome de modelo inválido. Use um modelo Claude, Gemini ou GPT, como claude-haiku-5-5.",
   modelNeedsOwnKey: "Para escolher outro modelo, use sua própria chave da Anthropic.",
   questionTooLong: "Sua pergunta passou de 2.000 caracteres. Encurte e tente de novo.",
+  tooManyQuestions: "Você fez muitas perguntas na última hora. Tente de novo mais tarde.",
   noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
 } as const;
 
@@ -34,6 +35,7 @@ const EN: FriendlyErrorSet = {
   invalidModel: "Invalid model name. Use a Claude, Gemini or GPT model, such as claude-haiku-5-5.",
   modelNeedsOwnKey: "To pick another model, use your own Anthropic key.",
   questionTooLong: "Your question is over 2,000 characters. Shorten it and try again.",
+  tooManyQuestions: "You asked too many questions in the last hour. Try again later.",
   noCredit: "Your Anthropic account is out of credit. Add credits in the Anthropic Console.",
 };
 

@@ -23,9 +23,9 @@ describe("applyMigrations", () => {
   it("aplica as migrações do projeto e registra cada uma", async () => {
     const { sql } = await memoryPostgres();
     const applied = await applyMigrations(sql, MIGRATIONS_DIR);
-    expect(applied).toEqual(["0001_rag.sql"]);
+    expect(applied).toEqual(["0001_rag.sql", "0002_rate_limits.sql"]);
     const rows = await sql.query<{ name: string }>("select name from schema_migrations order by name");
-    expect(rows.map((r) => r.name)).toEqual(["0001_rag.sql"]);
+    expect(rows.map((r) => r.name)).toEqual(["0001_rag.sql", "0002_rate_limits.sql"]);
   });
 
   it("rodar de novo não aplica nada (idempotente)", async () => {

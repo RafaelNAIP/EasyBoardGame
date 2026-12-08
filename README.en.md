@@ -320,7 +320,8 @@ data". Each answer's cost comes from `lib/core/pricing.ts`.
 
 The default mode sends the whole manual (`RETRIEVER=full-text`). With `RETRIEVER=vector`, each
 question fetches only the closest chunks from a Postgres with pgvector (Neon). The search combines
-meaning (embeddings) and exact words (full-text). The symbol glossary is always included.
+meaning (embeddings) and exact words (full-text). The symbol glossary is always included. Since the
+server pays for the embeddings, each IP gets up to 60 questions per hour in this mode (counted in Postgres).
 
 1. In `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `EMBEDDINGS_API_KEY` (see `.env.example`).
 2. Create the tables (once, and again whenever a new migration shows up in `db/migrations/`):

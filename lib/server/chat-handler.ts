@@ -7,7 +7,7 @@ import {
   type ProviderMetadata,
   type UIMessage,
 } from "ai";
-import type { ManualStore } from "../core/ports";
+import type { ManualStore, RateLimiter } from "../core/ports";
 import type { Retriever } from "../core/retriever";
 import type { Config, Message } from "../core/types";
 import { ChatRequestSchema } from "../core/schemas";
@@ -32,6 +32,11 @@ export interface ChatDeps {
   /** Server key, used only when no key comes in the header. Absent on deploy. */
   serverApiKey?: string;
   llm: Config["llm"];
+  /**
+   * Per-IP limit for questions whose embeddings the server pays (RAG, Phase R). Absent = no
+   * limit (full-manual mode spends nothing of the server's).
+   */
+  embeddingLimiter?: RateLimiter;
   /** Clock in ms for the answer latency (Phase M). Default: Date.now. */
   now?: () => number;
 }
@@ -144,6 +149,7 @@ export async function handleChat(
   deps: ChatDeps,
   body: unknown,
   apiKeyHeader?: string | null,
+  clientIp?: string | null,
 ): Promise<Response> {
   const now = deps.now ?? Date.now;
   const startedAt = now();
@@ -196,6 +202,18 @@ export async function handleChat(
   const uiMessages = recentHistory(allMessages);
 
   try {
+    // 1d. Per-IP limit (Phase R): after the cheap checks, so invalid requests don't spend the
+    //     quota; before the retriever, so nothing over the limit reaches the embeddings.
+    if (deps.embeddingLimiter) {
+      const limit = await deps.embeddingLimiter.hit(clientIp || "unknown");
+      if (!limit.allowed) {
+        return Response.json(
+          { code: "too_many_questions", error: errors.tooManyQuestions },
+          { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+        );
+      }
+    }
+
     // 2. Does the game exist?
     const game = await getGame(deps.store, gameId);
     if (!game) throw new GameNotFoundError(gameId);
