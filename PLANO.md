@@ -506,8 +506,15 @@ RAG. O modo padrão só muda se os números mandarem.
 - [ ] Cuidados que os evals vão cobrar: o **glossário de símbolos vai sempre** no contexto; o
       `(Fonte: …)` continua com a seção e a página certas; o modo "aula do zero" precisa do manual
       quase inteiro (medir; se perder, ele fica no modo inteiro)
-- [ ] Flag `retrieval_mode = full_context | rag` lida no servidor (PostHog), com o padrão
-      `full_context` se o PostHog estiver fora. É o primeiro uso de feature flag
+- [x] Flag `retrieval_mode = full_context | rag` lida no servidor (PostHog), com o padrão
+      `full_context` se o PostHog estiver fora. É o primeiro uso de feature flag (2026-12-07):
+      `lib/server/retrieval-mode.ts`, um POST no `/flags?v=2` com a chave pública, sem SDK novo;
+      tempo limite de 800 ms e resposta guardada 5 min por visitante; qualquer falha, cota estourada
+      ou variante desconhecida vira `full_context`. O PostHog recebe um id anônimo (HMAC do IP),
+      nunca o IP. A escolha fica na rota (`chooseRetrieval`), então o `handleChat` não mudou; o
+      limite por IP só conta no modo `rag`. `RETRIEVAL_MODE=rag|full_context` fixa o modo (evals).
+      Só vale com `RETRIEVER=vector`. **Tarefa do usuário:** criar no PostHog a flag multivariada
+      `retrieval_mode` (variantes `full_context` e `rag`) quando for ligar o modo vector
 - [ ] Evals medem também latência (p50/p95) e tokens de entrada, nos dois modos
 - [ ] `docs/decisions/rag-vs-full-context.md`: acerto, citação certa, alucinação em pergunta fora do
       manual, tokens de entrada, custo com e sem cache, latência. Termina com a decisão

@@ -27,4 +27,17 @@ describe("parseEnv · RAG", () => {
       parseEnv({ RETRIEVER: "vector", DATABASE_URL: "mysql://u:p@h/db", EMBEDDINGS_API_KEY: "sk-x" }),
     ).toThrow(/DATABASE_URL/);
   });
+
+  it("RETRIEVAL_MODE: vazio = decide a flag; rag ou full_context fixam o modo; outro valor → erro", () => {
+    const vector = { RETRIEVER: "vector", DATABASE_URL: "postgresql://u:p@h/db", EMBEDDINGS_API_KEY: "sk-x" };
+    expect(parseEnv(vector).RETRIEVAL_MODE).toBeUndefined();
+    expect(parseEnv({ ...vector, RETRIEVAL_MODE: "" }).RETRIEVAL_MODE).toBeUndefined();
+    expect(parseEnv({ ...vector, RETRIEVAL_MODE: "rag" }).RETRIEVAL_MODE).toBe("rag");
+    expect(parseEnv({ ...vector, RETRIEVAL_MODE: "full_context" }).RETRIEVAL_MODE).toBe("full_context");
+    expect(() => parseEnv({ ...vector, RETRIEVAL_MODE: "vector" })).toThrow(/RETRIEVAL_MODE/);
+  });
+
+  it("RETRIEVAL_MODE=rag sem RETRIEVER=vector → erro claro (não há banco para buscar)", () => {
+    expect(() => parseEnv({ RETRIEVAL_MODE: "rag" })).toThrow(/RETRIEVER=vector/);
+  });
 });

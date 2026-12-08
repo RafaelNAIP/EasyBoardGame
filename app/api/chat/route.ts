@@ -2,6 +2,7 @@ import { getContainer } from "@/lib/server/container";
 import { API_KEY_HEADER, handleChat } from "@/lib/server/chat-handler";
 import { getLanguageModel } from "@/lib/llm/provider";
 import { clientIp } from "@/lib/server/client-ip";
+import { chooseRetrieval } from "@/lib/server/retrieval-mode";
 
 export const runtime = "nodejs"; // needs node:fs to read manuais/
 export const maxDuration = 60;
@@ -12,7 +13,10 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request): Promise<Response> {
   const body: unknown = await req.json().catch(() => null);
-  const { config, store, retriever, embeddingLimiter, serverApiKey } = getContainer();
+  const { config, store, retrieval, serverApiKey } = getContainer();
+  const ip = clientIp(req.headers);
+  // retrieval_mode flag (Phase R): whole manual or RAG, per visitor. Never throws.
+  const { retriever, embeddingLimiter } = await chooseRetrieval(retrieval, ip);
   return handleChat(
     {
       store,
@@ -24,6 +28,6 @@ export async function POST(req: Request): Promise<Response> {
     },
     body,
     req.headers.get(API_KEY_HEADER),
-    clientIp(req.headers),
+    ip,
   );
 }

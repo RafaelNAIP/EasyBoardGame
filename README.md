@@ -309,6 +309,9 @@ O modo padrão manda o manual inteiro (`RETRIEVER=full-text`). Com `RETRIEVER=ve
 busca só os trechos mais próximos num Postgres com pgvector (Neon). A busca junta sentido
 (embeddings) e palavra exata (full-text). O glossário de símbolos vai sempre junto. Como o servidor
 paga os embeddings, cada IP tem até 60 perguntas por hora nesse modo (contadas no Postgres).
+Com `RETRIEVER=vector`, a flag `retrieval_mode` do PostHog escolhe o modo de cada visitante
+(`full_context` ou `rag`; sem PostHog ou sem a flag, fica `full_context`). `RETRIEVAL_MODE=rag`
+ou `full_context` fixa o modo, para os evals e testes locais.
 
 1. No `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e `EMBEDDINGS_API_KEY` (ver `.env.example`).
 2. Criar as tabelas (uma vez, e de novo quando surgir migração nova em `db/migrations/`):

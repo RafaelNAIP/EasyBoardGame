@@ -39,6 +39,15 @@ const EnvSchema = z
     // Phase R (RETRIEVER=vector): Neon Postgres + the server's OpenAI key for embeddings only.
     DATABASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
     EMBEDDINGS_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
+    // Empty = the PostHog flag retrieval_mode decides per visitor; rag | full_context fixes the mode.
+    RETRIEVAL_MODE: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z
+        .enum(["full_context", "rag"], {
+          errorMap: () => ({ message: 'RETRIEVAL_MODE deve ser "full_context" ou "rag" (ou vazio)' }),
+        })
+        .optional(),
+    ),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
@@ -81,6 +90,13 @@ const EnvSchema = z
           message: "EMBEDDINGS_API_KEY é obrigatória com RETRIEVER=vector (ver .env.example)",
         });
       }
+    }
+    if (env.RETRIEVAL_MODE === "rag" && env.RETRIEVER !== "vector") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["RETRIEVAL_MODE"],
+        message: "RETRIEVAL_MODE=rag exige RETRIEVER=vector (o banco com os trechos)",
+      });
     }
     // The default model must belong to the server's provider (claude-… anthropic, gemini-… google, gpt-… openai).
     const modelProvider = providerOfModel(env.LLM_MODEL);
