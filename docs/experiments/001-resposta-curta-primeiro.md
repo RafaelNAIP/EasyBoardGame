@@ -88,6 +88,28 @@ fixa e decidida agora:
   que pode ser sorte. A economia de tokens do `short_first`, que é certa, entra como argumento para
   um experimento 002 com mais tráfego, não como vitória deste.
 
+## Guardrail 1: evals antes de ir ao ar (2026-12-08)
+
+Haiku 5.5 effort low, manual inteiro, prompt `2026-12-08.1`. Esta seção só registra o guardrail; nada
+acima foi mudado.
+
+| | Exemplo (14) | 6: Siege (44) | Armadilhas |
+|---|---|---|---|
+| `control` | 14/14 | 44/44 | 6/6 e 9/9 |
+| `short_first` | 14/14 | 43/44 | 6/6 e 9/9 |
+
+- **A falha do `short_first`:** no ícone de destruição laranja, a fonte citou o glossário sem a
+  página. O A3 aceita até 10% de respostas erradas, e as duas variantes **passaram**.
+- **Tamanho das respostas do `short_first`** (texto, no Siege): consulta pontual com 497 caracteres
+  em média, contra 633 no `control`; "não encontrei" com 254, contra 448; aula do zero com 5.946,
+  contra 6.614, quase igual, como planejado.
+- **Tokens de saída:** quase não mudaram (527 contra 620 em média). O Haiku conta o raciocínio
+  junto, então o texto mais curto não vira tanta economia quanto parece.
+- **Exemplo de resposta do `short_first`:** "Não. (Fonte: Ativação de um agente, p. 15)" e, em
+  seguida, "Quer as exceções?".
+- **Relatórios:** `2026-12-08T17-40-22-825Z` (`short_first`), `2026-12-08T17-42-40-209Z`
+  (`control`, exemplo) e `2026-12-08T14-29-57-977Z` (`control`, Siege).
+
 ## Resultado
 
 (Preencher depois que o experimento parar: datas, respostas por variante, taxas, intervalo de

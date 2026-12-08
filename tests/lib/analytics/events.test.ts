@@ -127,3 +127,19 @@ describe("track nunca quebra o chat", () => {
     expect(client.capture).toHaveBeenCalledTimes(1);
   });
 });
+
+// Phase X, experiment 001: the three answer events may carry the variant, and only a known one.
+describe("eventos de resposta · variante do experimento 001 (Fase X)", () => {
+  it.each(["answer_received", "answer_feedback", "answer_not_found_shown"] as const)("%s aceita variant control ou short_first", (name) => {
+    const { client, sent } = fakeClient();
+    expect(track(client, name, { ...VALID[name], variant: "short_first" } as never)).toBe(true);
+    expect(track(client, name, { ...VALID[name], variant: "control" } as never)).toBe(true);
+    expect(sent.map((s) => s.properties.variant)).toEqual(["short_first", "control"]);
+  });
+
+  it.each(["answer_received", "answer_feedback", "answer_not_found_shown"] as const)("%s recusa variante desconhecida (não envia)", (name) => {
+    const { client, sent } = fakeClient();
+    expect(track(client, name, { ...VALID[name], variant: "longo" } as never)).toBe(false);
+    expect(sent).toEqual([]);
+  });
+});

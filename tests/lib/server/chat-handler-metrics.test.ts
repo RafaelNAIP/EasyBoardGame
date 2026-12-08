@@ -100,6 +100,8 @@ describe("handleChat · métricas da resposta (Fase M)", () => {
       costUsd: expect.closeTo(30 / 1e6, 12),
       cacheHit: true,
       retrievalMode: "full_context",
+      // Phase X (approved by the user on 2026-12-08): the answer style of experiment 001.
+      answerStyle: "control",
     });
   });
 
@@ -186,5 +188,20 @@ describe("handleChat · métricas para comparar manual inteiro e RAG (Fase R)", 
     const meta = (await finishMetadata(await handleChat({ ...d, retriever: rag }, body()))) as Record<string, unknown>;
     expect(meta.retrievalMode).toBe("rag");
     expect(meta.inputTokens).toBe(400);
+  });
+});
+
+// Phase X, experiment 001: the browser tags 👍/👎 and the other answer events with the variant, so
+// the server says which answer style it used.
+describe("handleChat · estilo de resposta nas métricas (Fase X)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("short_first → answerStyle short_first no fim da resposta", async () => {
+    const m = model({ inputTokens: 30, outputTokens: 8, totalTokens: 38 });
+    const meta = (await finishMetadata(await handleChat({ ...deps(m, clock()), answerStyle: "short_first" }, body()))) as Record<string, unknown>;
+    expect(meta.answerStyle).toBe("short_first");
   });
 });

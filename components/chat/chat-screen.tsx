@@ -5,7 +5,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { chatErrorKind, chatErrorMessage } from "@/lib/ui/chat-error";
-import { answerEvents, nextQuestionIsFirst } from "@/lib/ui/chat-analytics";
+import { answerEvents, feedbackProps, nextQuestionIsFirst } from "@/lib/ui/chat-analytics";
 import { track } from "@/lib/analytics/events";
 import { analyticsClient } from "@/lib/analytics/posthog";
 import type { Locale } from "@/i18n/routing";
@@ -135,11 +135,9 @@ export function ChatScreen({ game }: ChatScreenProps) {
 
   function rate(messageId: string, value: FeedbackValue) {
     setFeedback((prev) => ({ ...prev, [messageId]: value }));
-    // The model that wrote this answer (from its metadata), or the current one.
+    // The model (and Phase X variant) that wrote this answer, from its metadata.
     const answer = messages.find((m) => m.id === messageId);
-    const meta = answer?.metadata as { model?: unknown } | undefined;
-    const answeredBy = typeof meta?.model === "string" ? meta.model : model;
-    track(analyticsClient(), "answer_feedback", { game: game.id, model: answeredBy, value });
+    track(analyticsClient(), "answer_feedback", feedbackProps(game.id, answer?.metadata, model, value));
   }
 
   return (

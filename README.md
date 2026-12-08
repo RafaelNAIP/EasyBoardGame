@@ -296,7 +296,8 @@ Com `NEXT_PUBLIC_POSTHOG_KEY` definida, o site manda eventos para o PostHog (reg
 nada é enviado. Os eventos ficam em `lib/analytics/events.ts`, cada um com um schema Zod estrito:
 `question_asked`, `answer_received` (latência, tokens de saída, custo e cache, medidos no
 servidor), `answer_not_found_shown`, `answer_feedback` (👍/👎), `model_switched`, `byok_key_added`
-(só o provedor) e `chat_error` (só o tipo). Não existe campo onde caiba a pergunta, a resposta ou a
+(só o provedor) e `chat_error` (só o tipo). Na Fase X, os eventos de resposta (`answer_received`,
+`answer_not_found_shown` e `answer_feedback`) ganharam `variant` (`control` ou `short_first`), a variante do experimento 001. Não existe campo onde caiba a pergunta, a resposta ou a
 chave; evento fora do schema é descartado.
 
 Modo mais privado: sem cookies nem armazenamento no navegador (cookieless), sem perfis, sem

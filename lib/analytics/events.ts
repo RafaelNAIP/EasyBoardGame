@@ -2,6 +2,7 @@ import { z } from "zod";
 import { routing } from "@/i18n/routing";
 import { GameIdSchema } from "@/lib/core/schemas";
 import { LLM_PROVIDERS, isModelName } from "@/lib/core/providers";
+import { ANSWER_STYLES } from "@/lib/core/prompt";
 import { FRIENDLY_ERRORS, type FriendlyErrorKey } from "@/lib/llm/friendly-errors";
 
 /**
@@ -15,6 +16,8 @@ const Lang = z.enum(routing.locales);
 const Model = z.string().max(64).refine(isModelName);
 const Provider = z.enum(LLM_PROVIDERS);
 const Count = z.number().int().nonnegative();
+/** Variant of experiment 001 (Phase X). Optional: sent only when the server said which one. */
+const Variant = z.enum(ANSWER_STYLES).optional();
 const ErrorKind = z.enum(Object.keys(FRIENDLY_ERRORS) as [FriendlyErrorKey, ...FriendlyErrorKey[]]);
 
 export const ANALYTICS_EVENTS = {
@@ -28,10 +31,11 @@ export const ANALYTICS_EVENTS = {
       outputTokens: Count.nullable(),
       costUsd: z.number().nonnegative().nullable(),
       cacheHit: z.boolean().nullable(),
+      variant: Variant,
     })
     .strict(),
-  answer_not_found_shown: z.object({ game: Game, lang: Lang }).strict(),
-  answer_feedback: z.object({ game: Game, model: Model, value: z.enum(["up", "down"]) }).strict(),
+  answer_not_found_shown: z.object({ game: Game, lang: Lang, variant: Variant }).strict(),
+  answer_feedback: z.object({ game: Game, model: Model, value: z.enum(["up", "down"]), variant: Variant }).strict(),
   model_switched: z.object({ from: Model, to: Model }).strict(),
   byok_key_added: z.object({ provider: Provider }).strict(),
   chat_error: z.object({ kind: ErrorKind, provider: Provider }).strict(),

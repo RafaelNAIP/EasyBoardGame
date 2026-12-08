@@ -636,11 +636,20 @@ RAG. O modo padrão só muda se os números mandarem.
         `answer_style` recebem o mesmo id anônimo (`anonymousVisitorId`);
       - `chooseAnswerStyle` na rota; `ANSWER_STYLE` fixa o estilo para os evals;
       - 20 testes novos; 2 de 2 mutações pegas.
-- [ ] Evals das duas variantes (exemplo e Siege, `ANSWER_STYLE=control` e `short_first`). Gasta
-      tokens: precisa do sim do usuário
-- [ ] Medição: o servidor manda `answerStyle` no fim da resposta e o navegador põe `variant` em
+- [x] Evals das duas variantes (exemplo e Siege, `ANSWER_STYLE=control` e `short_first`), com o
+      sim do usuário em 2026-12-08; custaram cerca de US$ 0,05.
+      - `control`: 14/14 e 44/44.
+      - `short_first`: 14/14 e 43/44, armadilhas 6/6 e 9/9. A falha foi uma fonte sem página.
+      - As duas passam no A3. O texto do `short_first` sai cerca de 20% a 40% mais curto, exceto
+        na aula do zero. Detalhes no documento do experimento
+- [x] Medição: o servidor manda `answerStyle` no fim da resposta e o navegador põe `variant` em
       `answer_received`, `answer_feedback` e `answer_not_found_shown`. Muda o teste exato da Fase M:
-      pedir aprovação
+      pedir aprovação (aprovado em 2026-12-08).
+      - No schema, o `variant` é opcional e só aceita `control` ou `short_first`, então os testes
+        antigos dos eventos não mudaram.
+      - `feedbackProps` tira o modelo e a variante da resposta avaliada.
+      - Conferido num pedido real: o fim da resposta trouxe `answerStyle: "control"`.
+      - 11 testes novos; 1 de 1 mutação pega
 - [ ] **Tarefa do usuário:** criar no PostHog a flag `answer_style` (variantes `control` e
       `short_first`, 50/50) só depois dos evals e da medição
 - [ ] Rodar, registrar o resultado e a decisão no mesmo documento; resultado em `docs/RESULTADOS.md`

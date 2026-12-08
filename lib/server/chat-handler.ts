@@ -60,6 +60,8 @@ export interface AnswerMetrics {
   cacheHit: boolean | null;
   /** Whole manual or RAG chunks (the retrieval_mode flag, Phase R). */
   retrievalMode: "full_context" | "rag";
+  /** Answer style of experiment 001 (the answer_style flag, Phase X). */
+  answerStyle: AnswerStyle;
 }
 
 /**
@@ -288,6 +290,7 @@ export async function handleChat(
           costUsd: answerCostUsd(modelId, { ...m, reasoningTokens: part.totalUsage.reasoningTokens ?? null }),
           cacheHit: m.cacheReadTokens === null ? null : m.cacheReadTokens > 0,
           retrievalMode: stableManual ? "full_context" : "rag",
+          answerStyle: deps.answerStyle ?? "control",
         };
       },
     });
