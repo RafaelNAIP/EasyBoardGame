@@ -1,0 +1,119 @@
+# RAG ou manual inteiro? (Fase R, 2026-12-08)
+
+## Pergunta
+
+O bot manda o manual inteiro para o modelo a cada pergunta (`full_context`, com prompt cache).
+A Fase R criou a alternativa `rag`: busca híbrida no Postgres (pgvector + full-text, RRF), que
+manda só o glossário de símbolos e os 4 trechos mais parecidos com a pergunta. Vale trocar?
+
+## Como foi medido
+
+- Mesmo servidor, mesmo código, mesmo banco (Neon): só `RETRIEVAL_MODE` muda entre as rodadas.
+- Haiku 5.5, effort low, prompt `2026-12-04.2`, concorrência 2, perguntas seguidas (cache quente).
+- Gabarito de sempre: exemplo (14 casos) e 6: Siege (44 casos, 183 trechos no banco).
+- Uma rodada por modo. Com n = 1, diferença de um caso pode ser sorte.
+- O `clean.md` do Siege tem um trecho com níveis de título errados (ainda não corrigido).
+- Relatórios em `evals/results/` (fora do git): `2026-12-08T12-40-42-385Z` (`full_context`) e
+  `2026-12-08T12-42-18-162Z` (`rag`).
+
+## Resultados
+
+### 6: Siege (o que decide)
+
+| | `full_context` | `rag` |
+|---|---|---|
+| Casos que passaram | 43/44 | 43/44 |
+| Armadilhas (precisa 100%) | 9/9 | **8/9** |
+| Respostas com fonte e página certas | 34/35 | 35/35 |
+| "Aula do zero" | passou | passou |
+| Tokens de entrada por pergunta (média) | 48.591 | 6.837 (−86%) |
+| Custo das 44 perguntas, cache quente | US$ 0,0472 | US$ 0,0365 (−23%) |
+| Latência p50 / p95 | 3,0 s / 11,0 s | 3,5 s / 8,1 s |
+
+- **Erro do `full_context`:** na pergunta sobre cubos de carga, a fonte não citou a página 12.
+- **Erro do `rag`:** na pergunta sobre as câmeras da Valkyrie, a resposta não começou com a
+  frase-padrão "Não encontrei isso no manual". O bot não inventou regra: disse que não achou nada
+  sobre a Valkyrie, mas em seguida explicou as câmeras em geral e escreveu que o perfil dela "não
+  está nos trechos que eu tenho". O problema é próprio do RAG. Recebendo só trechos, o modelo não
+  pode ter certeza de que a regra falta no manual inteiro, e passa a falar em "trechos", algo que a
+  pessoa nunca vê.
+
+### Jogo de exemplo
+
+Os dois modos passaram 14/14. O `rag` foi mais lento (p50 de 2,3 s contra 1,5 s) e mais caro
+(US$ 0,0032 contra US$ 0,0025). O manual tem só 4 trechos além do glossário, então o `rag` manda
+tudo de qualquer jeito: paga o embedding e perde o cache sem economizar nada. Manual pequeno não
+precisa de RAG.
+
+## Custo sem cache: o número que muda com tráfego baixo
+
+O custo acima é com o cache quente: as perguntas vieram em sequência, e quase todo o manual foi
+lido do cache (US$ 0,01 por milhão de tokens no Haiku 5.5). O cache dura 5 minutos. Com o tráfego
+de hoje (menos de 10 visitas), quase toda pergunta chega com o cache frio e paga a escrita do
+manual (US$ 0,125 por milhão). Só a entrada, por pergunta do Siege:
+
+| | Cache quente | Cache frio (escrita) |
+|---|---|---|
+| `full_context` (~48,6 mil tokens) | ~US$ 0,0005 | ~US$ 0,0061 |
+| `rag` (~6,8 mil tokens, sem cache do manual) | ~US$ 0,0007 | ~US$ 0,0007 |
+
+Com o cache frio, o `rag` sai cerca de 9× mais barato na entrada. Com o cache quente, os dois
+ficam parecidos: US$ 0,00107 por pergunta no `full_context` e US$ 0,00083 no `rag`, na média da
+rodada. A rodada do `full_context` também pagou algumas escritas de cache, e a resposta média
+dele foi um pouco mais longa (662 tokens de saída, contra 582 no `rag`).
+
+## Decisão
+
+**O `full_context` continua o padrão.** O `rag` ainda não pode ser ligado para ninguém: falhou numa
+armadilha, e o critério de aprovação (A3) exige 100% nelas. Em todo o resto, o `rag` empatou ou
+ganhou no Siege: mesma taxa de acerto, citações melhores, 86% menos tokens e p95 menor. Também é o
+único caminho para um manual que não caiba no contexto.
+
+Próximos passos (o 1 e o 2 foram feitos no mesmo dia; ver abaixo):
+
+1. Ajustar o prompt para o modo `rag`, sem quebrar o "um system prompt só".
+2. Rodar de novo os evals do Siege em `rag`, 2 rodadas.
+3. Ligar a flag `retrieval_mode` no PostHog para uma parte do tráfego e comparar 👍/👎 e "não
+   encontrei" entre os dois grupos.
+4. Manual pequeno (até uns 10 mil tokens) pode ficar sempre em `full_context`.
+
+## Depois do ajuste no prompt (2026-12-08, prompt `2026-12-08.1`)
+
+O prompt único ganhou quatro regras:
+
+- o bloco `<manual>` pode trazer o manual inteiro ou só os trechos mais relevantes, e nos dois casos
+  vale como o manual;
+- regra que não está no bloco leva à frase-padrão, mesmo quando ele traz só trechos;
+- depois da frase-padrão, não se explicam assuntos vizinhos;
+- a resposta nunca fala em "trechos", "contexto" ou "bloco".
+
+| 6: Siege (44 casos) | `full_context` | `rag`, 1ª rodada | `rag`, 2ª rodada |
+|---|---|---|---|
+| Casos que passaram | 44/44 | 44/44 | 44/44 |
+| Armadilhas | 9/9 | 9/9 | 9/9 |
+| Tokens de entrada (média) | 48.757 | 7.003 | 7.006 |
+| Custo das 44 perguntas | US$ 0,0464 | US$ 0,0366 | US$ 0,0364 |
+| Latência p50 / p95 | 2,9 s / 6,6 s | 3,4 s / 8,4 s | 3,5 s / 7,9 s |
+| Respostas que falam em "trecho" | 0 | 8 | 6 |
+
+Relatórios: `2026-12-08T14-29-57-977Z` (`full_context`), `2026-12-08T14-31-27-291Z` e
+`2026-12-08T15-00-09-010Z` (`rag`).
+
+A Valkyrie agora começa com a frase-padrão. O `full_context` não piorou: passou de 43/44 para
+44/44.
+
+Ainda há dois problemas no `rag`, e o gabarito não pega nenhum deles:
+
+- **A regra contra falar em "trecho" não pegou de vez** (Haiku com effort low). Exemplo: "o trecho
+  que tenho não menciona a Valkyrie".
+- **A busca às vezes não traz a parte certa.** Algumas respostas dizem que o manual "não diz" algo
+  que talvez esteja lá: na preparação, o posicionamento do Atacante; na aula do zero, a contagem de
+  pontos. O modelo não inventa nada, mas a resposta sai incompleta.
+
+**Decisão revista.** Pelo critério de aprovação (A3), o `rag` passou nas duas rodadas, com 86% menos
+tokens. Mesmo assim, o **`full_context` continua o padrão** até três coisas acontecerem:
+
+1. Uma checagem no gabarito reprovar resposta que fala em "trecho". Isso muda o critério de
+   correção e precisa de aprovação.
+2. A aula do zero passar a usar sempre o manual inteiro, ou a busca trazer mais trechos nesse modo.
+3. A flag `retrieval_mode` mostrar, com tráfego real, que o 👍 não cai.

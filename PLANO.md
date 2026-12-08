@@ -521,8 +521,31 @@ RAG. O modo padrão só muda se os números mandarem.
       último byte (`askBotMeasured`) e o relatório ganha `performance` (p50/p95 de latência, média e
       p50 de tokens de entrada, custo total e os modos vistos), também numa linha no terminal.
       Comparar = duas rodadas com `RETRIEVAL_MODE=full_context` e `rag` no servidor
-- [ ] `docs/decisions/rag-vs-full-context.md`: acerto, citação certa, alucinação em pergunta fora do
+- [x] Rodada real nos dois modos (Haiku 5.5, effort low, prompt 2026-12-04.2, 2026-12-08).
+      **6: Siege** (44 casos, com o trecho de títulos errados ainda no `clean.md`): `full_context`
+      43/44, armadilhas 9/9, 48.591 tokens de entrada, p50 3,0 s / p95 11,0 s, US$ 0,0472; `rag`
+      43/44 mas **armadilhas 8/9** (Valkyrie: disse que não achou, sem a frase-padrão, e falou em
+      "trechos"), 6.837 tokens (−86%), p50 3,5 s / p95 8,1 s, US$ 0,0365.
+      **Exemplo**, 14 casos, contra o Neon (`0002_rate_limits.sql` aplicada antes):
+      `full_context` 14/14, latência p50 1,5 s / p95 3,9 s, 2.234 tokens de entrada em média,
+      US$ 0,0025; `rag` 14/14, p50 2,3 s / p95 6,8 s, 2.244 tokens, US$ 0,0032. O exemplo tem só 4
+      trechos além do glossário: com topK 4 o RAG manda o manual inteiro, então não economiza
+      tokens e ainda paga o embedding e perde o cache do manual. Não decide nada sobre manual
+      grande. Servidores: `rulebot-eval-full-context` (porta 3120) e
+      `rulebot-eval-rag` (3121) no `.claude/launch.json` da pasta Projects
+- [x] `docs/decisions/rag-vs-full-context.md`: acerto, citação certa, alucinação em pergunta fora do
       manual, tokens de entrada, custo com e sem cache, latência. Termina com a decisão
+      (2026-12-08). **Decisão: `full_context` continua o padrão**; o `rag` não liga enquanto errar
+      armadilha. Próximo: ajustar o prompt para o modo `rag` (frase-padrão quando a regra não está
+      nos trechos; nunca falar em "trechos") e rodar o Siege em `rag` de novo, 2 ou 3 vezes
+- [x] Prompt `2026-12-08.1` para o modo `rag` (2026-12-08, 5 testes novos em `prompt.test.ts`).
+      Siege: `full_context` 44/44, e `rag` 44/44 nas 2 rodadas, com armadilhas 9/9 e ~7 mil tokens.
+      Ainda falta, antes de ligar o `rag`:
+      - 6 a 8 respostas por rodada ainda falam em "trecho";
+      - a busca às vezes não traz a parte certa (preparação, aula do zero).
+      Detalhes em `docs/decisions/rag-vs-full-context.md`
+- [ ] Gabarito reprovar resposta que fala em "trecho"/"contexto" (muda o critério: pedir aprovação)
+- [ ] Aula do zero no modo `rag`: manual inteiro, ou mais trechos
 - [ ] Resultado em `docs/RESULTADOS.md`
 
 ## Fase Py · Ingestão em Python (junto com a Fase R)

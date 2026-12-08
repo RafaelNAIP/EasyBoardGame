@@ -101,3 +101,41 @@ describe("prompt · símbolos do glossário (F8)", () => {
     expect(PROMPT_VERSION).not.toBe("2026-12-04.1");
   });
 });
+
+// Phase R: in RAG mode the <manual> block holds only the most relevant excerpts. In the first real
+// eval (2026-12-08, Siege) the model answered a "not in the manual" question with "not in the
+// excerpts I have" plus unrelated camera rules, instead of the exact not-found phrase. One static
+// prompt serves both modes (cache), so it has to say what to do when the block is partial.
+describe("prompt · manual em trechos (RAG, Fase R)", () => {
+  const section = () => {
+    const start = SYSTEM_PROMPT.indexOf("# Fonte única de verdade");
+    const end = SYSTEM_PROMPT.indexOf("\n# ", start + 1);
+    return start === -1 ? "" : SYSTEM_PROMPT.slice(start, end === -1 ? undefined : end);
+  };
+  const notFound = () => {
+    const start = SYSTEM_PROMPT.indexOf("# Quando não estiver no manual");
+    const end = SYSTEM_PROMPT.indexOf("\n# ", start + 1);
+    return start === -1 ? "" : SYSTEM_PROMPT.slice(start, end === -1 ? undefined : end);
+  };
+
+  it("avisa que o bloco pode trazer só os trechos mais relevantes, e que isso conta como o manual", () => {
+    expect(section()).toMatch(/manual inteiro ou só os trechos mais relevantes/i);
+    expect(section()).toMatch(/trate o que (está|vier) .* como o manual/i);
+  });
+
+  it("regra fora do bloco → frase-padrão, mesmo quando o bloco tem só trechos", () => {
+    expect(notFound()).toMatch(/não estiver no bloco <manual>, mesmo que ele traga só trechos/i);
+  });
+
+  it("proíbe falar em trechos, contexto ou bloco na resposta (a pessoa só conhece o manual)", () => {
+    expect(SYSTEM_PROMPT).toMatch(/nunca fale em "trechos", "contexto" ou "bloco"/i);
+  });
+
+  it("depois da frase-padrão, não explica regras vizinhas", () => {
+    expect(notFound()).toMatch(/não explique regras de assuntos vizinhos/i);
+  });
+
+  it("nova versão do prompt (Fase R)", () => {
+    expect(PROMPT_VERSION).not.toBe("2026-12-04.2");
+  });
+});
