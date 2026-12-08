@@ -169,3 +169,19 @@ encontrei". Manual pequeno, como o exemplo, fica sempre em `full_context`.
 - **Rodadas 2 e 3 não valem:** bateram no limite de 60 perguntas por hora por IP do modo `rag`
   (HTTP 429). O limite funcionou como planejado; o eval é que precisa de uma hora entre rodadas.
 
+
+**6. Nota reforçada** (19:00 e 20:00 UTC, prompt `2026-12-08.1` + nota que também cobre a explicação
+depois de "não encontrei"). Relatórios `2026-12-08T19-00-42-175Z` e `2026-12-08T20-00-50-216Z`.
+- **Resultado:** 43/44 nas duas rodadas. A das 19:00 reprovou; a das 20:00 passou no gabarito.
+- **As falhas, uma por rodada, ainda são a regra da busca:**
+  - 19:00: armadilha do Ash, abriu com a frase-padrão e depois disse "os trechos disponíveis não
+    trazem…". Uma armadilha que fala da busca reprova a rodada.
+  - 20:00: pergunta comum sobre 3 ou 4 jogadores, resposta certa com "trechos que tenho" no meio.
+    Fica dentro dos 10% de erro aceitos, por isso a rodada passou.
+- **Evolução do vazamento:** 6 (rodada 4), 2 (nota), 1 e 1 (nota reforçada). Nenhuma regra
+  inventada em nenhuma rodada.
+- **Médias:** cerca de 8.090 tokens de entrada, p50 de 3,6 a 3,7 s, p95 de 8,8 a 10,6 s, US$ 0,045
+  por rodada.
+- **Estado:** ainda não são 2 rodadas seguidas aprovadas. O `full_context` continua o padrão e o
+  `rag` continua fora do ar. O vazamento ficou raro, mas não zerou: o próximo passo seria um filtro
+  na saída ou um modelo mais forte no `rag`, não mais texto na nota.
