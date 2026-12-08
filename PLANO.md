@@ -650,8 +650,16 @@ RAG. O modo padrão só muda se os números mandarem.
       - `feedbackProps` tira o modelo e a variante da resposta avaliada.
       - Conferido num pedido real: o fim da resposta trouxe `answerStyle: "control"`.
       - 11 testes novos; 1 de 1 mutação pega
-- [ ] **Tarefa do usuário:** criar no PostHog a flag `answer_style` (variantes `control` e
-      `short_first`, 50/50) só depois dos evals e da medição
+- [ ] **Falta para o experimento ir ao ar (tarefas do usuário, em ordem).** O código está pronto
+      desde 2026-12-08 (commit 60221ab):
+      1. Pôr `NEXT_PUBLIC_POSTHOG_KEY` (e `NEXT_PUBLIC_POSTHOG_HOST`, se não for o padrão EU) na
+         Vercel, em Production. Sem isso, o site publicado não lê as flags nem manda eventos.
+      2. Rodar `vercel --prod`.
+      3. Criar no PostHog a flag multivariada `answer_style`, com as variantes `control` e
+         `short_first`, 50/50 (os evals e a medição já estão prontos).
+      4. Avisar o Claude da data em que ligou: ela marca o começo das 6 semanas do experimento.
+      Depois disso: conferir o primeiro evento com `variant` no PostHog e montar o gráfico de 👍 por
+      `variant`
 - [ ] Rodar, registrar o resultado e a decisão no mesmo documento; resultado em `docs/RESULTADOS.md`
 
 ## Fase O · Observabilidade do LLM (pedida em 2026-12-07)
