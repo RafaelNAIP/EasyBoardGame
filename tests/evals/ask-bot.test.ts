@@ -1,7 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { APICallError, simulateReadableStream } from "ai";
 import { MockLanguageModelV2 } from "ai/test";
-import { askBot } from "../../evals/ask-bot";
+import { askBot, askBotMeasured } from "../../evals/ask-bot";
 import { handleChat, type ChatDeps } from "@/lib/server/chat-handler";
 import { FullTextRetriever } from "@/lib/core/retrievers/full-text";
 import { FRIENDLY_ERRORS } from "@/lib/llm/friendly-errors";
@@ -146,5 +146,28 @@ describe("askBot", () => {
     await expect(askBot("azul", "?", { baseUrl: "http://x", fetch: f })).rejects.toThrow(
       `stream: ${FRIENDLY_ERRORS.rateLimited}`,
     );
+  });
+});
+
+// Phase R: the evals also measure latency (p50/p95) and input tokens in each retrieval mode.
+describe("askBotMeasured", () => {
+  it("devolve o texto, a latência medida aqui e os números que o servidor mandou no fim", async () => {
+    let t = 1000;
+    const now = () => (t += 250);
+    const { f } = routeFetch(deps(model([["Vence ", "quem tiver mais"]])));
+    const r = await askBotMeasured("azul", "Como se vence?", { baseUrl: "http://x", fetch: f, now });
+    expect(r.text).toBe("Vence quem tiver mais");
+    expect(r.latencyMs).toBe(250);
+    expect(r.server).toEqual(
+      expect.objectContaining({ inputTokens: 1, outputTokens: 1, retrievalMode: "full_context" }),
+    );
+  });
+
+  it("servidor sem metadados no fim → server null, texto igual", async () => {
+    const sse = 'data: {"type":"text-delta","id":"t","delta":"oi"}\n\ndata: {"type":"finish"}\n\ndata: [DONE]\n\n';
+    const f = (async () => new Response(sse, { status: 200 })) as unknown as typeof fetch;
+    const r = await askBotMeasured("azul", "?", { baseUrl: "http://x", fetch: f });
+    expect(r.text).toBe("oi");
+    expect(r.server).toBeNull();
   });
 });

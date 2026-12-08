@@ -1,6 +1,7 @@
-import type { EvalCase, EvalResult } from "./types";
+import type { EvalCase, EvalMetrics, EvalResult } from "./types";
 
-export type Ask = (c: EvalCase) => Promise<string>;
+/** The answer text, or the text with what was measured (Phase R). */
+export type Ask = (c: EvalCase) => Promise<string | { text: string; metrics: EvalMetrics }>;
 export type Grade = (c: EvalCase, answer: string) => EvalResult;
 
 export interface Summary {
@@ -24,7 +25,21 @@ export interface Report {
   baseUrl: string;
   startedAt: string;
   summary: Summary;
+  /** Only when the run measured latency and tokens (Phase R). */
+  performance?: PerformanceSummary;
   results: EvalResult[];
+}
+
+export interface PerformanceSummary {
+  /** Cases with metrics (the ones that got an answer). */
+  measured: number;
+  latencyMs: { p50: number; p95: number };
+  /** Whole prompt per question; null when no provider reported it. */
+  inputTokens: { mean: number; p50: number } | null;
+  /** Sum over the run; null when no case had a price. */
+  costUsd: number | null;
+  /** Modes the server reported, sorted: one item when RETRIEVAL_MODE fixed the mode. */
+  retrievalModes: string[];
 }
 
 /** Runs the cases with limited concurrency; an error in a case becomes a failure of that case. */
@@ -43,7 +58,9 @@ export async function runCases(
       const i = next++;
       const c = cases[i]!;
       try {
-        results[i] = grade(c, await ask(c));
+        const asked = await ask(c);
+        results[i] =
+          typeof asked === "string" ? grade(c, asked) : { ...grade(c, asked.text), metrics: asked.metrics };
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         results[i] = { caseId: c.id, passed: false, answer: "", failures: [`erro: ${msg}`] };
@@ -75,6 +92,7 @@ export function buildReport(results: EvalResult[], meta: ReportMeta): Report {
     baseUrl: meta.baseUrl,
     startedAt: meta.startedAt.toISOString(),
     summary: summarize(results),
+    ...withPerformance(results),
     results,
   };
 }
@@ -97,4 +115,59 @@ export function regradeResults(saved: EvalResult[], cases: EvalCase[], grade: Gr
 /** File name in evals/results/ (no ":" so it works on Windows). */
 export function reportFileName(date: Date): string {
   return `${date.toISOString().replace(/[:.]/g, "-")}.json`;
+}
+
+function withPerformance(results: EvalResult[]): { performance?: PerformanceSummary } {
+  const performance = performanceSummary(results);
+  return performance ? { performance } : {};
+}
+
+/** Nearest-rank percentile (p in 0..100); null for an empty list. */
+export function percentile(values: number[], p: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const rank = Math.max(1, Math.ceil((p / 100) * sorted.length));
+  return sorted[rank - 1]!;
+}
+
+/** Latency, prompt size and cost of a run; null when no result carries metrics. */
+export function performanceSummary(results: EvalResult[]): PerformanceSummary | null {
+  const metrics = results.flatMap((r) => (r.metrics ? [r.metrics] : []));
+  if (metrics.length === 0) return null;
+  const latencies = metrics.map((m) => m.latencyMs);
+  const tokens = metrics.flatMap((m) => (m.inputTokens === null ? [] : [m.inputTokens]));
+  const costs = metrics.flatMap((m) => (m.costUsd === null ? [] : [m.costUsd]));
+  return {
+    measured: metrics.length,
+    latencyMs: { p50: percentile(latencies, 50)!, p95: percentile(latencies, 95)! },
+    inputTokens:
+      tokens.length === 0
+        ? null
+        : { mean: Math.round(tokens.reduce((a, b) => a + b, 0) / tokens.length), p50: percentile(tokens, 50)! },
+    costUsd: costs.length === 0 ? null : costs.reduce((a, b) => a + b, 0),
+    retrievalModes: [...new Set(metrics.flatMap((m) => (m.retrievalMode ? [m.retrievalMode] : [])))].sort(),
+  };
+}
+
+/** One line for the terminal. */
+export function formatPerformance(s: PerformanceSummary): string {
+  const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+  const tokens = s.inputTokens ? `média ${s.inputTokens.mean}, p50 ${s.inputTokens.p50}` : "?";
+  const cost = s.costUsd === null ? "?" : `US$ ${s.costUsd.toFixed(4)}`;
+  return (
+    `Modo ${s.retrievalModes.join(" + ") || "?"} · latência p50 ${seconds(s.latencyMs.p50)}, ` +
+    `p95 ${seconds(s.latencyMs.p95)} · tokens de entrada: ${tokens} · custo ${cost} (${s.measured} casos)`
+  );
+}
+
+/** Latency measured here + the server's finish metadata (Phase R). Unknown fields → null. */
+export function toMetrics(latencyMs: number, server: Record<string, unknown> | null): EvalMetrics {
+  const num = (v: unknown) => (typeof v === "number" ? v : null);
+  return {
+    latencyMs,
+    inputTokens: num(server?.inputTokens),
+    outputTokens: num(server?.outputTokens),
+    costUsd: num(server?.costUsd),
+    retrievalMode: typeof server?.retrievalMode === "string" ? server.retrievalMode : null,
+  };
 }

@@ -515,7 +515,12 @@ RAG. O modo padrão só muda se os números mandarem.
       limite por IP só conta no modo `rag`. `RETRIEVAL_MODE=rag|full_context` fixa o modo (evals).
       Só vale com `RETRIEVER=vector`. **Tarefa do usuário:** criar no PostHog a flag multivariada
       `retrieval_mode` (variantes `full_context` e `rag`) quando for ligar o modo vector
-- [ ] Evals medem também latência (p50/p95) e tokens de entrada, nos dois modos
+- [x] Evals medem também latência (p50/p95) e tokens de entrada, nos dois modos (2026-12-07):
+      o servidor manda no fim da resposta `inputTokens` (o prompt inteiro, com o cache, contado
+      igual nos 3 provedores: `promptTokens`) e `retrievalMode`; o runner mede a latência até o
+      último byte (`askBotMeasured`) e o relatório ganha `performance` (p50/p95 de latência, média e
+      p50 de tokens de entrada, custo total e os modos vistos), também numa linha no terminal.
+      Comparar = duas rodadas com `RETRIEVAL_MODE=full_context` e `rag` no servidor
 - [ ] `docs/decisions/rag-vs-full-context.md`: acerto, citação certa, alucinação em pergunta fora do
       manual, tokens de entrada, custo com e sem cache, latência. Termina com a decisão
 - [ ] Resultado em `docs/RESULTADOS.md`

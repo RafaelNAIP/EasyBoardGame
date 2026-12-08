@@ -21,7 +21,7 @@ import { cacheableSystemMessage, generationProviderOptions } from "../llm/provid
 import { friendlyErrorMessage } from "../llm/errors";
 import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 import { usageMetrics } from "../llm/usage";
-import { answerCostUsd } from "../core/pricing";
+import { answerCostUsd, promptTokens } from "../core/pricing";
 
 /** Chat dependencies: injected by the route (production) or by the tests (fakes + model mock). */
 export interface ChatDeps {
@@ -50,10 +50,14 @@ export interface AnswerMetrics {
   model: string;
   provider: LlmProviderId;
   latencyMs: number;
+  /** The whole prompt, cached or not (Phase R: compares the retrieval modes). */
+  inputTokens: number | null;
   outputTokens: number | null;
   costUsd: number | null;
   /** true = the prefix (system + manual) came from the cache; null = the provider didn't say. */
   cacheHit: boolean | null;
+  /** Whole manual or RAG chunks (the retrieval_mode flag, Phase R). */
+  retrievalMode: "full_context" | "rag";
 }
 
 /**
@@ -277,9 +281,11 @@ export async function handleChat(
           model: modelId,
           provider,
           latencyMs: Math.max(0, Math.round(now() - startedAt)),
+          inputTokens: promptTokens(provider, m),
           outputTokens: m.outputTokens,
           costUsd: answerCostUsd(modelId, { ...m, reasoningTokens: part.totalUsage.reasoningTokens ?? null }),
           cacheHit: m.cacheReadTokens === null ? null : m.cacheReadTokens > 0,
+          retrievalMode: stableManual ? "full_context" : "rag",
         };
       },
     });

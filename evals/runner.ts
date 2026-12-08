@@ -1,6 +1,8 @@
 /**
  * Eval runner. Usage: `npm run dev` in one terminal, then `npm run eval` in another.
  * Variables: EVAL_BASE_URL (default http://localhost:3000), EVAL_CONCURRENCY (default 2).
+ * Phase R: the server's RETRIEVAL_MODE (rag | full_context) picks the mode; the report keeps
+ * latency p50/p95, input tokens and cost per run, so two runs compare the modes.
  *
  * Strategy: call the REAL POST /api/chat (the same route the UI uses). That way the
  * eval measures the whole system (prompt + retriever + provider + cache) and
@@ -11,11 +13,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PROMPT_VERSION } from "../lib/core/prompt";
-import { askBot } from "./ask-bot";
+import { askBotMeasured } from "./ask-bot";
 import { approve } from "./approval";
 import { loadCases } from "./gabarito";
 import { grade } from "./grade";
-import { buildReport, formatTable, reportFileName, runCases } from "./report";
+import { buildReport, formatPerformance, formatTable, reportFileName, runCases, toMetrics } from "./report";
 
 const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
 // Low on purpose: avoids the provider's 429 on new accounts.
@@ -29,7 +31,10 @@ async function main(): Promise<void> {
 
   const results = await runCases(
     cases,
-    (c) => askBot(c.gameId, c.question, { baseUrl: BASE_URL }),
+    async (c) => {
+      const r = await askBotMeasured(c.gameId, c.question, { baseUrl: BASE_URL });
+      return { text: r.text, metrics: toMetrics(r.latencyMs, r.server) };
+    },
     (c, answer) => grade(c, answer, { knownPages: knownPages[c.gameId] }),
     { concurrency: CONCURRENCY },
   );
@@ -46,6 +51,8 @@ async function main(): Promise<void> {
   await writeFile(file, `${JSON.stringify(report, null, 2)}\n`, "utf8");
 
   console.log(formatTable(results));
+  if (report.performance) console.log(`
+${formatPerformance(report.performance)}`);
   console.log(`\nRelatório: ${path.relative(process.cwd(), file)}`);
 
   // Per-game approval (A3): 100% of the traps, no made-up page, ≥ 90% of the rest.

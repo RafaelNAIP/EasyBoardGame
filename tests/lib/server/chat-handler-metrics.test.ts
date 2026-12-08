@@ -93,10 +93,13 @@ describe("handleChat · métricas da resposta (Fase M)", () => {
       model: "claude-haiku-5-5",
       provider: "anthropic",
       latencyMs: 1830,
+      // Phase R: the whole prompt, 30 uncached + 2300 from the cache.
+      inputTokens: 2330,
       outputTokens: 8,
       // Haiku: (30 × 0.1 + 2300 × 0.01 + 8 × 0.5) / 1e6
       costUsd: expect.closeTo(30 / 1e6, 12),
       cacheHit: true,
+      retrievalMode: "full_context",
     });
   });
 
@@ -155,5 +158,33 @@ describe("handleChat · métricas da resposta (Fase M)", () => {
     const chunks = await sseChunks(await handleChat(deps(m, clock()), body()));
     const withMetadata = chunks.filter((c) => "messageMetadata" in c).map((c) => c.type);
     expect(withMetadata).toEqual(["finish"]);
+  });
+});
+
+// Phase R: the evals compare the two retrieval modes by latency and by how much context reaches
+// the model. The server adds the whole prompt size and the mode it used.
+describe("handleChat · métricas para comparar manual inteiro e RAG (Fase R)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("tokens de entrada = o prompt inteiro (com o que veio do cache); modo full_context", async () => {
+    const m = model({ inputTokens: 30, outputTokens: 8, totalTokens: 38, cachedInputTokens: 2300 }, {
+      anthropic: { cacheCreationInputTokens: 0 },
+    });
+    const meta = (await finishMetadata(await handleChat(deps(m, clock()), body()))) as Record<string, unknown>;
+    expect(meta.inputTokens).toBe(2330);
+    expect(meta.retrievalMode).toBe("full_context");
+  });
+
+  it("retriever que depende da pergunta (RAG) → modo rag", async () => {
+    const m = model({ inputTokens: 400, outputTokens: 8, totalTokens: 408 });
+    const d = deps(m, clock());
+    const full = d.retriever;
+    const rag = { stablePerGame: false, getContext: full.getContext.bind(full) };
+    const meta = (await finishMetadata(await handleChat({ ...d, retriever: rag }, body()))) as Record<string, unknown>;
+    expect(meta.retrievalMode).toBe("rag");
+    expect(meta.inputTokens).toBe(400);
   });
 });

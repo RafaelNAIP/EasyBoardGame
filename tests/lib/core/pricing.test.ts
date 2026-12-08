@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MODEL_PRICES, answerCostUsd } from "@/lib/core/pricing";
+import { MODEL_PRICES, answerCostUsd, promptTokens } from "@/lib/core/pricing";
 import { PROVIDER_MODELS } from "@/lib/ui/models";
 import { LLM_PROVIDERS } from "@/lib/core/providers";
 
@@ -101,5 +101,23 @@ describe("answerCostUsd", () => {
 
   it("nome herdado do Object.prototype não vira preço", () => {
     expect(answerCostUsd("toString", usage({ inputTokens: 1, outputTokens: 1 }))).toBeNull();
+  });
+});
+
+// Phase R: the evals compare how much context each mode sends. "Input tokens" here means the
+// whole prompt, cached or not, counted the same way for every provider.
+describe("promptTokens", () => {
+  it("Anthropic: soma os não cacheados, a leitura e a escrita do cache", () => {
+    expect(promptTokens("anthropic", { inputTokens: 30, cacheReadTokens: 2300, cacheWriteTokens: 0 })).toBe(2330);
+    expect(promptTokens("anthropic", { inputTokens: 30, cacheReadTokens: null, cacheWriteTokens: 2300 })).toBe(2330);
+  });
+
+  it("Google e OpenAI: inputTokens já incluem os cacheados", () => {
+    expect(promptTokens("openai", { inputTokens: 2330, cacheReadTokens: 2300, cacheWriteTokens: null })).toBe(2330);
+    expect(promptTokens("google", { inputTokens: 500, cacheReadTokens: null, cacheWriteTokens: null })).toBe(500);
+  });
+
+  it("provedor não informou → null", () => {
+    expect(promptTokens("anthropic", { inputTokens: null, cacheReadTokens: 10, cacheWriteTokens: 0 })).toBeNull();
   });
 });

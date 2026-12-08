@@ -1,4 +1,4 @@
-import { providerOfModel } from "./providers";
+import { providerOfModel, type LlmProviderId } from "./providers";
 
 /** Prices in US$ per million tokens. */
 export interface ModelPrice {
@@ -52,4 +52,18 @@ export function answerCostUsd(model: string, u: CostUsage): number | null {
   return (
     (uncached * price.input + read * price.cacheRead + write * price.cacheWrite + output * price.output) / 1e6
   );
+}
+
+/**
+ * Size of the whole prompt (cached or not), counted the same way for every provider: Anthropic
+ * reports the cache apart, Google and OpenAI include it in inputTokens. Phase R compares the
+ * retrieval modes by this number. null = not reported.
+ */
+export function promptTokens(
+  provider: LlmProviderId,
+  u: Pick<CostUsage, "inputTokens" | "cacheReadTokens" | "cacheWriteTokens">,
+): number | null {
+  if (u.inputTokens === null) return null;
+  if (provider !== "anthropic") return u.inputTokens;
+  return u.inputTokens + (u.cacheReadTokens ?? 0) + (u.cacheWriteTokens ?? 0);
 }

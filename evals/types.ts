@@ -27,4 +27,15 @@ export interface EvalResult {
   invalidPages?: number[];
   /** Tokens read from the cache: confirms prompt caching is working. */
   cachedInputTokens?: number;
+  /** Latency and size of the answer (Phase R), when the run measured them. */
+  metrics?: EvalMetrics;
+}
+
+/** Measured per case: latency here, the rest from the server's metadata (null = not sent). */
+export interface EvalMetrics {
+  latencyMs: number;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  costUsd: number | null;
+  retrievalMode: string | null;
 }
