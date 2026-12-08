@@ -156,3 +156,16 @@ tokens. Mesmo assim, o **`full_context` continua o padrão** até três coisas a
 passar no gabarito completo, incluindo a regra da busca, em 2 rodadas seguidas. Mesmo assim, vai
 primeiro para uma parte do tráfego pela flag `retrieval_mode`, comparando 👍/👎 e "não
 encontrei". Manual pequeno, como o exemplo, fica sempre em `full_context`.
+
+**5. Nota só no `rag`** (18:14 UTC, prompt `2026-12-08.1` + nota depois dos trechos). Relatório
+`2026-12-08T18-14-38-380Z`.
+- **O que mudou:** uma mensagem de sistema fixa depois do bloco do manual, só no modo `rag`, pede
+  para nunca dizer à pessoa que recebeu trechos, partes, contexto ou busca. O system prompt e o
+  `full_context` ficaram iguais (os testes conferem).
+- **Resultado:** 42/44, ainda reprovado. Falhas da regra da busca: de 6 na rodada 4 para 2.
+- **As 2 falhas** são armadilhas que abriram com a frase-padrão certa e, na explicação seguinte,
+  disseram "os trechos disponíveis". As perguntas comuns não vazaram mais.
+- **Médias da rodada:** 8.035 tokens de entrada, p50 de 3,7 s e p95 de 10,6 s, US$ 0,044.
+- **Rodadas 2 e 3 não valem:** bateram no limite de 60 perguntas por hora por IP do modo `rag`
+  (HTTP 429). O limite funcionou como planejado; o eval é que precisa de uma hora entre rodadas.
+

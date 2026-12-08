@@ -570,6 +570,9 @@ RAG. O modo padrão só muda se os números mandarem.
       falhas todas por falar em "trechos que tenho" e nenhuma regra inventada. A aula do zero foi
       com o manual inteiro e passou. **Fase R fechada: `full_context` continua o padrão**
 - [ ] Depois (fora da fase): fazer o `rag` parar de falar em "trechos" sem piorar o `full_context`
+      (2026-12-08: nota fixa depois dos trechos, só no `rag`. Siege 42/44: vazamentos de 6 para 2,
+      os 2 na explicação depois de "não encontrei" em armadilhas. Ainda falta: zerar isso e passar
+      em 2 rodadas seguidas, com 1 hora entre elas por causa do limite de 60 perguntas por IP)
 - [x] No relatório de aprovação, separar "falou da busca" de "respondeu em vez de não encontrei"
       (2026-12-08): armadilha que só falou da busca ganha motivo próprio; as duas continuam
       reprovando. 3 testes; mutações 5 de 5
