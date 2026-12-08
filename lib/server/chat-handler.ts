@@ -307,6 +307,19 @@ export async function handleChat(
  * Text of the last user message in a /api/chat body, or "" if the body is invalid. The route uses it
  * to pick the retrieval mode before handleChat (Phase R); handleChat still validates everything.
  */
+/** Format of the anonymous session id (a UUID from the browser; anything similar is accepted). */
+const SESSION_ID = /^[A-Za-z0-9-]{16,64}$/;
+
+/**
+ * Anonymous session id from a /api/chat body (Phase X), or null if missing or odd. The route uses
+ * it for the feature flag, so a conversation keeps its variant; null falls back to the IP.
+ */
+export function chatSessionId(body: unknown): string | null {
+  if (typeof body !== "object" || body === null) return null;
+  const id = (body as { sessionId?: unknown }).sessionId;
+  return typeof id === "string" && SESSION_ID.test(id) ? id : null;
+}
+
 export function chatQuestion(body: unknown): string {
   const parsed = ChatRequestSchema.safeParse(body);
   if (!parsed.success) return "";

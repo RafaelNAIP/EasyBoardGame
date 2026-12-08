@@ -54,6 +54,8 @@ export const ChatRequestSchema = z.object({
   locale: z.unknown().optional(),
   /** Model chosen by the user (F10). The format is checked in the route, with its own message. */
   model: z.unknown().optional(),
+  /** Anonymous session id (Phase X). The format is checked in the route; a bad one is ignored. */
+  sessionId: z.unknown().optional(),
   messages: z
     .array(
       z

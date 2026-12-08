@@ -83,11 +83,14 @@ export async function chooseRetrieval(
   opts: RetrievalOptions,
   ip: string | null,
   question = "",
+  sessionId: string | null = null,
 ): Promise<RetrievalChoice> {
   const fullChoice: RetrievalChoice = { mode: "full_context", retriever: opts.full };
   // A lesson from scratch needs almost the whole manual: never RAG, and no flag call.
   if (!opts.rag || isTeachingRequest(question)) return fullChoice;
-  const mode = opts.forced ?? (opts.flag ? await opts.flag(anonymousId(ip ?? "unknown", opts.secret)) : "full_context");
+  // Phase X: the session (one conversation) when there is one, so the chat never switches variant.
+  const visitor = sessionId ? `session:${sessionId}` : (ip ?? "unknown");
+  const mode = opts.forced ?? (opts.flag ? await opts.flag(anonymousId(visitor, opts.secret)) : "full_context");
   return mode === "rag" ? { mode, retriever: opts.rag.retriever, embeddingLimiter: opts.rag.limiter } : fullChoice;
 }
 

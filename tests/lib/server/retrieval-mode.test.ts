@@ -184,3 +184,34 @@ describe("chooseRetrieval · aula do zero vai sempre com o manual inteiro", () =
     expect(r.ids).toEqual([]);
   });
 });
+
+// Phase X: with a session id the flag follows the conversation, not the IP.
+describe("chooseRetrieval · id de sessão", () => {
+  const base = () => {
+    const r = recordingFlag("rag");
+    return { r, opts: { full, rag: { retriever: rag, limiter }, flag: r.flag, secret: "s" } };
+  };
+
+  it("mesma sessão em IPs diferentes → mesmo id para o PostHog (a conversa não troca de variante)", async () => {
+    const { r, opts } = base();
+    await chooseRetrieval(opts, "203.0.113.7", "Posso atirar?", "sessao-aaaaaaaaaaaa");
+    await chooseRetrieval(opts, "198.51.100.2", "E correr?", "sessao-aaaaaaaaaaaa");
+    expect(r.ids[0]).toBe(r.ids[1]);
+  });
+
+  it("sessões diferentes no mesmo IP → ids diferentes", async () => {
+    const { r, opts } = base();
+    await chooseRetrieval(opts, "203.0.113.7", "Posso atirar?", "sessao-aaaaaaaaaaaa");
+    await chooseRetrieval(opts, "203.0.113.7", "Posso atirar?", "sessao-bbbbbbbbbbbb");
+    expect(r.ids[0]).not.toBe(r.ids[1]);
+  });
+
+  it("o id é anônimo: nem a sessão nem o IP aparecem, e sessão 'x' não colide com IP 'x'", async () => {
+    const { r, opts } = base();
+    await chooseRetrieval(opts, "203.0.113.7", "q", "203.0.113.7");
+    await chooseRetrieval(opts, "203.0.113.7", "q", null);
+    expect(r.ids[0]).toMatch(/^anon_[0-9a-f]{32}$/);
+    expect(r.ids[0]).not.toContain("203.0.113.7");
+    expect(r.ids[0]).not.toBe(r.ids[1]);
+  });
+});

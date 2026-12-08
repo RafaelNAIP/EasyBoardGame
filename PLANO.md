@@ -608,7 +608,16 @@ RAG. O modo padrão só muda se os números mandarem.
 - [x] Resultado em `docs/RESULTADOS.md` (2026-12-08). **Fase Py fechada**
 
 ## Fase X · Feature flags e experimento A/B (pedida em 2026-12-07)
-- [ ] Identificador anônimo de sessão (sem cookie) enviado à rota, para a flag ser estável na conversa
+- [x] Identificador anônimo de sessão (sem cookie) enviado à rota, para a flag ser estável na conversa
+      (2026-12-08).
+      - O navegador cria um UUID no primeiro pedido da conversa (`newSessionId`, em
+        `lib/ui/chat-body.ts`) e o manda no corpo de todo pedido (`chatRequestBody`).
+      - Ele fica só em memória: sem cookie, localStorage ou sessionStorage (conferido no navegador).
+        Página nova ou outro jogo começam outra sessão.
+      - A rota valida o formato (`chatSessionId`; formato estranho é ignorado), e o `chooseRetrieval`
+        manda ao PostHog o HMAC de `session:<id>`. Sem sessão, continua usando o IP.
+      - Conferido no navegador: 2 perguntas na mesma conversa levaram o mesmo id.
+      - 14 testes novos; 2 de 2 mutações pegas.
 - [ ] `docs/experiments/001-resposta-curta-primeiro.md` escrito **antes** de rodar: hipótese
       ("uma frase de resposta primeiro e os detalhes depois aumenta a taxa de 👍 sem piorar o
       acerto"), variantes, métrica primária (taxa de 👍), guardrails (taxa de "não encontrei" e

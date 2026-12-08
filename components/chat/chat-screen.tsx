@@ -21,6 +21,7 @@ import { DEFAULT_MODEL } from "@/lib/ui/models";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "@/lib/core/providers";
 import { ChatView, type ChatViewMessage } from "./chat-view";
 import type { ManualLicense } from "@/lib/core/types";
+import { chatRequestBody, newSessionId } from "@/lib/ui/chat-body";
 
 type ProviderKeys = Partial<Record<LlmProviderId, string>>;
 
@@ -69,6 +70,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
   const modelRef = useRef(model);
   keyRef.current = apiKey;
   modelRef.current = model;
+  // Phase X: anonymous id of this conversation (memory only: no cookie, no storage).
+  const sessionRef = useRef<string | null>(null);
 
   // gameId goes in the body of EVERY request → the API validates it with Zod and picks the manual.
   // The key goes in a header (never in the body or URL). The model only goes with the user's own
@@ -80,10 +83,17 @@ export function ChatScreen({ game }: ChatScreenProps) {
         api: "/api/chat",
         headers: (): Record<string, string> =>
           keyRef.current ? { [API_KEY_HEADER]: keyRef.current } : {},
-        body: () =>
-          keyRef.current
-            ? { gameId: game.id, locale, model: modelRef.current }
-            : { gameId: game.id, locale },
+        body: () => {
+          // Phase X: created on the first request, in the browser only (never during SSR).
+          sessionRef.current ??= newSessionId();
+          return chatRequestBody({
+            gameId: game.id,
+            locale,
+            apiKey: keyRef.current ?? "",
+            model: modelRef.current,
+            sessionId: sessionRef.current,
+          });
+        },
       }),
     [game.id, locale],
   );
