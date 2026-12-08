@@ -582,8 +582,18 @@ RAG. O modo padrão só muda se os números mandarem.
 - [x] Contrato entre as linguagens: `contracts/chunks/clean.md` + `expected.json` (regras no
       `LEIA.md`), conferido no `pytest`; o Vitest carrega o mesmo `expected.json` e confere
       glossário fixo, busca e citação com página (`tests/lib/infra/chunk-contract.test.ts`)
-- [ ] Relatório comparativo dos evals em Python (lê `evals/results/*.json`, gera as tabelas e
-      gráficos da Fase R; os resultados continuam fora do Git)
+- [x] Relatório comparativo dos evals em Python (lê `evals/results/*.json`, gera as tabelas e
+      gráficos da Fase R; os resultados continuam fora do Git). Feito em 2026-12-08:
+      - comando `uv run relatorio`, em `ingestion/src/ingestion/report.py`, só com a biblioteca
+        padrão;
+      - escreve `evals/results/relatorio/relatorio.md` (uma linha por rodada, mais a comparação
+        `rag` × `full_context` por jogo) e 3 gráficos SVG feitos à mão, sem matplotlib, que pode não
+        ter versão pronta para o Python 3.15 no Windows;
+      - jogo tirado do id do caso; modo tirado do `retrievalMode` de cada caso, e a rodada mista vira
+        "rag (1 de 44 no manual inteiro)";
+      - 16 testes; 3 de 3 mutações pegas.
+      Com as 10 rodadas reais (8 do Siege), o `rag` usa 85% menos tokens e custa 19% menos por
+      pergunta no Siege, na média de 4 rodadas de cada modo
 - [x] Job do `pytest` no `.github/workflows/ci.yml`, junto dos testes TypeScript (job `ingestion`,
       com Node para o PGlite e `uv run --locked`)
 - [x] README: como ingerir um jogo (seção "RAG: ingerir um jogo", também no README.en)
@@ -595,7 +605,7 @@ RAG. O modo padrão só muda se os números mandarem.
       Pergunta em inglês acha o trecho em português (embedding multilíngue). Ainda falta corrigir
       os níveis de título do `clean.md` do Siege (Introdução dentro de Sumário; Piso principal
       dentro de Linha de visão), o que deixa a seção citada errada
-- [ ] Resultado em `docs/RESULTADOS.md` (junto com o da Fase R, depois dos evals)
+- [x] Resultado em `docs/RESULTADOS.md` (2026-12-08). **Fase Py fechada**
 
 ## Fase X · Feature flags e experimento A/B (pedida em 2026-12-07)
 - [ ] Identificador anônimo de sessão (sem cookie) enviado à rota, para a flag ser estável na conversa

@@ -332,6 +332,16 @@ TypeScript, em `contracts/chunks/`; o `pytest` e o Vitest conferem o mesmo arqui
 ingestão: `cd ingestion && uv run pytest` (precisa do `npm ci` na raiz: o Postgres de teste é o
 PGlite, em memória).
 
+**Comparar os modos.** Rode `npm run eval` duas vezes, com o servidor em `RETRIEVAL_MODE=full_context`
+e depois em `rag`. Em seguida, `cd ingestion && uv run relatorio` lê os `evals/results/*.json` e
+escreve em `evals/results/relatorio/` (fora do Git):
+- `relatorio.md`, com uma linha por rodada: acerto, tokens de entrada, custo, custo por pergunta e
+  latência p50/p95, além da comparação do `rag` contra o `full_context` por jogo;
+- três gráficos SVG.
+
+Se o Windows bloquear o `.exe`, use `uv run python -m ingestion.report`. Os números da Fase R e a
+decisão estão em `docs/decisions/rag-vs-full-context.md`: o `full_context` continua o padrão.
+
 ## Decisões de arquitetura
 
 ### (a) Trocar de provedor de LLM sem reescrever o app

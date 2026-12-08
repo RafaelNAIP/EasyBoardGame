@@ -85,3 +85,34 @@ eval numbers (accuracy, hallucination traps, citation correctness, p50/p95 laten
 cached and uncached cost) instead of assumptions. Cut input tokens by 86% while keeping the
 full-context mode as the default until the RAG mode passes every trap. Server-side feature flag
 with a privacy-preserving visitor id, and a per-IP rate limit for the server-paid embeddings.
+
+## Fase Py · Ingestão em Python (2026-12-08)
+
+**O que mudou.** A ingestão do RAG é um projeto Python à parte (`ingestion/`, com `uv` e
+`pytest`).
+- `uv run ingest --game <id>` faz o caminho todo: `clean.md` → trechos por seção e página →
+  embeddings → Neon.
+- Manual sem mudança não gasta embedding de novo, e a troca de versão acontece numa transação só.
+- As regras de divisão são um contrato entre as linguagens (`contracts/chunks/`), que o `pytest` e o
+  Vitest conferem no mesmo arquivo.
+- Os testes do banco rodam num Postgres de verdade, o PGlite com pgvector atrás de um socket local,
+  sem Docker.
+- `uv run relatorio` lê os resultados dos evals e gera a tabela por rodada, a comparação `rag` ×
+  `full_context` por jogo e 3 gráficos SVG, só com a biblioteca padrão.
+
+**Números.**
+- 43 testes em Python, também na CI.
+- Mutações: 10 de 11 pegas na ingestão (a que sobrou era código morto, removido) e 3 de 3 no
+  relatório.
+- Ingeridos no Neon: `exemplo` (5 trechos) e 6: Siege (183).
+- Pelo relatório, com 8 rodadas reais do Siege, o `rag` usa 85% menos tokens de entrada e custa 19%
+  menos por pergunta, na média de 4 rodadas de cada modo.
+
+**Parcial.** Os níveis de título do `clean.md` do Siege ainda estão errados num trecho, o que deixa a
+seção citada errada. Depois de corrigir, é preciso ingerir de novo.
+
+**Para o currículo (en).** Wrote the RAG ingestion pipeline in Python (uv, pytest): section- and
+page-aware chunking, idempotent re-ingestion with atomic swaps, and a cross-language chunking
+contract checked by both pytest and Vitest. Database tests run against real Postgres + pgvector
+(PGlite over a socket) without Docker. Also wrote a stdlib-only eval report generator (Markdown
+tables and SVG charts) that compares retrieval modes.

@@ -344,6 +344,17 @@ The chunking rules (section, page, pinned glossary) are a contract between Pytho
 in `contracts/chunks/`; pytest and Vitest check the same file. Ingestion tests:
 `cd ingestion && uv run pytest` (needs `npm ci` at the root: the test Postgres is PGlite, in memory).
 
+**Comparing the modes.** Run `npm run eval` twice, with the server on `RETRIEVAL_MODE=full_context`
+and then on `rag`. Then `cd ingestion && uv run relatorio` reads `evals/results/*.json` and writes to
+`evals/results/relatorio/` (outside Git):
+- `relatorio.md`, with one row per run: pass rate, input tokens, cost, cost per question and p50/p95
+  latency, plus the `rag` versus `full_context` comparison per game;
+- three SVG charts.
+
+If Windows blocks the `.exe`, use `uv run python -m ingestion.report`. The Phase R numbers and the
+decision are in `docs/decisions/rag-vs-full-context.md` (in Portuguese): `full_context` stays the
+default.
+
 ## Architecture decisions
 
 ### (a) Switching LLM providers without rewriting the app
