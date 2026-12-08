@@ -618,12 +618,31 @@ RAG. O modo padrão só muda se os números mandarem.
         manda ao PostHog o HMAC de `session:<id>`. Sem sessão, continua usando o IP.
       - Conferido no navegador: 2 perguntas na mesma conversa levaram o mesmo id.
       - 14 testes novos; 2 de 2 mutações pegas.
-- [ ] `docs/experiments/001-resposta-curta-primeiro.md` escrito **antes** de rodar: hipótese
+- [x] `docs/experiments/001-resposta-curta-primeiro.md` escrito **antes** de rodar: hipótese
       ("uma frase de resposta primeiro e os detalhes depois aumenta a taxa de 👍 sem piorar o
       acerto"), variantes, métrica primária (taxa de 👍), guardrails (taxa de "não encontrei" e
-      evals offline) e o aviso sobre o tráfego pequeno
-- [ ] A variante muda o system prompt: cada variante tem o próprio cache. O prompt continua um só
-      por idioma (as duas variantes passam nos evals antes de ir ao ar)
+      evals offline) e o aviso sobre o tráfego pequeno (2026-12-08). O que ficou decidido:
+      - **Variantes:** a consulta pontual de hoje já abre com uma frase, então o `short_first` vai
+        além: uma frase com a fonte, exceção só se mudar a resposta, e os detalhes oferecidos numa
+        linha.
+      - **Amostra:** cerca de 300 respostas avaliadas por variante, ou 6 semanas, o que vier primeiro.
+      - **Regra de decisão:** escrita antes de rodar. Resultado inconclusivo mantém o `control`.
+- [x] A variante muda o system prompt: cada variante tem o próprio cache. O prompt continua um só
+      por idioma (as duas variantes passam nos evals antes de ir ao ar). Código feito em 2026-12-08:
+      - `buildSystemPrompt(style)`: o `control` é o prompt de sempre e o `short_first` troca só a
+        seção da consulta pontual (o teste confere o resto byte a byte);
+        `promptVersion("short_first")` = `<versão>+short_first`;
+      - `lib/server/flags.ts`: uma chamada ao PostHog lê as duas flags; `retrieval_mode` e
+        `answer_style` recebem o mesmo id anônimo (`anonymousVisitorId`);
+      - `chooseAnswerStyle` na rota; `ANSWER_STYLE` fixa o estilo para os evals;
+      - 20 testes novos; 2 de 2 mutações pegas.
+- [ ] Evals das duas variantes (exemplo e Siege, `ANSWER_STYLE=control` e `short_first`). Gasta
+      tokens: precisa do sim do usuário
+- [ ] Medição: o servidor manda `answerStyle` no fim da resposta e o navegador põe `variant` em
+      `answer_received`, `answer_feedback` e `answer_not_found_shown`. Muda o teste exato da Fase M:
+      pedir aprovação
+- [ ] **Tarefa do usuário:** criar no PostHog a flag `answer_style` (variantes `control` e
+      `short_first`, 50/50) só depois dos evals e da medição
 - [ ] Rodar, registrar o resultado e a decisão no mesmo documento; resultado em `docs/RESULTADOS.md`
 
 ## Fase O · Observabilidade do LLM (pedida em 2026-12-07)

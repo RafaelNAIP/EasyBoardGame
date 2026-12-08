@@ -12,7 +12,7 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PROMPT_VERSION } from "../lib/core/prompt";
+import { promptVersion, type AnswerStyle } from "../lib/core/prompt";
 import { askBotMeasured } from "./ask-bot";
 import { approve } from "./approval";
 import { loadCases } from "./gabarito";
@@ -20,6 +20,8 @@ import { grade } from "./grade";
 import { buildReport, formatPerformance, formatTable, reportFileName, runCases, toMetrics } from "./report";
 
 const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
+// Phase X: the server's ANSWER_STYLE picks the variant; pass the same value here for the report.
+const PROMPT_VERSION = promptVersion((process.env.ANSWER_STYLE || "control") as AnswerStyle);
 // Low on purpose: avoids the provider's 429 on new accounts.
 const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY ?? 2);
 

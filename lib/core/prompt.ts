@@ -97,13 +97,42 @@ Pedidos do tipo "me ensina a jogar", "como funciona uma rodada?", "explica do co
 - A pessoa só conhece o manual: nunca fale em "trechos", "contexto" ou "bloco" na resposta.
 - Se a pergunta for sobre outro jogo que não o deste manual, diga que esta conversa cobre apenas este jogo.`;
 
+/** Answer-style variants of experiment 001 (docs/experiments/001-resposta-curta-primeiro.md). */
+export const ANSWER_STYLES = ["control", "short_first"] as const;
+export type AnswerStyle = (typeof ANSWER_STYLES)[number];
+
+const CONSULTA_CONTROL = `## Modo "consulta pontual"
+Perguntas do tipo "posso fazer X?", "o que acontece quando Y?", "quantas cartas eu compro?" (em inglês: "can I do X?", "how many cards do I draw?").
+- Comece com a resposta direta em uma frase (ex.: "Sim, desde que...", "Não.").
+- Em seguida, a justificativa curta com a citação.
+- Se houver exceções relevantes no manual, liste-as em seguida.
+- Seja breve: no máximo um ou dois parágrafos curtos.
+`;
+
+/** short_first: the person is mid-game and wants only the rule; details on request. */
+const CONSULTA_SHORT_FIRST = `## Modo "consulta pontual"
+Perguntas do tipo "posso fazer X?", "o que acontece quando Y?", "quantas cartas eu compro?" (em inglês: "can I do X?", "how many cards do I draw?").
+- Responda em uma frase, com a citação (ex.: "Sim, desde que... (Fonte: ...)", "Não. (Fonte: ...)").
+- Cite uma exceção só se mudar a resposta, em no máximo uma linha.
+- Não explique o porquê nem liste outras regras.
+- Termine e ofereça os detalhes em uma linha curta (ex.: "Quer as exceções?").
+`;
+
 /**
- * System prompt builder. Today it returns the constant; it exists so that future
- * variations (e.g. answer language, persona) have a single entry point,
- * instead of string concatenation spread across the route.
+ * The system prompt of one answer style. Each style is a fixed text (its own cache); control is the
+ * prompt the site has always used. Only the "consulta pontual" section differs.
  */
-export function buildSystemPrompt(): string {
-  // TODO: if parameters show up, take an options object and keep the
-  //       result deterministic for the same options (cache).
-  return SYSTEM_PROMPT;
+export function buildSystemPrompt(style: AnswerStyle = "control"): string {
+  return style === "short_first" ? SHORT_FIRST_PROMPT : SYSTEM_PROMPT;
 }
+
+/** Prompt version of a style, for eval reports: control keeps PROMPT_VERSION. */
+export function promptVersion(style: AnswerStyle = "control"): string {
+  return style === "control" ? PROMPT_VERSION : `${PROMPT_VERSION}+${style}`;
+}
+
+if (!SYSTEM_PROMPT.includes(CONSULTA_CONTROL)) {
+  // Editing the consulta section of SYSTEM_PROMPT means editing CONSULTA_CONTROL too.
+  throw new Error("prompt.ts: CONSULTA_CONTROL não bate com o SYSTEM_PROMPT");
+}
+const SHORT_FIRST_PROMPT = SYSTEM_PROMPT.replace(CONSULTA_CONTROL, CONSULTA_SHORT_FIRST);

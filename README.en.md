@@ -316,6 +316,14 @@ Most private mode: no cookies or browser storage (cookieless), no person profile
 and no session recording. In the PostHog project, turn on "cookieless mode" and "Discard client IP
 data". Each answer's cost comes from `lib/core/pricing.ts`.
 
+**Feature flags (Phase X).** The server reads the PostHog flags in a single call per visitor.
+`retrieval_mode` picks between the whole manual and RAG; `answer_style` picks the answer style of
+experiment 001 (`docs/experiments/001-resposta-curta-primeiro.md`, in Portuguese). The visitor is
+the conversation: the browser creates a random id in memory only (no cookie) and PostHog gets an
+HMAC of it, never the id or the IP. If PostHog fails, the default applies (`full_context` and
+`control`). `RETRIEVAL_MODE` and `ANSWER_STYLE` fix each one, for evals. To record the variant in
+the eval report, run `npm run eval` with the same `ANSWER_STYLE` as the server.
+
 ## RAG: ingesting a game (Phases R and Py)
 
 The default mode sends the whole manual (`RETRIEVER=full-text`). With `RETRIEVER=vector`, each

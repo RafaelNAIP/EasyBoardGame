@@ -48,6 +48,16 @@ const EnvSchema = z
         })
         .optional(),
     ),
+    // Phase X, experiment 001. Empty = the PostHog flag answer_style decides per conversation;
+    // control | short_first fixes the style (evals, local).
+    ANSWER_STYLE: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z
+        .enum(["control", "short_first"], {
+          errorMap: () => ({ message: 'ANSWER_STYLE deve ser "control" ou "short_first" (ou vazio)' }),
+        })
+        .optional(),
+    ),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),

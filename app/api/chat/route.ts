@@ -3,6 +3,7 @@ import { API_KEY_HEADER, chatQuestion, chatSessionId, handleChat } from "@/lib/s
 import { getLanguageModel } from "@/lib/llm/provider";
 import { clientIp } from "@/lib/server/client-ip";
 import { chooseRetrieval } from "@/lib/server/retrieval-mode";
+import { chooseAnswerStyle } from "@/lib/server/answer-style";
 
 export const runtime = "nodejs"; // needs node:fs to read manuais/
 export const maxDuration = 60;
@@ -13,11 +14,16 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request): Promise<Response> {
   const body: unknown = await req.json().catch(() => null);
-  const { config, store, retrieval, serverApiKey } = getContainer();
+  const { config, store, retrieval, answerStyle: styleOptions, serverApiKey } = getContainer();
   const ip = clientIp(req.headers);
   // retrieval_mode flag (Phase R): whole manual or RAG, per conversation (Phase X: the anonymous
   // session id; the IP without one); a lesson from scratch always gets the whole manual. Never throws.
-  const { retriever, embeddingLimiter } = await chooseRetrieval(retrieval, ip, chatQuestion(body), chatSessionId(body));
+  const sessionId = chatSessionId(body);
+  const [{ retriever, embeddingLimiter }, answerStyle] = await Promise.all([
+    chooseRetrieval(retrieval, ip, chatQuestion(body), sessionId),
+    // answer_style flag (Phase X, experiment 001): same anonymous visitor; control on any failure.
+    chooseAnswerStyle(styleOptions, ip, sessionId),
+  ]);
   return handleChat(
     {
       store,
@@ -25,6 +31,7 @@ export async function POST(req: Request): Promise<Response> {
       llm: config.llm,
       serverApiKey,
       embeddingLimiter,
+      answerStyle,
       modelFor: (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
     },
     body,

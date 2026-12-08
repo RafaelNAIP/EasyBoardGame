@@ -15,7 +15,7 @@ import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
 import { isModelName, providerOfModel, type LlmProviderId } from "../core/providers";
 import { getGame } from "../core/catalog";
 import { formatManualBlock, lastUserQuestion } from "../core/context";
-import { buildSystemPrompt } from "../core/prompt";
+import { buildSystemPrompt, type AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { cacheableSystemMessage, generationProviderOptions } from "../llm/provider";
 import { friendlyErrorMessage } from "../llm/errors";
@@ -37,6 +37,8 @@ export interface ChatDeps {
    * limit (full-manual mode spends nothing of the server's).
    */
   embeddingLimiter?: RateLimiter;
+  /** Answer style of this conversation (Phase X, experiment 001). Default: control. */
+  answerStyle?: AnswerStyle;
   /** Clock in ms for the answer latency (Phase M). Default: Date.now. */
   now?: () => number;
 }
@@ -234,7 +236,7 @@ export async function handleChat(
     //    RAG (Phase R): the chunks change on every question, so the manual block is not a
     //    stable prefix. The breakpoint moves to the system prompt and the block stays uncached.
     const stableManual = deps.retriever.stablePerGame !== false;
-    const systemPrompt = buildSystemPrompt();
+    const systemPrompt = buildSystemPrompt(deps.answerStyle);
     const manualBlock = formatManualBlock(game, chunks);
     const messages: ModelMessage[] = [
       stableManual ? { role: "system", content: systemPrompt } : cacheableSystemMessage(systemPrompt, provider),

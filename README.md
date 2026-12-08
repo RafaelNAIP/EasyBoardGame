@@ -303,6 +303,14 @@ Modo mais privado: sem cookies nem armazenamento no navegador (cookieless), sem 
 autocapture e sem gravação de sessão. No projeto do PostHog, ligue o "cookieless mode" e o
 "Discard client IP data". O custo de cada resposta sai de `lib/core/pricing.ts`.
 
+**Feature flags (Fase X).** O servidor lê as flags do PostHog numa chamada só por visitante. A
+`retrieval_mode` escolhe entre o manual inteiro e o RAG; a `answer_style` escolhe o estilo de
+resposta do experimento 001 (`docs/experiments/001-resposta-curta-primeiro.md`). O visitante é a
+conversa: o navegador cria um id aleatório só em memória (sem cookie) e o PostHog recebe um HMAC
+dele, nunca o id nem o IP. Se o PostHog falhar, vale o padrão (`full_context` e `control`).
+`RETRIEVAL_MODE` e `ANSWER_STYLE` fixam cada um, para os evals. Para gravar a variante no relatório
+do eval, rode `npm run eval` com o mesmo `ANSWER_STYLE` do servidor.
+
 ## RAG: ingerir um jogo (Fases R e Py)
 
 O modo padrão manda o manual inteiro (`RETRIEVER=full-text`). Com `RETRIEVER=vector`, cada pergunta

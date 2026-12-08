@@ -11,7 +11,10 @@ import { EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
 import { aiSdkEmbedder } from "../llm/embeddings";
 import { getEmbeddingModel } from "../llm/provider";
 import { posthogSettings } from "../analytics/posthog";
-import { posthogRetrievalFlag, type RetrievalOptions } from "./retrieval-mode";
+import { retrievalModeOf, type RetrievalOptions } from "./retrieval-mode";
+import { answerStyleOf, type AnswerStyleOptions } from "./answer-style";
+import { posthogFlags } from "./flags";
+import { randomBytes } from "node:crypto";
 import type { ManualStore } from "../core/ports";
 import type { Config } from "../core/types";
 
@@ -24,6 +27,8 @@ export interface Container {
   store: ManualStore;
   /** The retrievers and how each request picks one (retrieval_mode flag, Phase R). */
   retrieval: RetrievalOptions;
+  /** How each conversation gets its answer style (answer_style flag, Phase X). */
+  answerStyle: AnswerStyleOptions;
   /** Only with ALLOW_SERVER_KEY=true (local mode). Undefined on deploy. */
   serverApiKey?: string;
 }
@@ -37,6 +42,20 @@ export function getContainer(): Container {
   const store = new FsManualStore(config.retriever.manualsDir);
   const env = getEnv();
   const retrieval: RetrievalOptions = { full: new FullTextRetriever(store), secret: "" };
+  // One PostHog call per visitor reads every flag (retrieval_mode, answer_style).
+  const posthog = posthogSettings({
+    NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+    NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+  });
+  const flags = posthog ? posthogFlags({ host: String(posthog.config.api_host), key: posthog.key }) : undefined;
+  // HMAC secret of the anonymous flag id. Without the embeddings key, a per-process random one: the
+  // session id is random already; only the IP fallback changes id between instances.
+  const flagSecret = env.EMBEDDINGS_API_KEY ?? randomBytes(32).toString("hex");
+  const answerStyle: AnswerStyleOptions = {
+    forced: env.ANSWER_STYLE,
+    secret: flagSecret,
+    ...(flags ? { flag: async (id: string) => answerStyleOf(await flags(id)) } : {}),
+  };
 
   // parseEnv already guarantees DATABASE_URL and EMBEDDINGS_API_KEY when RETRIEVER=vector.
   if (config.retriever.kind === "vector") {
@@ -54,15 +73,9 @@ export function getContainer(): Container {
       limiter: new PgRateLimiter(sql, { limit: EMBEDDING_QUESTIONS_PER_HOUR, windowSeconds: 3600, secret }),
     };
     retrieval.forced = env.RETRIEVAL_MODE;
-    const posthog = posthogSettings({
-      NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
-      NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-    });
-    if (posthog) {
-      retrieval.flag = posthogRetrievalFlag({ host: String(posthog.config.api_host), key: posthog.key });
-    }
+    if (flags) retrieval.flag = async (id) => retrievalModeOf(await flags(id));
   }
 
-  container = { config, store, retrieval, serverApiKey: serverApiKey(env) };
+  container = { config, store, retrieval, answerStyle, serverApiKey: serverApiKey(env) };
   return container;
 }
