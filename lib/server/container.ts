@@ -1,23 +1,27 @@
 import "server-only";
 import { loadConfig } from "../config";
-import { getEnv, serverApiKey } from "../env";
+import { getEnv, serverApiKey, type Env } from "../env";
 import { FsManualStore } from "../infra/fs-manual-store";
 import { FullTextRetriever } from "../core/retrievers/full-text";
 import { VectorRetriever } from "../core/retrievers/vector";
 import { PgChunkIndex } from "../infra/pg-chunk-index";
 import { PgRateLimiter } from "../infra/pg-rate-limiter";
+import { MemoryRateLimiter } from "../infra/memory-rate-limiter";
 import { neonSql } from "../infra/db/neon";
-import { EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
+import { DEFAULT_TOP_K, EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
 import { aiSdkEmbedder } from "../llm/embeddings";
-import { getEmbeddingModel } from "../llm/provider";
+import { getEmbeddingModel } from "../llm/embedding-provider";
+import { getLanguageModel } from "../llm/provider";
+import { fakeLanguageModel } from "../llm/fake-model";
 import { posthogSettings } from "../analytics/posthog";
 import { retrievalModeOf, type RetrievalOptions } from "./retrieval-mode";
 import { answerStyleOf, type AnswerStyleOptions } from "./answer-style";
-import { posthogFlags } from "./flags";
+import { anonymousVisitorId, posthogFlags, type FlagMap } from "./flags";
 import { posthogCapture, visitorTraces, type GenerationRecord } from "./llm-telemetry";
 import { randomBytes } from "node:crypto";
-import type { ManualStore } from "../core/ports";
+import type { ManualStore, RateLimiter } from "../core/ports";
 import type { Config } from "../core/types";
+import type { LanguageModel } from "ai";
 
 /**
  * Composition root: the ONLY place that picks concrete implementations.
@@ -30,59 +34,106 @@ export interface Container {
   retrieval: RetrievalOptions;
   /** How each conversation gets its answer style (answer_style flag, Phase X). */
   answerStyle: AnswerStyleOptions;
-  /** Phase O: the trace recorder for one visitor. Absent without PostHog settings. */
-  traces?: (ip: string | null, sessionId: string | null) => (record: GenerationRecord) => Promise<void>;
+  /**
+   * The anonymous id the flags and the traces see (experiment 001 assigns variants by it). The route
+   * computes it ONCE per request and passes the same value to every flag and to the traces.
+   */
+  visitorId: (ip: string | null, sessionId: string | null) => string;
+  /** Phase O: the trace recorder for one visitor id. Absent without PostHog settings. */
+  traces?: (visitorId: string) => (record: GenerationRecord) => Promise<void>;
+  /**
+   * Creates the model with the request's key and model (F10). The real provider, or the fake model of
+   * the E2E with E2E_FAKE_LLM=1 (parseEnv refuses it on a Vercel deploy).
+   */
+  modelFor: (apiKey: string, model: string) => LanguageModel;
+  /** Per-IP question limit of the E2E (E2E_QUESTION_LIMIT, Phase 12). Undefined otherwise. */
+  questionLimiter?: RateLimiter;
   /** Only with ALLOW_SERVER_KEY=true (local mode). Undefined on deploy. */
   serverApiKey?: string;
+}
+
+let store: ManualStore | undefined;
+
+/**
+ * Only the manual store, for the pages: they need no database, PostHog or retrievers, so they don't
+ * build the whole container. The container reuses this same store.
+ */
+export function getStore(): ManualStore {
+  store ??= new FsManualStore(loadConfig().retriever.manualsDir);
+  return store;
 }
 
 let container: Container | undefined;
 
 export function getContainer(): Container {
-  if (container) return container;
+  container ??= buildContainer(getEnv(), getStore());
+  return container;
+}
 
-  const config = loadConfig();
-  const store = new FsManualStore(config.retriever.manualsDir);
-  const env = getEnv();
-  const retrieval: RetrievalOptions = { full: new FullTextRetriever(store), secret: "" };
+/** Builds the container from a validated environment (exported for the tests; production uses getContainer). */
+export function buildContainer(env: Env, manualStore?: ManualStore): Container {
+  const config = loadConfig(env);
+  const store = manualStore ?? new FsManualStore(config.retriever.manualsDir);
+  // The ONE secret of the anonymous visitor id (flags and traces). It must stay the embeddings key:
+  // changing it changes every visitor's id and mixes the variants of a running experiment. Without
+  // that key, a per-process random one: the session id is random already; only the IP fallback
+  // changes id between instances.
+  const visitorSecret = env.EMBEDDINGS_API_KEY ?? randomBytes(32).toString("hex");
+  const visitorId = (ip: string | null, sessionId: string | null) => anonymousVisitorId(ip, sessionId, visitorSecret);
+
   // One PostHog call per visitor reads every flag (retrieval_mode, answer_style).
-  const posthog = posthogSettings({
-    NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
-    NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-  });
-  const flags = posthog ? posthogFlags({ host: String(posthog.config.api_host), key: posthog.key }) : undefined;
-  // HMAC secret of the anonymous flag id. Without the embeddings key, a per-process random one: the
-  // session id is random already; only the IP fallback changes id between instances.
-  const flagSecret = env.EMBEDDINGS_API_KEY ?? randomBytes(32).toString("hex");
+  const posthog = posthogSettings(env);
+  const host = String(posthog?.config.api_host);
+  const flags = posthog ? posthogFlags({ host, key: posthog.key }) : undefined;
   // Phase O: one $ai_generation per answer, under the same anonymous id as the flags.
-  const traces = posthog
-    ? visitorTraces(posthogCapture({ host: String(posthog.config.api_host), key: posthog.key }), flagSecret)
-    : undefined;
+  const traces = posthog ? visitorTraces(posthogCapture({ host, key: posthog.key })) : undefined;
   const answerStyle: AnswerStyleOptions = {
     forced: env.ANSWER_STYLE,
-    secret: flagSecret,
     ...(flags ? { flag: async (id: string) => answerStyleOf(await flags(id)) } : {}),
   };
 
+  return {
+    config,
+    store,
+    retrieval: retrievalOptions(env, config, store, flags),
+    answerStyle,
+    visitorId,
+    traces,
+    modelFor: env.E2E_FAKE_LLM
+      ? (_apiKey, model) => fakeLanguageModel(model)
+      : (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
+    serverApiKey: serverApiKey(env),
+    questionLimiter:
+      env.E2E_QUESTION_LIMIT === undefined
+        ? undefined
+        : new MemoryRateLimiter({ limit: env.E2E_QUESTION_LIMIT, windowSeconds: 3600 }),
+  };
+}
+
+/** The whole manual always; RAG, its limit and the retrieval_mode flag only with RETRIEVER=vector. */
+function retrievalOptions(
+  env: Env,
+  config: Config,
+  store: ManualStore,
+  flags: ((id: string) => Promise<FlagMap>) | undefined,
+): RetrievalOptions {
+  const full = new FullTextRetriever(store);
+  if (config.retriever.kind !== "vector") return { full };
   // parseEnv already guarantees DATABASE_URL and EMBEDDINGS_API_KEY when RETRIEVER=vector.
-  if (config.retriever.kind === "vector") {
-    const sql = neonSql(env.DATABASE_URL!);
-    // The embeddings key doubles as the HMAC secret: neither the rate-limit table nor PostHog
-    // ever gets a reversible IP.
-    const secret = env.EMBEDDINGS_API_KEY!;
-    retrieval.secret = secret;
-    retrieval.rag = {
+  const sql = neonSql(env.DATABASE_URL!);
+  // The rate-limit table keeps an HMAC of the IP under the embeddings key: never a reversible IP.
+  const secret = env.EMBEDDINGS_API_KEY!;
+  return {
+    full,
+    rag: {
       retriever: new VectorRetriever({
         embedder: aiSdkEmbedder(getEmbeddingModel(secret)),
         index: new PgChunkIndex(sql),
-        topK: config.retriever.topK ?? 8,
+        topK: config.retriever.topK ?? DEFAULT_TOP_K,
       }),
       limiter: new PgRateLimiter(sql, { limit: EMBEDDING_QUESTIONS_PER_HOUR, windowSeconds: 3600, secret }),
-    };
-    retrieval.forced = env.RETRIEVAL_MODE;
-    if (flags) retrieval.flag = async (id) => retrievalModeOf(await flags(id));
-  }
-
-  container = { config, store, retrieval, answerStyle, traces, serverApiKey: serverApiKey(env) };
-  return container;
+    },
+    forced: env.RETRIEVAL_MODE,
+    ...(flags ? { flag: async (id: string) => retrievalModeOf(await flags(id)) } : {}),
+  };
 }

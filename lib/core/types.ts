@@ -3,6 +3,10 @@
  * RULE: nothing here imports React, Next or LLM SDKs. Plain TypeScript only.
  */
 
+import type { LlmProviderId } from "./providers";
+
+export type { LlmProviderId };
+
 /** Game identifier = folder name in manuais/<gameId>/ (slug). */
 export type GameId = string;
 
@@ -40,7 +44,7 @@ export type ManualLicense = (typeof MANUAL_LICENSES)[number];
 
 /**
  * Piece of context returned by a Retriever.
- * In the MVP (FullTextRetriever) it is ONE chunk with the whole manual.
+ * In full-context mode (FullTextRetriever) it is ONE chunk with the whole manual.
  * With RAG (VectorRetriever) it is N chunks with a score.
  */
 export interface ContextChunk {
@@ -70,11 +74,14 @@ export interface Message {
 /** Answer mode asked for by the user (the model can also infer it). */
 export type AnswerMode = "consulta" | "ensino";
 
-export type { LlmProviderId } from "./providers";
-import type { LlmProviderId } from "./providers";
 export const LLM_EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 export type LlmEffort = (typeof LLM_EFFORTS)[number];
-export type RetrieverKind = "full-text" | "vector";
+export const RETRIEVER_KINDS = ["full-text", "vector"] as const;
+export type RetrieverKind = (typeof RETRIEVER_KINDS)[number];
+
+/** How the manual reaches the model: whole (cached) or only the chunks found by the search (RAG, Phase R). */
+export const RETRIEVAL_MODES = ["full_context", "rag"] as const;
+export type RetrievalMode = (typeof RETRIEVAL_MODES)[number];
 
 /** Application configuration, already validated (see lib/core/schemas.ts and lib/config.ts). */
 export interface Config {
@@ -83,7 +90,7 @@ export interface Config {
     /** Model id at the provider (e.g. "claude-opus-5-5"). */
     model: string;
     maxOutputTokens: number;
-    /** How much the model thinks (Anthropic only). Absent = the model's default. */
+    /** How much the model thinks (all three providers; see lib/llm/provider.ts). Absent = the model's default. */
     effort?: LlmEffort;
   };
   retriever: {

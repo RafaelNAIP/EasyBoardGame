@@ -6,6 +6,7 @@ import {
   getLanguageModel,
 } from "@/lib/llm/provider";
 import type { Config } from "@/lib/core/types";
+import { modelsOf } from "@/lib/core/models";
 
 const LLM: Config["llm"] = { provider: "anthropic", model: "claude-haiku-5-5", maxOutputTokens: 100 };
 
@@ -66,5 +67,26 @@ describe("generationProviderOptions · effort por provedor", () => {
 
   it.each(["anthropic", "google", "openai"] as const)("%s sem effort → nada (padrão do modelo)", (provider) => {
     expect(generationProviderOptions({ provider })).toBeUndefined();
+  });
+});
+
+// Per OpenAI's model pages (checked 2026-12-09), gpt-6-luna and gpt-6.1-terra accept
+// reasoning.effort low/medium/high/xhigh/max, and so does @ai-sdk/openai for gpt-6 or later. So no
+// translation table is needed: xhigh and max go through as they are. If an older OpenAI model that
+// rejects them (gpt-5.x) ever enters the catalog, this test fails and a table like Gemini's is due.
+describe("generationProviderOptions · effort nos modelos OpenAI do catálogo", () => {
+  const openaiModels = modelsOf("openai").map((m) => m.id);
+
+  it("o catálogo tem os dois modelos OpenAI conferidos", () => {
+    expect(openaiModels).toEqual(["gpt-6-luna", "gpt-6.1-terra"]);
+  });
+
+  it.each(openaiModels)("%s recebe xhigh e max sem tradução", (id) => {
+    expect(id).toMatch(/^gpt-6/);
+    for (const effort of ["xhigh", "max"] as const) {
+      expect(generationProviderOptions({ provider: "openai", effort })).toEqual({
+        openai: { reasoningEffort: effort },
+      });
+    }
   });
 });

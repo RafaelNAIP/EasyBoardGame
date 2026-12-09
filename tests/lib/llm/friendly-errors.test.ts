@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FRIENDLY_ERRORS, FRIENDLY_ERRORS_BY_LOCALE, friendlyErrors } from "@/lib/llm/friendly-errors";
 import { routing } from "@/i18n/routing";
 
@@ -118,5 +118,50 @@ describe("friendlyErrors · por provedor (Fase P)", () => {
   it("modelo inválido cita os três tipos de modelo aceitos", () => {
     expect(FRIENDLY_ERRORS.invalidModel).toMatch(/Claude.*Gemini.*GPT/);
     expect(friendlyErrors("en").invalidModel).toMatch(/Claude.*Gemini.*GPT/);
+  });
+});
+
+// The limit is written once (MAX_QUESTION_CHARS); the messages format it in each language.
+describe("questionTooLong vem de MAX_QUESTION_CHARS", () => {
+  it("troca o número ao mudar o limite, formatado no idioma", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/core/limits", async (orig) => ({
+      ...(await orig<typeof import("@/lib/core/limits")>()),
+      MAX_QUESTION_CHARS: 3500,
+    }));
+    try {
+      const mod = await import("@/lib/llm/friendly-errors");
+      expect(mod.FRIENDLY_ERRORS_BY_LOCALE["pt-BR"].questionTooLong).toBe(
+        "Sua pergunta passou de 3.500 caracteres. Encurte e tente de novo.",
+      );
+      expect(mod.FRIENDLY_ERRORS_BY_LOCALE.en.questionTooLong).toBe(
+        "Your question is over 3,500 characters. Shorten it and try again.",
+      );
+    } finally {
+      vi.doUnmock("@/lib/core/limits");
+      vi.resetModules();
+    }
+  });
+
+  it("com o limite de hoje (2000) mantém o texto de sempre", () => {
+    expect(FRIENDLY_ERRORS.questionTooLong).toBe("Sua pergunta passou de 2.000 caracteres. Encurte e tente de novo.");
+    expect(friendlyErrors("en").questionTooLong).toBe("Your question is over 2,000 characters. Shorten it and try again.");
+  });
+});
+
+// A2: stable codes of the 400/404/500 errors, one friendly message per language.
+describe("friendlyErrors · erros de requisição, jogo e servidor (A2)", () => {
+  const KEYS = ["invalidRequest", "gameNotFound", "manualUnavailable", "internalError"] as const;
+
+  it.each(KEYS)("%s existe nos dois idiomas, não vazia e traduzida", (key) => {
+    const pt = friendlyErrors("pt-BR")[key];
+    const en = friendlyErrors("en")[key];
+    expect(pt.length).toBeGreaterThan(5);
+    expect(en.length).toBeGreaterThan(5);
+    expect(en).not.toBe(pt);
+  });
+
+  it("a mensagem de jogo inexistente continua começando por 'Jogo não encontrado' (os evals leem)", () => {
+    expect(FRIENDLY_ERRORS.gameNotFound).toMatch(/^Jogo não encontrado/);
   });
 });

@@ -1,9 +1,11 @@
 /**
  * Messages shown to the user when generation fails. They never leak provider details.
- * One set per site language (Phase L), same keys in each. Dependency-free module: imported
- * in the browser (chat screen) and on the server; the language list mirrors i18n/routing.ts
- * (a test keeps them in sync).
+ * One set per site language (Phase L), same keys in each. Dependency-free module (it only reads
+ * the plain numbers in limits.ts): imported in the browser (chat screen) and on the server; the
+ * language list mirrors i18n/routing.ts (a test keeps them in sync).
  */
+import { MAX_QUESTION_CHARS } from "../core/limits";
+
 const PT_BR = {
   rateLimited: "Muitas perguntas em pouco tempo. Espere alguns segundos e tente de novo.",
   overloaded: "O serviço de IA está sobrecarregado agora. Tente de novo em instantes.",
@@ -15,10 +17,14 @@ const PT_BR = {
   modelNotFound: "Esse modelo não existe ou sua chave não tem acesso a ele. Confira o nome do modelo.",
   invalidModel: "Nome de modelo inválido. Use um modelo Claude, Gemini ou GPT, como claude-haiku-5-5.",
   modelNeedsOwnKey: "Para escolher outro modelo, use sua própria chave da Anthropic.",
-  questionTooLong: "Sua pergunta passou de 2.000 caracteres. Encurte e tente de novo.",
+  questionTooLong: `Sua pergunta passou de ${MAX_QUESTION_CHARS.toLocaleString("pt-BR")} caracteres. Encurte e tente de novo.`,
   tooManyQuestions: "Você fez muitas perguntas na última hora. Tente de novo mais tarde.",
   noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
   refused: "O modelo se recusou a responder essa pergunta. Tente perguntar de outro jeito.",
+  invalidRequest: "Requisição inválida. Recarregue a página e tente de novo.",
+  gameNotFound: "Jogo não encontrado. Volte ao catálogo e escolha outro.",
+  manualUnavailable: "O manual deste jogo está indisponível agora. Tente de novo mais tarde.",
+  internalError: "Erro interno. Tente de novo em instantes.",
 } as const;
 
 export type FriendlyErrorKey = keyof typeof PT_BR;
@@ -35,10 +41,14 @@ const EN: FriendlyErrorSet = {
   modelNotFound: "This model doesn't exist or your key can't use it. Check the model name.",
   invalidModel: "Invalid model name. Use a Claude, Gemini or GPT model, such as claude-haiku-5-5.",
   modelNeedsOwnKey: "To pick another model, use your own Anthropic key.",
-  questionTooLong: "Your question is over 2,000 characters. Shorten it and try again.",
+  questionTooLong: `Your question is over ${MAX_QUESTION_CHARS.toLocaleString("en")} characters. Shorten it and try again.`,
   tooManyQuestions: "You asked too many questions in the last hour. Try again later.",
   noCredit: "Your Anthropic account is out of credit. Add credits in the Anthropic Console.",
   refused: "The model declined to answer this question. Try asking it another way.",
+  invalidRequest: "Invalid request. Reload the page and try again.",
+  gameNotFound: "Game not found. Go back to the catalog and pick another one.",
+  manualUnavailable: "This game's manual is unavailable right now. Try again later.",
+  internalError: "Internal error. Try again in a moment.",
 };
 
 export const FRIENDLY_ERRORS_BY_LOCALE = { "pt-BR": PT_BR, en: EN } as const;

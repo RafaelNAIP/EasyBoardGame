@@ -2,6 +2,10 @@ node_modules/
 .next/
 out/
 coverage/
+# Playwright E2E output
+playwright-report/
+test-results/
+blob-report/
 *.tsbuildinfo
 next-env.d.ts
 .env*.local

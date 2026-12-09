@@ -1,29 +1,20 @@
 import type { RateLimiter } from "../core/ports";
 import type { Retriever } from "../core/retriever";
 import { isTeachingRequest } from "../core/answer-mode";
-import { anonymousVisitorId, posthogFlags, type FlagMap, type PosthogFlagOptions } from "./flags";
+import type { FlagMap } from "./flags";
 
-/** How the manual reaches the model: whole (cached) or only the chunks found by the search. */
-export type RetrievalMode = "full_context" | "rag";
+import type { RetrievalMode } from "../core/types";
+
+// The type lives in lib/core/types.ts; re-exported here for the callers of this module.
+export type { RetrievalMode };
 
 /** The PostHog feature flag that picks the mode per visitor (Phase R; experiment in Phase X). */
-export const RETRIEVAL_FLAG = "retrieval_mode";
-
-export type { PosthogFlagOptions } from "./flags";
+const RETRIEVAL_FLAG = "retrieval_mode";
 
 /** retrieval_mode from a visitor's flags: rag only when the flag is on with the rag variant. */
 export function retrievalModeOf(flags: FlagMap): RetrievalMode {
   const flag = flags[RETRIEVAL_FLAG];
   return flag?.enabled === true && flag.variant === "rag" ? "rag" : "full_context";
-}
-
-/**
- * Reads retrieval_mode from PostHog (see posthogFlags). Never throws: any failure, timeout, quota
- * limit or unknown variant means full_context, the mode that always works.
- */
-export function posthogRetrievalFlag(opts: PosthogFlagOptions): (distinctId: string) => Promise<RetrievalMode> {
-  const flags = posthogFlags(opts);
-  return async (distinctId) => retrievalModeOf(await flags(distinctId));
 }
 
 export interface RetrievalOptions {
@@ -35,8 +26,6 @@ export interface RetrievalOptions {
   forced?: RetrievalMode;
   /** The flag reader; absent without a PostHog key (then full_context). */
   flag?: (distinctId: string) => Promise<RetrievalMode>;
-  /** HMAC secret for the anonymous id sent to PostHog. */
-  secret: string;
 }
 
 export interface RetrievalChoice {
@@ -46,18 +35,18 @@ export interface RetrievalChoice {
   embeddingLimiter?: RateLimiter;
 }
 
-/** Picks this request's retriever. The flag sees an anonymous id (HMAC of the IP), never the IP. */
+/**
+ * Picks this request's retriever. The flag sees the anonymous visitor id the route computed once
+ * (anonymousVisitorId: the conversation's session, or the IP without one), never the IP.
+ */
 export async function chooseRetrieval(
   opts: RetrievalOptions,
-  ip: string | null,
+  visitorId: string,
   question = "",
-  sessionId: string | null = null,
 ): Promise<RetrievalChoice> {
   const fullChoice: RetrievalChoice = { mode: "full_context", retriever: opts.full };
   // A lesson from scratch needs almost the whole manual: never RAG, and no flag call.
   if (!opts.rag || isTeachingRequest(question)) return fullChoice;
-  // Phase X: the session (one conversation) when there is one, so the chat never switches variant.
-  const mode =
-    opts.forced ?? (opts.flag ? await opts.flag(anonymousVisitorId(ip, sessionId, opts.secret)) : "full_context");
+  const mode = opts.forced ?? (opts.flag ? await opts.flag(visitorId) : "full_context");
   return mode === "rag" ? { mode, retriever: opts.rag.retriever, embeddingLimiter: opts.rag.limiter } : fullChoice;
 }

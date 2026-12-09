@@ -1,16 +1,16 @@
 import "server-only";
 import path from "node:path";
+import { DEFAULT_TOP_K } from "./core/limits";
 import { ConfigSchema } from "./core/schemas";
 import type { Config } from "./core/types";
-import { getEnv } from "./env";
+import { getEnv, type Env } from "./env";
 
 /**
  * Builds the domain Config from the environment.
  * The only place that knows the config comes from env vars: if it ever comes from a
  * file or an admin panel, only this file changes.
  */
-export function loadConfig(): Config {
-  const env = getEnv();
+export function loadConfig(env: Env = getEnv()): Config {
   return ConfigSchema.parse({
     llm: {
       provider: env.LLM_PROVIDER,
@@ -21,7 +21,7 @@ export function loadConfig(): Config {
     retriever: {
       kind: env.RETRIEVER,
       manualsDir: path.resolve(process.cwd(), env.MANUALS_DIR),
-      topK: 8,
+      topK: DEFAULT_TOP_K,
     },
   } satisfies Config);
 }

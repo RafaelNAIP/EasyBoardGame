@@ -26,6 +26,10 @@ export default defineConfig({
           server: { deps: { inline: [/next-intl/] } },
           include: [
             "tests/lib/**/*.test.ts",
+            // Root files (middleware.ts, next.config.ts).
+            "tests/*.test.ts",
+            // Pure logic of components (no DOM): runs in node; the *.test.tsx ones run in jsdom below.
+            "tests/components/**/*.test.ts",
             "tests/ui/**/*.test.ts",
             "tests/evals/**/*.test.ts",
             "tests/manuais/**/*.test.ts",

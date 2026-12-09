@@ -8,7 +8,7 @@ import { RETRIEVAL_LEAK } from "./grade";
  * - at least 90% of the answerable questions right.
  * A case without a result counts as a failure; a result without a case is ignored.
  */
-export const MIN_ANSWER_RATE = 0.9;
+const MIN_ANSWER_RATE = 0.9;
 
 export interface Approval {
   approved: boolean;

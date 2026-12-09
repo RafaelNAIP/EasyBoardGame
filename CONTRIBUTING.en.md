@@ -57,9 +57,13 @@ You'll need Node 24, an Anthropic key and about two hours for the rulebook.
 
 Every Pull Request runs, with no key and no tokens spent:
 
+- `npm run lint`: ESLint (Next, React and TypeScript rules); run it before opening the PR
 - `npm run typecheck`
+- `npm run knip`: unused files, exports and dependencies
 - `npm test`
 - `npm run validar -- --publicar`: rulebook format, publisher and license (`local` is rejected)
+- `npm run build` and `npm run build-storybook`
+- `npm run test:e2e`: Playwright in the browser, with a fake model
 
 The answer review (`npm run revisar`) spends tokens, so it runs on your computer and the report
 goes in the Pull Request. A maintainer checks the license and the answers before publishing.
@@ -72,6 +76,9 @@ goes in the Pull Request. A maintainer checks the license and the answers before
 - **Code comments in English** (`//`, `/** */`, `#`), so anyone can read them.
   On-screen texts go in the `messages/pt-BR.json` and `messages/en.json` catalogs, with the same
   keys in both languages.
+- Changed the screen, the chat or the middleware? Also run `npm run test:e2e` (Playwright against
+  the production build, with a fake model: no tokens spent, no key needed). The first time:
+  `npx playwright install chromium`. It also runs on GitHub.
 - Never commit keys, `.env.local` or `evals/results/`.
 
 By contributing, you agree that your code is under the project's license, [MIT](LICENSE).

@@ -1,45 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { simulateReadableStream } from "ai";
-import { MockLanguageModelV2 } from "ai/test";
 import { handleChat, type ChatDeps } from "@/lib/server/chat-handler";
 import { FullTextRetriever } from "@/lib/core/retrievers/full-text";
 import type { RateLimiter, RateLimitResult } from "@/lib/core/ports";
-import type { Retriever } from "@/lib/core/retriever";
-import type { Config, GameId, GameMeta } from "@/lib/core/types";
 import { friendlyErrors } from "@/lib/llm/friendly-errors";
-import { MemoryManualStore } from "../../helpers/memory-manual-store";
+import { AZUL_MANUAL, RecordingRetriever, azulStore, llmConfig, textModel } from "../../helpers/chat";
 
 // Phase R: the server pays for the embeddings of every RAG question, so each IP gets a limited
 // number of questions per window. Over the limit → 429 before any embedding or model call.
 
-const AZUL: GameMeta = { id: "azul", name: "Azul", manualVersion: "2ª ed.", language: "pt-BR" };
-const AZUL_MANUAL = "# Azul\n\n## 1. Objetivo (p. 2)\nVence quem tiver mais [PV].\n";
-const LLM: Config["llm"] = { provider: "anthropic", model: "claude-haiku-5-5", maxOutputTokens: 1234 };
-
-function okModel() {
-  return new MockLanguageModelV2({
-    doStream: async () => ({
-      stream: simulateReadableStream({
-        chunks: [
-          { type: "stream-start", warnings: [] },
-          { type: "text-start", id: "t1" },
-          { type: "text-delta", id: "t1", delta: "ok" },
-          { type: "text-end", id: "t1" },
-          { type: "finish", finishReason: "stop", usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } },
-        ],
-      }),
-    }),
-  });
-}
-
-class RecordingRetriever implements Retriever {
-  questions: string[] = [];
-  constructor(private readonly inner: Retriever) {}
-  async getContext(question: string, gameId: GameId) {
-    this.questions.push(question);
-    return this.inner.getContext(question, gameId);
-  }
-}
 
 /** Fake limiter: answers with a fixed result and records the keys it was asked about. */
 class FakeLimiter implements RateLimiter {
@@ -55,13 +23,13 @@ const ALLOW = { allowed: true, retryAfterSeconds: 0 };
 const BLOCK = { allowed: false, retryAfterSeconds: 1234 };
 
 function setup(limiter?: RateLimiter) {
-  const s = new MemoryManualStore({ azul: { "meta.json": JSON.stringify(AZUL), "clean.md": AZUL_MANUAL } });
+  const s = azulStore(AZUL_MANUAL);
   const retriever = new RecordingRetriever(new FullTextRetriever(s));
-  const model = okModel();
+  const model = textModel("ok");
   const deps: ChatDeps = {
     store: s,
     retriever,
-    llm: LLM,
+    llm: llmConfig(),
     serverApiKey: "sk-ant-servidor-0000",
     modelFor: () => model,
     ...(limiter ? { embeddingLimiter: limiter } : {}),

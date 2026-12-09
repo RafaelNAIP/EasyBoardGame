@@ -1,3 +1,4 @@
+import { ANSWER_STYLES, promptVersion, type AnswerStyle } from "../lib/core/prompt";
 import type { EvalCase, EvalMetrics, EvalResult } from "./types";
 
 /** The answer text, or the text with what was measured (Phase R). */
@@ -13,7 +14,9 @@ export interface Summary {
 }
 
 export interface ReportMeta {
+  /** Fallback label, used only when no answer carried the server's metadata. */
   promptVersion: string;
+  /** Fallback label, used only when no answer carried the server's metadata. */
   model: string;
   baseUrl: string;
   startedAt: Date;
@@ -85,10 +88,35 @@ export function formatTable(results: EvalResult[]): string {
   return [...lines, "", `${s.passed}/${s.total} casos passaram (${Math.round(s.passRate * 100)}%)`].join("\n");
 }
 
+/** Label shown when the answers of one run disagree with each other. */
+export const MIXED = "misto";
+
+/** The one value all answers agree on; MIXED if they differ; null if none reported it. */
+function agreed(values: Array<string | null | undefined>): string | null {
+  const seen = [...new Set(values.filter((v): v is string => typeof v === "string"))];
+  if (seen.length === 0) return null;
+  return seen.length === 1 ? seen[0]! : MIXED;
+}
+
+/**
+ * Model and prompt variant come from what the server reported in each answer (its `model` and
+ * `answerStyle`), never from the terminal running the eval; the server may have other env vars.
+ */
 export function buildReport(results: EvalResult[], meta: ReportMeta): Report {
+  const metrics = results.flatMap((r) => (r.metrics ? [r.metrics] : []));
+  const model = agreed(metrics.map((m) => m.model)) ?? meta.model;
+  const style = agreed(metrics.map((m) => m.answerStyle));
+  const version =
+    style === null
+      ? meta.promptVersion
+      : style === MIXED
+        ? MIXED
+        : ANSWER_STYLES.includes(style as AnswerStyle)
+          ? promptVersion(style as AnswerStyle)
+          : style;
   return {
-    promptVersion: meta.promptVersion,
-    model: meta.model,
+    promptVersion: version,
+    model,
     baseUrl: meta.baseUrl,
     startedAt: meta.startedAt.toISOString(),
     summary: summarize(results),
@@ -158,6 +186,15 @@ export function formatPerformance(s: PerformanceSummary): string {
     `Modo ${s.retrievalModes.join(" + ") || "?"} · latência p50 ${seconds(s.latencyMs.p50)}, ` +
     `p95 ${seconds(s.latencyMs.p95)} · tokens de entrada: ${tokens} · custo ${cost} (${s.measured} casos)`
   );
+}
+
+/** EVAL_CONCURRENCY: a positive integer; unset or empty = 2 (low on purpose: avoids the provider's 429). */
+export function parseConcurrency(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === "") return 2;
+  if (!/^\d+$/.test(raw.trim()) || Number(raw) < 1) {
+    throw new Error(`EVAL_CONCURRENCY inválido: "${raw}" (use um inteiro maior que zero, ex.: 2)`);
+  }
+  return Number(raw);
 }
 
 /** Latency measured here + the server's finish metadata (Phase R). Unknown fields → null. */

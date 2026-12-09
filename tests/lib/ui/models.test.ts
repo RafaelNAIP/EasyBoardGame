@@ -4,7 +4,6 @@ import {
   DEFAULT_MODELS,
   MODEL_OPTIONS,
   PROVIDER_MODELS,
-  isClaudeModelName,
 } from "@/lib/ui/models";
 import { LLM_PROVIDERS, providerOfModel } from "@/lib/core/providers";
 
@@ -34,7 +33,7 @@ describe("lista de modelos", () => {
 
   it("todos os ids passam no formato que o servidor aceita", () => {
     expect(MODEL_OPTIONS).toHaveLength(3);
-    for (const m of MODEL_OPTIONS) expect(isClaudeModelName(m.id)).toBe(true);
+    for (const m of MODEL_OPTIONS) expect(providerOfModel(m.id)).toBe("anthropic");
   });
 });
 
@@ -79,9 +78,9 @@ describe("modelos por provedor (Fase P)", () => {
   });
 });
 
-describe("isClaudeModelName (o mesmo formato da rota)", () => {
+describe("formato do nome do modelo Claude (o mesmo da rota)", () => {
   it.each(["claude-haiku-5-5", "claude-3-5-sonnet-20241022", "claude-x.1"])("aceita %s", (name) => {
-    expect(isClaudeModelName(name)).toBe(true);
+    expect(providerOfModel(name)).toBe("anthropic");
   });
 
   it.each([
@@ -95,6 +94,7 @@ describe("isClaudeModelName (o mesmo formato da rota)", () => {
     ["começa com hífen", "claude--x"],
     ["longo demais", `claude-${"a".repeat(65)}`],
   ])("recusa %s", (_name, value) => {
-    expect(isClaudeModelName(value)).toBe(false);
+    // "gpt-5" is valid since Phase P (OpenAI), so the check is only that it is not a Claude model.
+    expect(providerOfModel(value)).not.toBe("anthropic");
   });
 });

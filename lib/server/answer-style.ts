@@ -1,11 +1,8 @@
 import type { AnswerStyle } from "../core/prompt";
-import { anonymousVisitorId, type FlagMap } from "./flags";
-
-export { posthogFlags } from "./flags";
-export { retrievalModeOf } from "./retrieval-mode";
+import type { FlagMap } from "./flags";
 
 /** The PostHog flag of experiment 001 (docs/experiments/001-resposta-curta-primeiro.md). */
-export const ANSWER_STYLE_FLAG = "answer_style";
+const ANSWER_STYLE_FLAG = "answer_style";
 
 /** answer_style from a visitor's flags: short_first only when the flag is on with that variant. */
 export function answerStyleOf(flags: FlagMap): AnswerStyle {
@@ -18,16 +15,10 @@ export interface AnswerStyleOptions {
   forced?: AnswerStyle;
   /** The flag reader; absent without a PostHog key (then control). */
   flag?: (distinctId: string) => Promise<AnswerStyle>;
-  /** HMAC secret for the anonymous id sent to PostHog. */
-  secret: string;
 }
 
 /** Picks this conversation's answer style. Same anonymous visitor id as retrieval_mode. */
-export async function chooseAnswerStyle(
-  opts: AnswerStyleOptions,
-  ip: string | null,
-  sessionId: string | null,
-): Promise<AnswerStyle> {
+export async function chooseAnswerStyle(opts: AnswerStyleOptions, visitorId: string): Promise<AnswerStyle> {
   if (opts.forced) return opts.forced;
-  return opts.flag ? opts.flag(anonymousVisitorId(ip, sessionId, opts.secret)) : "control";
+  return opts.flag ? opts.flag(visitorId) : "control";
 }

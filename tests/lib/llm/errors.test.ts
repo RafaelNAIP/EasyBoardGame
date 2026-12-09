@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APICallError, RetryError } from "ai";
-import { FRIENDLY_ERRORS, friendlyErrorMessage } from "@/lib/llm/errors";
-import { friendlyErrors } from "@/lib/llm/friendly-errors";
+import { AnswerRefusedError, friendlyErrorKind, friendlyErrorMessage } from "@/lib/llm/errors";
+import { FRIENDLY_ERRORS, friendlyErrors } from "@/lib/llm/friendly-errors";
 
 const SECRET = "detalhe-interno-do-provedor sk-ant-xxx";
 
@@ -211,5 +211,71 @@ describe("friendlyErrorMessage · por provedor (Fase P)", () => {
 
   it("em inglês, com o provedor", () => {
     expect(friendlyErrorMessage(apiError(401), "en", "openai")).toBe(friendlyErrors("en", "openai").keyRejected);
+  });
+});
+
+// M8: the kind of an error comes straight from the error, not from generating the message and
+// searching the message text for its key again.
+describe("friendlyErrorKind", () => {
+  const withBody = (statusCode: number, responseBody: string) =>
+    new APICallError({
+      message: "x",
+      url: "https://api.example/v1/messages",
+      requestBodyValues: {},
+      statusCode,
+      responseBody,
+    });
+  const retry = (last: unknown) =>
+    new RetryError({ message: "Failed", reason: "maxRetriesExceeded", errors: [apiError(500), last] });
+
+  const CASES: ReadonlyArray<readonly [string, unknown, string]> = [
+    ["401", apiError(401), "keyRejected"],
+    ["402", apiError(402), "noCredit"],
+    ["403", apiError(403), "forbidden"],
+    ["404", apiError(404), "modelNotFound"],
+    ["429", apiError(429), "rateLimited"],
+    ["529", apiError(529), "overloaded"],
+    ["503", apiError(503), "overloaded"],
+    ["500", apiError(500), "generic"],
+    ["sem status", apiError(undefined), "generic"],
+    ["400 com 'credit balance'", withBody(400, "Your credit balance is too low"), "noCredit"],
+    ["500 com 'credit balance'", withBody(500, "credit balance is too low"), "generic"],
+    ["400 com API_KEY_INVALID", withBody(400, '{"reason":"API_KEY_INVALID"}'), "keyRejected"],
+    ["400 com 'API key not valid'", withBody(400, "API key not valid. Please pass a valid API key."), "keyRejected"],
+    ["429 insufficient_quota", withBody(429, '{"error":{"code":"insufficient_quota"}}'), "noCredit"],
+    ["429 credit_balance_exhausted", withBody(429, '{"error":{"code":"credit_balance_exhausted"}}'), "noCredit"],
+    ["429 rate_limit_exceeded", withBody(429, '{"error":{"code":"rate_limit_exceeded"}}'), "rateLimited"],
+    ["recusa do modelo", new AnswerRefusedError(), "refused"],
+    ["RetryError com 401", retry(apiError(401)), "keyRejected"],
+    ["RetryError com recusa", retry(new AnswerRefusedError()), "refused"],
+    ["stream rate_limit_error", { type: "rate_limit_error" }, "rateLimited"],
+    ["stream overloaded_error", { type: "overloaded_error" }, "overloaded"],
+    ["stream authentication_error", { type: "authentication_error" }, "keyRejected"],
+    ["stream permission_error", { type: "permission_error" }, "forbidden"],
+    ["stream billing_error", { type: "billing_error" }, "noCredit"],
+    ["stream not_found_error", { type: "not_found_error" }, "modelNotFound"],
+    ["stream api_error", { type: "api_error" }, "generic"],
+    ["Error comum", new Error(SECRET), "generic"],
+    ["string", SECRET, "generic"],
+    ["null", null, "generic"],
+    ["undefined", undefined, "generic"],
+    ["objeto qualquer", { foo: SECRET }, "generic"],
+  ];
+
+  it.each(CASES)("%s", (_name, error, kind) => {
+    expect(friendlyErrorKind(error)).toBe(kind);
+  });
+
+  it("a mensagem é exatamente o texto da chave, em cada idioma e provedor", () => {
+    for (const locale of ["pt-BR", "en"] as const) {
+      for (const provider of ["anthropic", "google", "openai"] as const) {
+        const set = friendlyErrors(locale, provider);
+        for (const [name, error, kind] of CASES) {
+          expect(friendlyErrorMessage(error, locale, provider), `${name} ${locale} ${provider}`).toBe(
+            set[kind as keyof typeof set],
+          );
+        }
+      }
+    }
   });
 });

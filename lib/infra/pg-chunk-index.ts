@@ -69,6 +69,9 @@ const MIN_KEYWORD_LENGTH = 4;
  * Turns a natural-language question into an OR query in websearch syntax ("empate or moeda"):
  * a chunk needs only one important word, not all of them. Only letters and digits survive, so the
  * user can't inject query operators.
+ * Exported only so a test can pin that protection (hence @public, for knip).
+ *
+ * @public
  */
 export function keywordQuery(question: string): string {
   const words = question.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];

@@ -1,29 +1,13 @@
+import { MODEL_CATALOG, type ModelPrice } from "./models";
 import { providerOfModel, type LlmProviderId } from "./providers";
 
-/** Prices in US$ per million tokens. */
-export interface ModelPrice {
-  input: number;
-  output: number;
-  cacheRead: number;
-  /** Anthropic charges 1.25× the input to write the cache; Google and OpenAI charge the plain input. */
-  cacheWrite: number;
-}
-
 /**
- * Price table of the models offered on the key panel (Phase M). Single source for the cost of an
- * answer. Anthropic: docs/LIMITES.md (2026-11). Google and OpenAI: PLANO.md, Phase P (2026-12-04).
+ * Price table of the models offered on the key panel (Phase M), by model id. Derived from the
+ * catalog (lib/core/models.ts): single source for the cost of an answer.
  */
-export const MODEL_PRICES: Readonly<Record<string, ModelPrice>> = {
-  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
-  "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-  "gemini-3.5-flash-lite": { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0.3 },
-  "gemini-3.8-flash": { input: 0.75, output: 3.75, cacheRead: 0.075, cacheWrite: 0.75 },
-  "gemini-4-hydrogen": { input: 1.5, output: 7.5, cacheRead: 0.075, cacheWrite: 1.5 },
-  "gemini-3.1-pro-preview": { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 2 },
-  "gpt-6-luna": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.1 },
-  "gpt-6.1-terra": { input: 1, output: 5, cacheRead: 0.05, cacheWrite: 1 },
-};
+export const MODEL_PRICES: Readonly<Record<string, ModelPrice>> = Object.fromEntries(
+  MODEL_CATALOG.map((m) => [m.id, m.price]),
+);
 
 /** Token counts of one answer, as the AI SDK reports them. `null` = not reported. */
 export interface CostUsage {

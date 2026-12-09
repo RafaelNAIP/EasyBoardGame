@@ -3,17 +3,12 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV2 } from "ai/test";
 import { handleChat, type ChatDeps } from "@/lib/server/chat-handler";
 import { FullTextRetriever } from "@/lib/core/retrievers/full-text";
-import type { Config, GameMeta } from "@/lib/core/types";
-import { MemoryManualStore } from "../../helpers/memory-manual-store";
+import { AZUL_MANUAL, USER_KEY, azulStore, llmConfig, sseChunks } from "../../helpers/chat";
 
 // Phase M: the server measures each answer (latency, tokens, cost, cache) and sends it to the
 // browser in the message metadata of the stream's "finish". The browser only forwards these
 // numbers to the analytics (answer_received): they come from the server, not from the page.
 
-const AZUL: GameMeta = { id: "azul", name: "Azul", manualVersion: "2ª ed.", language: "pt-BR" };
-const AZUL_MANUAL = "# Azul\n\n## 1. Objetivo (p. 2)\nVence quem tiver mais [PV].\n";
-const LLM: Config["llm"] = { provider: "anthropic", model: "claude-haiku-5-5", maxOutputTokens: 1234 };
-const USER_KEY = "sk-ant-usuario-1111";
 
 type Usage = {
   inputTokens: number;
@@ -40,11 +35,11 @@ function model(usage: Usage, providerMetadata?: Record<string, Record<string, nu
 }
 
 function deps(m: MockLanguageModelV2, now?: () => number): ChatDeps {
-  const s = new MemoryManualStore({ azul: { "meta.json": JSON.stringify(AZUL), "clean.md": AZUL_MANUAL } });
+  const s = azulStore(AZUL_MANUAL);
   return {
     store: s,
     retriever: new FullTextRetriever(s),
-    llm: LLM,
+    llm: llmConfig(),
     serverApiKey: "sk-ant-servidor-0000",
     modelFor: () => m,
     ...(now ? { now } : {}),
@@ -53,14 +48,6 @@ function deps(m: MockLanguageModelV2, now?: () => number): ChatDeps {
 
 function body(extra: Record<string, unknown> = {}) {
   return { gameId: "azul", messages: [{ id: "u1", role: "user", parts: [{ type: "text", text: "Como vence?" }] }], ...extra };
-}
-
-async function sseChunks(res: Response): Promise<Array<Record<string, unknown>>> {
-  const text = await res.text();
-  return text
-    .split("\n")
-    .filter((l) => l.startsWith("data: ") && l !== "data: [DONE]")
-    .map((l) => JSON.parse(l.slice("data: ".length)) as Record<string, unknown>);
 }
 
 async function finishMetadata(res: Response) {

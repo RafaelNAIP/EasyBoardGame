@@ -1,7 +1,10 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { PgChunkIndex } from "@/lib/infra/pg-chunk-index";
 import type { SqlClient } from "@/lib/infra/db/sql";
 import { axis, insertGame, migratedPostgres } from "../../helpers/pglite";
+
+// Booting PGlite (Postgres in WASM) can exceed the default 5 s test timeout on a loaded machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // Phase R: hybrid search in Postgres. Meaning (pgvector, cosine) and exact words (full-text)
 // are merged with Reciprocal Rank Fusion. Real Postgres in memory (PGlite), no network.

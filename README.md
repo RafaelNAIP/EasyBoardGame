@@ -44,6 +44,9 @@ permite 1 regra de rate limit por projeto.
 npm run dev        # http://localhost:3000
 npm test           # Vitest (projetos "unit" e "components")
 npm run typecheck  # tsc --noEmit (strict)
+npm run lint       # ESLint 9 (eslint-config-next, flat config em eslint.config.mjs)
+npm run knip       # arquivos, exports e dependências sem uso (knip.json)
+npm run test:e2e   # Playwright no navegador, contra o build de produção (modelo falso, sem tokens)
 npm run storybook  # catálogo de componentes em http://localhost:6006
 npm run eval       # evals contra o /api/chat rodando (gasta tokens)
 npm run revisar -- <id>  # revisão de um jogo para o Pull Request (pede confirmação antes de gastar)
@@ -59,6 +62,14 @@ Ele corrige, imprime ✓/✗ por caso e mostra se cada jogo foi aprovado ou repr
 perguntas simultâneas. Sai com código 1 se algum caso falhar.
 Mudou a correção ou o gabarito? `npm run eval:regrade` recorrige a última rodada salva sem gastar
 tokens (ou `npm run eval:regrade -- evals/results/<arquivo>.json` para uma específica).
+
+E2E: `npm run test:e2e` roda `npm run build && npm run start` na porta 3107 e abre o Chromium do
+Playwright (na primeira vez: `npx playwright install chromium`). O fluxo smoke, nos dois idiomas, é
+home → jogo de exemplo → pergunta → resposta em streaming com citação de página, e falha com
+qualquer erro no console do navegador. O LLM é um modelo falso (`E2E_FAKE_LLM=1`, escolhido só no
+`lib/server/container.ts`): nenhum token é gasto e o PostHog fica desligado. O `playwright.config.ts`
+define todas as variáveis, então o seu `.env.local` não entra. O `E2E_FAKE_LLM=1` é recusado num
+deploy da Vercel (o build falha). O E2E também cobre as telas de erro (sem chave, pergunta longa, limite por hora), o painel de chave de cada provedor, a troca de idioma e o smoke num celular (projeto `mobile`). As telas de erro vêm de um segundo servidor na porta 3108, sem chave do servidor e com `E2E_QUESTION_LIMIT=1` (uma pergunta por IP por hora, contador em memória); essa variável é recusada num deploy da Vercel, como a `E2E_FAKE_LLM`. O E2E refaz o build em `.next/`. No GitHub, o job `check` roda, nesta ordem: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` e `test:e2e`.
 
 ## Adicionar um board game
 
@@ -196,26 +207,27 @@ Veja um exemplo completo em `manuais/exemplo/`.
 app/
   globals.css                Tailwind + tokens do tema (validados por tests/ui/theme.test.ts)
   [locale]/layout.tsx        casca HTML com <html lang>, fonte Inter, tema escuro, mensagens
-  [locale]/page.tsx          catálogo estático (listGames no build), um por idioma
-  [locale]/jogo/[id]/page.tsx  página do jogo, pré-gerada por jogo e idioma; id desconhecido → 404
+  [locale]/page.tsx          catálogo (listGames), renderizado a cada visita por causa do nonce da CSP
+  [locale]/jogo/[id]/page.tsx  página do jogo, renderizada a cada visita; id desconhecido → 404
   [locale]/tutorial/page.tsx "adicionar um jogo"; lê o prompt de docs/PROMPT-CLEAN-MD(.en).md
   [locale]/not-found.tsx     404 no idioma do site
-  api/chat/route.ts          adaptador Next: lê o JSON e chama o handleChat
+  api/chat/route.ts          adaptador Next: lê o JSON, valida uma vez (parseChatRequest) e chama answerChat
 i18n/                        next-intl: idiomas (routing.ts), mensagens por pedido, Link com idioma
 messages/pt-BR.json, en.json textos da tela (mesmas chaves nos dois)
-middleware.ts                / → /pt-BR ou /en (navegador ou cookie NEXT_LOCALE), hreflang
+middleware.ts                / → /pt-BR ou /en (navegador ou cookie NEXT_LOCALE), hreflang, CSP com nonce
+                             (lib/server/security-headers.ts; demais cabeçalhos em next.config.ts)
 components/                  UI (marca EasyBoardGame); cada componente tem *.stories.tsx
   ui/ brand/ catalog/ feedback/
   chat/chat-screen.tsx       liga o useChat ao ChatView (envia gameId no body)
   chat/chat-view.tsx         tela do chat (apresentação pura, testada pelas stories)
   chat/markdown.tsx          Markdown das respostas + selos de citação
-  api/chat/route.ts          adaptador do Next: lê o JSON e chama handleChat
+  api/chat/route.ts          adaptador do Next: lê o JSON, valida uma vez (parseChatRequest) e chama answerChat
 lib/
   core/                      DOMÍNIO PURO (sem React, Next ou SDK de LLM)
     types.ts                 GameMeta, ContextChunk, Message, Config, AnswerMode...
     schemas.ts               Zod: GameId, GameMeta, Config, ChatRequest
     ports.ts                 ManualStore (porta de leitura dos manuais) + nomes de arquivo
-    errors.ts                GameNotFoundError, ManualInvalidError, NotImplementedError
+    errors.ts                GameNotFoundError, ManualInvalidError
     retriever.ts             interface Retriever
     retrievers/full-text.ts  MVP: devolve o clean.md inteiro (ignora a pergunta)
     retrievers/vector.ts     v2 (RAG): stub com TODOs
@@ -224,12 +236,25 @@ lib/
     prompt.ts                SYSTEM_PROMPT, NOT_FOUND_ANSWER, PROMPT_VERSION
   infra/fs-manual-store.ts   ManualStore sobre node:fs
   llm/provider.ts            ÚNICO ponto que conhece o SDK do provedor (modelo + cache)
+  llm/embedding-provider.ts  exceção: modelo de embeddings (sem server-only, os scripts usam)
   llm/errors.ts              erros do provedor (429, 529…) → mensagens amigáveis
   server/chat-handler.ts     orquestra: Zod → Retriever → system + manual (cacheado) → streamText
-  server/container.ts        composition root: escolhe Retriever/Store pela Config
+  server/chat-request.ts     chave, validação, modelo e histórico do corpo (parseChatRequest)
+  server/chat-messages.ts    monta as mensagens do modelo (ordem e breakpoint do cache)
+  server/chat-metrics.ts     métricas da resposta (Fase M) e trace (Fase O)
+  server/log.ts              redact/loggableError: nada de chave no log
+  server/container.ts        composition root: escolhe Retriever/Store/modelo pela Config
+  llm/fake-model.ts          modelo falso do E2E (E2E_FAKE_LLM=1)
   env.ts                     Zod das env vars (falha cedo sem API key)
   config.ts                  env → Config do domínio
-manuais/exemplo/             jogo fictício para dev e evals
+manuais/exemplo/             jogo fictício para dev, evals e E2E
+e2e/
+  fixtures.ts                `test` que falha com erro no console; textos dos dois idiomas
+  smoke.spec.ts              home → jogo → pergunta → resposta com citação (npm run test:e2e)
+  errors.spec.ts             erros amigáveis: sem chave, pergunta longa, limite (429)
+  key-panel.spec.ts          chave de cada provedor: salvar, valer, esquecer
+  locale.spec.ts             troca de idioma no meio do fluxo
+playwright.config.ts         build + start nas portas 3107 e 3108, variáveis do E2E (modelo falso)
 tests/
   helpers/memory-manual-store.ts   fake de ManualStore em memória
   helpers/render-story.tsx         renderiza uma story com os decorators do Storybook
@@ -308,9 +333,13 @@ autocapture e sem gravação de sessão. No projeto do PostHog, ligue o "cookiel
 `retrieval_mode` escolhe entre o manual inteiro e o RAG; a `answer_style` escolhe o estilo de
 resposta do experimento 001 (`docs/experiments/001-resposta-curta-primeiro.md`). O visitante é a
 conversa: o navegador cria um id aleatório só em memória (sem cookie) e o PostHog recebe um HMAC
-dele, nunca o id nem o IP. Se o PostHog falhar, vale o padrão (`full_context` e `control`).
-`RETRIEVAL_MODE` e `ANSWER_STYLE` fixam cada um, para os evals. Para gravar a variante no relatório
-do eval, rode `npm run eval` com o mesmo `ANSWER_STYLE` do servidor.
+dele, nunca o id nem o IP. O segredo desse HMAC é a `EMBEDDINGS_API_KEY` (sem ela, um aleatório por
+instância): trocar essa chave muda o id de todo visitante e mistura as variantes de um experimento
+em andamento. Cada visitante fica no máximo 5 minutos no cache das flags, que guarda até 5 000
+visitantes por instância (os mais antigos saem). Se o PostHog falhar, vale o padrão (`full_context` e `control`).
+`RETRIEVAL_MODE` e `ANSWER_STYLE` fixam cada um, para os evals. O relatório do eval grava o modelo e a
+variante que o **servidor** informou em cada resposta (`misto` se as respostas discordarem); não
+precisa repetir as variáveis no terminal do eval.
 
 **Traces do LLM (Fase O).** Com o PostHog ligado, o servidor manda um `$ai_generation` por resposta
 (AI observability): modelo, tokens, cache, custo, latência, modo, variante, ids dos trechos e, em
@@ -356,6 +385,31 @@ escreve em `evals/results/relatorio/` (fora do Git):
 Se o Windows bloquear o `.exe`, use `uv run python -m ingestion.report`. Os números da Fase R e a
 decisão estão em `docs/decisions/rag-vs-full-context.md`: o `full_context` continua o padrão.
 
+## Erros da API (`POST /api/chat`)
+
+Todo erro devolvido **antes** do stream tem o formato `{ "code": "...", "error": "..." }`:
+`code` é estável (o app Android decide pelo `code`, nunca pelo texto) e `error` é uma mensagem
+pronta para mostrar, no idioma do campo `locale` do pedido (`pt-BR` ou `en`; outro valor ou
+ausente → `pt-BR`). O corpo nunca traz detalhes internos (nem problemas do schema, nem mensagens
+de exceção). O texto fica em `lib/llm/friendly-errors.ts`.
+
+| HTTP | `code` | Quando |
+|---|---|---|
+| 400 | `invalid_request` | corpo fora do formato (sem `gameId`, `gameId` inválido, `messages` vazio ou malformado) |
+| 400 | `invalid_model` | `model` não é um modelo Claude, Gemini ou GPT |
+| 400 | `model_needs_own_key` | outro modelo pedido usando a chave do servidor (só com chave própria) |
+| 400 | `question_too_long` | uma mensagem do usuário passou do limite de caracteres |
+| 401 | `missing_key` | sem chave no cabeçalho `x-llm-key` e sem chave do servidor |
+| 401 | `invalid_key` | chave com formato inválido |
+| 404 | `game_not_found` | `gameId` não existe no catálogo |
+| 429 | `too_many_questions` | limite por IP do modo RAG (cabeçalho `Retry-After`) |
+| 500 | `manual_unavailable` | o manual do jogo existe mas está inválido |
+| 500 | `internal_error` | qualquer outra falha do servidor |
+
+Erros do provedor de IA (sobrecarga, saldo, chave rejeitada…) chegam **dentro** do stream (HTTP 200),
+como `errorText` já traduzido. `GET /api/jogos` usa o mesmo formato no 500 (`internal_error`);
+o idioma vem de `?locale=en`.
+
 ## Decisões de arquitetura
 
 ### (a) Trocar de provedor de LLM sem reescrever o app
@@ -364,6 +418,8 @@ decisão estão em `docs/decisions/rag-vs-full-context.md`: o `full_context` con
   de provedor (hoje Anthropic, Google e OpenAI). Ele expõe três coisas:
   `getLanguageModel(llm, apiKey, model)`, que escolhe o provedor pelo nome do modelo,
   `cacheableSystemMessage(text, provider)` e `generationProviderOptions(llm)`.
+  Única exceção: `lib/llm/embedding-provider.ts` (o modelo de embeddings da OpenAI), sem
+  `server-only`, porque o `npm run buscar` roda fora do Next e usa o mesmo modelo do servidor.
 - **AI SDK como contrato comum:** a rota usa `streamText` e `ModelMessage`, que já são
   agnósticos de provedor. A UI usa `useChat`, que nem sabe qual modelo está do outro lado.
 - **Cache como detalhe do provedor:** a rota só diz "esta mensagem é cacheável"; quem

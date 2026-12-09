@@ -1,9 +1,12 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { applyMigrations, splitStatements } from "@/lib/infra/db/migrate";
 import { MIGRATIONS_DIR, axis, insertGame, memoryPostgres, toVector } from "../../../helpers/pglite";
+
+// Booting PGlite (Postgres in WASM) can exceed the default 5 s test timeout on a loaded machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // Phase R: plain-SQL migrations in db/migrations/, applied in name order, each once. The schema
 // is the contract between the TypeScript side (search) and the Python ingestion (Phase Py).

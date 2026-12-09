@@ -55,9 +55,13 @@ Você vai precisar do Node 24, de uma chave da Anthropic e de umas duas horas pa
 
 Todo Pull Request roda, sem chave e sem gastar tokens:
 
+- `npm run lint`: ESLint (regras do Next, React e TypeScript); rode antes de abrir o PR
 - `npm run typecheck`
+- `npm run knip`: arquivos, exports e dependências sem uso
 - `npm test`
 - `npm run validar -- --publicar`: formato do manual, editora e licença (a `local` é recusada)
+- `npm run build` e `npm run build-storybook`
+- `npm run test:e2e`: Playwright no navegador, com modelo falso
 
 A revisão das respostas (`npm run revisar`) gasta tokens, então roda no seu computador e o
 relatório vai no Pull Request. Um mantenedor confere a licença e as respostas antes de publicar.
@@ -70,6 +74,9 @@ relatório vai no Pull Request. Um mantenedor confere a licença e as respostas 
 - **Comentários do código em inglês** (`//`, `/** */`, `#`), para qualquer pessoa conseguir ler.
   Textos que aparecem para quem usa o site vão nos catálogos `messages/pt-BR.json` e
   `messages/en.json`, com as mesmas chaves nos dois idiomas (ver PLANO, Fase L).
+- Mexeu na tela, no chat ou no middleware? Rode também `npm run test:e2e` (Playwright contra o
+  build de produção, com modelo falso: não gasta tokens nem precisa de chave). Na primeira vez:
+  `npx playwright install chromium`. Ele também roda no GitHub.
 - Nunca commite chaves, `.env.local` nem `evals/results/`.
 
 Ao contribuir, você concorda que o seu código segue a licença do projeto, a [MIT](LICENSE).

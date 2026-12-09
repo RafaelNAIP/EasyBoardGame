@@ -1,23 +1,16 @@
+import { MODEL_CATALOG, type ModelPrice } from "../lib/core/models";
 import type { EvalCase } from "./types";
 
-/** Price in US$ per million tokens. */
-export interface ModelPrice {
-  input: number;
-  output: number;
-  cacheRead: number;
-  cacheWrite: number;
-}
+export type { ModelPrice };
 
 /**
- * Prices as of 2026-11 (docs/LIMITES.md). A cache write is 1.25× input; Haiku's cache read
- * follows the same ratio as Sonnet and Opus (5% of input). It's an estimate: the
- * real bill is the one in the Anthropic Console.
+ * Prices of Anthropic's models, from the catalog (lib/core/models.ts; docs/LIMITES.md, 2026-11).
+ * A cache write is 1.25× input; a cache read is 0.1× input on Haiku and 0.05× on Sonnet and Opus.
+ * It's an estimate: the real bill is the one in the Anthropic Console.
  */
-export const MODEL_PRICES = {
-  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.005, cacheWrite: 0.125 },
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
-  "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-} as const satisfies Record<string, ModelPrice>;
+export const MODEL_PRICES = Object.fromEntries(
+  MODEL_CATALOG.filter((m) => m.provider === "anthropic").map((m) => [m.id, m.price]),
+) as Record<"claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5", ModelPrice>;
 
 /**
  * Tokens per question, with headroom over what was measured in F9 (docs/LIMITES.md): lookup 480–700,

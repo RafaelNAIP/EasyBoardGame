@@ -15,6 +15,10 @@ export interface MeasuredAnswer {
   latencyMs: number;
   /** The server's AnswerMetrics, or null if it sent none. */
   server: Record<string, unknown> | null;
+  /** The server's own `model`, `provider` and `answerStyle` (null if it sent none), passed on to the report. */
+  model: string | null;
+  provider: string | null;
+  answerStyle: string | null;
 }
 
 /**
@@ -59,7 +63,15 @@ export async function askBotMeasured(gameId: GameId, question: string, opts: Ask
     }
     else if (chunk.type === "error") throw new Error(`stream: ${chunk.errorText ?? "erro desconhecido"}`);
   }
-  return { text, latencyMs, server };
+  const str = (v: unknown) => (typeof v === "string" ? v : null);
+  return {
+    text,
+    latencyMs,
+    server,
+    model: str(server?.model),
+    provider: str(server?.provider),
+    answerStyle: str(server?.answerStyle),
+  };
 }
 
 async function errorDetail(res: Response): Promise<string> {

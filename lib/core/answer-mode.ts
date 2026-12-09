@@ -1,6 +1,6 @@
 /**
  * Requests for a lesson from scratch ("me ensina a jogar", "teach me to play"). They need almost the
- * whole manual, so in RAG mode they go to the full manual instead of 4 excerpts (Phase R).
+ * whole manual, so in RAG mode they go to the full manual instead of a few excerpts (Phase R).
  * Only clear phrasings count: a narrow question about one rule must stay in RAG.
  */
 const TEACHING_PATTERNS: RegExp[] = [

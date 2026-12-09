@@ -163,6 +163,21 @@ describe("askBotMeasured", () => {
     );
   });
 
+  it("passa adiante model, provider e answerStyle do metadata do servidor", async () => {
+    const { f } = routeFetch(deps(model([["ok"]])));
+    const r = await askBotMeasured("azul", "?", { baseUrl: "http://x", fetch: f });
+    expect(r.model).toBe("mock"); // deps() runs the handler with llm.model "mock"
+    expect(r.provider).toBe("anthropic");
+    expect(r.answerStyle).toBe("control");
+  });
+
+  it("servidor sem metadados no fim → model, provider e answerStyle null", async () => {
+    const sse = 'data: {"type":"text-delta","id":"t","delta":"oi"}\n\ndata: {"type":"finish"}\n\ndata: [DONE]\n\n';
+    const f = (async () => new Response(sse, { status: 200 })) as unknown as typeof fetch;
+    const r = await askBotMeasured("azul", "?", { baseUrl: "http://x", fetch: f });
+    expect([r.model, r.provider, r.answerStyle]).toEqual([null, null, null]);
+  });
+
   it("servidor sem metadados no fim → server null, texto igual", async () => {
     const sse = 'data: {"type":"text-delta","id":"t","delta":"oi"}\n\ndata: {"type":"finish"}\n\ndata: [DONE]\n\n';
     const f = (async () => new Response(sse, { status: 200 })) as unknown as typeof fetch;

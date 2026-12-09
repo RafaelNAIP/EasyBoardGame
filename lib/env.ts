@@ -1,12 +1,10 @@
 import "server-only";
 import { z } from "zod";
-import { LLM_EFFORTS } from "./core/types";
+import { DEFAULT_MODEL } from "./core/models";
+import { LLM_EFFORTS, RETRIEVAL_MODES, RETRIEVER_KINDS } from "./core/types";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "./core/providers";
+import { POSTHOG_EU_HOST } from "./analytics/posthog";
 
-/**
- * Environment variable validation (edge). Fails early with a clear message
- * if the chosen provider's API key is missing.
- */
 /** Environment variable holding each provider's server key. */
 const SERVER_KEY_VARS = {
   anthropic: "ANTHROPIC_API_KEY",
@@ -14,16 +12,26 @@ const SERVER_KEY_VARS = {
   openai: "OPENAI_API_KEY",
 } as const satisfies Record<LlmProviderId, string>;
 
+/** Empty string counts as "not set" (an `.env` line with nothing after the `=`). */
+const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
+
+/** Trims a string; blank becomes "not set". */
+const trimToUndefined = (v: unknown) => (typeof v === "string" ? v.trim() || undefined : v);
+
+/**
+ * Environment variable validation (edge). Fails early with a clear message
+ * if the chosen provider's API key is missing.
+ */
 const EnvSchema = z
   .object({
     LLM_PROVIDER: z.enum(LLM_PROVIDERS).default("anthropic"),
     // Default model: Haiku 5.5 low (F9 comparison in docs/LIMITES.md). With their own
     // key, users can pick another one (F10).
-    LLM_MODEL: z.string().min(1).default("claude-haiku-5-5"),
+    LLM_MODEL: z.string().min(1).default(DEFAULT_MODEL),
     LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(8000),
     // Empty or missing = "low".
-    LLM_EFFORT: z.preprocess((v) => (v === "" ? undefined : v), z.enum(LLM_EFFORTS).default("low")),
-    RETRIEVER: z.enum(["full-text", "vector"]).default("full-text"),
+    LLM_EFFORT: z.preprocess(emptyToUndefined, z.enum(LLM_EFFORTS).default("low")),
+    RETRIEVER: z.enum(RETRIEVER_KINDS).default("full-text"),
     MANUALS_DIR: z.string().min(1).default("manuais"),
     // F10 · bring your own key. "true" = with no key in the header, use the server key of LLM_PROVIDER (local mode).
     // Default "false": if you forget it on deploy, nobody spends your key.
@@ -37,13 +45,13 @@ const EnvSchema = z
     OPENAI_API_KEY: z.string().optional(),
     GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
     // Phase R (RETRIEVER=vector): Neon Postgres + the server's OpenAI key for embeddings only.
-    DATABASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
-    EMBEDDINGS_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
+    DATABASE_URL: z.preprocess(emptyToUndefined, z.string().optional()),
+    EMBEDDINGS_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     // Empty = the PostHog flag retrieval_mode decides per visitor; rag | full_context fixes the mode.
     RETRIEVAL_MODE: z.preprocess(
-      (v) => (v === "" ? undefined : v),
+      emptyToUndefined,
       z
-        .enum(["full_context", "rag"], {
+        .enum(RETRIEVAL_MODES, {
           errorMap: () => ({ message: 'RETRIEVAL_MODE deve ser "full_context" ou "rag" (ou vazio)' }),
         })
         .optional(),
@@ -51,11 +59,40 @@ const EnvSchema = z
     // Phase X, experiment 001. Empty = the PostHog flag answer_style decides per conversation;
     // control | short_first fixes the style (evals, local).
     ANSWER_STYLE: z.preprocess(
-      (v) => (v === "" ? undefined : v),
+      emptyToUndefined,
       z
         .enum(["control", "short_first"], {
           errorMap: () => ({ message: 'ANSWER_STYLE deve ser "control" ou "short_first" (ou vazio)' }),
         })
+        .optional(),
+    ),
+    // Phase M: PostHog's PUBLIC project key (also inlined in the browser bundle). Blank = PostHog off.
+    NEXT_PUBLIC_POSTHOG_KEY: z.preprocess(trimToUndefined, z.string().optional()),
+    // Anything that is not https (blank included) falls back to the EU region.
+    NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(
+      trimToUndefined,
+      z
+        .string()
+        .optional()
+        .transform((host) => (host?.startsWith("https://") ? host : POSTHOG_EU_HOST)),
+    ),
+    // Phase 7.5 · Playwright E2E: "1" = a fake model answers instead of the LLM (no tokens spent).
+    // Blank or "0" = off. Never allowed on a Vercel deploy (lock below).
+    E2E_FAKE_LLM: z.preprocess(
+      emptyToUndefined,
+      z
+        .enum(["1", "0"], { errorMap: () => ({ message: 'E2E_FAKE_LLM deve ser "1" ou "0" (ou vazio)' }) })
+        .default("0")
+        .transform((v) => v === "1"),
+    ),
+    // Phase 12 · Playwright E2E: questions allowed per IP per hour (in-memory counter), so the E2E reaches
+    // the "too many questions" screen with a few requests. Blank = no limit. Never on a Vercel deploy.
+    E2E_QUESTION_LIMIT: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .number({ invalid_type_error: "E2E_QUESTION_LIMIT deve ser um inteiro positivo (ou vazio)" })
+        .int("E2E_QUESTION_LIMIT deve ser um inteiro positivo (ou vazio)")
+        .positive("E2E_QUESTION_LIMIT deve ser um inteiro positivo (ou vazio)")
         .optional(),
     ),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
@@ -73,6 +110,23 @@ const EnvSchema = z
         path: ["ALLOW_SERVER_KEY"],
         message:
           "ALLOW_SERVER_KEY=true não é permitido num deploy da Vercel: qualquer visitante usaria a chave do servidor. Remova a variável.",
+      });
+    }
+    // Same lock for the fake model: on a public deploy every visitor would get the canned answer.
+    if (env.E2E_FAKE_LLM && onVercelDeploy) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["E2E_FAKE_LLM"],
+        message:
+          "E2E_FAKE_LLM=1 não é permitido num deploy da Vercel: o modelo falso responderia aos visitantes. Remova a variável.",
+      });
+    }
+    if (env.E2E_QUESTION_LIMIT !== undefined && onVercelDeploy) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["E2E_QUESTION_LIMIT"],
+        message:
+          "E2E_QUESTION_LIMIT não é permitido num deploy da Vercel: visitantes seriam bloqueados por um limite de teste. Remova a variável.",
       });
     }
     // The server key belongs to LLM_PROVIDER: it is only required with the flag on (local mode, evals).
@@ -134,7 +188,7 @@ export function parseEnv(raw: Record<string, string | undefined>): Env {
 let cached: Env | undefined;
 
 export function getEnv(): Env {
-  // TODO: considerar validar no boot (instrumentation.ts) em vez de no 1º request.
+  // TODO: consider validating at boot (instrumentation.ts) instead of on the first request.
   cached ??= parseEnv(process.env);
   return cached;
 }

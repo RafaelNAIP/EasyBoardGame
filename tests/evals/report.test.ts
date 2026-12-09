@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildReport, formatTable, regradeResults, reportFileName, runCases, summarize } from "../../evals/report";
+import { readFileSync } from "node:fs";
+import { buildReport, formatTable, parseConcurrency, regradeResults, reportFileName, runCases, summarize } from "../../evals/report";
+import { PROMPT_VERSION } from "@/lib/core/prompt";
 import type { EvalCase, EvalResult } from "../../evals/types";
 
 function kase(id: string): EvalCase {
@@ -169,5 +171,96 @@ describe("regradeResults", () => {
 describe("reportFileName", () => {
   it("data ISO sem ':' nem '.' + .json", () => {
     expect(reportFileName(new Date("2026-11-18T14:05:09.123Z"))).toBe("2026-11-18T14-05-09-123Z.json");
+  });
+});
+
+// Phase 10 (M6): the report labels model and variant by what the SERVER said, not by the eval's terminal.
+describe("buildReport: modelo e variante vindos do servidor", () => {
+  const META = {
+    promptVersion: "desconhecido",
+    model: "desconhecido",
+    baseUrl: "http://localhost:3000",
+    startedAt: new Date("2026-11-18T14:05:09.123Z"),
+  };
+  const served = (id: string, model: string, answerStyle: string): EvalResult => ({
+    caseId: id,
+    passed: true,
+    answer: "x",
+    failures: [],
+    metrics: {
+      latencyMs: 1000,
+      inputTokens: 10,
+      outputTokens: 1,
+      costUsd: 0.001,
+      retrievalMode: "rag",
+      model,
+      provider: "anthropic",
+      answerStyle,
+    },
+  });
+
+  it("usa model e answerStyle do metadata, ignorando o que veio no meta (ambiente do runner)", () => {
+    const report = buildReport([served("a", "claude-haiku-5-5", "short_first"), served("b", "claude-haiku-5-5", "short_first")], META);
+    expect(report.model).toBe("claude-haiku-5-5");
+    expect(report.promptVersion).toBe(`${PROMPT_VERSION}+short_first`);
+  });
+
+  it("variante control vira a versão do prompt sem sufixo", () => {
+    const report = buildReport([served("a", "gpt-6-luna", "control")], META);
+    expect(report.model).toBe("gpt-6-luna");
+    expect(report.promptVersion).toBe(PROMPT_VERSION);
+  });
+
+  it("respostas que discordam no modelo → 'misto' (e a variante, se concordar, fica)", () => {
+    const report = buildReport([served("a", "claude-haiku-5-5", "control"), served("b", "gpt-6-luna", "control")], META);
+    expect(report.model).toBe("misto");
+    expect(report.promptVersion).toBe(PROMPT_VERSION);
+  });
+
+  it("respostas que discordam na variante → promptVersion 'misto'", () => {
+    const report = buildReport([served("a", "claude-haiku-5-5", "control"), served("b", "claude-haiku-5-5", "short_first")], META);
+    expect(report.model).toBe("claude-haiku-5-5");
+    expect(report.promptVersion).toBe("misto");
+  });
+
+  it("casos com erro (sem metrics) não contam como discordância", () => {
+    const failed: EvalResult = { caseId: "c", passed: false, answer: "", failures: ["erro: HTTP 500"] };
+    const report = buildReport([served("a", "claude-haiku-5-5", "control"), failed], META);
+    expect(report.model).toBe("claude-haiku-5-5");
+  });
+
+  it("sem metadata do servidor em nenhum caso → cai no que o meta trouxe", () => {
+    const report = buildReport([PASS], { ...META, model: "x · effort low", promptVersion: "2026-11-09.1" });
+    expect(report.model).toBe("x · effort low");
+    expect(report.promptVersion).toBe("2026-11-09.1");
+  });
+});
+
+describe("parseConcurrency (EVAL_CONCURRENCY)", () => {
+  it("ausente ou vazio → 2 (padrão)", () => {
+    expect(parseConcurrency(undefined)).toBe(2);
+    expect(parseConcurrency("")).toBe(2);
+  });
+
+  it("inteiro positivo → o número", () => {
+    expect(parseConcurrency("4")).toBe(4);
+  });
+
+  it.each(["abc", "0", "-1", "1.5", "2x"])("%s → erro claro citando EVAL_CONCURRENCY (nunca NaN)", (raw) => {
+    expect(() => parseConcurrency(raw)).toThrow(/EVAL_CONCURRENCY/);
+  });
+});
+
+describe("evals/runner.ts", () => {
+  const src = readFileSync("evals/runner.ts", "utf8");
+
+  it("não faz cast sem validação do ANSWER_STYLE nem lê LLM_MODEL/LLM_EFFORT do terminal", () => {
+    expect(src).not.toMatch(/as AnswerStyle/);
+    expect(src).not.toMatch(/process\.env\.ANSWER_STYLE/);
+    expect(src).not.toMatch(/process\.env\.LLM_(MODEL|EFFORT)/);
+  });
+
+  it("não usa Number(process.env.EVAL_CONCURRENCY) direto", () => {
+    expect(src).not.toMatch(/Number\(process\.env\.EVAL_CONCURRENCY/);
   });
 });

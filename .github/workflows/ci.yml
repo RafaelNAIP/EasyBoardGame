@@ -1,5 +1,5 @@
-# Checks every Pull Request and push to main. No Anthropic key and no tokens:
-# only tests, typecheck and the manual validator in publishing mode.
+# Checks every Pull Request and push to main. No LLM key and no tokens: lint, typecheck, unused
+# code, tests, manual validator, production build, Storybook build and the browser E2E (fake model).
 name: CI
 
 on:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -28,8 +28,23 @@ jobs:
 
       - run: npm ci
 
+      # Next.js build cache (speeds up the production build and the E2E build).
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Lint
+        run: npm run lint
+
       - name: Typecheck
         run: npm run typecheck
+
+      # Unused files, exports and dependencies (config in knip.json).
+      - name: Knip
+        run: npm run knip
 
       - name: Testes
         run: npm test
@@ -37,6 +52,45 @@ jobs:
       # Publisher and license required; the "local" license is rejected (unlicensed manuals stay out).
       - name: Validador dos manuais
         run: npm run validar -- --publicar
+
+      # Default variables: ALLOW_SERVER_KEY=false and no keys. The build needs no secret (the
+      # repository catalog is only manuais/exemplo).
+      - name: Build
+        env:
+          ALLOW_SERVER_KEY: "false"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: Build do Storybook
+        run: npm run build-storybook
+
+      # The Chromium binary is cached by Playwright version; the system libraries are installed
+      # on every run (install-deps), because they are not part of the cache.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Chromium do Playwright
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Dependências do sistema do Chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # playwright.config.ts runs its own `npm run build && npm run start` with the E2E variables
+      # (fake model, dummy key). It cannot reuse the build above: NEXT_PUBLIC_* values are baked in
+      # at build time and ALLOW_SERVER_KEY differs. Only .next/cache is shared.
+      - name: E2E
+        env:
+          E2E_FAKE_LLM: "1"
+        run: npm run test:e2e
 
   # Phase Py: the Python ingestion. Node is needed too: the database tests run PGlite (Postgres
   # with pgvector, in memory) behind a local socket, with the project's real migrations.

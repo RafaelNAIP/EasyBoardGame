@@ -38,11 +38,6 @@ export interface ChatViewProps {
   onFeedback?: (messageId: string, value: FeedbackValue) => void;
 }
 
-/**
- * Chat screen, presentation only (useChat lives in ChatScreen).
- * Phone: full screen, thin header, scrolling messages and a field pinned to the bottom.
- * Tablet/desktop: same structure with the conversation column centered.
- */
 /** Credit line message key for each kind of license. */
 function creditKey(license: ManualLicense | undefined) {
   if (license === undefined) return "credit.plain" as const;
@@ -51,6 +46,11 @@ function creditKey(license: ManualLicense | undefined) {
   return "credit.open" as const;
 }
 
+/**
+ * Chat screen, presentation only (useChat lives in ChatScreen).
+ * Phone: full screen, thin header, scrolling messages and a field pinned to the bottom.
+ * Tablet/desktop: same structure with the conversation column centered.
+ */
 export function ChatView(props: ChatViewProps) {
   const { game, messages, status, errorMessage, input } = props;
   const t = useTranslations("chat");

@@ -4,10 +4,10 @@
  * that z.infer<...> stays compatible with them.
  */
 import { z } from "zod";
-import { LLM_EFFORTS, MANUAL_LICENSES } from "./types";
+import { LLM_EFFORTS, MANUAL_LICENSES, RETRIEVER_KINDS } from "./types";
 import { LLM_PROVIDERS } from "./providers";
 
-/** Slug seguro: impede path traversal (../) ao montar manuais/<gameId>/. */
+/** Safe slug: prevents path traversal (../) when building manuais/<gameId>/. */
 export const GameIdSchema = z
   .string()
   .min(1)
@@ -36,7 +36,7 @@ export const ConfigSchema = z.object({
     effort: z.enum(LLM_EFFORTS).optional(),
   }),
   retriever: z.object({
-    kind: z.enum(["full-text", "vector"]),
+    kind: z.enum(RETRIEVER_KINDS),
     manualsDir: z.string().min(1),
     topK: z.number().int().positive().optional(),
   }),
@@ -71,4 +71,3 @@ export const ChatRequestSchema = z.object({
     .max(200),
 });
 
-export type ChatRequest = z.infer<typeof ChatRequestSchema>;

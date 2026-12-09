@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  forgetApiKey,
   forgetProviderKey,
-  loadApiKey,
   loadModel,
   loadProviderKey,
   maskKey,
-  saveApiKey,
   saveModel,
   saveProviderKey,
   type KeyValueStore,
@@ -47,37 +44,37 @@ const KEY = "sk-ant-api03-abcdefghijklmnop-wxyz";
 describe("chave da Anthropic no navegador", () => {
   it("salva, lê de volta e esquece", () => {
     const s = new MemoryStore();
-    expect(loadApiKey(s)).toBeNull();
-    expect(saveApiKey(KEY, s)).toBe(true);
-    expect(loadApiKey(s)).toBe(KEY);
-    forgetApiKey(s);
-    expect(loadApiKey(s)).toBeNull();
+    expect(loadProviderKey("anthropic", s)).toBeNull();
+    expect(saveProviderKey("anthropic", KEY, s)).toBe(true);
+    expect(loadProviderKey("anthropic", s)).toBe(KEY);
+    forgetProviderKey("anthropic", s);
+    expect(loadProviderKey("anthropic", s)).toBeNull();
     expect(s.data.size).toBe(0);
   });
 
   it("salva sem os espaços das pontas (colar costuma trazer espaço ou quebra de linha)", () => {
     const s = new MemoryStore();
-    saveApiKey(`  ${KEY}\n`, s);
-    expect(loadApiKey(s)).toBe(KEY);
+    saveProviderKey("anthropic", `  ${KEY}\n`, s);
+    expect(loadProviderKey("anthropic", s)).toBe(KEY);
     expect(s.getItem("ebg.anthropicKey")).toBe(KEY);
   });
 
   it("chave vazia ou só espaços não é salva e não apaga a que já existe", () => {
     const s = new MemoryStore();
-    saveApiKey(KEY, s);
-    expect(saveApiKey("   ", s)).toBe(false);
-    expect(loadApiKey(s)).toBe(KEY);
+    saveProviderKey("anthropic", KEY, s);
+    expect(saveProviderKey("anthropic", "   ", s)).toBe(false);
+    expect(loadProviderKey("anthropic", s)).toBe(KEY);
   });
 
   it("valor salvo vazio conta como sem chave", () => {
     const s = new MemoryStore();
     s.setItem("ebg.anthropicKey", "  ");
-    expect(loadApiKey(s)).toBeNull();
+    expect(loadProviderKey("anthropic", s)).toBeNull();
   });
 
   it("guarda a chave e o modelo em entradas próprias do EasyBoardGame", () => {
     const s = new MemoryStore();
-    saveApiKey(KEY, s);
+    saveProviderKey("anthropic", KEY, s);
     saveModel("claude-opus-5-5", s);
     expect(Object.fromEntries(s.data)).toEqual({
       "ebg.anthropicKey": KEY,
@@ -86,17 +83,17 @@ describe("chave da Anthropic no navegador", () => {
   });
 
   it("navegador sem armazenamento (null): nada quebra", () => {
-    expect(loadApiKey(null)).toBeNull();
-    expect(saveApiKey(KEY, null)).toBe(false);
-    expect(() => forgetApiKey(null)).not.toThrow();
+    expect(loadProviderKey("anthropic", null)).toBeNull();
+    expect(saveProviderKey("anthropic", KEY, null)).toBe(false);
+    expect(() => forgetProviderKey("anthropic", null)).not.toThrow();
     expect(loadModel(null)).toBe(DEFAULT_MODEL);
     expect(saveModel("claude-opus-5-5", null)).toBe(false);
   });
 
   it("armazenamento que lança erro (modo privado, dados bloqueados): nada quebra", () => {
-    expect(loadApiKey(throwing)).toBeNull();
-    expect(saveApiKey(KEY, throwing)).toBe(false);
-    expect(() => forgetApiKey(throwing)).not.toThrow();
+    expect(loadProviderKey("anthropic", throwing)).toBeNull();
+    expect(saveProviderKey("anthropic", KEY, throwing)).toBe(false);
+    expect(() => forgetProviderKey("anthropic", throwing)).not.toThrow();
     expect(loadModel(throwing)).toBe(DEFAULT_MODEL);
     expect(saveModel("claude-opus-5-5", throwing)).toBe(false);
   });
@@ -131,8 +128,8 @@ describe("modelo escolhido no navegador", () => {
   });
 });
 
-// Phase P: one key per provider, each in its own entry. The old functions stay as the
-// Anthropic ones (same entry as before, so keys saved before Phase P keep working).
+// Phase P: one key per provider, each in its own entry (the Anthropic one is the same entry as
+// before Phase P, so keys saved back then keep working).
 describe("uma chave por provedor (Fase P)", () => {
   const GOOGLE = "AIzaSyExemploFicticio-0000000000000";
   const OPENAI = "sk-proj-exemplo-ficticio-000000000000";
@@ -150,15 +147,6 @@ describe("uma chave por provedor (Fase P)", () => {
     expect(loadProviderKey("anthropic", s)).toBe(KEY);
     expect(loadProviderKey("google", s)).toBe(GOOGLE);
     expect(loadProviderKey("openai", s)).toBe(OPENAI);
-  });
-
-  it("as funções antigas continuam sendo as da Anthropic", () => {
-    const s = new MemoryStore();
-    saveApiKey(KEY, s);
-    expect(loadProviderKey("anthropic", s)).toBe(KEY);
-    expect(loadProviderKey("google", s)).toBeNull();
-    saveProviderKey("anthropic", "sk-ant-outra-chave-000000000", s);
-    expect(loadApiKey(s)).toBe("sk-ant-outra-chave-000000000");
   });
 
   it("esquecer a chave de um provedor não apaga a dos outros", () => {
@@ -194,6 +182,25 @@ describe("uma chave por provedor (Fase P)", () => {
     expect(loadModel(s)).toBe("gemini-3.8-flash");
     expect(saveModel(" gpt-6.1-terra ", s)).toBe(true);
     expect(loadModel(s)).toBe("gpt-6.1-terra");
+  });
+});
+
+// D7 (refactoring phase 1): "Forget key" must wipe the key of every provider, leaving no entry behind.
+describe("esquecer a chave de cada provedor", () => {
+  const KEYS = {
+    anthropic: { key: KEY, entry: "ebg.anthropicKey" },
+    google: { key: "AIzaSyExemploFicticio-0000000000000", entry: "ebg.googleKey" },
+    openai: { key: "sk-proj-exemplo-ficticio-000000000000", entry: "ebg.openaiKey" },
+  } as const;
+
+  it.each(Object.entries(KEYS))("%s: salva, esquece, e a entrada some do armazenamento", (provider, { key, entry }) => {
+    const s = new MemoryStore();
+    expect(saveProviderKey(provider as keyof typeof KEYS, key, s)).toBe(true);
+    expect(s.getItem(entry)).toBe(key);
+    forgetProviderKey(provider as keyof typeof KEYS, s);
+    expect(s.data.has(entry)).toBe(false);
+    expect(s.data.size).toBe(0);
+    expect(loadProviderKey(provider as keyof typeof KEYS, s)).toBeNull();
   });
 });
 

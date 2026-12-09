@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleGames } from "@/lib/server/games-handler";
 import type { GameMeta } from "@/lib/core/types";
+import { FRIENDLY_ERRORS, friendlyErrors } from "@/lib/llm/friendly-errors";
 import { MemoryManualStore } from "../../helpers/memory-manual-store";
 
 // Phase D: the Android app reads the catalog as JSON. Only the public fields of each meta.json
@@ -73,7 +74,23 @@ describe("handleGames · GET /api/jogos (app Android)", () => {
     const broken = { listGameDirs: async () => { throw new Error("EACCES /srv/manuais"); } } as unknown as MemoryManualStore;
     const res = await handleGames(broken);
     expect(res.status).toBe(500);
-    expect(await res.text()).not.toContain("EACCES");
+    const text = await res.text();
+    expect(text).not.toContain("EACCES");
+    expect(JSON.parse(text)).toEqual({ code: "internal_error", error: FRIENDLY_ERRORS.internalError });
+    vi.restoreAllMocks();
+  });
+
+  it("erro 500 no idioma pedido (en) e pt-BR para idioma desconhecido", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = { listGameDirs: async () => { throw new Error("x"); } } as unknown as MemoryManualStore;
+    expect(await (await handleGames(broken, "en")).json()).toEqual({
+      code: "internal_error",
+      error: friendlyErrors("en").internalError,
+    });
+    expect(await (await handleGames(broken, "fr")).json()).toEqual({
+      code: "internal_error",
+      error: FRIENDLY_ERRORS.internalError,
+    });
     vi.restoreAllMocks();
   });
 });

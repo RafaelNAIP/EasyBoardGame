@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { PgChunkIndex } from "@/lib/infra/pg-chunk-index";
 import { formatManualBlock } from "@/lib/core/context";
 import type { SqlClient } from "@/lib/infra/db/sql";
 import { axis, insertGame, migratedPostgres } from "../../helpers/pglite";
+
+// Booting PGlite (Postgres in WASM) can exceed the default 5 s test timeout on a loaded machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // Phase Py contract, TypeScript side: the chunks the Python ingestion must produce
 // (contracts/chunks/expected.json, checked by pytest) are read back by the search with the

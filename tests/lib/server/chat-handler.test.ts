@@ -7,29 +7,32 @@ import { PARTIAL_MANUAL_NOTE, formatManualBlock } from "@/lib/core/context";
 import { SYSTEM_PROMPT } from "@/lib/core/prompt";
 import { ManualInvalidError } from "@/lib/core/errors";
 import type { Retriever } from "@/lib/core/retriever";
-import type { Config, ContextChunk, GameId, GameMeta } from "@/lib/core/types";
-import { FRIENDLY_ERRORS } from "@/lib/llm/errors";
+import type { ContextChunk } from "@/lib/core/types";
+import { FRIENDLY_ERRORS } from "@/lib/llm/friendly-errors";
 import { friendlyErrors } from "@/lib/llm/friendly-errors";
-import { MemoryManualStore } from "../../helpers/memory-manual-store";
+import {
+  AZUL,
+  AZUL_MANUAL,
+  RecordingRetriever,
+  SERVER_KEY,
+  USER_KEY,
+  azulStore,
+  failingModel,
+  flush,
+  llmConfig,
+  sseChunks,
+} from "../../helpers/chat";
 
 // ---------- fixtures ----------
 
-const AZUL: GameMeta = { id: "azul", name: "Azul", manualVersion: "2ª ed.", language: "pt-BR" };
-const AZUL_MANUAL = "# Azul\n\n## 1. Objetivo (p. 2)\nVence quem tiver mais [PV].\n";
 const AZUL_CHUNK: ContextChunk = {
   id: "azul#full",
   gameId: "azul",
   text: AZUL_MANUAL,
   source: "Manual completo",
 };
-const LLM: Config["llm"] = { provider: "anthropic", model: "mock", maxOutputTokens: 1234 };
+const LLM = llmConfig("mock");
 const CACHE = { anthropic: { cacheControl: { type: "ephemeral" } } };
-
-function store() {
-  return new MemoryManualStore({
-    azul: { "meta.json": JSON.stringify(AZUL), "clean.md": AZUL_MANUAL },
-  });
-}
 
 function okModel(text = "Resposta do bot (Fonte: 1. Objetivo, p. 2)") {
   return new MockLanguageModelV2({
@@ -73,17 +76,6 @@ function cachingModel(cacheRead: number, cacheWrite: number) {
   });
 }
 
-function failingModel(error: unknown) {
-  return new MockLanguageModelV2({
-    doStream: async () => {
-      throw error;
-    },
-  });
-}
-
-const SERVER_KEY = "sk-ant-servidor-0000";
-const USER_KEY = "sk-ant-usuario-1111";
-
 type TestDeps = ChatDeps & { model: MockLanguageModelV2; keysUsed: string[]; modelsUsed: string[] };
 
 /**
@@ -93,7 +85,7 @@ type TestDeps = ChatDeps & { model: MockLanguageModelV2; keysUsed: string[]; mod
 function deps(
   over: Partial<Omit<ChatDeps, "modelFor">> & { model?: MockLanguageModelV2 } = {},
 ): TestDeps {
-  const s = over.store ?? store();
+  const s = over.store ?? azulStore();
   const model = over.model ?? okModel();
   const keysUsed: string[] = [];
   const modelsUsed: string[] = [];
@@ -121,29 +113,6 @@ function assistant(id: string, text: string) {
 }
 function body(messages: unknown[] = [user("u1", "Como vence?")], gameId = "azul") {
   return { gameId, messages };
-}
-
-/** Reads useChat's SSE stream and returns the objects from each `data:`. */
-async function sseChunks(res: Response): Promise<Array<Record<string, unknown>>> {
-  const text = await res.text();
-  return text
-    .split("\n")
-    .filter((l) => l.startsWith("data: ") && l !== "data: [DONE]")
-    .map((l) => JSON.parse(l.slice("data: ".length)) as Record<string, unknown>);
-}
-
-/** streamText calls the model asynchronously: waits for pending tasks before checking. */
-async function flush() {
-  await new Promise((r) => setTimeout(r, 20));
-}
-
-class RecordingRetriever implements Retriever {
-  questions: string[] = [];
-  constructor(private readonly inner: Retriever) {}
-  async getContext(question: string, gameId: GameId) {
-    this.questions.push(question);
-    return this.inner.getContext(question, gameId);
-  }
 }
 
 let errorSpy: ReturnType<typeof vi.spyOn>;
@@ -412,7 +381,7 @@ describe("handleChat · 400 (input inválido)", () => {
     const d = deps();
     const res = await handleChat(d, input);
     expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({ error: "Requisição inválida" });
+    expect(await res.json()).toEqual({ code: "invalid_request", error: FRIENDLY_ERRORS.invalidRequest });
     await flush();
     expect(d.model.doStreamCalls).toHaveLength(0);
   });
@@ -446,7 +415,7 @@ describe("handleChat · limites por requisição", () => {
   });
 
   it("pergunta com 2001 caracteres → 400 question_too_long, sem buscar o jogo nem criar o modelo", async () => {
-    const s = store();
+    const s = azulStore();
     const retriever = new RecordingRetriever(new FullTextRetriever(s));
     const d = deps({ store: s, retriever });
     const res = await handleChat(d, body([user("u1", "a".repeat(2001))]));
@@ -530,7 +499,7 @@ describe("handleChat · limites por requisição", () => {
 
   it("histórico bem longo → nunca mais de 20 mensagens, e a última pergunta vai inteira", async () => {
     const d = deps();
-    const retriever = new RecordingRetriever(new FullTextRetriever(store()));
+    const retriever = new RecordingRetriever(new FullTextRetriever(azulStore()));
     const res = await handleChat({ ...d, retriever }, body(conversation(40)));
     await res.text();
     const sent = texts(d.model.doStreamCalls[0]!.prompt);
@@ -545,18 +514,18 @@ describe("handleChat · limites por requisição", () => {
 
 describe("handleChat · erros de jogo/manual", () => {
   it("jogo inexistente → 404 sem chamar retriever nem modelo", async () => {
-    const s = store();
+    const s = azulStore();
     const retriever = new RecordingRetriever(new FullTextRetriever(s));
     const d = deps({ store: s, retriever });
     const res = await handleChat(d, body(undefined, "fantasma"));
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ error: "Jogo não encontrado: fantasma" });
+    expect(await res.json()).toEqual({ code: "game_not_found", error: FRIENDLY_ERRORS.gameNotFound });
     expect(retriever.questions).toEqual([]);
     await flush();
     expect(d.model.doStreamCalls).toHaveLength(0);
   });
 
-  it("manual inválido → 500 'Manual indisponível' sem chamar o modelo", async () => {
+  it("manual inválido → 500 manual_unavailable sem chamar o modelo", async () => {
     const retriever: Retriever = {
       getContext: async () => {
         throw new ManualInvalidError("azul", "clean.md vazio");
@@ -565,12 +534,12 @@ describe("handleChat · erros de jogo/manual", () => {
     const d = deps({ retriever });
     const res = await handleChat(d, body());
     expect(res.status).toBe(500);
-    expect(await res.json()).toEqual({ error: "Manual indisponível" });
+    expect(await res.json()).toEqual({ code: "manual_unavailable", error: FRIENDLY_ERRORS.manualUnavailable });
     await flush();
     expect(d.model.doStreamCalls).toHaveLength(0);
   });
 
-  it("erro inesperado → 500 'Erro interno' sem vazar a mensagem, e é logado", async () => {
+  it("erro inesperado → 500 internal_error sem vazar a mensagem, e é logado", async () => {
     const retriever: Retriever = {
       getContext: async () => {
         throw new Error("segredo-interno");
@@ -580,9 +549,43 @@ describe("handleChat · erros de jogo/manual", () => {
     const res = await handleChat(d, body());
     expect(res.status).toBe(500);
     const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ error: "Erro interno" });
+    expect(JSON.parse(text)).toEqual({ code: "internal_error", error: FRIENDLY_ERRORS.internalError });
     expect(text).not.toContain("segredo-interno");
     expect(errorSpy).toHaveBeenCalled();
+  });
+});
+
+describe("handleChat · erros de jogo/manual em inglês (A2)", () => {
+  const EN = friendlyErrors("en");
+
+  it("jogo inexistente → 404 game_not_found em inglês, sem ecoar o id", async () => {
+    const res = await handleChat(deps({ store: azulStore() }), { ...(body(undefined, "fantasma") as object), locale: "en" });
+    expect(res.status).toBe(404);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ code: "game_not_found", error: EN.gameNotFound });
+    expect(text).not.toContain("fantasma");
+  });
+
+  it("manual inválido → 500 manual_unavailable em inglês", async () => {
+    const retriever: Retriever = {
+      getContext: async () => {
+        throw new ManualInvalidError("azul", "clean.md vazio");
+      },
+    };
+    const res = await handleChat(deps({ retriever }), { ...(body() as object), locale: "en" });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ code: "manual_unavailable", error: EN.manualUnavailable });
+  });
+
+  it("erro inesperado → 500 internal_error em inglês", async () => {
+    const retriever: Retriever = {
+      getContext: async () => {
+        throw new Error("segredo-interno");
+      },
+    };
+    const res = await handleChat(deps({ retriever }), { ...(body() as object), locale: "en" });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ code: "internal_error", error: EN.internalError });
   });
 });
 
@@ -687,7 +690,7 @@ describe("handleChat · mensagens enviadas ao modelo", () => {
   });
 
   it("passa a última pergunta do usuário para o retriever", async () => {
-    const s = store();
+    const s = azulStore();
     const retriever = new RecordingRetriever(new FullTextRetriever(s));
     const d = deps({ store: s, retriever });
     await (
