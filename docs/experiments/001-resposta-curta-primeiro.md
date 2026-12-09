@@ -1,6 +1,8 @@
 # Experimento 001 · Resposta curta primeiro
 
-**Estado:** escrito antes de rodar (2026-12-08). Ainda não foi ao ar.
+**Estado:** escrito antes de rodar (2026-12-08). **No ar desde 2026-12-09** (flag `answer_style`
+no PostHog, `control` e `short_first` 50/50, 100% das pessoas). O prazo de 6 semanas termina em
+**2027-01-20**.
 **Fase:** X (feature flags e experimento A/B).
 
 Tudo o que está aqui foi decidido **antes** de ver qualquer dado: a hipótese, as variantes, as

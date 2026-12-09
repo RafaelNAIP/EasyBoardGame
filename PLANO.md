@@ -475,7 +475,8 @@ quanto custa cada uma.
       cota grátis do Google), métricas (PostHog na UE, sem cookies, sem IP, sem o texto) e link para
       as issues. +8 testes
 - [x] Resultado em `docs/RESULTADOS.md`
-- [ ] Publicar: `NEXT_PUBLIC_POSTHOG_KEY` na Vercel (Production) e `vercel --prod` (usuário)
+- [x] Publicar: `NEXT_PUBLIC_POSTHOG_KEY` na Vercel (Production) e `vercel --prod` (usuário;
+      feito, publicado de novo com a refatoração em 2026-12-09)
 
 ## Fase R · RAG contra o manual inteiro (pedida em 2026-12-07; era o "v2 · RAG")
 Objetivo: testar duas arquiteturas com os evals que já existem e escolher pelos números. Hipótese
@@ -665,7 +666,8 @@ RAG. O modo padrão só muda se os números mandarem.
       - `feedbackProps` tira o modelo e a variante da resposta avaliada.
       - Conferido num pedido real: o fim da resposta trouxe `answerStyle: "control"`.
       - 11 testes novos; 1 de 1 mutação pega
-- [ ] **Falta para o experimento ir ao ar (tarefas do usuário, em ordem).** O código está pronto
+- [x] **No ar desde 2026-12-09** (flag `answer_style` criada pelo usuário, 50/50, 100% das pessoas;
+      as 6 semanas terminam em 2027-01-20). Passos que eram do usuário. O código está pronto
       desde 2026-12-08 (commit 60221ab):
       1. Pôr `NEXT_PUBLIC_POSTHOG_KEY` (e `NEXT_PUBLIC_POSTHOG_HOST`, se não for o padrão EU) na
          Vercel, em Production. Sem isso, o site publicado não lê as flags nem manda eventos.
@@ -687,8 +689,9 @@ Complementa a F5 (log de uso) com traces em produção. Detalhes em `docs/observ
       status. Testes: a chave não aparece no registro; gravador que falha não quebra a resposta;
       pedido inválido não vira trace. O id é o mesmo das flags (HMAC da sessão)
 - [x] ~~Sentry~~: **agora não** (decidido em 2026-12-08)
-- [ ] Alertas simples: erro por provedor subindo, custo médio acima de um limite, p95 alto.
-      Definidos em `docs/observabilidade.md`; **falta você criar no PostHog** (precisa da conta)
+- [x] Alertas simples: erro por provedor subindo, custo médio acima de um limite, p95 alto.
+      Definidos em `docs/observabilidade.md`; criados no PostHog pelo usuário em 2026-12-09
+      (erros por hora acima de 5, custo médio diário acima de US$ 0,02, p95 diário acima de 20 s)
 - [ ] Ver os primeiros traces chegando em produção (depende de `NEXT_PUBLIC_POSTHOG_KEY` na Vercel)
 - [x] Resultado em `docs/RESULTADOS.md`
 
