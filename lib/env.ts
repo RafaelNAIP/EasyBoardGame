@@ -76,6 +76,15 @@ const EnvSchema = z
         .optional()
         .transform((host) => (host?.startsWith("https://") ? host : POSTHOG_EU_HOST)),
     ),
+    // Phase 7.5 · Playwright E2E: "1" = a fake model answers instead of the LLM (no tokens spent).
+    // Blank or "0" = off. Never allowed on a Vercel deploy (lock below).
+    E2E_FAKE_LLM: z.preprocess(
+      emptyToUndefined,
+      z
+        .enum(["1", "0"], { errorMap: () => ({ message: 'E2E_FAKE_LLM deve ser "1" ou "0" (ou vazio)' }) })
+        .default("0")
+        .transform((v) => v === "1"),
+    ),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
@@ -91,6 +100,15 @@ const EnvSchema = z
         path: ["ALLOW_SERVER_KEY"],
         message:
           "ALLOW_SERVER_KEY=true não é permitido num deploy da Vercel: qualquer visitante usaria a chave do servidor. Remova a variável.",
+      });
+    }
+    // Same lock for the fake model: on a public deploy every visitor would get the canned answer.
+    if (env.E2E_FAKE_LLM && onVercelDeploy) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["E2E_FAKE_LLM"],
+        message:
+          "E2E_FAKE_LLM=1 não é permitido num deploy da Vercel: o modelo falso responderia aos visitantes. Remova a variável.",
       });
     }
     // The server key belongs to LLM_PROVIDER: it is only required with the flag on (local mode, evals).

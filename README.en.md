@@ -48,6 +48,7 @@ Hobby plan allows 1 rate limiting rule per project.
 npm run dev        # http://localhost:3000
 npm test           # Vitest ("unit" and "components" projects)
 npm run typecheck  # tsc --noEmit (strict)
+npm run test:e2e   # Playwright in the browser, against the production build (fake model, no tokens)
 npm run storybook  # component catalog at http://localhost:6006
 npm run eval       # evals against the running /api/chat (spends tokens)
 npm run revisar -- <id>  # review one game for a Pull Request (asks before spending)
@@ -63,6 +64,14 @@ game. Another port: `EVAL_BASE_URL=http://localhost:3100 npm run eval`. `EVAL_CO
 (default 2) limits concurrent questions. Exits with code 1 if any case fails.
 Changed the grading or the test questions? `npm run eval:regrade` regrades the last saved run
 without spending tokens (or `npm run eval:regrade -- evals/results/<file>.json` for a specific one).
+
+E2E: `npm run test:e2e` runs `npm run build && npm run start` on port 3107 and opens Playwright's
+Chromium (the first time: `npx playwright install chromium`). The smoke flow, in both languages, is
+home → example game → question → streamed answer with a page citation, and it fails on any browser
+console error. The LLM is a fake model (`E2E_FAKE_LLM=1`, picked only in
+`lib/server/container.ts`): no tokens are spent and PostHog stays off. `playwright.config.ts` sets
+every variable, so your `.env.local` is left out. `E2E_FAKE_LLM=1` is refused on a Vercel deploy
+(the build fails). The E2E rebuilds `.next/`. It does not run in CI yet.
 
 ## Adding a board game
 
@@ -242,10 +251,15 @@ lib/
   server/chat-messages.ts    builds the model messages (order and cache breakpoint)
   server/chat-metrics.ts     answer metrics (Phase M) and trace (Phase O)
   server/log.ts              redact/loggableError: no key in the log
-  server/container.ts        composition root: picks Retriever/Store from the Config
+  server/container.ts        composition root: picks Retriever/Store/model from the Config
+  llm/fake-model.ts          the E2E fake model (E2E_FAKE_LLM=1)
   env.ts                     Zod for env vars (fails early on a bad configuration)
   config.ts                  env → domain Config
-manuais/exemplo/             fictional game for development and evals
+manuais/exemplo/             fictional game for development, evals and E2E
+e2e/
+  fixtures.ts                `test` that fails on a console error; texts of both languages
+  smoke.spec.ts              home → game → question → answer with citation (npm run test:e2e)
+playwright.config.ts         build + start on port 3107, E2E variables (fake model)
 tests/
   helpers/memory-manual-store.ts   in-memory ManualStore fake
   helpers/render-story.tsx         renders a story with the Storybook decorators

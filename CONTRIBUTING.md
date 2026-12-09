@@ -70,6 +70,9 @@ relatório vai no Pull Request. Um mantenedor confere a licença e as respostas 
 - **Comentários do código em inglês** (`//`, `/** */`, `#`), para qualquer pessoa conseguir ler.
   Textos que aparecem para quem usa o site vão nos catálogos `messages/pt-BR.json` e
   `messages/en.json`, com as mesmas chaves nos dois idiomas (ver PLANO, Fase L).
+- Mexeu na tela, no chat ou no middleware? Rode também `npm run test:e2e` (Playwright contra o
+  build de produção, com modelo falso: não gasta tokens nem precisa de chave). Na primeira vez:
+  `npx playwright install chromium`. Ele ainda não roda no GitHub.
 - Nunca commite chaves, `.env.local` nem `evals/results/`.
 
 Ao contribuir, você concorda que o seu código segue a licença do projeto, a [MIT](LICENSE).

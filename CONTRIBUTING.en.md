@@ -72,6 +72,9 @@ goes in the Pull Request. A maintainer checks the license and the answers before
 - **Code comments in English** (`//`, `/** */`, `#`), so anyone can read them.
   On-screen texts go in the `messages/pt-BR.json` and `messages/en.json` catalogs, with the same
   keys in both languages.
+- Changed the screen, the chat or the middleware? Also run `npm run test:e2e` (Playwright against
+  the production build, with a fake model: no tokens spent, no key needed). The first time:
+  `npx playwright install chromium`. It does not run on GitHub yet.
 - Never commit keys, `.env.local` or `evals/results/`.
 
 By contributing, you agree that your code is under the project's license, [MIT](LICENSE).

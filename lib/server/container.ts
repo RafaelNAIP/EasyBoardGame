@@ -9,7 +9,8 @@ import { PgRateLimiter } from "../infra/pg-rate-limiter";
 import { neonSql } from "../infra/db/neon";
 import { DEFAULT_TOP_K, EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
 import { aiSdkEmbedder } from "../llm/embeddings";
-import { getEmbeddingModel } from "../llm/provider";
+import { getEmbeddingModel, getLanguageModel } from "../llm/provider";
+import { fakeLanguageModel } from "../llm/fake-model";
 import { posthogSettings } from "../analytics/posthog";
 import { retrievalModeOf, type RetrievalOptions } from "./retrieval-mode";
 import { answerStyleOf, type AnswerStyleOptions } from "./answer-style";
@@ -18,6 +19,7 @@ import { posthogCapture, visitorTraces, type GenerationRecord } from "./llm-tele
 import { randomBytes } from "node:crypto";
 import type { ManualStore } from "../core/ports";
 import type { Config } from "../core/types";
+import type { LanguageModel } from "ai";
 
 /**
  * Composition root: the ONLY place that picks concrete implementations.
@@ -37,6 +39,11 @@ export interface Container {
   visitorId: (ip: string | null, sessionId: string | null) => string;
   /** Phase O: the trace recorder for one visitor id. Absent without PostHog settings. */
   traces?: (visitorId: string) => (record: GenerationRecord) => Promise<void>;
+  /**
+   * Creates the model with the request's key and model (F10). The real provider, or the fake model of
+   * the E2E with E2E_FAKE_LLM=1 (parseEnv refuses it on a Vercel deploy).
+   */
+  modelFor: (apiKey: string, model: string) => LanguageModel;
   /** Only with ALLOW_SERVER_KEY=true (local mode). Undefined on deploy. */
   serverApiKey?: string;
 }
@@ -88,6 +95,9 @@ export function buildContainer(env: Env, manualStore?: ManualStore): Container {
     answerStyle,
     visitorId,
     traces,
+    modelFor: env.E2E_FAKE_LLM
+      ? (_apiKey, model) => fakeLanguageModel(model)
+      : (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
     serverApiKey: serverApiKey(env),
   };
 }

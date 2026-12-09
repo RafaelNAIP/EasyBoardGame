@@ -2,7 +2,6 @@ import { getContainer } from "@/lib/server/container";
 import { API_KEY_HEADER } from "@/lib/core/api";
 import { answerChat } from "@/lib/server/chat-handler";
 import { parseChatRequest } from "@/lib/server/chat-request";
-import { getLanguageModel } from "@/lib/llm/provider";
 import { clientIp } from "@/lib/server/client-ip";
 import { chooseRetrieval } from "@/lib/server/retrieval-mode";
 import { chooseAnswerStyle } from "@/lib/server/answer-style";
@@ -16,7 +15,8 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request): Promise<Response> {
   const body: unknown = await req.json().catch(() => null);
-  const { config, store, retrieval, answerStyle: styleOptions, visitorId, traces, serverApiKey } = getContainer();
+  const { config, store, retrieval, answerStyle: styleOptions, visitorId, traces, modelFor, serverApiKey } =
+    getContainer();
   // The body is parsed once: a request that fails here never reaches the feature flags.
   const parsed = parseChatRequest(body, req.headers.get(API_KEY_HEADER), { serverApiKey, llm: config.llm });
   if (!parsed.ok) return parsed.response;
@@ -41,7 +41,8 @@ export async function POST(req: Request): Promise<Response> {
       answerStyle,
       // Phase O: one trace per answer in PostHog (numbers and ids only), when it is configured.
       recordGeneration: traces?.(visitor),
-      modelFor: (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
+      // The real provider, or the E2E fake model (E2E_FAKE_LLM): the container picks.
+      modelFor,
     },
     request,
     ip,
