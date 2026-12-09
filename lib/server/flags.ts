@@ -8,6 +8,9 @@ export interface FlagValue {
 /** Every flag of one visitor, by key. Empty when PostHog failed. */
 export type FlagMap = Record<string, FlagValue>;
 
+/** Default bound of the flag cache: ~5000 visitors in the last cacheMs is plenty for one instance. */
+const DEFAULT_MAX_ENTRIES = 5000;
+
 export interface PosthogFlagOptions {
   host: string;
   /** The project's public key (the same one the browser uses). */
@@ -17,6 +20,11 @@ export interface PosthogFlagOptions {
   timeoutMs?: number;
   /** How long one visitor's answer is reused, so PostHog is asked once per visit, not per question. */
   cacheMs?: number;
+  /**
+   * Most visitors kept in the cache. Past it, the least recently used one goes (one id per
+   * conversation, so without a bound a long-lived instance would grow with the traffic).
+   */
+  maxEntries?: number;
   now?: () => number;
 }
 
@@ -30,6 +38,8 @@ export function posthogFlags(opts: PosthogFlagOptions): (distinctId: string) => 
   const timeoutMs = opts.timeoutMs ?? 800;
   const cacheMs = opts.cacheMs ?? 5 * 60_000;
   const now = opts.now ?? Date.now;
+  const maxEntries = opts.maxEntries ?? DEFAULT_MAX_ENTRIES;
+  // A Map keeps insertion order: re-inserting on every hit makes the first key the least recently used.
   const cache = new Map<string, { flags: FlagMap; until: number }>();
 
   async function ask(distinctId: string): Promise<FlagMap> {
@@ -48,11 +58,23 @@ export function posthogFlags(opts: PosthogFlagOptions): (distinctId: string) => 
     }
   }
 
+  function store(distinctId: string, entry: { flags: FlagMap; until: number }): void {
+    const t = now();
+    for (const [id, old] of cache) if (old.until <= t) cache.delete(id);
+    cache.delete(distinctId);
+    while (cache.size >= maxEntries) cache.delete(cache.keys().next().value!);
+    cache.set(distinctId, entry);
+  }
+
   return async (distinctId) => {
     const hit = cache.get(distinctId);
-    if (hit && hit.until > now()) return hit.flags;
+    cache.delete(distinctId);
+    if (hit && hit.until > now()) {
+      cache.set(distinctId, hit);
+      return hit.flags;
+    }
     const flags = await ask(distinctId);
-    cache.set(distinctId, { flags, until: now() + cacheMs });
+    store(distinctId, { flags, until: now() + cacheMs });
     return flags;
   };
 }
