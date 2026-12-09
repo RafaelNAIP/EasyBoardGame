@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import type { ComponentType } from "react";
 import userEvent from "@testing-library/user-event";
 import { composeStory } from "@storybook/nextjs-vite";
 import meta, * as S from "@/components/chat/chat-view.stories";
 import { renderStory } from "../../helpers/render-story";
+
+/** A composed story as these tests use it: a component with Storybook's async `load`. */
+type ComposedStory = ComponentType<Record<string, unknown>> & { load(): Promise<void> };
 
 describe("ChatView · estrutura de tela cheia", () => {
   it("cabeçalho com voltar ao catálogo, nome do jogo e versão do manual", async () => {
@@ -33,7 +37,7 @@ describe("ChatView · estrutura de tela cheia", () => {
 describe("ChatView · auto-scroll", () => {
   /** jsdom does no layout: pins the message area's measurements (content 3000px, viewport 600px). */
   async function setup() {
-    const Composed = composeStory(S.Conversa, meta) as any;
+    const Composed = composeStory(S.Conversa, meta) as unknown as ComposedStory;
     await Composed.load();
     const view = render(<Composed />);
     const log = screen.getByRole("log", { name: "Conversa" });
@@ -198,7 +202,7 @@ describe("ChatView · chave e modelo", () => {
 
 describe("ChatView · conversa vazia abre no topo", () => {
   it("sem mensagens, não rola até o fim (o painel da chave e as boas-vindas ficam à vista)", async () => {
-    const Composed = composeStory(S.SemChave, meta) as any;
+    const Composed = composeStory(S.SemChave, meta) as unknown as ComposedStory;
     await Composed.load();
     const view = render(<Composed />);
     const log = screen.getByRole("log", { name: "Conversa" });
@@ -209,7 +213,7 @@ describe("ChatView · conversa vazia abre no topo", () => {
   });
 
   it("com mensagens, continua descendo até o fim", async () => {
-    const Composed = composeStory(S.Conversa, meta) as any;
+    const Composed = composeStory(S.Conversa, meta) as unknown as ComposedStory;
     await Composed.load();
     const view = render(<Composed />);
     const log = screen.getByRole("log", { name: "Conversa" });
