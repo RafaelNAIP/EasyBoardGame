@@ -76,7 +76,12 @@ export type AnswerMode = "consulta" | "ensino";
 
 export const LLM_EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 export type LlmEffort = (typeof LLM_EFFORTS)[number];
-export type RetrieverKind = "full-text" | "vector";
+export const RETRIEVER_KINDS = ["full-text", "vector"] as const;
+export type RetrieverKind = (typeof RETRIEVER_KINDS)[number];
+
+/** How the manual reaches the model: whole (cached) or only the chunks found by the search (RAG, Phase R). */
+export const RETRIEVAL_MODES = ["full_context", "rag"] as const;
+export type RetrievalMode = (typeof RETRIEVAL_MODES)[number];
 
 /** Application configuration, already validated (see lib/core/schemas.ts and lib/config.ts). */
 export interface Config {

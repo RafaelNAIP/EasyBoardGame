@@ -3,8 +3,10 @@ import type { Retriever } from "../core/retriever";
 import { isTeachingRequest } from "../core/answer-mode";
 import { anonymousVisitorId, type FlagMap } from "./flags";
 
-/** How the manual reaches the model: whole (cached) or only the chunks found by the search. */
-export type RetrievalMode = "full_context" | "rag";
+import type { RetrievalMode } from "../core/types";
+
+// The type lives in lib/core/types.ts; re-exported here for the callers of this module.
+export type { RetrievalMode };
 
 /** The PostHog feature flag that picks the mode per visitor (Phase R; experiment in Phase X). */
 const RETRIEVAL_FLAG = "retrieval_mode";

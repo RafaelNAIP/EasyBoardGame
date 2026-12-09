@@ -7,7 +7,7 @@ import { VectorRetriever } from "../core/retrievers/vector";
 import { PgChunkIndex } from "../infra/pg-chunk-index";
 import { PgRateLimiter } from "../infra/pg-rate-limiter";
 import { neonSql } from "../infra/db/neon";
-import { EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
+import { DEFAULT_TOP_K, EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
 import { aiSdkEmbedder } from "../llm/embeddings";
 import { getEmbeddingModel } from "../llm/provider";
 import { posthogSettings } from "../analytics/posthog";
@@ -75,7 +75,7 @@ export function getContainer(): Container {
       retriever: new VectorRetriever({
         embedder: aiSdkEmbedder(getEmbeddingModel(secret)),
         index: new PgChunkIndex(sql),
-        topK: config.retriever.topK ?? 8,
+        topK: config.retriever.topK ?? DEFAULT_TOP_K,
       }),
       limiter: new PgRateLimiter(sql, { limit: EMBEDDING_QUESTIONS_PER_HOUR, windowSeconds: 3600, secret }),
     };

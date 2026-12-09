@@ -1,5 +1,6 @@
 import { getContainer } from "@/lib/server/container";
-import { API_KEY_HEADER, chatQuestion, chatSessionId, handleChat } from "@/lib/server/chat-handler";
+import { API_KEY_HEADER } from "@/lib/core/api";
+import { chatQuestion, chatSessionId, handleChat } from "@/lib/server/chat-handler";
 import { getLanguageModel } from "@/lib/llm/provider";
 import { clientIp } from "@/lib/server/client-ip";
 import { chooseRetrieval } from "@/lib/server/retrieval-mode";

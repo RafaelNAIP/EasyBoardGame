@@ -1,5 +1,6 @@
 import "server-only";
 import path from "node:path";
+import { DEFAULT_TOP_K } from "./core/limits";
 import { ConfigSchema } from "./core/schemas";
 import type { Config } from "./core/types";
 import { getEnv } from "./env";
@@ -21,7 +22,7 @@ export function loadConfig(): Config {
     retriever: {
       kind: env.RETRIEVER,
       manualsDir: path.resolve(process.cwd(), env.MANUALS_DIR),
-      topK: 8,
+      topK: DEFAULT_TOP_K,
     },
   } satisfies Config);
 }

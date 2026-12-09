@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { LLM_EFFORTS } from "./core/types";
+import { DEFAULT_MODEL } from "./core/models";
+import { LLM_EFFORTS, RETRIEVAL_MODES, RETRIEVER_KINDS } from "./core/types";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "./core/providers";
 
 /** Environment variable holding each provider's server key. */
@@ -9,6 +10,9 @@ const SERVER_KEY_VARS = {
   google: "GOOGLE_GENERATIVE_AI_API_KEY",
   openai: "OPENAI_API_KEY",
 } as const satisfies Record<LlmProviderId, string>;
+
+/** Empty string counts as "not set" (an `.env` line with nothing after the `=`). */
+const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
 
 /**
  * Environment variable validation (edge). Fails early with a clear message
@@ -19,11 +23,11 @@ const EnvSchema = z
     LLM_PROVIDER: z.enum(LLM_PROVIDERS).default("anthropic"),
     // Default model: Haiku 5.5 low (F9 comparison in docs/LIMITES.md). With their own
     // key, users can pick another one (F10).
-    LLM_MODEL: z.string().min(1).default("claude-haiku-5-5"),
+    LLM_MODEL: z.string().min(1).default(DEFAULT_MODEL),
     LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(8000),
     // Empty or missing = "low".
-    LLM_EFFORT: z.preprocess((v) => (v === "" ? undefined : v), z.enum(LLM_EFFORTS).default("low")),
-    RETRIEVER: z.enum(["full-text", "vector"]).default("full-text"),
+    LLM_EFFORT: z.preprocess(emptyToUndefined, z.enum(LLM_EFFORTS).default("low")),
+    RETRIEVER: z.enum(RETRIEVER_KINDS).default("full-text"),
     MANUALS_DIR: z.string().min(1).default("manuais"),
     // F10 · bring your own key. "true" = with no key in the header, use the server key of LLM_PROVIDER (local mode).
     // Default "false": if you forget it on deploy, nobody spends your key.
@@ -37,13 +41,13 @@ const EnvSchema = z
     OPENAI_API_KEY: z.string().optional(),
     GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
     // Phase R (RETRIEVER=vector): Neon Postgres + the server's OpenAI key for embeddings only.
-    DATABASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
-    EMBEDDINGS_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
+    DATABASE_URL: z.preprocess(emptyToUndefined, z.string().optional()),
+    EMBEDDINGS_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     // Empty = the PostHog flag retrieval_mode decides per visitor; rag | full_context fixes the mode.
     RETRIEVAL_MODE: z.preprocess(
-      (v) => (v === "" ? undefined : v),
+      emptyToUndefined,
       z
-        .enum(["full_context", "rag"], {
+        .enum(RETRIEVAL_MODES, {
           errorMap: () => ({ message: 'RETRIEVAL_MODE deve ser "full_context" ou "rag" (ou vazio)' }),
         })
         .optional(),
@@ -51,7 +55,7 @@ const EnvSchema = z
     // Phase X, experiment 001. Empty = the PostHog flag answer_style decides per conversation;
     // control | short_first fixes the style (evals, local).
     ANSWER_STYLE: z.preprocess(
-      (v) => (v === "" ? undefined : v),
+      emptyToUndefined,
       z
         .enum(["control", "short_first"], {
           errorMap: () => ({ message: 'ANSWER_STYLE deve ser "control" ou "short_first" (ou vazio)' }),

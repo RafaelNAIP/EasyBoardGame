@@ -11,7 +11,8 @@ import {
 } from "ai";
 import type { ManualStore, RateLimiter } from "../core/ports";
 import type { Retriever } from "../core/retriever";
-import type { Config, Message } from "../core/types";
+import type { Config, Message, RetrievalMode } from "../core/types";
+import { textOfParts } from "../core/api";
 import { ChatRequestSchema } from "../core/schemas";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
 import { isModelName, providerOfModel, type LlmProviderId } from "../core/providers";
@@ -20,8 +21,8 @@ import { PARTIAL_MANUAL_NOTE, formatManualBlock, lastUserQuestion } from "../cor
 import { buildSystemPrompt, type AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { cacheableSystemMessage, generationProviderOptions } from "../llm/provider";
-import { AnswerRefusedError, friendlyErrorMessage } from "../llm/errors";
-import { friendlyErrorKey, friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
+import { AnswerRefusedError, friendlyErrorKind, friendlyErrorMessage } from "../llm/errors";
+import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 import { usageMetrics } from "../llm/usage";
 import { answerCostUsd, promptTokens } from "../core/pricing";
 import type { GenerationRecord } from "./llm-telemetry";
@@ -67,16 +68,10 @@ export interface AnswerMetrics {
   /** true = the prefix (system + manual) came from the cache; null = the provider didn't say. */
   cacheHit: boolean | null;
   /** Whole manual or RAG chunks (the retrieval_mode flag, Phase R). */
-  retrievalMode: "full_context" | "rag";
+  retrievalMode: RetrievalMode;
   /** Answer style of experiment 001 (the answer_style flag, Phase X). */
   answerStyle: AnswerStyle;
 }
-
-/**
- * Header in which the browser sends the user's key (any provider: the model name says which one).
- * Never in the body or the URL.
- */
-export const API_KEY_HEADER = "x-llm-key";
 
 /** Visible ASCII characters, no spaces, up to 256: rejects line breaks and pasted junk. */
 const KEY_FORMAT = /^[\x21-\x7E]{1,256}$/;
@@ -119,10 +114,6 @@ function resolveModel(
     return { ok: false, code: "model_needs_own_key", error: errors.modelNeedsOwnKey };
   }
   return { ok: true, model };
-}
-
-function textOf(m: UIMessage): string {
-  return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
 }
 
 /**
@@ -209,7 +200,7 @@ export async function handleChat(
 
   // 1c. Per-request limits. Every user message is checked, not just the last one:
   //     the history comes from the client and can be forged. Answers have no cap.
-  if (allMessages.some((m) => m.role === "user" && textOf(m).length > MAX_QUESTION_CHARS)) {
+  if (allMessages.some((m) => m.role === "user" && textOfParts(m).length > MAX_QUESTION_CHARS)) {
     return Response.json(
       { code: "question_too_long", error: errors.questionTooLong },
       { status: 400 },
@@ -321,7 +312,7 @@ export async function handleChat(
           costUsd: null,
           finishReason: null,
           error: {
-            kind: friendlyErrorKey(friendlyErrorMessage(error, "pt-BR", provider)) ?? "unknown",
+            kind: friendlyErrorKind(error),
             httpStatus: APICallError.isInstance(error) ? (error.statusCode ?? null) : null,
           },
         });
@@ -399,5 +390,5 @@ export function chatQuestion(body: unknown): string {
 }
 
 function toDomainMessage(m: UIMessage): Message {
-  return { role: m.role === "assistant" ? "assistant" : "user", content: textOf(m) };
+  return { role: m.role === "assistant" ? "assistant" : "user", content: textOfParts(m) };
 }

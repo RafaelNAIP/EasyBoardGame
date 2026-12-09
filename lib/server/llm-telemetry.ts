@@ -1,4 +1,5 @@
 import type { AnswerStyle } from "../core/prompt";
+import type { RetrievalMode } from "../core/types";
 import { anonymousVisitorId } from "./flags";
 
 /**
@@ -20,7 +21,7 @@ export interface GenerationRecord {
   cacheWriteTokens: number | null;
   costUsd: number | null;
   finishReason: string | null;
-  retrievalMode: "full_context" | "rag";
+  retrievalMode: RetrievalMode;
   answerStyle: AnswerStyle;
   /** Ids of the manual chunks sent to the model ("<game>#<n>"), never their text. */
   chunkIds: string[];

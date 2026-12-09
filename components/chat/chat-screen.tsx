@@ -17,6 +17,7 @@ import {
   saveModel,
   saveProviderKey,
 } from "@/lib/ui/key-storage";
+import { API_KEY_HEADER, textOfParts } from "@/lib/core/api";
 import { DEFAULT_MODEL } from "@/lib/ui/models";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "@/lib/core/providers";
 import { ChatView, type ChatViewMessage } from "./chat-view";
@@ -38,15 +39,8 @@ interface ChatScreenProps {
   game: { id: string; name: string; manualVersion: string; publisher?: string; license?: ManualLicense };
 }
 
-/** Header the route reads the user's key from (lib/server/chat-handler.ts). */
-const API_KEY_HEADER = "x-llm-key";
-
-function textOf(m: UIMessage): string {
-  return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-}
-
 function toViewMessage(m: UIMessage): ChatViewMessage {
-  return { id: m.id, role: m.role === "user" ? "user" : "assistant", text: textOf(m) };
+  return { id: m.id, role: m.role === "user" ? "user" : "assistant", text: textOfParts(m) };
 }
 
 /** Wires useChat (AI SDK) to ChatView. All presentation lives in ChatView (tested via stories). */
@@ -111,7 +105,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
     onFinish: ({ message, isAbort, isError }) => {
       if (isAbort || isError) return;
       const client = analyticsClient();
-      for (const [name, props] of answerEvents(game.id, { text: textOf(message), metadata: message.metadata })) {
+      for (const [name, props] of answerEvents(game.id, { text: textOfParts(message), metadata: message.metadata })) {
         track(client, name, props as never);
       }
     },
