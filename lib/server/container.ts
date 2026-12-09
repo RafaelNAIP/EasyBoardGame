@@ -8,6 +8,11 @@ import { PgChunkIndex } from "../infra/pg-chunk-index";
 import { PgRateLimiter } from "../infra/pg-rate-limiter";
 import { MemoryRateLimiter } from "../infra/memory-rate-limiter";
 import { neonSql } from "../infra/db/neon";
+import { PgFavoritesStore } from "../infra/pg-favorites-store";
+import { listGames } from "../core/catalog";
+import { authConfigOf } from "../env";
+import { getAuth, sessionUserId } from "./auth";
+import type { FavoritesDeps } from "./favorites-handler";
 import { DEFAULT_TOP_K, EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
 import { aiSdkEmbedder } from "../llm/embeddings";
 import { getEmbeddingModel } from "../llm/embedding-provider";
@@ -61,6 +66,29 @@ let store: ManualStore | undefined;
 export function getStore(): ManualStore {
   store ??= new FsManualStore(loadConfig().retriever.manualsDir);
   return store;
+}
+
+let favorites: { deps: FavoritesDeps | null } | undefined;
+
+/** /api/favoritos dependencies (Phase C4), or null when the login is off. */
+export function getFavoritesDeps(): FavoritesDeps | null {
+  if (!favorites) {
+    const cfg = authConfigOf(getEnv());
+    const auth = getAuth();
+    favorites = {
+      deps:
+        cfg && auth
+          ? {
+              userId: sessionUserId(auth),
+              store: new PgFavoritesStore(neonSql(cfg.databaseUrl)),
+              catalog: async () => new Set((await listGames(getStore())).map((g) => g.id)),
+              siteOrigin: cfg.baseURL,
+              now: () => new Date(),
+            }
+          : null,
+    };
+  }
+  return favorites.deps;
 }
 
 let container: Container | undefined;

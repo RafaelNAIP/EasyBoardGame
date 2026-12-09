@@ -400,6 +400,10 @@ e a `DATABASE_URL`, e rode `npm run db:migrate`. Faltando uma, o servidor não s
 - A sessão não guarda IP nem navegador, os tokens do Google/GitHub ficam cifrados, a telemetria do
   Better Auth está desligada e o log não leva e-mail nem token.
 - Apagar a conta apaga sessões e favoritos.
+- Favoritos (com login): `GET /api/favoritos`, `PUT` e `DELETE /api/favoritos/<gameId>`. Erros no
+  formato `{ code, error }`: `auth_disabled` (503), `not_signed_in` (401), `forbidden_origin` (403,
+  mudança que não veio do site), `invalid_request` (400), `game_not_found` (404),
+  `too_many_favorites` (409, teto de 100) e `internal_error` (500). Nunca em cache.
 
 ## Erros da API (`POST /api/chat`)
 

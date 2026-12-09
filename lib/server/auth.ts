@@ -2,6 +2,7 @@ import "server-only";
 import { Pool } from "@neondatabase/serverless";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { authConfigOf, getEnv, type AuthConfig } from "../env";
+import { AUTH_DISABLED } from "./auth-messages";
 
 /**
  * Phase C3 · login with Google and GitHub (Better Auth). The only file that imports Better Auth on
@@ -51,15 +52,20 @@ export function authOptions(cfg: AuthConfig, database: unknown): BetterAuthOptio
   };
 }
 
-/** The part of a Better Auth instance the route uses. */
+/** The part of a Better Auth instance the site uses. */
 export interface AuthHandler {
   handler(request: Request): Promise<Response>;
+  api: { getSession(input: { headers: Headers }): Promise<{ user: { id: string } } | null> };
 }
 
-const AUTH_DISABLED = {
-  "pt-BR": "O login está desligado neste servidor.",
-  en: "Sign-in is turned off on this server.",
-} as const;
+/** Reads who is signed in from the request's session cookie (null: none, tampered or expired). */
+export function sessionUserId(auth: AuthHandler): (request: Request) => Promise<string | null> {
+  return async (request) => {
+    const session = await auth.api.getSession({ headers: request.headers });
+    return session?.user.id ?? null;
+  };
+}
+
 
 /** /api/auth/*: Better Auth when the login is on; 503 with a stable code when it is off. */
 export async function handleAuth(request: Request, auth: AuthHandler | null): Promise<Response> {

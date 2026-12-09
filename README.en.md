@@ -414,6 +414,10 @@ e.g. `http://localhost:3100`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECR
 - Sessions keep no IP or browser, Google/GitHub tokens are stored encrypted, Better Auth's telemetry
   is off and the log carries no e-mail or token.
 - Deleting the account deletes its sessions and favorites.
+- Favorites (signed in): `GET /api/favoritos`, `PUT` and `DELETE /api/favoritos/<gameId>`. Errors as
+  `{ code, error }`: `auth_disabled` (503), `not_signed_in` (401), `forbidden_origin` (403, a change
+  that did not come from the site), `invalid_request` (400), `game_not_found` (404),
+  `too_many_favorites` (409, limit of 100) and `internal_error` (500). Never cached.
 
 ## API errors (`POST /api/chat`)
 

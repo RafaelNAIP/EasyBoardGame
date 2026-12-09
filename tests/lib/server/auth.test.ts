@@ -1,9 +1,10 @@
+import { createHmac } from "node:crypto";
 import { format } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import type { AuthConfig } from "@/lib/env";
-import { authOptions, handleAuth } from "@/lib/server/auth";
+import { authOptions, handleAuth, sessionUserId } from "@/lib/server/auth";
 import type { SqlClient } from "@/lib/infra/db/sql";
 import type { PGlite } from "@electric-sql/pglite";
 import { migratedPostgres, pgPool } from "../../helpers/pglite";
@@ -187,6 +188,53 @@ describe("privacidade", () => {
   });
 });
 
+/** The session cookie a browser would hold after signing in (same signing as Better Auth). */
+async function sessionCookie(a: ReturnType<typeof auth>, userId: string, expiresAt?: Date) {
+  const ctx = await a.$context;
+  // Better Auth applies override fields only with overrideAll = true.
+  const session = await ctx.internalAdapter.createSession(userId, false, expiresAt ? { expiresAt } : undefined, true);
+  const signature = createHmac("sha256", CFG.secret).update(session.token).digest("base64");
+  return `${ctx.authCookies.sessionToken.name}=${encodeURIComponent(`${session.token}.${signature}`)}`;
+}
+
+describe("sessionUserId (quem está logado)", () => {
+  beforeEach(async () => {
+    await sql.query(`insert into "user" (id, name, email, "emailVerified") values ('u1', 'Ana', 'ana@x.test', true)`);
+  });
+
+  function withCookie(cookie?: string) {
+    return new Request(`${SITE}/api/favoritos`, { headers: cookie ? { cookie } : {} });
+  }
+
+  it("com o cookie da sessão devolve o id da pessoa", async () => {
+    const a = auth();
+    expect(await sessionUserId(a)(withCookie(await sessionCookie(a, "u1")))).toBe("u1");
+  });
+
+  it("sem cookie devolve null", async () => {
+    expect(await sessionUserId(auth())(withCookie())).toBeNull();
+  });
+
+  it("cookie com assinatura trocada devolve null", async () => {
+    const a = auth();
+    const cookie = await sessionCookie(a, "u1");
+    expect(await sessionUserId(a)(withCookie(cookie.slice(0, -6) + "AAAA%3D"))).toBeNull();
+  });
+
+  it("sessão vencida devolve null", async () => {
+    const a = auth();
+    const cookie = await sessionCookie(a, "u1", new Date(Date.now() - 60_000));
+    expect(await sessionUserId(a)(withCookie(cookie))).toBeNull();
+  });
+
+  it("sessão de conta apagada devolve null", async () => {
+    const a = auth();
+    const cookie = await sessionCookie(a, "u1");
+    await sql.query(`delete from "user" where id = 'u1'`);
+    expect(await sessionUserId(a)(withCookie(cookie))).toBeNull();
+  });
+});
+
 describe("handleAuth (rota /api/auth/*)", () => {
   it("login desligado: 503 com code estável, em português por padrão", async () => {
     const res = await handleAuth(new Request(`${SITE}/api/auth/get-session`), null);
@@ -203,6 +251,7 @@ describe("handleAuth (rota /api/auth/*)", () => {
   it("login ligado: entrega o pedido ao Better Auth e devolve a resposta dele", async () => {
     const seen: string[] = [];
     const res = await handleAuth(new Request(`${SITE}/api/auth/get-session`), {
+      api: { getSession: async () => null },
       handler: async (req) => {
         seen.push(req.url);
         return new Response("ok", { status: 201 });

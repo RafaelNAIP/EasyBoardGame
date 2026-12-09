@@ -783,9 +783,19 @@ catálogo. O resto do site continua funcionando sem conta.
       pôr as variáveis no `.env.local` e na Vercel e rodar `npm run db:migrate` no Neon
 
 **C4 · API dos favoritos** (`lib/server/favorites-handler.ts`, testável sem Next, como o `handleChat`)
-- [ ] `GET /api/favoritos` (lista), `PUT` e `DELETE /api/favoritos/<gameId>`
-- [ ] 401 sem sessão; 404 para jogo fora do catálogo; 400 para id inválido; 503 com o login desligado
-- [ ] Mudanças só com `Origin` do próprio site (proteção contra CSRF); respostas sem cache
+- [x] `GET /api/favoritos` (lista, `{ favorites: [...] }`), `PUT /api/favoritos/<gameId>`
+      (`{ gameId, status: "added" | "already" }`) e `DELETE` (204), feito em 2026-12-09
+- [x] 401 `not_signed_in` sem sessão; 404 `game_not_found` para jogo fora do catálogo; 400
+      `invalid_request` para id inválido; 503 `auth_disabled` com o login desligado. Além do pedido:
+      409 `too_many_favorites` no teto de 100 e 500 `internal_error` (o log só leva o nome do erro).
+      Mensagens em pt-BR e en (`?locale=en`), no mesmo formato `{ code, error }` da `/api/chat`
+- [x] Mudanças só com `Origin` igual ao do site (`BETTER_AUTH_URL`; sem `Origin`, recusa), antes
+      de olhar a sessão: 403 `forbidden_origin`. Todas as respostas com `Cache-Control: no-store`.
+      A sessão vem do cookie do Better Auth (`sessionUserId`), testada com sessão de verdade no
+      PGlite: cookie trocado, vencido ou de conta apagada não vale. 42 testes novos; 17 de 17
+      mutações pegas. Conferido no servidor local: com o login desligado, 503 e o site normal
+- [ ] App Android: as mudanças exigem `Origin` do site, então o app vai precisar de outro caminho
+      (ex.: token do Better Auth) quando ganhar login. Fica para a fase do app
 
 **C5 · Telas** (stories e testes pt/en antes do componente; textos nos catálogos de mensagens)
 - [ ] `SiteHeader`: "Entrar" abre a escolha Google / GitHub; logado, avatar com menu (nome, "Sair")
