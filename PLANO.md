@@ -395,8 +395,11 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
    ingestão em Python. Traz as feature flags (`retrieval_mode`)
 3. **Fase X** · experimento A/B com hipótese escrita antes (estrutura; tráfego ainda pequeno)
 4. **Fase O** · observabilidade do LLM em produção (traces, custo, latência, erros)
-5. **Fase C** · conta e favoritos (o Neon já vai existir por causa da Fase R)
-6. Depois: app Android, o resto da Fase A, tema por jogo
+5. **Fase D** · app Android nativo, só catálogo, chat e chave (antecipado pelo usuário em 2026-12-08;
+   repositório próprio, [EasyBoardGame-Android](https://github.com/RafaelNAIP/EasyBoardGame-Android))
+6. **Fase C** · conta e favoritos (o Neon já vai existir por causa da Fase R); depois, login e
+   favoritos no app
+7. Depois: o resto da Fase A, tema por jogo
 
 **Regras que valem para todas essas fases**
 - TDD e suíte verde, como sempre (CLAUDE.md)
