@@ -54,6 +54,8 @@ Arquitetura e como rodar: [README.md](README.md).
 
 ## Outras regras
 - `lib/core/` continua puro: sem React, Next ou SDK de LLM. I/O entra por portas (`lib/core/ports.ts`).
-- SDK de provedor só em `lib/llm/provider.ts`; escolha de implementações só em `lib/server/container.ts`.
+- SDK de provedor só em `lib/llm/provider.ts` e, para embeddings usados também por scripts,
+  `lib/llm/embedding-provider.ts` (sem `server-only`, para o `tsx` conseguir importar). Escolha de
+  implementações só em `lib/server/container.ts`.
 - Nada volátil (data, ids, score) no system prompt nem no bloco do manual: quebra o prompt cache.
 - Testes espelham a estrutura de `lib/` dentro de `tests/`.

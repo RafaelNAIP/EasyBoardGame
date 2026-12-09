@@ -2,8 +2,8 @@
 // Shows what the VectorRetriever would send to the model: pinned chunks + top hits with score.
 // Costs one embedding call (~US$ 0.000001). Never prints keys or URLs.
 import nextEnv from "@next/env";
-import { createOpenAI } from "@ai-sdk/openai";
-import { EMBEDDING_MODEL, aiSdkEmbedder } from "../lib/llm/embeddings";
+import { aiSdkEmbedder } from "../lib/llm/embeddings";
+import { getEmbeddingModel } from "../lib/llm/embedding-provider";
 import { PgChunkIndex } from "../lib/infra/pg-chunk-index";
 import { neonSql } from "../lib/infra/db/neon";
 import { VectorRetriever } from "../lib/core/retrievers/vector";
@@ -19,7 +19,7 @@ async function main() {
   if (!key || !url) throw new Error("Defina EMBEDDINGS_API_KEY e DATABASE_URL no .env.local");
 
   const retriever = new VectorRetriever({
-    embedder: aiSdkEmbedder(createOpenAI({ apiKey: key }).textEmbeddingModel(EMBEDDING_MODEL)),
+    embedder: aiSdkEmbedder(getEmbeddingModel(key)),
     index: new PgChunkIndex(neonSql(url)),
     topK: Number(topK),
   });

@@ -248,6 +248,7 @@ lib/
     manual-lint.ts           manual validator (npm run validar)
   infra/fs-manual-store.ts   ManualStore on top of node:fs
   llm/provider.ts            the ONLY place that knows the provider SDK (model + cache)
+  llm/embedding-provider.ts  exception: the embedding model (no server-only; scripts use it)
   llm/errors.ts              provider errors (401, 429, 529…) → friendly messages
   server/chat-handler.ts     orchestrates: key → Zod → Retriever → system + manual (cached) → streamText
   server/chat-request.ts     key, validation, model and history of the body (parseChatRequest)
@@ -347,8 +348,9 @@ HMAC of it, never the id or the IP. The HMAC secret is `EMBEDDINGS_API_KEY` (wit
 one per instance): changing that key changes every visitor's id and mixes the variants of a running
 experiment. Each visitor stays at most 5 minutes in the flag cache, which holds up to 5,000 visitors
 per instance (the oldest go first). If PostHog fails, the default applies (`full_context` and
-`control`). `RETRIEVAL_MODE` and `ANSWER_STYLE` fix each one, for evals. To record the variant in
-the eval report, run `npm run eval` with the same `ANSWER_STYLE` as the server.
+`control`). `RETRIEVAL_MODE` and `ANSWER_STYLE` fix each one, for evals. The eval report records the model and
+variant the **server** reported in each answer (`misto` if the answers disagree); there is no need
+to repeat the variables in the eval terminal.
 
 **LLM traces (Phase O).** With PostHog on, the server sends one `$ai_generation` per answer (AI
 observability): model, tokens, cache, cost, latency, mode, variant, chunk ids and, on error, only its
@@ -427,6 +429,8 @@ the language comes from `?locale=en`.
   (today Anthropic, Google and OpenAI). It exposes three things:
   `getLanguageModel(llm, apiKey, model)`, which picks the provider from the model name,
   `cacheableSystemMessage(text, provider)` and `generationProviderOptions(llm)`.
+  The one exception: `lib/llm/embedding-provider.ts` (the OpenAI embedding model), without
+  `server-only`, because `npm run buscar` runs outside Next and uses the same model as the server.
 - **The AI SDK as the common contract:** the route uses `streamText` and `ModelMessage`, which
   are already provider-agnostic. The UI uses `useChat`, which doesn't even know which model is
   on the other side.

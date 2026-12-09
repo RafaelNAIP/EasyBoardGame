@@ -236,6 +236,7 @@ lib/
     prompt.ts                SYSTEM_PROMPT, NOT_FOUND_ANSWER, PROMPT_VERSION
   infra/fs-manual-store.ts   ManualStore sobre node:fs
   llm/provider.ts            ÚNICO ponto que conhece o SDK do provedor (modelo + cache)
+  llm/embedding-provider.ts  exceção: modelo de embeddings (sem server-only, os scripts usam)
   llm/errors.ts              erros do provedor (429, 529…) → mensagens amigáveis
   server/chat-handler.ts     orquestra: Zod → Retriever → system + manual (cacheado) → streamText
   server/chat-request.ts     chave, validação, modelo e histórico do corpo (parseChatRequest)
@@ -333,8 +334,9 @@ dele, nunca o id nem o IP. O segredo desse HMAC é a `EMBEDDINGS_API_KEY` (sem e
 instância): trocar essa chave muda o id de todo visitante e mistura as variantes de um experimento
 em andamento. Cada visitante fica no máximo 5 minutos no cache das flags, que guarda até 5 000
 visitantes por instância (os mais antigos saem). Se o PostHog falhar, vale o padrão (`full_context` e `control`).
-`RETRIEVAL_MODE` e `ANSWER_STYLE` fixam cada um, para os evals. Para gravar a variante no relatório
-do eval, rode `npm run eval` com o mesmo `ANSWER_STYLE` do servidor.
+`RETRIEVAL_MODE` e `ANSWER_STYLE` fixam cada um, para os evals. O relatório do eval grava o modelo e a
+variante que o **servidor** informou em cada resposta (`misto` se as respostas discordarem); não
+precisa repetir as variáveis no terminal do eval.
 
 **Traces do LLM (Fase O).** Com o PostHog ligado, o servidor manda um `$ai_generation` por resposta
 (AI observability): modelo, tokens, cache, custo, latência, modo, variante, ids dos trechos e, em
@@ -413,6 +415,8 @@ o idioma vem de `?locale=en`.
   de provedor (hoje Anthropic, Google e OpenAI). Ele expõe três coisas:
   `getLanguageModel(llm, apiKey, model)`, que escolhe o provedor pelo nome do modelo,
   `cacheableSystemMessage(text, provider)` e `generationProviderOptions(llm)`.
+  Única exceção: `lib/llm/embedding-provider.ts` (o modelo de embeddings da OpenAI), sem
+  `server-only`, porque o `npm run buscar` roda fora do Next e usa o mesmo modelo do servidor.
 - **AI SDK como contrato comum:** a rota usa `streamText` e `ModelMessage`, que já são
   agnósticos de provedor. A UI usa `useChat`, que nem sabe qual modelo está do outro lado.
 - **Cache como detalhe do provedor:** a rota só diz "esta mensagem é cacheável"; quem

@@ -2,13 +2,13 @@ import "server-only";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
-import type { EmbeddingModel, LanguageModel, ModelMessage, streamText } from "ai";
-import { EMBEDDING_MODEL } from "./embeddings";
+import type { LanguageModel, ModelMessage, streamText } from "ai";
 import type { Config, LlmEffort, LlmProviderId } from "../core/types";
 import { providerOfModel } from "../core/providers";
 
 /**
- * PROVIDER ADAPTER: the only file in the app that imports a provider SDK.
+ * PROVIDER ADAPTER: the only file in the app that imports a provider SDK for language models
+ * (embeddings live in embedding-provider.ts, the one documented exception).
  * The model name picks the provider (claude-… Anthropic, gemini-… Google, gpt-… OpenAI, Phase P);
  * a name outside those formats falls back to the configured provider. Route, core and UI don't change.
  */
@@ -23,11 +23,6 @@ export function getLanguageModel(llm: Config["llm"], apiKey: string, model: stri
       // AI SDK 5: the default OpenAI model uses the Responses API.
       return createOpenAI({ apiKey })(model);
   }
-}
-
-/** The server's embedding model (Phase R): OpenAI, paid by the server key EMBEDDINGS_API_KEY. */
-export function getEmbeddingModel(apiKey: string): EmbeddingModel<string> {
-  return createOpenAI({ apiKey }).textEmbeddingModel(EMBEDDING_MODEL);
 }
 
 /**
