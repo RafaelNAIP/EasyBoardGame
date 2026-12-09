@@ -6,8 +6,6 @@ import { PrivacyView } from "@/components/privacy/privacy-view";
 import { DONATE_URL } from "@/lib/ui/site";
 import type { Locale } from "@/i18n/routing";
 
-export const dynamic = "force-static";
-
 type Params = { params: Promise<{ locale: Locale }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

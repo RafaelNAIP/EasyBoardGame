@@ -12,10 +12,12 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
-/** One static version of each page per language. */
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+/**
+ * Every page is rendered per request (Phase 8, D1): the strict CSP carries a new nonce on each
+ * request (middleware.ts) and Next can only stamp it on its <script> tags while rendering, never
+ * on a page generated at build time. An unknown language still gives 404 (hasLocale below).
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;

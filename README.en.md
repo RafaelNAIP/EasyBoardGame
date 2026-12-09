@@ -217,14 +217,15 @@ See a complete example in `manuais/exemplo/`.
 app/
   globals.css                Tailwind + theme tokens (checked by tests/ui/theme.test.ts)
   [locale]/layout.tsx        HTML shell with <html lang>, Inter font, dark theme, messages
-  [locale]/page.tsx          static catalog (listGames at build time), one per language
-  [locale]/jogo/[id]/page.tsx  game page, pre-rendered per game and language; unknown id → 404
+  [locale]/page.tsx          catalog (listGames), rendered on every visit because of the CSP nonce
+  [locale]/jogo/[id]/page.tsx  game page, rendered on every visit; unknown id → 404
   [locale]/tutorial/page.tsx "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD(.en).md
   [locale]/not-found.tsx     404 in the site language
   api/chat/route.ts          Next adapter: reads the JSON, validates it once (parseChatRequest) and calls answerChat
 i18n/                        next-intl: languages (routing.ts), per-request messages, locale-aware Link
 messages/pt-BR.json, en.json on-screen texts (same keys in both)
-middleware.ts                / → /pt-BR or /en (browser or NEXT_LOCALE cookie), hreflang
+middleware.ts                / → /pt-BR or /en (browser or NEXT_LOCALE cookie), hreflang, CSP with nonce
+                             (lib/server/security-headers.ts; other headers in next.config.ts)
 components/                  UI (EasyBoardGame brand); every component has a *.stories.tsx
   ui/ brand/ catalog/ feedback/ tutorial/
   chat/chat-screen.tsx       wires useChat to ChatView (sends gameId in the body)

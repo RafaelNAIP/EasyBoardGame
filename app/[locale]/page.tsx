@@ -7,9 +7,6 @@ import { listGames } from "@/lib/core/catalog";
 import { getStore } from "@/lib/server/container";
 import type { Locale } from "@/i18n/routing";
 
-// Manuals are immutable per deploy: the catalog is generated at build time (one per language).
-export const dynamic = "force-static";
-
 export default async function CatalogPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

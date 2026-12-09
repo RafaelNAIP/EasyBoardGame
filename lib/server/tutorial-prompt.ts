@@ -9,8 +9,10 @@ const TUTORIAL_PROMPT_FILE_EN = path.join(process.cwd(), "docs", "PROMPT-CLEAN-M
 
 /**
  * Tutorial prompt in the site language (Phase L): docs/PROMPT-CLEAN-MD.en.md for "en",
- * docs/PROMPT-CLEAN-MD.md for anything else. The /tutorial page is static: this runs at
- * build time, and a broken file fails the build (better than an empty prompt).
+ * docs/PROMPT-CLEAN-MD.md for anything else. Since Phase 8 the /tutorial page is rendered per
+ * request (CSP nonce): next.config.ts traces both files into the deploy, and a broken file
+ * gives an error page instead of an empty prompt (tests/lib/server/tutorial-prompt.test.ts
+ * checks both files).
  */
 export async function loadTutorialPrompt(locale?: string): Promise<string> {
   const file = locale === "en" ? TUTORIAL_PROMPT_FILE_EN : TUTORIAL_PROMPT_FILE;
