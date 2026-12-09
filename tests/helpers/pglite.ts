@@ -16,6 +16,22 @@ export async function memoryPostgres(): Promise<{ pg: PGlite; sql: SqlClient }> 
   return { pg, sql };
 }
 
+/**
+ * PGlite behind the tiny `pg`-style pool Kysely's PostgresDialect expects (connect → query/release),
+ * so Better Auth can run on the in-memory Postgres in tests, as it runs on Neon's Pool in production.
+ */
+export function pgPool(pg: PGlite) {
+  const client = {
+    query: async (text: string, params: unknown[] = []) => {
+      const result = await pg.query(text, params);
+      const command = text.trim().split(/\s+/)[0]!.toUpperCase();
+      return { rows: result.rows, command, rowCount: result.affectedRows ?? result.rows.length };
+    },
+    release: () => {},
+  };
+  return { connect: async () => client, end: async () => {} };
+}
+
 export async function migratedPostgres() {
   const db = await memoryPostgres();
   await applyMigrations(db.sql, MIGRATIONS_DIR);

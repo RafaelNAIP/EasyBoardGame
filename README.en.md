@@ -399,6 +399,22 @@ If Windows blocks the `.exe`, use `uv run python -m ingestion.report`. The Phase
 decision are in `docs/decisions/rag-vs-full-context.md` (in Portuguese): `full_context` stays the
 default.
 
+## Sign-in with Google and GitHub (Phase C, in progress)
+
+Sign-in is optional and stays **off** while its variables are blank: the site works as always, and
+`/api/auth/*` answers 503 (`code: "auth_disabled"`). To turn it on, set in `.env.local` (and on
+Vercel) `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (the site's address,
+e.g. `http://localhost:3100`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` and
+`DATABASE_URL`, then run `npm run db:migrate`. If one is missing, the server refuses to start and says which.
+
+- [Better Auth](https://www.better-auth.com), only in `lib/server/auth.ts`; tables in
+  `db/migrations/0004_auth.sql` (plain SQL, like the rest).
+- Session cookie `HttpOnly`, `SameSite=Lax` and, on https, `Secure`. Requests from other sites and
+  redirects off the site are refused.
+- Sessions keep no IP or browser, Google/GitHub tokens are stored encrypted, Better Auth's telemetry
+  is off and the log carries no e-mail or token.
+- Deleting the account deletes its sessions and favorites.
+
 ## API errors (`POST /api/chat`)
 
 Every error returned **before** the stream has the shape `{ "code": "...", "error": "..." }`:

@@ -385,6 +385,22 @@ escreve em `evals/results/relatorio/` (fora do Git):
 Se o Windows bloquear o `.exe`, use `uv run python -m ingestion.report`. Os números da Fase R e a
 decisão estão em `docs/decisions/rag-vs-full-context.md`: o `full_context` continua o padrão.
 
+## Login com Google e GitHub (Fase C, em construção)
+
+O login é opcional e fica **desligado** enquanto as variáveis estiverem em branco: o site funciona
+como sempre, e `/api/auth/*` responde 503 (`code: "auth_disabled"`). Para ligar, preencha no
+`.env.local` (e na Vercel) `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (o
+endereço do site, ex.: `http://localhost:3100`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`
+e a `DATABASE_URL`, e rode `npm run db:migrate`. Faltando uma, o servidor não sobe e diz qual.
+
+- [Better Auth](https://www.better-auth.com), só em `lib/server/auth.ts`; tabelas em
+  `db/migrations/0004_auth.sql` (SQL puro, como o resto).
+- Cookie da sessão `HttpOnly`, `SameSite=Lax` e, em https, `Secure`. Pedidos de outro site e retornos
+  para fora do site são recusados.
+- A sessão não guarda IP nem navegador, os tokens do Google/GitHub ficam cifrados, a telemetria do
+  Better Auth está desligada e o log não leva e-mail nem token.
+- Apagar a conta apaga sessões e favoritos.
+
 ## Erros da API (`POST /api/chat`)
 
 Todo erro devolvido **antes** do stream tem o formato `{ "code": "...", "error": "..." }`:

@@ -760,16 +760,27 @@ catálogo. O resto do site continua funcionando sem conta.
       9 casos × 2). Mais um teste do esquema (o banco recusa par repetido e data vazia); 8 de 8
       mutações no SQL e na migração pegas
 - [ ] **Tarefa do usuário:** rodar `npm run db:migrate` no Neon para criar a tabela (só precisa
-      antes de o C4 ir ao ar; não mexe nas tabelas que já existem)
+      antes de o C4 ir ao ar; não mexe nas tabelas que já existem). Junto com as tabelas do C3
 
 **C3 · Login** (`lib/server/auth.ts`, o único arquivo que importa o Better Auth, como o
 `lib/llm/provider.ts` faz com os SDKs)
-- [ ] Better Auth com Google e GitHub, sessão em cookie `httpOnly`, `secure`, `sameSite=lax`;
-      rota `app/api/auth/[...all]/route.ts`
-- [ ] `lib/env.ts` valida as variáveis novas com Zod. **Sem elas, o login fica desligado** e o site
-      funciona como hoje (dev local e CI sem banco); ligado pela metade (uma variável faltando) → erro
-      claro na subida
-- [ ] Nenhum dado da sessão, e-mail ou token nos logs
+- [x] Better Auth 1.7.30 com Google e GitHub, sessão em cookie `httpOnly`, `secure` (em https),
+      `sameSite=lax`; rota `app/api/auth/[...all]/route.ts` (feito em 2026-12-09). Tabelas do Better
+      Auth em `db/migrations/0004_auth.sql`, em SQL puro; um teste roda o `getMigrations` do próprio
+      Better Auth no PGlite migrado e exige que nada falte. Os favoritos ganharam a ligação com o
+      usuário (apagar a conta apaga sessões e favoritos)
+- [x] `lib/env.ts` valida as variáveis novas com Zod. **Sem elas, o login fica desligado** e o site
+      funciona como hoje (`/api/auth/*` responde 503 `auth_disabled`); ligado pela metade → erro
+      claro na subida, com o nome da variável. Segredo com 32+ caracteres (nunca aparece no erro);
+      `BETTER_AUTH_URL` sem caminho e https num deploy da Vercel
+- [x] Nenhum dado da sessão, e-mail ou token nos logs: o log do Better Auth só leva a mensagem, com
+      e-mails trocados por `[e-mail]`. Além do pedido: a sessão não guarda IP nem navegador, os tokens
+      do provedor ficam cifrados, telemetria do Better Auth desligada
+- [x] Achado: o Better Auth **desliga a checagem de origem com `NODE_ENV=test`**; a configuração a
+      deixa sempre ligada, e os testes de CSRF e de retorno para fora do site valem como na produção.
+      31 testes novos; 24 de 24 mutações pegas
+- [ ] **Tarefas do usuário** (no C0): criar os apps OAuth do Google e do GitHub, gerar o segredo,
+      pôr as variáveis no `.env.local` e na Vercel e rodar `npm run db:migrate` no Neon
 
 **C4 · API dos favoritos** (`lib/server/favorites-handler.ts`, testável sem Next, como o `handleChat`)
 - [ ] `GET /api/favoritos` (lista), `PUT` e `DELETE /api/favoritos/<gameId>`

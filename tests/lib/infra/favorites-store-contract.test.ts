@@ -12,6 +12,7 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const ANA = "user-ana";
 const BIA = "user-bia";
+const WEIRD = "x' or '1'='1";
 
 function at(minute: number): Date {
   return new Date(Date.UTC(2026, 11, 10, 12, minute, 0, 123));
@@ -24,7 +25,17 @@ async function rows(store: FavoritesStore, userId: string) {
 
 const stores: [string, () => Promise<FavoritesStore>][] = [
   ["fake em memória", async () => new MemoryFavoritesStore()],
-  ["Postgres (PGlite)", async () => new PgFavoritesStore((await migratedPostgres()).sql)],
+  [
+    "Postgres (PGlite)",
+    async () => {
+      const { sql } = await migratedPostgres();
+      // Since C3 a favorite belongs to an existing user (foreign key, 0004_auth.sql).
+      for (const id of [ANA, BIA, WEIRD]) {
+        await sql.query(`insert into "user" (id, name, email, "emailVerified") values ($1, 'x', $1 || '@x.test', true)`, [id]);
+      }
+      return new PgFavoritesStore(sql);
+    },
+  ],
 ];
 
 describe.each(stores)("contrato do FavoritesStore: %s", (_name, make) => {
@@ -94,7 +105,7 @@ describe.each(stores)("contrato do FavoritesStore: %s", (_name, make) => {
 
   it("ids com aspas e caracteres especiais não quebram nem escapam do usuário", async () => {
     const store = await make();
-    const weird = "x' or '1'='1";
+    const weird = WEIRD;
     await store.add(weird, "azul", at(1));
     expect(await store.list(ANA)).toEqual([]);
     expect(await store.list(weird)).toEqual([{ gameId: "azul", createdAt: at(1) }]);

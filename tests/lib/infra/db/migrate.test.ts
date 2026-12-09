@@ -26,9 +26,9 @@ describe("applyMigrations", () => {
   it("aplica as migrações do projeto e registra cada uma", async () => {
     const { sql } = await memoryPostgres();
     const applied = await applyMigrations(sql, MIGRATIONS_DIR);
-    expect(applied).toEqual(["0001_rag.sql", "0002_rate_limits.sql", "0003_favorites.sql"]);
+    expect(applied).toEqual(["0001_rag.sql", "0002_rate_limits.sql", "0003_favorites.sql", "0004_auth.sql"]);
     const rows = await sql.query<{ name: string }>("select name from schema_migrations order by name");
-    expect(rows.map((r) => r.name)).toEqual(["0001_rag.sql", "0002_rate_limits.sql", "0003_favorites.sql"]);
+    expect(rows.map((r) => r.name)).toEqual(["0001_rag.sql", "0002_rate_limits.sql", "0003_favorites.sql", "0004_auth.sql"]);
   });
 
   it("rodar de novo não aplica nada (idempotente)", async () => {
@@ -85,6 +85,7 @@ describe("esquema 0001_rag", () => {
 describe("esquema 0003_favorites", () => {
   it("o banco recusa o mesmo par (pessoa, jogo) duas vezes e exige a data", async () => {
     const { sql } = await migratedPostgres();
+    await sql.query(`insert into "user" (id, name, email, "emailVerified") values ('u', 'U', 'u@x.test', true)`);
     await sql.query("insert into favorites (user_id, game_id, created_at) values ('u', 'azul', now())");
     await expect(
       sql.query("insert into favorites (user_id, game_id, created_at) values ('u', 'azul', now())"),

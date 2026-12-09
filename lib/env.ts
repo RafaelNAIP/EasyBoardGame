@@ -95,6 +95,14 @@ const EnvSchema = z
         .positive("E2E_QUESTION_LIMIT deve ser um inteiro positivo (ou vazio)")
         .optional(),
     ),
+    // Phase C3 · login (Better Auth with Google and GitHub). All blank = login off (the site works
+    // as before). All of them, plus DATABASE_URL, turn it on; some but not all is a boot error.
+    BETTER_AUTH_SECRET: z.preprocess(trimToUndefined, z.string().optional()),
+    BETTER_AUTH_URL: z.preprocess(trimToUndefined, z.string().optional()),
+    GOOGLE_CLIENT_ID: z.preprocess(trimToUndefined, z.string().optional()),
+    GOOGLE_CLIENT_SECRET: z.preprocess(trimToUndefined, z.string().optional()),
+    GITHUB_CLIENT_ID: z.preprocess(trimToUndefined, z.string().optional()),
+    GITHUB_CLIENT_SECRET: z.preprocess(trimToUndefined, z.string().optional()),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
@@ -162,6 +170,50 @@ const EnvSchema = z
         message: "RETRIEVAL_MODE=rag exige RETRIEVER=vector (o banco com os trechos)",
       });
     }
+    // Login (C3): all or nothing, so a half-configured deploy fails at boot instead of at sign-in.
+    const authSet = AUTH_VARS.filter((name) => env[name] !== undefined);
+    if (authSet.length > 0) {
+      for (const name of AUTH_VARS) {
+        if (env[name] === undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [name],
+            message: `${name} falta: o login precisa de todas estas variáveis (${AUTH_VARS.join(", ")}) ou de nenhuma`,
+          });
+        }
+      }
+      if (!env.DATABASE_URL || !/^postgres(ql)?:\/\//.test(env.DATABASE_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["DATABASE_URL"],
+          message: "DATABASE_URL (postgresql://…) é obrigatória com o login ligado (contas e sessões ficam no banco)",
+        });
+      }
+      // Never echo the secret itself in the message.
+      if (env.BETTER_AUTH_SECRET !== undefined && env.BETTER_AUTH_SECRET.length < 32) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["BETTER_AUTH_SECRET"],
+          message: "BETTER_AUTH_SECRET precisa de pelo menos 32 caracteres (ex.: openssl rand -base64 32)",
+        });
+      }
+      if (env.BETTER_AUTH_URL !== undefined) {
+        const url = authOrigin(env.BETTER_AUTH_URL);
+        if (url === null) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["BETTER_AUTH_URL"],
+            message: "BETTER_AUTH_URL deve ser o endereço do site, http(s)://… sem caminho (ex.: http://localhost:3100)",
+          });
+        } else if (onVercelDeploy && !url.startsWith("https://")) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["BETTER_AUTH_URL"],
+            message: "BETTER_AUTH_URL precisa ser https num deploy da Vercel (o cookie da sessão é Secure)",
+          });
+        }
+      }
+    }
     // The default model must belong to the server's provider (claude-… anthropic, gemini-… google, gpt-… openai).
     const modelProvider = providerOfModel(env.LLM_MODEL);
     if (modelProvider && modelProvider !== env.LLM_PROVIDER) {
@@ -174,6 +226,50 @@ const EnvSchema = z
   });
 
 export type Env = z.infer<typeof EnvSchema>;
+
+/** Variables that turn the login on (Phase C3): all or none. */
+export const AUTH_VARS = [
+  "BETTER_AUTH_SECRET",
+  "BETTER_AUTH_URL",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "GITHUB_CLIENT_ID",
+  "GITHUB_CLIENT_SECRET",
+] as const;
+
+/** What the login needs, already validated by parseEnv. */
+export interface AuthConfig {
+  secret: string;
+  baseURL: string;
+  databaseUrl: string;
+  google: { clientId: string; clientSecret: string };
+  github: { clientId: string; clientSecret: string };
+}
+
+/** The origin of an http(s) URL without a path ("/" allowed), or null for anything else. */
+function authOrigin(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  if (url.pathname !== "/" || url.search || url.hash) return null;
+  return url.origin;
+}
+
+/** The login settings, or null when it is off (none of AUTH_VARS set). parseEnv already checked them. */
+export function authConfigOf(env: Env): AuthConfig | null {
+  if (AUTH_VARS.every((name) => env[name] === undefined)) return null;
+  return {
+    secret: env.BETTER_AUTH_SECRET!,
+    baseURL: authOrigin(env.BETTER_AUTH_URL!)!,
+    databaseUrl: env.DATABASE_URL!,
+    google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET! },
+    github: { clientId: env.GITHUB_CLIENT_ID!, clientSecret: env.GITHUB_CLIENT_SECRET! },
+  };
+}
 
 /** Validates a set of variables (exported for the tests). Throws with a clear message. */
 export function parseEnv(raw: Record<string, string | undefined>): Env {
