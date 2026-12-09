@@ -398,8 +398,10 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
 5. **Fase D** · app Android nativo, só catálogo, chat e chave (antecipado pelo usuário em 2026-12-08;
    repositório próprio, [EasyBoardGame-Android](https://github.com/RafaelNAIP/EasyBoardGame-Android))
 6. **Fase C** · conta e favoritos (o Neon já vai existir por causa da Fase R); depois, login e
-   favoritos no app
-7. Depois: o resto da Fase A, tema por jogo
+   favoritos no app. **C1 a C4 prontos em 2026-12-09; o C5 (telas) espera o V0 a V2**
+7. **Fase V** · visual (oficializada em 2026-12-09): V0 a V2 antes do C5, para as telas do login e
+   da estrela já nascerem no visual novo; V3 a V5 depois do C5
+8. Depois: o resto da Fase A
 
 **Regras que valem para todas essas fases**
 - TDD e suíte verde, como sempre (CLAUDE.md)
@@ -992,10 +994,50 @@ modelo de verdade** (gasta tokens: pedir OK antes).
 - [ ] Fila "em revisão" visível só para o mantenedor; aprovar publica o jogo
 - [ ] Decidir antes onde ficam os arquivos enviados e quem responde pelos direitos (perguntar ao usuário)
 
-## Pós-MVP · Tema por jogo
+## Fase V · Visual (oficializada em 2026-12-09)
+Objetivo: o site deixa de parecer básico, **com o usuário decidindo cada escolha visual** e o
+Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no visual novo) → V3 a V5.
+
+**Como as decisões são tomadas (vale para toda a fase)**
+- Nada de tela em branco: para cada decisão, 2 ou 3 versões lado a lado no Storybook
+  (`Propostas/…`); o usuário escolhe ou mistura. As propostas não escolhidas são apagadas depois
+- Toda escolha entra no `docs/DESIGN.md` com a data; o visual só muda com a aprovação do usuário
+- Cada etapa termina com capturas antes/depois (celular e computador) para o usuário aprovar
+- Continua valendo: só tokens semânticos nos componentes, WCAG AA testado, textos pt/en, stories e
+  testes antes do componente, mobile first
+
+**V0 · Diagnóstico**
+- [ ] Capturas de todas as telas (celular e computador) e uma lista do que parece básico ou
+      inconsistente, em `docs/design/diagnostico.md`
+- [ ] **Tarefa do usuário:** o que incomoda hoje, e 3 a 5 referências (sites ou apps) com uma linha
+      sobre o que agrada em cada uma
+
+**V1 · Direção**
+- [ ] 3 direções visuais aplicadas à mesma tela (catálogo e chat no celular), como stories
+- [ ] **Decisão do usuário:** escolher uma ou misturar; registrar no `DESIGN.md`
+
+**V2 · Fundamentos**
+- [ ] Tokens novos conforme a direção: escala de texto, cores (paleta revista se preciso),
+      espaçamentos, cantos, sombras e ícones; contraste AA de todo par (teste existente)
+- [ ] Painel de ajuste no Storybook: controles de cor de destaque, cantos, tamanho do texto e
+      espaçamento aplicados às telas reais, com os valores para copiar
+- [ ] **Decisão do usuário:** ajustar no painel e aprovar os valores finais
+
+**V3 · Telas, uma por vez** (depois do C5)
+- [ ] Catálogo → página do jogo e chat → tela da chave → erros e estados vazios → cabeçalho; cada
+      tela com 2 versões e a escolha do usuário
+
+**V4 · Acabamento**
+- [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
+      site e imagem de compartilhamento (Open Graph)
+
+**V5 · Tema por jogo** (era o "Pós-MVP · Tema por jogo")
 - [ ] Campo `theme` no `meta.json` (Zod) + validação de contraste AA com fallback para o tema base
 - [ ] Aplicar o tema do jogo como variáveis CSS no container do chat
-- [ ] Stories de cada componente com o tema de cada jogo
+- [ ] Stories de cada componente com o tema de cada jogo; o usuário escolhe o tema de cada jogo
+
+**App Android:** usa os mesmos tokens do `DESIGN.md`; quando o visual mudar, acompanha numa etapa
+própria da Fase D.
 
 ## ~~v2 · RAG~~
 Virou a Fase R (2026-12-07).
