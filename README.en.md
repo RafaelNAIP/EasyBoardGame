@@ -48,6 +48,8 @@ Hobby plan allows 1 rate limiting rule per project.
 npm run dev        # http://localhost:3000
 npm test           # Vitest ("unit" and "components" projects)
 npm run typecheck  # tsc --noEmit (strict)
+npm run lint       # ESLint 9 (eslint-config-next, flat config in eslint.config.mjs)
+npm run knip       # unused files, exports and dependencies (knip.json)
 npm run test:e2e   # Playwright in the browser, against the production build (fake model, no tokens)
 npm run storybook  # component catalog at http://localhost:6006
 npm run eval       # evals against the running /api/chat (spends tokens)
@@ -71,7 +73,7 @@ home → example game → question → streamed answer with a page citation, and
 console error. The LLM is a fake model (`E2E_FAKE_LLM=1`, picked only in
 `lib/server/container.ts`): no tokens are spent and PostHog stays off. `playwright.config.ts` sets
 every variable, so your `.env.local` is left out. `E2E_FAKE_LLM=1` is refused on a Vercel deploy
-(the build fails). The E2E rebuilds `.next/`. It does not run in CI yet.
+(the build fails). The E2E rebuilds `.next/`. On GitHub, the `check` job runs, in this order: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` and `test:e2e`.
 
 ## Adding a board game
 

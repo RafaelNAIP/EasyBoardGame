@@ -44,6 +44,8 @@ permite 1 regra de rate limit por projeto.
 npm run dev        # http://localhost:3000
 npm test           # Vitest (projetos "unit" e "components")
 npm run typecheck  # tsc --noEmit (strict)
+npm run lint       # ESLint 9 (eslint-config-next, flat config em eslint.config.mjs)
+npm run knip       # arquivos, exports e dependências sem uso (knip.json)
 npm run test:e2e   # Playwright no navegador, contra o build de produção (modelo falso, sem tokens)
 npm run storybook  # catálogo de componentes em http://localhost:6006
 npm run eval       # evals contra o /api/chat rodando (gasta tokens)
@@ -67,7 +69,7 @@ home → jogo de exemplo → pergunta → resposta em streaming com citação de
 qualquer erro no console do navegador. O LLM é um modelo falso (`E2E_FAKE_LLM=1`, escolhido só no
 `lib/server/container.ts`): nenhum token é gasto e o PostHog fica desligado. O `playwright.config.ts`
 define todas as variáveis, então o seu `.env.local` não entra. O `E2E_FAKE_LLM=1` é recusado num
-deploy da Vercel (o build falha). O E2E refaz o build em `.next/`. Ainda não roda no CI.
+deploy da Vercel (o build falha). O E2E refaz o build em `.next/`. No GitHub, o job `check` roda, nesta ordem: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` e `test:e2e`.
 
 ## Adicionar um board game
 
