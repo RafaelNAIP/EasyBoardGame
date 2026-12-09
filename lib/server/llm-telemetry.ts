@@ -1,6 +1,5 @@
 import type { AnswerStyle } from "../core/prompt";
 import type { RetrievalMode } from "../core/types";
-import { anonymousVisitorId } from "./flags";
 
 /**
  * One answer of the bot as the server saw it (Phase O): numbers, ids and enums only. Built by
@@ -104,15 +103,11 @@ export function posthogCapture(opts: CaptureOptions): (event: CaptureEvent) => P
 }
 
 /**
- * Per request: the recorder handleChat calls, sending each record under the same anonymous id the
- * feature flags use (session, or the HMAC of the IP without one), so traces split by variant.
+ * Per request: the recorder handleChat calls, sending each record under the anonymous visitor id
+ * the route computed once and also gave the feature flags, so traces split by variant.
  */
 export function visitorTraces(
   capture: (event: CaptureEvent) => Promise<void>,
-  secret: string,
-): (ip: string | null, sessionId: string | null) => (record: GenerationRecord) => Promise<void> {
-  return (ip, sessionId) => {
-    const distinctId = anonymousVisitorId(ip, sessionId, secret);
-    return (record) => capture(posthogGenerationEvent(record, distinctId));
-  };
+): (visitorId: string) => (record: GenerationRecord) => Promise<void> {
+  return (visitorId) => (record) => capture(posthogGenerationEvent(record, visitorId));
 }

@@ -3,14 +3,14 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChatScreen } from "@/components/chat/chat-screen";
 import { getGame, listGames } from "@/lib/core/catalog";
-import { getContainer } from "@/lib/server/container";
+import { getStore } from "@/lib/server/container";
 import type { Locale } from "@/i18n/routing";
 
 // One static page per game and language, generated at build time; an id outside the catalog → 404.
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const games = await listGames(getContainer().store);
+  const games = await listGames(getStore());
   return games.map((g) => ({ id: g.id }));
 }
 
@@ -18,7 +18,7 @@ type Params = { params: Promise<{ locale: Locale; id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, id } = await params;
-  const game = await getGame(getContainer().store, id);
+  const game = await getGame(getStore(), id);
   const t = await getTranslations({ locale, namespace: "brand" });
   return game ? { title: t("pageTitle", { name: game.name }) } : {};
 }
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function GamePage({ params }: Params) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const game = await getGame(getContainer().store, id);
+  const game = await getGame(getStore(), id);
   if (!game) notFound();
 
   // Only what's needed goes down to the client; the gameId goes in the body of each POST /api/chat.

@@ -16,18 +16,21 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request): Promise<Response> {
   const body: unknown = await req.json().catch(() => null);
-  const { config, store, retrieval, answerStyle: styleOptions, traces, serverApiKey } = getContainer();
+  const { config, store, retrieval, answerStyle: styleOptions, visitorId, traces, serverApiKey } = getContainer();
   // The body is parsed once: a request that fails here never reaches the feature flags.
   const parsed = parseChatRequest(body, req.headers.get(API_KEY_HEADER), { serverApiKey, llm: config.llm });
   if (!parsed.ok) return parsed.response;
   const { request } = parsed;
   const ip = clientIp(req.headers);
-  // retrieval_mode flag (Phase R): whole manual or RAG, per conversation (Phase X: the anonymous
-  // session id; the IP without one); a lesson from scratch always gets the whole manual. Never throws.
+  // The anonymous visitor id, computed once: the session (Phase X: one conversation keeps its
+  // variant) or the IP without one. Every flag and the trace get this same id.
+  const visitor = visitorId(ip, request.sessionId);
+  // retrieval_mode flag (Phase R): whole manual or RAG, per conversation; a lesson from scratch
+  // always gets the whole manual. Never throws.
   const [{ retriever, embeddingLimiter }, answerStyle] = await Promise.all([
-    chooseRetrieval(retrieval, ip, request.question, request.sessionId),
+    chooseRetrieval(retrieval, visitor, request.question),
     // answer_style flag (Phase X, experiment 001): same anonymous visitor; control on any failure.
-    chooseAnswerStyle(styleOptions, ip, request.sessionId),
+    chooseAnswerStyle(styleOptions, visitor),
   ]);
   return answerChat(
     {
@@ -37,7 +40,7 @@ export async function POST(req: Request): Promise<Response> {
       embeddingLimiter,
       answerStyle,
       // Phase O: one trace per answer in PostHog (numbers and ids only), when it is configured.
-      recordGeneration: traces?.(ip, request.sessionId),
+      recordGeneration: traces?.(visitor),
       modelFor: (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
     },
     request,

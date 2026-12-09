@@ -125,3 +125,30 @@ describe("parseEnv · provedor do servidor (Fase P)", () => {
     expect(() => parseEnv({ LLM_PROVIDER: "google", LLM_MODEL: "claude-haiku-5-5" })).toThrow(/LLM_MODEL/);
   });
 });
+
+// Phase 7 (M7): the PostHog variables go through the same Zod check as the rest, so the server
+// never reads process.env on its own. Empty key = PostHog off; a host that is not https = EU.
+describe("parseEnv · PostHog", () => {
+  it("sem chave, vazia ou só espaços → desligado (undefined)", () => {
+    expect(parseEnv({}).NEXT_PUBLIC_POSTHOG_KEY).toBeUndefined();
+    expect(parseEnv({ NEXT_PUBLIC_POSTHOG_KEY: "" }).NEXT_PUBLIC_POSTHOG_KEY).toBeUndefined();
+    expect(parseEnv({ NEXT_PUBLIC_POSTHOG_KEY: "   " }).NEXT_PUBLIC_POSTHOG_KEY).toBeUndefined();
+  });
+
+  it("chave preenchida → a mesma chave, sem espaços nas pontas", () => {
+    expect(parseEnv({ NEXT_PUBLIC_POSTHOG_KEY: " phc_abc " }).NEXT_PUBLIC_POSTHOG_KEY).toBe("phc_abc");
+  });
+
+  it.each([undefined, "", "   ", "http://eu.i.posthog.com", "eu.i.posthog.com"])(
+    'host %j → região EU',
+    (host) => {
+      expect(parseEnv({ NEXT_PUBLIC_POSTHOG_HOST: host }).NEXT_PUBLIC_POSTHOG_HOST).toBe("https://eu.i.posthog.com");
+    },
+  );
+
+  it("host https → mantido", () => {
+    expect(parseEnv({ NEXT_PUBLIC_POSTHOG_HOST: "https://us.i.posthog.com" }).NEXT_PUBLIC_POSTHOG_HOST).toBe(
+      "https://us.i.posthog.com",
+    );
+  });
+});

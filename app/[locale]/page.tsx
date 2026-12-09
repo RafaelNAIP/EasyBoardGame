@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/brand/site-footer";
 import { DONATE_URL } from "@/lib/ui/site";
 import { GameGrid } from "@/components/catalog/game-grid";
 import { listGames } from "@/lib/core/catalog";
-import { getContainer } from "@/lib/server/container";
+import { getStore } from "@/lib/server/container";
 import type { Locale } from "@/i18n/routing";
 
 // Manuals are immutable per deploy: the catalog is generated at build time (one per language).
@@ -14,7 +14,7 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("catalog");
-  const games = await listGames(getContainer().store);
+  const games = await listGames(getStore());
 
   return (
     <>

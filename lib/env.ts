@@ -3,6 +3,7 @@ import { z } from "zod";
 import { DEFAULT_MODEL } from "./core/models";
 import { LLM_EFFORTS, RETRIEVAL_MODES, RETRIEVER_KINDS } from "./core/types";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "./core/providers";
+import { POSTHOG_EU_HOST } from "./analytics/posthog";
 
 /** Environment variable holding each provider's server key. */
 const SERVER_KEY_VARS = {
@@ -13,6 +14,9 @@ const SERVER_KEY_VARS = {
 
 /** Empty string counts as "not set" (an `.env` line with nothing after the `=`). */
 const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
+
+/** Trims a string; blank becomes "not set". */
+const trimToUndefined = (v: unknown) => (typeof v === "string" ? v.trim() || undefined : v);
 
 /**
  * Environment variable validation (edge). Fails early with a clear message
@@ -61,6 +65,16 @@ const EnvSchema = z
           errorMap: () => ({ message: 'ANSWER_STYLE deve ser "control" ou "short_first" (ou vazio)' }),
         })
         .optional(),
+    ),
+    // Phase M: PostHog's PUBLIC project key (also inlined in the browser bundle). Blank = PostHog off.
+    NEXT_PUBLIC_POSTHOG_KEY: z.preprocess(trimToUndefined, z.string().optional()),
+    // Anything that is not https (blank included) falls back to the EU region.
+    NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(
+      trimToUndefined,
+      z
+        .string()
+        .optional()
+        .transform((host) => (host?.startsWith("https://") ? host : POSTHOG_EU_HOST)),
     ),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),

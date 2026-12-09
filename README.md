@@ -312,7 +312,10 @@ autocapture e sem gravação de sessão. No projeto do PostHog, ligue o "cookiel
 `retrieval_mode` escolhe entre o manual inteiro e o RAG; a `answer_style` escolhe o estilo de
 resposta do experimento 001 (`docs/experiments/001-resposta-curta-primeiro.md`). O visitante é a
 conversa: o navegador cria um id aleatório só em memória (sem cookie) e o PostHog recebe um HMAC
-dele, nunca o id nem o IP. Se o PostHog falhar, vale o padrão (`full_context` e `control`).
+dele, nunca o id nem o IP. O segredo desse HMAC é a `EMBEDDINGS_API_KEY` (sem ela, um aleatório por
+instância): trocar essa chave muda o id de todo visitante e mistura as variantes de um experimento
+em andamento. Cada visitante fica no máximo 5 minutos no cache das flags, que guarda até 5 000
+visitantes por instância (os mais antigos saem). Se o PostHog falhar, vale o padrão (`full_context` e `control`).
 `RETRIEVAL_MODE` e `ANSWER_STYLE` fixam cada um, para os evals. Para gravar a variante no relatório
 do eval, rode `npm run eval` com o mesmo `ANSWER_STYLE` do servidor.
 

@@ -63,20 +63,23 @@ function recordingFlag(style: AnswerStyle) {
   return { ids, flag: async (id: string) => (ids.push(id), style) };
 }
 
+// Phase 7 (M7): the route computes the anonymous id once and passes the same one to both flags.
+const VISITOR = "anon_0123456789abcdef0123456789abcdef";
+
 describe("chooseAnswerStyle", () => {
   it("sem PostHog → control", async () => {
-    expect(await chooseAnswerStyle({ secret: "s" }, "203.0.113.7", "sessao-aaaaaaaaaaaa")).toBe("control");
+    expect(await chooseAnswerStyle({}, VISITOR)).toBe("control");
   });
 
-  it("a flag decide, e recebe um id anônimo", async () => {
+  it("a flag decide, e recebe exatamente o id anônimo que a rota calculou", async () => {
     const r = recordingFlag("short_first");
-    expect(await chooseAnswerStyle({ flag: r.flag, secret: "s" }, "203.0.113.7", "sessao-aaaaaaaaaaaa")).toBe("short_first");
-    expect(r.ids[0]).toMatch(/^anon_[0-9a-f]{32}$/);
+    expect(await chooseAnswerStyle({ flag: r.flag }, VISITOR)).toBe("short_first");
+    expect(r.ids).toEqual([VISITOR]);
   });
 
   it("ANSWER_STYLE fixa a variante (evals) e ignora a flag", async () => {
     const r = recordingFlag("control");
-    expect(await chooseAnswerStyle({ flag: r.flag, forced: "short_first", secret: "s" }, "203.0.113.7", null)).toBe("short_first");
+    expect(await chooseAnswerStyle({ flag: r.flag, forced: "short_first" }, VISITOR)).toBe("short_first");
     expect(r.ids).toEqual([]);
   });
 
@@ -84,18 +87,17 @@ describe("chooseAnswerStyle", () => {
     const style = recordingFlag("control");
     const ids: string[] = [];
     const retriever: Retriever = { getContext: async () => [] };
-    await chooseAnswerStyle({ flag: style.flag, secret: "s" }, "203.0.113.7", "sessao-aaaaaaaaaaaa");
+    await chooseAnswerStyle({ flag: style.flag }, VISITOR);
     await chooseRetrieval(
       {
         full: retriever,
         rag: { retriever, limiter: { hit: async () => ({ allowed: true, retryAfterSeconds: 0 }) } },
         flag: async (id) => (ids.push(id), "full_context"),
-        secret: "s",
       },
-      "198.51.100.2",
+      VISITOR,
       "Posso atirar?",
-      "sessao-aaaaaaaaaaaa",
     );
-    expect(style.ids[0]).toBe(ids[0]);
+    expect(style.ids).toEqual([VISITOR]);
+    expect(ids).toEqual([VISITOR]);
   });
 });

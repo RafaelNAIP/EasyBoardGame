@@ -109,19 +109,22 @@ describe("posthogCapture", () => {
   });
 });
 
+// Phase 7 (M7): the route computes the anonymous id once (the same the flags get) and the recorder
+// only stamps it; what the id is made of is tested in tests/lib/server/flags.test.ts.
 describe("visitorTraces · o trace sai com o mesmo id anônimo das flags", () => {
-  it("usa o id da sessão (o mesmo que sorteia a variante), nunca o IP cru", async () => {
+  it("usa o id anônimo que recebeu (o mesmo que sorteia a variante), nunca o IP cru", async () => {
     const sent: CaptureEvent[] = [];
-    const forVisitor = visitorTraces(async (e) => void sent.push(e), "segredo");
-    await forVisitor("203.0.113.9", "sessao-0123456789abcdef")(OK);
     const id = anonymousVisitorId("203.0.113.9", "sessao-0123456789abcdef", "segredo");
+    await visitorTraces(async (e) => void sent.push(e))(id)(OK);
     expect(sent).toEqual([posthogGenerationEvent(OK, id)]);
     expect(JSON.stringify(sent)).not.toContain("203.0.113.9");
   });
 
-  it("sem sessão cai no IP (com HMAC), como as flags", async () => {
+  it("cada visitante sai com o seu id", async () => {
     const sent: CaptureEvent[] = [];
-    await visitorTraces(async (e) => void sent.push(e), "segredo")("203.0.113.9", null)(OK);
-    expect(sent[0]!.distinct_id).toBe(anonymousVisitorId("203.0.113.9", null, "segredo"));
+    const forVisitor = visitorTraces(async (e) => void sent.push(e));
+    await forVisitor("anon_a")(OK);
+    await forVisitor("anon_b")(OK);
+    expect(sent.map((e) => e.distinct_id)).toEqual(["anon_a", "anon_b"]);
   });
 });

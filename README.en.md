@@ -326,7 +326,10 @@ data". Each answer's cost comes from `lib/core/pricing.ts`.
 `retrieval_mode` picks between the whole manual and RAG; `answer_style` picks the answer style of
 experiment 001 (`docs/experiments/001-resposta-curta-primeiro.md`, in Portuguese). The visitor is
 the conversation: the browser creates a random id in memory only (no cookie) and PostHog gets an
-HMAC of it, never the id or the IP. If PostHog fails, the default applies (`full_context` and
+HMAC of it, never the id or the IP. The HMAC secret is `EMBEDDINGS_API_KEY` (without it, a random
+one per instance): changing that key changes every visitor's id and mixes the variants of a running
+experiment. Each visitor stays at most 5 minutes in the flag cache, which holds up to 5,000 visitors
+per instance (the oldest go first). If PostHog fails, the default applies (`full_context` and
 `control`). `RETRIEVAL_MODE` and `ANSWER_STYLE` fix each one, for evals. To record the variant in
 the eval report, run `npm run eval` with the same `ANSWER_STYLE` as the server.
 
