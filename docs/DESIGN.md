@@ -83,10 +83,14 @@ Cada componente tem story no Storybook e teste escrito **antes** do componente (
 
 ## App Android (Fase D, decidido em 2026-12-08)
 
-- **Kotlin + Jetpack Compose**, mínimo **Android 8 (API 26)**. Código em `android/` neste
-  repositório; distribuição por APK no GitHub Releases (Play Store depois).
+- **Kotlin + Jetpack Compose**, mínimo **Android 8 (API 26)**. Código no repositório próprio
+  [EasyBoardGame-Android](https://github.com/RafaelNAIP/EasyBoardGame-Android) (separado em
+  2026-12-09); distribuição por APK no GitHub Releases.
 - Mesmo servidor do site: o manual nunca vai para o aparelho. O app usa `GET /api/jogos` e o
   `/api/chat` de sempre, com a chave no cabeçalho `x-llm-key`.
 - A chave fica só no aparelho, cifrada pelo Android Keystore.
 - Mesmo tema escuro e os mesmos tokens semânticos deste documento, com contraste AA.
 - Login e favoritos do app entram depois da Fase C.
+- **Sem app iOS (decidido em 2026-12-09).** Compilar iOS nativo exige Mac, e instalar fora do próprio
+  Mac exige a conta paga da Apple (US$ 99 por ano). Não há Mac e o custo não cabe num projeto
+  pessoal. No iPhone, o site já funciona como web app. O APK é para uso próprio, sem loja.

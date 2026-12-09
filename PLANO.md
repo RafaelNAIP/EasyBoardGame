@@ -769,10 +769,22 @@ Objetivo: um app Android nativo que faz o mesmo que o site: catálogo, chat com 
 "traga sua chave", conta e favoritos. Ordem decidida em 2026-12-01: o site ia até a fase de
 conta. **Em 2026-12-08 o usuário antecipou o app:** catálogo, chat e chave agora; login e
 favoritos do app entram depois da Fase C.
-- [x] Decisões (2026-12-08): **Kotlin + Jetpack Compose**; mínimo **Android 8 (API 26)**; pasta
-      **`android/` neste repositório** (CI e contrato da API juntos); distribuição por **APK no
-      GitHub Releases**, Play Store depois. Registradas em `docs/DESIGN.md`
-- [ ] Ferramentas nesta máquina: JDK 17 e Android SDK (hoje não há nenhum dos dois)
+- [x] Decisões (2026-12-08): **Kotlin + Jetpack Compose**; mínimo **Android 8 (API 26)**;
+      distribuição por **APK no GitHub Releases**. Registradas em `docs/DESIGN.md`. (A pasta
+      `android/` neste repositório foi trocada por um repositório próprio em 2026-12-09, abaixo)
+- [x] iOS fora (2026-12-09): sem Mac e sem a conta paga da Apple, não há caminho nativo grátis.
+      O app é só Android, APK para uso próprio (sem loja). No iPhone, o site como web app
+- [x] Ferramentas nesta máquina (2026-12-09): JDK 17 da Microsoft. O `sdkmanager` novo chama o
+      "Android CLI", cujo Java próprio o Smart App Control do Windows bloqueia; por isso o SDK vem
+      pelo próprio Gradle (licença aceita em `Sdk/licenses`), que roda no JDK instalado
+- [x] Esqueleto do app (2026-12-09): Gradle 9.9.3 com wrapper, AGP 9.5.3 (Kotlin embutido),
+      Compose BOM 2026.12.00, `compileSdk` 37.2 (exigido pelo AndroidX atual), `minSdk` 26.
+      `parseGames` lê o `GET /api/jogos` (ignora campo novo, erro de formato próprio): 8 testes,
+      vistos falhando antes; mutações 5 de 5 depois de 1 teste reforçado
+- [x] **Repositório próprio** (2026-12-09, decisão do usuário): o app saiu deste repositório para o
+      [EasyBoardGame-Android](https://github.com/RafaelNAIP/EasyBoardGame-Android), público, com CI
+      própria, README e `docs/CONTRATO-API.md`. Motivo: estudo e portfólio, e o site sem código
+      que não usa. O contrato da API fica documentado lá; mudou a API aqui, atualizar lá
 - [ ] O app usa o mesmo servidor: o manual nunca vai para o aparelho, só as respostas
 - [x] `GET /api/jogos` (2026-12-08): catálogo em JSON na ordem do site, só com uma lista fechada de
       campos públicos do `meta.json` (nunca o manual), cache público de 5 min, 500 sem detalhes.
