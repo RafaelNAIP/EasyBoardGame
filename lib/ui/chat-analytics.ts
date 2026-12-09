@@ -1,7 +1,7 @@
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { ANSWER_STYLES, notFoundLanguage, type AnswerStyle } from "@/lib/core/prompt";
 
-/** Answer metrics fields the page forwards (sent by the server; see AnswerMetrics in chat-handler). */
+/** Answer metrics fields the page forwards (sent by the server; see AnswerMetrics in chat-metrics). */
 const Metrics = ANALYTICS_EVENTS.answer_received.omit({ game: true }).strip();
 
 type AnswerEvent =

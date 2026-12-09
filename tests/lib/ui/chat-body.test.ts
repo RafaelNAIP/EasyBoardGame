@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chatRequestBody, newSessionId } from "@/lib/ui/chat-body";
-import { chatSessionId } from "@/lib/server/chat-handler";
+import { chatSessionId } from "@/lib/server/chat-request";
 
 // Phase X: an anonymous session id (no cookie, no storage) goes with every request of a
 // conversation, so a feature flag keeps the same variant for the whole chat.

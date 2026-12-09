@@ -200,7 +200,7 @@ app/
   [locale]/jogo/[id]/page.tsx  página do jogo, pré-gerada por jogo e idioma; id desconhecido → 404
   [locale]/tutorial/page.tsx "adicionar um jogo"; lê o prompt de docs/PROMPT-CLEAN-MD(.en).md
   [locale]/not-found.tsx     404 no idioma do site
-  api/chat/route.ts          adaptador Next: lê o JSON e chama o handleChat
+  api/chat/route.ts          adaptador Next: lê o JSON, valida uma vez (parseChatRequest) e chama answerChat
 i18n/                        next-intl: idiomas (routing.ts), mensagens por pedido, Link com idioma
 messages/pt-BR.json, en.json textos da tela (mesmas chaves nos dois)
 middleware.ts                / → /pt-BR ou /en (navegador ou cookie NEXT_LOCALE), hreflang
@@ -209,7 +209,7 @@ components/                  UI (marca EasyBoardGame); cada componente tem *.sto
   chat/chat-screen.tsx       liga o useChat ao ChatView (envia gameId no body)
   chat/chat-view.tsx         tela do chat (apresentação pura, testada pelas stories)
   chat/markdown.tsx          Markdown das respostas + selos de citação
-  api/chat/route.ts          adaptador do Next: lê o JSON e chama handleChat
+  api/chat/route.ts          adaptador do Next: lê o JSON, valida uma vez (parseChatRequest) e chama answerChat
 lib/
   core/                      DOMÍNIO PURO (sem React, Next ou SDK de LLM)
     types.ts                 GameMeta, ContextChunk, Message, Config, AnswerMode...
@@ -226,6 +226,10 @@ lib/
   llm/provider.ts            ÚNICO ponto que conhece o SDK do provedor (modelo + cache)
   llm/errors.ts              erros do provedor (429, 529…) → mensagens amigáveis
   server/chat-handler.ts     orquestra: Zod → Retriever → system + manual (cacheado) → streamText
+  server/chat-request.ts     chave, validação, modelo e histórico do corpo (parseChatRequest)
+  server/chat-messages.ts    monta as mensagens do modelo (ordem e breakpoint do cache)
+  server/chat-metrics.ts     métricas da resposta (Fase M) e trace (Fase O)
+  server/log.ts              redact/loggableError: nada de chave no log
   server/container.ts        composition root: escolhe Retriever/Store pela Config
   env.ts                     Zod das env vars (falha cedo sem API key)
   config.ts                  env → Config do domínio

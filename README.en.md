@@ -212,7 +212,7 @@ app/
   [locale]/jogo/[id]/page.tsx  game page, pre-rendered per game and language; unknown id → 404
   [locale]/tutorial/page.tsx "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD(.en).md
   [locale]/not-found.tsx     404 in the site language
-  api/chat/route.ts          Next adapter: reads the JSON and calls handleChat
+  api/chat/route.ts          Next adapter: reads the JSON, validates it once (parseChatRequest) and calls answerChat
 i18n/                        next-intl: languages (routing.ts), per-request messages, locale-aware Link
 messages/pt-BR.json, en.json on-screen texts (same keys in both)
 middleware.ts                / → /pt-BR or /en (browser or NEXT_LOCALE cookie), hreflang
@@ -238,6 +238,10 @@ lib/
   llm/provider.ts            the ONLY place that knows the provider SDK (model + cache)
   llm/errors.ts              provider errors (401, 429, 529…) → friendly messages
   server/chat-handler.ts     orchestrates: key → Zod → Retriever → system + manual (cached) → streamText
+  server/chat-request.ts     key, validation, model and history of the body (parseChatRequest)
+  server/chat-messages.ts    builds the model messages (order and cache breakpoint)
+  server/chat-metrics.ts     answer metrics (Phase M) and trace (Phase O)
+  server/log.ts              redact/loggableError: no key in the log
   server/container.ts        composition root: picks Retriever/Store from the Config
   env.ts                     Zod for env vars (fails early on a bad configuration)
   config.ts                  env → domain Config
