@@ -6,8 +6,8 @@ import { composeStory } from "@storybook/nextjs-vite";
 import meta, * as S from "@/components/chat/chat-view.stories";
 import { renderStory } from "../../helpers/render-story";
 
-/** A composed story as these tests use it: a component with Storybook's async `load`. */
-type ComposedStory = ComponentType<Record<string, unknown>> & { load(): Promise<void> };
+/** A composed story as these tests use it: a component with Storybook's async `load` and `args`. */
+type ComposedStory = ComponentType<Record<string, unknown>> & { load(): Promise<void>; args: Record<string, unknown> };
 
 describe("ChatView · estrutura de tela cheia", () => {
   it("cabeçalho com voltar ao catálogo, nome do jogo e versão do manual", async () => {
@@ -219,7 +219,7 @@ describe("ChatView · conversa vazia abre no topo", () => {
     const log = screen.getByRole("log", { name: "Conversa" });
     Object.defineProperty(log, "scrollHeight", { configurable: true, value: 1200 });
     Object.defineProperty(log, "clientHeight", { configurable: true, value: 600 });
-    view.rerender(<Composed messages={[...Composed.args.messages]} />);
+    view.rerender(<Composed messages={[...(Composed.args.messages as unknown[])]} />);
     expect(log.scrollTop).toBe(1200);
   });
 });
