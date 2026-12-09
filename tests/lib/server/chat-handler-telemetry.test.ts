@@ -4,15 +4,11 @@ import { MockLanguageModelV2 } from "ai/test";
 import { handleChat, type ChatDeps } from "@/lib/server/chat-handler";
 import { FullTextRetriever } from "@/lib/core/retrievers/full-text";
 import type { GenerationRecord } from "@/lib/server/llm-telemetry";
-import type { Config, GameMeta } from "@/lib/core/types";
-import { MemoryManualStore } from "../../helpers/memory-manual-store";
+import { USER_KEY, azulStore, failingModel, flush, llmConfig } from "../../helpers/chat";
 
 // Phase O: every answer the model produces (or fails to) leaves one GenerationRecord for the
 // traces. Numbers and ids only; a failing recorder never breaks the answer.
 
-const AZUL: GameMeta = { id: "azul", name: "Azul", manualVersion: "2ª ed.", language: "pt-BR" };
-const LLM: Config["llm"] = { provider: "anthropic", model: "claude-haiku-5-5", maxOutputTokens: 1234 };
-const USER_KEY = "sk-ant-usuario-1111";
 
 const okModel = () =>
   new MockLanguageModelV2({
@@ -34,21 +30,14 @@ const okModel = () =>
     }),
   });
 
-const failingModel = (error: unknown) =>
-  new MockLanguageModelV2({
-    doStream: async () => {
-      throw error;
-    },
-  });
-
 function setup(model: MockLanguageModelV2, recordGeneration?: ChatDeps["recordGeneration"]) {
-  const s = new MemoryManualStore({ azul: { "meta.json": JSON.stringify(AZUL), "clean.md": "# Azul\n\n## 1. Objetivo (p. 2)\nVence quem tiver mais.\n" } });
+  const s = azulStore("# Azul\n\n## 1. Objetivo (p. 2)\nVence quem tiver mais.\n");
   let t = 1000;
   const records: GenerationRecord[] = [];
   const deps: ChatDeps = {
     store: s,
     retriever: new FullTextRetriever(s),
-    llm: LLM,
+    llm: llmConfig(),
     serverApiKey: "sk-ant-servidor-0000",
     modelFor: () => model,
     now: () => (t += 700),
@@ -58,7 +47,6 @@ function setup(model: MockLanguageModelV2, recordGeneration?: ChatDeps["recordGe
 }
 
 const body = (text = "Como vence?") => ({ gameId: "azul", messages: [{ id: "u1", role: "user", parts: [{ type: "text", text }] }] });
-const flush = () => new Promise((r) => setTimeout(r, 20));
 
 describe("handleChat · trace de cada resposta (Fase O)", () => {
   beforeEach(() => {
