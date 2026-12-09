@@ -51,3 +51,19 @@ export interface RateLimitResult {
 export interface RateLimiter {
   hit(key: string): Promise<RateLimitResult>;
 }
+
+/** One saved favorite: which game and when it was saved. Phase C. */
+export interface FavoriteEntry {
+  gameId: GameId;
+  createdAt: Date;
+}
+
+/** Favorites per signed-in user (Postgres in production). The rules live in lib/core/favorites.ts. */
+export interface FavoritesStore {
+  /** Every saved favorite of the user, in any order. */
+  list(userId: string): Promise<FavoriteEntry[]>;
+  /** Saves the pair; saving it again keeps the first createdAt (no duplicate). */
+  add(userId: string, gameId: GameId, createdAt: Date): Promise<void>;
+  /** Deletes the pair; deleting what is not there is not an error. */
+  remove(userId: string, gameId: GameId): Promise<void>;
+}

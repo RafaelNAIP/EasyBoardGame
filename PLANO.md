@@ -710,7 +710,8 @@ que vai para o modelo (teste dourado intacto), então não houve evals pagos.
 - [x] Backup da versão de antes: branch `versao/pre-refatoracao` no GitHub, no commit `236cae3`.
       Para comparar: `git diff versao/pre-refatoracao main`
 - [ ] Fase 11 (opcional, pulada): B2 (prompt montado das partes, com hash fixo) e B5 (miudezas)
-- [ ] App Android: lista dos `code` de erro no `docs/CONTRATO-API.md` do app
+- [x] App Android: lista dos `code` de erro no `docs/CONTRATO-API.md` do app (2026-12-09). O app
+      não decide nada pelo `code`: mostra o `error`; os `code` de chave não acontecem no app
 
 ## Fase C · Conta e favoritos (planejada em 2026-12-05; movida para depois da Fase O em 2026-12-07)
 Objetivo: a pessoa entra com Google ou GitHub e salva os jogos favoritos para achá-los rápido no
@@ -735,11 +736,15 @@ catálogo. O resto do site continua funcionando sem conta.
       `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` (no `.env.local` e na Vercel; nunca no Git)
 
 **C1 · Regras dos favoritos** (`lib/core/favorites.ts`, puro)
-- [ ] Porta `FavoritesStore` em `lib/core/ports.ts`: `list(userId)`, `add(userId, gameId)`,
-      `remove(userId, gameId)`; fake em memória para os testes
-- [ ] Regras: só ids que existem no catálogo; favoritar duas vezes não duplica; remover o que não
-      está lá não é erro; ordem estável (mais recente primeiro); jogo que saiu do catálogo some da
-      lista sem quebrar; teto de favoritos por pessoa (ex.: 100)
+- [x] Porta `FavoritesStore` em `lib/core/ports.ts`: `list(userId)`, `add(userId, gameId, createdAt)`,
+      `remove(userId, gameId)`; fake em memória em `tests/helpers/memory-favorites-store.ts`.
+      O `add` recebe a data de fora (o núcleo não lê o relógio) e repetir o par mantém a primeira data
+- [x] Regras (2026-12-09): só ids que existem no catálogo (`GameNotFoundError`); favoritar duas
+      vezes não duplica nem muda a ordem (devolve `"already"`); remover o que não está lá não é
+      erro; ordem estável (mais recente primeiro, empate pelo id); jogo que saiu do catálogo some da
+      lista sem quebrar (fica guardado e volta se o jogo voltar) e não ocupa lugar no teto; teto de
+      100 por pessoa (`FavoritesLimitError`; favoritar de novo um que já está, no teto, não é erro).
+      16 testes; 9 de 9 mutações pegas
 
 **C2 · Banco** (`lib/infra/`)
 - [ ] (Rever: a Fase R adotou migrações em SQL puro em `db/migrations/`; decidir aqui se o
