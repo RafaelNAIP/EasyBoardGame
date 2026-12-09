@@ -747,13 +747,20 @@ catálogo. O resto do site continua funcionando sem conta.
       16 testes; 9 de 9 mutações pegas
 
 **C2 · Banco** (`lib/infra/`)
-- [ ] (Rever: a Fase R adotou migrações em SQL puro em `db/migrations/`; decidir aqui se o
-      Drizzle ainda vale a pena ou se o Better Auth usa o adaptador Postgres direto.)
-      Postgres com Drizzle (o Better Auth tem adaptador para ele) e migrações versionadas em
-      `drizzle/`. Tabela `favorite` (`user_id`, `game_id`, `created_at`, chave única nos dois ids,
-      apaga junto com o usuário)
-- [ ] Os **mesmos testes de contrato** rodam no fake e no Postgres de verdade em memória (PGlite),
-      sem rede e sem gastar o banco do Neon
+- [x] **Decisão (2026-12-09): SQL puro, sem Drizzle.** A Fase R já usa migrações SQL em
+      `db/migrations/` com a porta `SqlClient` (Neon em produção, PGlite nos testes); um segundo
+      jeito de falar com o banco só somaria dependência. O Better Auth fala com o Postgres direto,
+      e as tabelas dele entram no C3 como migração SQL, revisada como as outras
+- [x] Tabela `favorites` em `db/migrations/0003_favorites.sql` (`user_id`, `game_id`,
+      `created_at`, chave primária nos dois ids). `game_id` sem chave estrangeira: o catálogo vive em
+      `manuais/`. **A ligação com o usuário (apagar junto com a conta) fica para o C3**, quando a
+      tabela de usuários do Better Auth existir. `PgFavoritesStore` em `lib/infra/pg-favorites-store.ts`
+- [x] Os **mesmos testes de contrato** rodam no fake e no Postgres de verdade em memória (PGlite),
+      sem rede e sem gastar o banco do Neon (`tests/lib/infra/favorites-store-contract.test.ts`,
+      9 casos × 2). Mais um teste do esquema (o banco recusa par repetido e data vazia); 8 de 8
+      mutações no SQL e na migração pegas
+- [ ] **Tarefa do usuário:** rodar `npm run db:migrate` no Neon para criar a tabela (só precisa
+      antes de o C4 ir ao ar; não mexe nas tabelas que já existem)
 
 **C3 · Login** (`lib/server/auth.ts`, o único arquivo que importa o Better Auth, como o
 `lib/llm/provider.ts` faz com os SDKs)

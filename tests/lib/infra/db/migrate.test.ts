@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { applyMigrations, splitStatements } from "@/lib/infra/db/migrate";
-import { MIGRATIONS_DIR, axis, insertGame, memoryPostgres, toVector } from "../../../helpers/pglite";
+import { MIGRATIONS_DIR, axis, insertGame, memoryPostgres, migratedPostgres, toVector } from "../../../helpers/pglite";
 
 // Booting PGlite (Postgres in WASM) can exceed the default 5 s test timeout on a loaded machine.
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -26,9 +26,9 @@ describe("applyMigrations", () => {
   it("aplica as migrações do projeto e registra cada uma", async () => {
     const { sql } = await memoryPostgres();
     const applied = await applyMigrations(sql, MIGRATIONS_DIR);
-    expect(applied).toEqual(["0001_rag.sql", "0002_rate_limits.sql"]);
+    expect(applied).toEqual(["0001_rag.sql", "0002_rate_limits.sql", "0003_favorites.sql"]);
     const rows = await sql.query<{ name: string }>("select name from schema_migrations order by name");
-    expect(rows.map((r) => r.name)).toEqual(["0001_rag.sql", "0002_rate_limits.sql"]);
+    expect(rows.map((r) => r.name)).toEqual(["0001_rag.sql", "0002_rate_limits.sql", "0003_favorites.sql"]);
   });
 
   it("rodar de novo não aplica nada (idempotente)", async () => {
@@ -79,5 +79,19 @@ describe("esquema 0001_rag", () => {
         [toVector(axis(1))],
       ),
     ).rejects.toThrow();
+  });
+});
+
+describe("esquema 0003_favorites", () => {
+  it("o banco recusa o mesmo par (pessoa, jogo) duas vezes e exige a data", async () => {
+    const { sql } = await migratedPostgres();
+    await sql.query("insert into favorites (user_id, game_id, created_at) values ('u', 'azul', now())");
+    await expect(
+      sql.query("insert into favorites (user_id, game_id, created_at) values ('u', 'azul', now())"),
+    ).rejects.toThrow(/duplicate key|unique/i);
+    await expect(sql.query("insert into favorites (user_id, game_id) values ('u', 'catan')")).rejects.toThrow(
+      /null value|not-null/i,
+    );
+    expect(await sql.query("select game_id from favorites")).toEqual([{ game_id: "azul" }]);
   });
 });
