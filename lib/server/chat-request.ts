@@ -103,7 +103,7 @@ function rawField(body: unknown, name: string): unknown {
 /**
  * Parses and checks a /api/chat body ONCE, in this order (each failure is the Response to send):
  *   0. key (header or server)  → 401, before anything else: without a key nothing runs
- *   1. envelope (Zod)          → 400 "Requisição inválida"
+ *   1. envelope (Zod)          → 400 invalid_request
  *   2. chosen model (F10)      → 400 invalid_model / model_needs_own_key
  *   3. question size           → 400 question_too_long
  */
@@ -129,9 +129,10 @@ export function parseChatRequest(
 
   const parsed = ChatRequestSchema.safeParse(body);
   if (!parsed.success) {
+    // No schema details: the client gets a stable code and a message in its language (A2).
     return {
       ok: false,
-      response: Response.json({ error: "Requisição inválida", issues: parsed.error.flatten() }, { status: 400 }),
+      response: Response.json({ code: "invalid_request", error: errors.invalidRequest }, { status: 400 }),
     };
   }
 

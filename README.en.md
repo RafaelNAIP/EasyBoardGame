@@ -374,6 +374,31 @@ If Windows blocks the `.exe`, use `uv run python -m ingestion.report`. The Phase
 decision are in `docs/decisions/rag-vs-full-context.md` (in Portuguese): `full_context` stays the
 default.
 
+## API errors (`POST /api/chat`)
+
+Every error returned **before** the stream has the shape `{ "code": "...", "error": "..." }`:
+`code` is stable (the Android app decides by `code`, never by the text) and `error` is a message
+ready to show, in the language of the request's `locale` field (`pt-BR` or `en`; anything else
+or missing → `pt-BR`). The body never carries internal details (no schema issues, no exception
+messages). The text lives in `lib/llm/friendly-errors.ts`.
+
+| HTTP | `code` | When |
+|---|---|---|
+| 400 | `invalid_request` | body in the wrong shape (no `gameId`, invalid `gameId`, empty or malformed `messages`) |
+| 400 | `invalid_model` | `model` is not a Claude, Gemini or GPT model |
+| 400 | `model_needs_own_key` | another model requested while using the server's key (own key only) |
+| 400 | `question_too_long` | a user message is over the character limit |
+| 401 | `missing_key` | no key in the `x-llm-key` header and no server key |
+| 401 | `invalid_key` | key with an invalid format |
+| 404 | `game_not_found` | `gameId` is not in the catalog |
+| 429 | `too_many_questions` | per-IP limit of RAG mode (`Retry-After` header) |
+| 500 | `manual_unavailable` | the game's manual exists but is invalid |
+| 500 | `internal_error` | any other server failure |
+
+AI provider errors (overload, no credit, rejected key…) arrive **inside** the stream (HTTP 200), as an
+already translated `errorText`. `GET /api/jogos` uses the same shape on its 500 (`internal_error`);
+the language comes from `?locale=en`.
+
 ## Architecture decisions
 
 ### (a) Switching LLM providers without rewriting the app

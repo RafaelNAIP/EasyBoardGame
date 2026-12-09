@@ -21,6 +21,10 @@ const PT_BR = {
   tooManyQuestions: "Você fez muitas perguntas na última hora. Tente de novo mais tarde.",
   noCredit: "Sua conta da Anthropic está sem saldo. Adicione créditos no Console da Anthropic.",
   refused: "O modelo se recusou a responder essa pergunta. Tente perguntar de outro jeito.",
+  invalidRequest: "Requisição inválida. Recarregue a página e tente de novo.",
+  gameNotFound: "Jogo não encontrado. Volte ao catálogo e escolha outro.",
+  manualUnavailable: "O manual deste jogo está indisponível agora. Tente de novo mais tarde.",
+  internalError: "Erro interno. Tente de novo em instantes.",
 } as const;
 
 export type FriendlyErrorKey = keyof typeof PT_BR;
@@ -41,6 +45,10 @@ const EN: FriendlyErrorSet = {
   tooManyQuestions: "You asked too many questions in the last hour. Try again later.",
   noCredit: "Your Anthropic account is out of credit. Add credits in the Anthropic Console.",
   refused: "The model declined to answer this question. Try asking it another way.",
+  invalidRequest: "Invalid request. Reload the page and try again.",
+  gameNotFound: "Game not found. Go back to the catalog and pick another one.",
+  manualUnavailable: "This game's manual is unavailable right now. Try again later.",
+  internalError: "Internal error. Try again in a moment.",
 };
 
 export const FRIENDLY_ERRORS_BY_LOCALE = { "pt-BR": PT_BR, en: EN } as const;

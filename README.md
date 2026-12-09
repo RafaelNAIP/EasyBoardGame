@@ -360,6 +360,31 @@ escreve em `evals/results/relatorio/` (fora do Git):
 Se o Windows bloquear o `.exe`, use `uv run python -m ingestion.report`. Os números da Fase R e a
 decisão estão em `docs/decisions/rag-vs-full-context.md`: o `full_context` continua o padrão.
 
+## Erros da API (`POST /api/chat`)
+
+Todo erro devolvido **antes** do stream tem o formato `{ "code": "...", "error": "..." }`:
+`code` é estável (o app Android decide pelo `code`, nunca pelo texto) e `error` é uma mensagem
+pronta para mostrar, no idioma do campo `locale` do pedido (`pt-BR` ou `en`; outro valor ou
+ausente → `pt-BR`). O corpo nunca traz detalhes internos (nem problemas do schema, nem mensagens
+de exceção). O texto fica em `lib/llm/friendly-errors.ts`.
+
+| HTTP | `code` | Quando |
+|---|---|---|
+| 400 | `invalid_request` | corpo fora do formato (sem `gameId`, `gameId` inválido, `messages` vazio ou malformado) |
+| 400 | `invalid_model` | `model` não é um modelo Claude, Gemini ou GPT |
+| 400 | `model_needs_own_key` | outro modelo pedido usando a chave do servidor (só com chave própria) |
+| 400 | `question_too_long` | uma mensagem do usuário passou do limite de caracteres |
+| 401 | `missing_key` | sem chave no cabeçalho `x-llm-key` e sem chave do servidor |
+| 401 | `invalid_key` | chave com formato inválido |
+| 404 | `game_not_found` | `gameId` não existe no catálogo |
+| 429 | `too_many_questions` | limite por IP do modo RAG (cabeçalho `Retry-After`) |
+| 500 | `manual_unavailable` | o manual do jogo existe mas está inválido |
+| 500 | `internal_error` | qualquer outra falha do servidor |
+
+Erros do provedor de IA (sobrecarga, saldo, chave rejeitada…) chegam **dentro** do stream (HTTP 200),
+como `errorText` já traduzido. `GET /api/jogos` usa o mesmo formato no 500 (`internal_error`);
+o idioma vem de `?locale=en`.
+
 ## Decisões de arquitetura
 
 ### (a) Trocar de provedor de LLM sem reescrever o app

@@ -148,3 +148,20 @@ describe("questionTooLong vem de MAX_QUESTION_CHARS", () => {
     expect(friendlyErrors("en").questionTooLong).toBe("Your question is over 2,000 characters. Shorten it and try again.");
   });
 });
+
+// A2: stable codes of the 400/404/500 errors, one friendly message per language.
+describe("friendlyErrors · erros de requisição, jogo e servidor (A2)", () => {
+  const KEYS = ["invalidRequest", "gameNotFound", "manualUnavailable", "internalError"] as const;
+
+  it.each(KEYS)("%s existe nos dois idiomas, não vazia e traduzida", (key) => {
+    const pt = friendlyErrors("pt-BR")[key];
+    const en = friendlyErrors("en")[key];
+    expect(pt.length).toBeGreaterThan(5);
+    expect(en.length).toBeGreaterThan(5);
+    expect(en).not.toBe(pt);
+  });
+
+  it("a mensagem de jogo inexistente continua começando por 'Jogo não encontrado' (os evals leem)", () => {
+    expect(FRIENDLY_ERRORS.gameNotFound).toMatch(/^Jogo não encontrado/);
+  });
+});

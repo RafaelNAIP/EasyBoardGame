@@ -7,9 +7,19 @@ describe("chatErrorMessage", () => {
     expect(chatErrorMessage(new Error(msg))).toBe(msg);
   });
 
-  it("corpo JSON de erro HTTP (400/404/500) → genérica, sem mostrar JSON", () => {
+  it("corpo JSON de erro HTTP sem texto nosso → genérica, sem mostrar JSON", () => {
     const msg = chatErrorMessage(new Error('{"error":"Jogo não encontrado: fantasma"}'));
     expect(msg).toBe(FRIENDLY_ERRORS.generic);
+  });
+
+  // A2: 400/404/500 now carry a friendly message and a code, like the 401.
+  it.each([
+    ["invalid_request", FRIENDLY_ERRORS.invalidRequest],
+    ["game_not_found", FRIENDLY_ERRORS.gameNotFound],
+    ["manual_unavailable", FRIENDLY_ERRORS.manualUnavailable],
+    ["internal_error", FRIENDLY_ERRORS.internalError],
+  ])("corpo JSON do erro %s → a mensagem amigável que veio nele", (code, error) => {
+    expect(chatErrorMessage(new Error(JSON.stringify({ code, error })))).toBe(error);
   });
 
   // F10: our route's 401 (no key / malformed key) carries the friendly message in the JSON.

@@ -73,12 +73,16 @@ describe("parseChatRequest · erros, na ordem em que são conferidos", () => {
     expect(await res.json()).toEqual({ code: "invalid_key", error: FRIENDLY_ERRORS.invalidKey });
   });
 
-  it("corpo inválido → 400 'Requisição inválida' com os problemas", async () => {
+  it("corpo inválido → 400 invalid_request, sem expor os problemas do schema (D3)", async () => {
     const res = failure({ gameId: "../segredo", messages: [user("u1", "oi")] });
     expect(res.status).toBe(400);
-    const json = (await res.json()) as { error: string; issues: { fieldErrors: Record<string, unknown> } };
-    expect(json.error).toBe("Requisição inválida");
-    expect(Object.keys(json.issues.fieldErrors)).toEqual(["gameId"]);
+    expect(await res.json()).toEqual({ code: "invalid_request", error: FRIENDLY_ERRORS.invalidRequest });
+  });
+
+  it("corpo inválido em inglês → invalid_request com a mensagem em inglês", async () => {
+    const res = failure({ gameId: "../segredo", locale: "en", messages: [user("u1", "oi")] });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ code: "invalid_request", error: friendlyErrors("en").invalidRequest });
   });
 
   it("modelo inválido → 400 invalid_model", async () => {

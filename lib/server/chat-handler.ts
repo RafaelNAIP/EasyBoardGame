@@ -156,14 +156,16 @@ export async function answerChat(
       messageMetadata: answerMetadata({ model, provider, retrievalMode, answerStyle }, latencyMs),
     });
   } catch (err) {
+    // Stable code + message in the site language (A2); the domain error's text never goes out.
+    const errors = friendlyErrors(locale, provider);
     if (err instanceof GameNotFoundError) {
-      return Response.json({ error: err.message }, { status: 404 });
+      return Response.json({ code: "game_not_found", error: errors.gameNotFound }, { status: 404 });
     }
     if (err instanceof ManualInvalidError) {
       console.error("[api/chat] manual inválido", loggableError(err, apiKey));
-      return Response.json({ error: "Manual indisponível" }, { status: 500 });
+      return Response.json({ code: "manual_unavailable", error: errors.manualUnavailable }, { status: 500 });
     }
     console.error("[api/chat] erro", loggableError(err, apiKey));
-    return Response.json({ error: "Erro interno" }, { status: 500 });
+    return Response.json({ code: "internal_error", error: errors.internalError }, { status: 500 });
   }
 }

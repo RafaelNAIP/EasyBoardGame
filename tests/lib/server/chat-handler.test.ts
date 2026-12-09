@@ -381,7 +381,7 @@ describe("handleChat · 400 (input inválido)", () => {
     const d = deps();
     const res = await handleChat(d, input);
     expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({ error: "Requisição inválida" });
+    expect(await res.json()).toEqual({ code: "invalid_request", error: FRIENDLY_ERRORS.invalidRequest });
     await flush();
     expect(d.model.doStreamCalls).toHaveLength(0);
   });
@@ -519,13 +519,13 @@ describe("handleChat · erros de jogo/manual", () => {
     const d = deps({ store: s, retriever });
     const res = await handleChat(d, body(undefined, "fantasma"));
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ error: "Jogo não encontrado: fantasma" });
+    expect(await res.json()).toEqual({ code: "game_not_found", error: FRIENDLY_ERRORS.gameNotFound });
     expect(retriever.questions).toEqual([]);
     await flush();
     expect(d.model.doStreamCalls).toHaveLength(0);
   });
 
-  it("manual inválido → 500 'Manual indisponível' sem chamar o modelo", async () => {
+  it("manual inválido → 500 manual_unavailable sem chamar o modelo", async () => {
     const retriever: Retriever = {
       getContext: async () => {
         throw new ManualInvalidError("azul", "clean.md vazio");
@@ -534,12 +534,12 @@ describe("handleChat · erros de jogo/manual", () => {
     const d = deps({ retriever });
     const res = await handleChat(d, body());
     expect(res.status).toBe(500);
-    expect(await res.json()).toEqual({ error: "Manual indisponível" });
+    expect(await res.json()).toEqual({ code: "manual_unavailable", error: FRIENDLY_ERRORS.manualUnavailable });
     await flush();
     expect(d.model.doStreamCalls).toHaveLength(0);
   });
 
-  it("erro inesperado → 500 'Erro interno' sem vazar a mensagem, e é logado", async () => {
+  it("erro inesperado → 500 internal_error sem vazar a mensagem, e é logado", async () => {
     const retriever: Retriever = {
       getContext: async () => {
         throw new Error("segredo-interno");
@@ -549,9 +549,43 @@ describe("handleChat · erros de jogo/manual", () => {
     const res = await handleChat(d, body());
     expect(res.status).toBe(500);
     const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ error: "Erro interno" });
+    expect(JSON.parse(text)).toEqual({ code: "internal_error", error: FRIENDLY_ERRORS.internalError });
     expect(text).not.toContain("segredo-interno");
     expect(errorSpy).toHaveBeenCalled();
+  });
+});
+
+describe("handleChat · erros de jogo/manual em inglês (A2)", () => {
+  const EN = friendlyErrors("en");
+
+  it("jogo inexistente → 404 game_not_found em inglês, sem ecoar o id", async () => {
+    const res = await handleChat(deps({ store: azulStore() }), { ...(body(undefined, "fantasma") as object), locale: "en" });
+    expect(res.status).toBe(404);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ code: "game_not_found", error: EN.gameNotFound });
+    expect(text).not.toContain("fantasma");
+  });
+
+  it("manual inválido → 500 manual_unavailable em inglês", async () => {
+    const retriever: Retriever = {
+      getContext: async () => {
+        throw new ManualInvalidError("azul", "clean.md vazio");
+      },
+    };
+    const res = await handleChat(deps({ retriever }), { ...(body() as object), locale: "en" });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ code: "manual_unavailable", error: EN.manualUnavailable });
+  });
+
+  it("erro inesperado → 500 internal_error em inglês", async () => {
+    const retriever: Retriever = {
+      getContext: async () => {
+        throw new Error("segredo-interno");
+      },
+    };
+    const res = await handleChat(deps({ retriever }), { ...(body() as object), locale: "en" });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ code: "internal_error", error: EN.internalError });
   });
 });
 
