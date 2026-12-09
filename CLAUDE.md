@@ -38,6 +38,13 @@ Arquitetura e como rodar: [README.md](README.md).
 - **Nunca dar `git push` sem perguntar antes e receber um "sim"**, a cada push (detalhes no PLANO.md).
 - Manuais de editoras são só locais: não tirar `manuais/*` do `.gitignore` sem licença liberada.
 
+## Notion (cópia do plano)
+- O `PLANO.md` tem uma cópia no Notion do usuário: página **Projetos › easyboardgame › Web › PLANO**
+  (a Fase D também em **Mobile › PLANO (Fase D)**). Mudou o `PLANO.md` no `main`: atualizar a
+  cópia no mesmo turno, só os trechos que mudaram (`update_content`), e o commit citado no topo.
+- Mudou uma decisão, a stack ou as pastas: atualizar também Decisões, Especificações ou
+  Arquitetura da mesma frente. Sem acesso ao Notion na sessão: avisar o usuário que ficou pendente.
+
 ## Idioma no código
 - **Comentários e docstrings em inglês** (`//`, `/** */`, `#` em YAML e CSS), em todo arquivo novo
   ou alterado. Vale para quem contribuir também (está no CONTRIBUTING.md).
