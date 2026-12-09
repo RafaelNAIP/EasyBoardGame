@@ -788,17 +788,36 @@ favoritos do app entram depois da Fase C.
       [EasyBoardGame-Android](https://github.com/RafaelNAIP/EasyBoardGame-Android), público, com CI
       própria, README e `docs/CONTRATO-API.md`. Motivo: estudo e portfólio, e o site sem código
       que não usa. O contrato da API fica documentado lá; mudou a API aqui, atualizar lá
-- [ ] O app usa o mesmo servidor: o manual nunca vai para o aparelho, só as respostas
+- [x] O app usa o mesmo servidor: o manual nunca vai para o aparelho, só as respostas (2026-12-09:
+      `BuildConfig.SERVER_URL` aponta para o site em produção)
+- [x] Catálogo no app (2026-12-09): `CatalogLoader` + `CatalogViewModel` + tela Compose, com falha
+      de rede, de servidor e de formato separadas e "Tentar de novo". Testes de tela com Robolectric
+      (modo `LEGACY`: o Smart App Control bloqueia a DLL nativa dele)
 - [x] `GET /api/jogos` (2026-12-08): catálogo em JSON na ordem do site, só com uma lista fechada de
       campos públicos do `meta.json` (nunca o manual), cache público de 5 min, 500 sem detalhes.
       5 testes; conferido no servidor local
-- [ ] API para o app (com testes antes): o `/api/chat` atual,
-      com o contrato da F10 (chave no cabeçalho `x-llm-key`, mesmos erros amigáveis)
-- [ ] Chave da Anthropic guardada só no aparelho, cifrada pelo Android Keystore; botão "esquecer chave"
-- [ ] Chat com a resposta chegando em partes (stream), Markdown e destaque de `(Fonte: …)`, como no site
+- [x] API para o app (2026-12-09): **nenhuma mudança no servidor**. O app fala o mesmo protocolo do
+      `useChat` (corpo com `parts`, stream do AI SDK v5, chave no `x-llm-key`, erros em JSON com
+      `error`). O formato do stream foi conferido gerando uma resposta real com modelo de mentira, sem
+      gastar tokens. Contrato em `docs/CONTRATO-API.md` do repositório do app. Atenção: o servidor só
+      aceita `locale` `pt-BR` ou `en`, exatos
+- [x] Chave da Anthropic guardada só no aparelho (2026-12-09): AES-256-GCM com chave do Android
+      Keystore, campo seguro (mascarado, sem sugestão do teclado), mesma regra de formato do servidor,
+      "Esquecer chave". A cifra do Keystore só roda em aparelho: nos testes, AES-GCM em memória
+- [x] Chat com a resposta em partes (2026-12-09): `ChatClient` (HTTP com stream),
+      `ChatViewModel`, Markdown próprio (parágrafos, títulos, listas, tabelas, negrito, itálico,
+      código) e selo `§3.1 · p. 3` portado de `lib/ui/citations.ts` com os mesmos casos de teste.
+      Sugestões da conversa vazia e mensagens de erro iguais às do site, em pt e en
 - [ ] Login com o mesmo provedor da "Conta e favoritos"; favoritos sincronizados com o site
-- [ ] Mesmo tema escuro e tokens do `docs/DESIGN.md`, contraste AA
-- [ ] Mesma regra de TDD: testes de unidade e de tela (Compose) escritos e vistos falhando antes
+- [x] Mesmo tema escuro e tokens do `docs/DESIGN.md` (2026-12-09): `EbgTokens` com os valores do
+      `globals.css`, papéis do Material 3 preenchidos por eles e teste de contraste AA de cada par
+- [x] Mesma regra de TDD (2026-12-09): 112 testes na JVM, cada parte vista falhando antes e
+      conferida com mutações (as sobreviventes viraram teste ou estão anotadas como equivalentes)
+- [ ] **Testar num aparelho de verdade** (precisa do usuário): instalar o APK de debug, conferir o
+      Keystore, o stream e o teclado. Sem isso o app não foi visto rodando
+- [ ] **Primeiro APK no GitHub Releases** do EasyBoardGame-Android (publicar: pedir antes). Falta
+      decidir a assinatura do APK de release (chave de assinatura guardada fora do repositório)
+- [ ] Escolha de modelo no app (hoje vai sem `model` e o servidor usa o padrão)
 
 ## Fase A · Adicionar jogos: tutorial, revisão e contribuição (antecipada em 2026-12-01)
 Objetivo: qualquer pessoa consegue preparar um jogo, provar que o bot responde bem com ele e
