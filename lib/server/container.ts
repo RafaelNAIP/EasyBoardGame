@@ -6,6 +6,7 @@ import { FullTextRetriever } from "../core/retrievers/full-text";
 import { VectorRetriever } from "../core/retrievers/vector";
 import { PgChunkIndex } from "../infra/pg-chunk-index";
 import { PgRateLimiter } from "../infra/pg-rate-limiter";
+import { MemoryRateLimiter } from "../infra/memory-rate-limiter";
 import { neonSql } from "../infra/db/neon";
 import { DEFAULT_TOP_K, EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
 import { aiSdkEmbedder } from "../llm/embeddings";
@@ -18,7 +19,7 @@ import { answerStyleOf, type AnswerStyleOptions } from "./answer-style";
 import { anonymousVisitorId, posthogFlags, type FlagMap } from "./flags";
 import { posthogCapture, visitorTraces, type GenerationRecord } from "./llm-telemetry";
 import { randomBytes } from "node:crypto";
-import type { ManualStore } from "../core/ports";
+import type { ManualStore, RateLimiter } from "../core/ports";
 import type { Config } from "../core/types";
 import type { LanguageModel } from "ai";
 
@@ -45,6 +46,8 @@ export interface Container {
    * the E2E with E2E_FAKE_LLM=1 (parseEnv refuses it on a Vercel deploy).
    */
   modelFor: (apiKey: string, model: string) => LanguageModel;
+  /** Per-IP question limit of the E2E (E2E_QUESTION_LIMIT, Phase 12). Undefined otherwise. */
+  questionLimiter?: RateLimiter;
   /** Only with ALLOW_SERVER_KEY=true (local mode). Undefined on deploy. */
   serverApiKey?: string;
 }
@@ -100,6 +103,10 @@ export function buildContainer(env: Env, manualStore?: ManualStore): Container {
       ? (_apiKey, model) => fakeLanguageModel(model)
       : (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
     serverApiKey: serverApiKey(env),
+    questionLimiter:
+      env.E2E_QUESTION_LIMIT === undefined
+        ? undefined
+        : new MemoryRateLimiter({ limit: env.E2E_QUESTION_LIMIT, windowSeconds: 3600 }),
   };
 }
 

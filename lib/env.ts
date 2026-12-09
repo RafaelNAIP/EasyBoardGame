@@ -85,6 +85,16 @@ const EnvSchema = z
         .default("0")
         .transform((v) => v === "1"),
     ),
+    // Phase 12 · Playwright E2E: questions allowed per IP per hour (in-memory counter), so the E2E reaches
+    // the "too many questions" screen with a few requests. Blank = no limit. Never on a Vercel deploy.
+    E2E_QUESTION_LIMIT: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .number({ invalid_type_error: "E2E_QUESTION_LIMIT deve ser um inteiro positivo (ou vazio)" })
+        .int("E2E_QUESTION_LIMIT deve ser um inteiro positivo (ou vazio)")
+        .positive("E2E_QUESTION_LIMIT deve ser um inteiro positivo (ou vazio)")
+        .optional(),
+    ),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
@@ -109,6 +119,14 @@ const EnvSchema = z
         path: ["E2E_FAKE_LLM"],
         message:
           "E2E_FAKE_LLM=1 não é permitido num deploy da Vercel: o modelo falso responderia aos visitantes. Remova a variável.",
+      });
+    }
+    if (env.E2E_QUESTION_LIMIT !== undefined && onVercelDeploy) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["E2E_QUESTION_LIMIT"],
+        message:
+          "E2E_QUESTION_LIMIT não é permitido num deploy da Vercel: visitantes seriam bloqueados por um limite de teste. Remova a variável.",
       });
     }
     // The server key belongs to LLM_PROVIDER: it is only required with the flag on (local mode, evals).

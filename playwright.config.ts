@@ -1,8 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { DEFAULT_MODEL } from "./lib/core/models";
-
-/** Fixed port of the E2E server (not 3000, so it never collides with `npm run dev`). */
-const PORT = 3107;
+import { PORT, STRICT_PORT } from "./e2e/servers";
 
 /**
  * Playwright E2E (Phase 7.5): runs against the production build (`next build && next start`), so the
@@ -37,6 +35,16 @@ const E2E_ENV: Record<string, string> = {
   VERCEL: "",
   VERCEL_ENV: "",
   NEXT_TELEMETRY_DISABLED: "1",
+  // Phase 12: no question limit on the main server (the strict one sets it).
+  E2E_QUESTION_LIMIT: "",
+};
+
+/** Same environment, but like a deploy: no server key, so a question without the user's key is refused. */
+const STRICT_ENV: Record<string, string> = {
+  ...E2E_ENV,
+  ALLOW_SERVER_KEY: "false",
+  ANTHROPIC_API_KEY: "",
+  E2E_QUESTION_LIMIT: "1",
 };
 
 export default defineConfig({
@@ -51,16 +59,32 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
-    url: `http://localhost:${PORT}/pt-BR`,
-    // Always a fresh server with the E2E environment: never reuse one started with real keys.
-    reuseExistingServer: false,
-    // The production build takes a while.
-    timeout: 300_000,
-    env: E2E_ENV,
-    stdout: "pipe",
-    stderr: "pipe",
-  },
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Phase 12: the main flow on a small touch screen (Chromium with a phone viewport).
+    { name: "mobile", testMatch: "**/smoke.spec.ts", use: { ...devices["Pixel 7"] } },
+  ],
+  webServer: [
+    {
+      command: `npm run build && npm run start -- -p ${PORT}`,
+      url: `http://localhost:${PORT}/pt-BR`,
+      // Always a fresh server with the E2E environment: never reuse one started with real keys.
+      reuseExistingServer: false,
+      // The production build takes a while.
+      timeout: 300_000,
+      env: E2E_ENV,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+    {
+      // Starts only after the first server is up, i.e. after the build: it reuses that build.
+      command: `npm run start -- -p ${STRICT_PORT}`,
+      url: `http://localhost:${STRICT_PORT}/pt-BR`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      env: STRICT_ENV,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  ],
 });

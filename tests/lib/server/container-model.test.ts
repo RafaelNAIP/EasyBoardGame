@@ -48,3 +48,16 @@ describe("buildContainer · modelFor", () => {
     expect((await result.usage).outputTokens).toBeGreaterThan(0);
   });
 });
+
+describe("buildContainer · questionLimiter (E2E_QUESTION_LIMIT, Phase 12)", () => {
+  it("sem a variável: sem limite", () => {
+    expect(buildContainer(parseEnv({})).questionLimiter).toBeUndefined();
+  });
+
+  it("com a variável: libera N perguntas por IP e bloqueia a seguinte", async () => {
+    const limiter = buildContainer(parseEnv({ E2E_QUESTION_LIMIT: "2" })).questionLimiter!;
+    const results = [];
+    for (let i = 0; i < 3; i++) results.push((await limiter.hit("203.0.113.7")).allowed);
+    expect(results).toEqual([true, true, false]);
+  });
+});

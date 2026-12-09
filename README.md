@@ -69,7 +69,7 @@ home → jogo de exemplo → pergunta → resposta em streaming com citação de
 qualquer erro no console do navegador. O LLM é um modelo falso (`E2E_FAKE_LLM=1`, escolhido só no
 `lib/server/container.ts`): nenhum token é gasto e o PostHog fica desligado. O `playwright.config.ts`
 define todas as variáveis, então o seu `.env.local` não entra. O `E2E_FAKE_LLM=1` é recusado num
-deploy da Vercel (o build falha). O E2E refaz o build em `.next/`. No GitHub, o job `check` roda, nesta ordem: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` e `test:e2e`.
+deploy da Vercel (o build falha). O E2E também cobre as telas de erro (sem chave, pergunta longa, limite por hora), o painel de chave de cada provedor, a troca de idioma e o smoke num celular (projeto `mobile`). As telas de erro vêm de um segundo servidor na porta 3108, sem chave do servidor e com `E2E_QUESTION_LIMIT=1` (uma pergunta por IP por hora, contador em memória); essa variável é recusada num deploy da Vercel, como a `E2E_FAKE_LLM`. O E2E refaz o build em `.next/`. No GitHub, o job `check` roda, nesta ordem: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` e `test:e2e`.
 
 ## Adicionar um board game
 
@@ -251,7 +251,10 @@ manuais/exemplo/             jogo fictício para dev, evals e E2E
 e2e/
   fixtures.ts                `test` que falha com erro no console; textos dos dois idiomas
   smoke.spec.ts              home → jogo → pergunta → resposta com citação (npm run test:e2e)
-playwright.config.ts         build + start na porta 3107, variáveis do E2E (modelo falso)
+  errors.spec.ts             erros amigáveis: sem chave, pergunta longa, limite (429)
+  key-panel.spec.ts          chave de cada provedor: salvar, valer, esquecer
+  locale.spec.ts             troca de idioma no meio do fluxo
+playwright.config.ts         build + start nas portas 3107 e 3108, variáveis do E2E (modelo falso)
 tests/
   helpers/memory-manual-store.ts   fake de ManualStore em memória
   helpers/render-story.tsx         renderiza uma story com os decorators do Storybook

@@ -15,7 +15,7 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request): Promise<Response> {
   const body: unknown = await req.json().catch(() => null);
-  const { config, store, retrieval, answerStyle: styleOptions, visitorId, traces, modelFor, serverApiKey } =
+  const { config, store, retrieval, answerStyle: styleOptions, visitorId, traces, modelFor, serverApiKey, questionLimiter } =
     getContainer();
   // The body is parsed once: a request that fails here never reaches the feature flags.
   const parsed = parseChatRequest(body, req.headers.get(API_KEY_HEADER), { serverApiKey, llm: config.llm });
@@ -37,7 +37,8 @@ export async function POST(req: Request): Promise<Response> {
       store,
       retriever,
       llm: config.llm,
-      embeddingLimiter,
+      // The RAG limit, or the E2E one (E2E_QUESTION_LIMIT).
+      embeddingLimiter: embeddingLimiter ?? questionLimiter,
       answerStyle,
       // Phase O: one trace per answer in PostHog (numbers and ids only), when it is configured.
       recordGeneration: traces?.(visitor),

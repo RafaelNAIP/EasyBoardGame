@@ -73,7 +73,7 @@ home → example game → question → streamed answer with a page citation, and
 console error. The LLM is a fake model (`E2E_FAKE_LLM=1`, picked only in
 `lib/server/container.ts`): no tokens are spent and PostHog stays off. `playwright.config.ts` sets
 every variable, so your `.env.local` is left out. `E2E_FAKE_LLM=1` is refused on a Vercel deploy
-(the build fails). The E2E rebuilds `.next/`. On GitHub, the `check` job runs, in this order: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` and `test:e2e`.
+(the build fails). The E2E also covers the error screens (no key, long question, hourly limit), each provider's key panel, language switching and the smoke flow on a phone (the `mobile` project). The error screens come from a second server on port 3108, with no server key and `E2E_QUESTION_LIMIT=1` (one question per IP per hour, in-memory counter); that variable is refused on a Vercel deploy, like `E2E_FAKE_LLM`. The E2E rebuilds `.next/`. On GitHub, the `check` job runs, in this order: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` and `test:e2e`.
 
 ## Adding a board game
 
@@ -263,7 +263,10 @@ manuais/exemplo/             fictional game for development, evals and E2E
 e2e/
   fixtures.ts                `test` that fails on a console error; texts of both languages
   smoke.spec.ts              home → game → question → answer with citation (npm run test:e2e)
-playwright.config.ts         build + start on port 3107, E2E variables (fake model)
+  errors.spec.ts             friendly errors: no key, long question, limit (429)
+  key-panel.spec.ts          each provider's key: save, it works, forget
+  locale.spec.ts             language switch in the middle of the flow
+playwright.config.ts         build + start on ports 3107 and 3108, E2E variables (fake model)
 tests/
   helpers/memory-manual-store.ts   in-memory ManualStore fake
   helpers/render-story.tsx         renders a story with the Storybook decorators
