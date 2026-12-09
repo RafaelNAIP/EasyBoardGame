@@ -695,6 +695,23 @@ Complementa a F5 (log de uso) com traces em produção. Detalhes em `docs/observ
 - [ ] Ver os primeiros traces chegando em produção (depende de `NEXT_PUBLIC_POSTHOG_KEY` na Vercel)
 - [x] Resultado em `docs/RESULTADOS.md`
 
+## Refatoração do site (2026-12-09) ✅
+Detalhes, achados e custos em [docs/PLANO-REFATORACAO.md](docs/PLANO-REFATORACAO.md). Nada mudou o
+que vai para o modelo (teste dourado intacto), então não houve evals pagos.
+- [x] Fases 1 a 10 e 12, uma sessão por fase, com checagem independente a cada 2 fases. Juntas no
+      `main` em `293efc7`; CI verde no GitHub (lint, knip, build, Storybook e E2E). Publicada com
+      `vercel --prod` e conferida no ar pelo usuário (2026-12-09)
+- [x] O que mudou para quem usa: CSP estrita com nonce e cabeçalhos de segurança (as páginas passam
+      a ser renderizadas a cada visita), Markdown das respostas sem imagens, erros da `/api/chat`
+      com `code` estável nos dois idiomas, cache das flags com limite
+- [x] O que mudou por dentro: código morto removido, catálogo único de modelos e preços
+      (`lib/core/models.ts`), `handleChat` dividido em 4 módulos, ESLint e knip, E2E com Playwright
+      e modelo falso (21 testes), testes de 1219 para 1434
+- [x] Backup da versão de antes: branch `versao/pre-refatoracao` no GitHub, no commit `236cae3`.
+      Para comparar: `git diff versao/pre-refatoracao main`
+- [ ] Fase 11 (opcional, pulada): B2 (prompt montado das partes, com hash fixo) e B5 (miudezas)
+- [ ] App Android: lista dos `code` de erro no `docs/CONTRATO-API.md` do app
+
 ## Fase C · Conta e favoritos (planejada em 2026-12-05; movida para depois da Fase O em 2026-12-07)
 Objetivo: a pessoa entra com Google ou GitHub e salva os jogos favoritos para achá-los rápido no
 catálogo. O resto do site continua funcionando sem conta.
