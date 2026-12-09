@@ -1,7 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PgRateLimiter } from "@/lib/infra/pg-rate-limiter";
 import type { SqlClient } from "@/lib/infra/db/sql";
 import { migratedPostgres } from "../../helpers/pglite";
+
+// Booting PGlite (Postgres in WASM) can exceed the default 5 s test timeout on a loaded machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // Phase R: per-IP fixed-window counter in Postgres. Vercel runs many instances, so a counter in
 // memory would reset per instance; the database is shared. Real Postgres in memory (PGlite).
