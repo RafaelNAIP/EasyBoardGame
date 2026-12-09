@@ -19,14 +19,14 @@ import { askBot } from "../evals/ask-bot";
 import { approve } from "../evals/approval";
 import { loadCases } from "../evals/gabarito";
 import { grade } from "../evals/grade";
-import { formatTable, reportFileName, runCases } from "../evals/report";
+import { formatTable, parseConcurrency, reportFileName, runCases } from "../evals/report";
 import { parseReviewArgs, ReviewUsageError } from "../evals/review-args";
 import { estimateReviewCost, formatUsd, MODEL_PRICES } from "../evals/review-cost";
 import { formatReviewMarkdown } from "../evals/review-report";
 
 const ROOT = path.resolve(process.env.MANUALS_DIR ?? "manuais");
 const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
-const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY ?? 2);
+const CONCURRENCY = parseConcurrency(process.env.EVAL_CONCURRENCY);
 
 // Same variables `npm run dev` reads, only to learn the server's model (defaults from lib/env.ts).
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");

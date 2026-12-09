@@ -1,6 +1,6 @@
 /**
  * Eval runner. Usage: `npm run dev` in one terminal, then `npm run eval` in another.
- * Variables: EVAL_BASE_URL (default http://localhost:3000), EVAL_CONCURRENCY (default 2).
+ * Variables: EVAL_BASE_URL (default http://localhost:3000), EVAL_CONCURRENCY (default 2, integer ≥ 1).
  * Phase R: the server's RETRIEVAL_MODE (rag | full_context) picks the mode; the report keeps
  * latency p50/p95, input tokens and cost per run, so two runs compare the modes.
  *
@@ -12,38 +12,48 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { promptVersion, type AnswerStyle } from "../lib/core/prompt";
 import { askBotMeasured } from "./ask-bot";
 import { approve } from "./approval";
 import { loadCases } from "./gabarito";
 import { grade } from "./grade";
-import { buildReport, formatPerformance, formatTable, reportFileName, runCases, toMetrics } from "./report";
+import {
+  buildReport,
+  formatPerformance,
+  formatTable,
+  parseConcurrency,
+  reportFileName,
+  runCases,
+  toMetrics,
+} from "./report";
 
 const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
-// Phase X: the server's ANSWER_STYLE picks the variant; pass the same value here for the report.
-const PROMPT_VERSION = promptVersion((process.env.ANSWER_STYLE || "control") as AnswerStyle);
-// Low on purpose: avoids the provider's 429 on new accounts.
-const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY ?? 2);
+// Model and prompt variant are NOT read from this terminal: the report takes them from the
+// metadata the server sends with each answer (the server may run with other variables).
+const CONCURRENCY = parseConcurrency(process.env.EVAL_CONCURRENCY);
 
 async function main(): Promise<void> {
   const startedAt = new Date();
   // `npm run eval -- <id> …` runs only those games; with no argument, all of manuais/.
   const { cases, knownPages } = loadCases(process.argv.slice(2));
-  console.log(`Rodando ${cases.length} casos contra ${BASE_URL} (prompt ${PROMPT_VERSION})…\n`);
+  console.log(`Rodando ${cases.length} casos contra ${BASE_URL}…\n`);
 
   const results = await runCases(
     cases,
     async (c) => {
       const r = await askBotMeasured(c.gameId, c.question, { baseUrl: BASE_URL });
-      return { text: r.text, metrics: toMetrics(r.latencyMs, r.server) };
+      return {
+        text: r.text,
+        metrics: { ...toMetrics(r.latencyMs, r.server), model: r.model, provider: r.provider, answerStyle: r.answerStyle },
+      };
     },
     (c, answer) => grade(c, answer, { knownPages: knownPages[c.gameId] }),
     { concurrency: CONCURRENCY },
   );
 
   const report = buildReport(results, {
-    promptVersion: PROMPT_VERSION,
-    model: `${process.env.LLM_MODEL ?? "desconhecido"} · effort ${process.env.LLM_EFFORT || "padrão"}`,
+    // Fallbacks, only if the server sent no metadata at all.
+    promptVersion: "desconhecido",
+    model: "desconhecido",
     baseUrl: BASE_URL,
     startedAt,
   });

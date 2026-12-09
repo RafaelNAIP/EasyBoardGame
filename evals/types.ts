@@ -38,4 +38,8 @@ export interface EvalMetrics {
   outputTokens: number | null;
   costUsd: number | null;
   retrievalMode: string | null;
+  /** What the SERVER said it used (Phase 10): the report labels model and variant from these. */
+  model?: string | null;
+  provider?: string | null;
+  answerStyle?: string | null;
 }
