@@ -8,7 +8,7 @@ import { SYSTEM_PROMPT } from "@/lib/core/prompt";
 import { ManualInvalidError } from "@/lib/core/errors";
 import type { Retriever } from "@/lib/core/retriever";
 import type { Config, ContextChunk, GameId, GameMeta } from "@/lib/core/types";
-import { FRIENDLY_ERRORS } from "@/lib/llm/errors";
+import { FRIENDLY_ERRORS } from "@/lib/llm/friendly-errors";
 import { friendlyErrors } from "@/lib/llm/friendly-errors";
 import { MemoryManualStore } from "../../helpers/memory-manual-store";
 

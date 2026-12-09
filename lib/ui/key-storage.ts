@@ -77,19 +77,6 @@ export function forgetProviderKey(
   }
 }
 
-/** The Anthropic key (F10 API, kept for callers from before Phase P). */
-export function loadApiKey(store: KeyValueStore | null = browserStore()): string | null {
-  return loadProviderKey("anthropic", store);
-}
-
-export function saveApiKey(key: string, store: KeyValueStore | null = browserStore()): boolean {
-  return saveProviderKey("anthropic", key, store);
-}
-
-export function forgetApiKey(store: KeyValueStore | null = browserStore()): void {
-  forgetProviderKey("anthropic", store);
-}
-
 /** The saved model, or DEFAULT_MODEL when there is none or it isn't a supported model name. */
 export function loadModel(store: KeyValueStore | null = browserStore()): string {
   const saved = read(store, MODEL_ENTRY);

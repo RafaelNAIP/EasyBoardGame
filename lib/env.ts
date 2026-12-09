@@ -3,10 +3,6 @@ import { z } from "zod";
 import { LLM_EFFORTS } from "./core/types";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "./core/providers";
 
-/**
- * Environment variable validation (edge). Fails early with a clear message
- * if the chosen provider's API key is missing.
- */
 /** Environment variable holding each provider's server key. */
 const SERVER_KEY_VARS = {
   anthropic: "ANTHROPIC_API_KEY",
@@ -14,6 +10,10 @@ const SERVER_KEY_VARS = {
   openai: "OPENAI_API_KEY",
 } as const satisfies Record<LlmProviderId, string>;
 
+/**
+ * Environment variable validation (edge). Fails early with a clear message
+ * if the chosen provider's API key is missing.
+ */
 const EnvSchema = z
   .object({
     LLM_PROVIDER: z.enum(LLM_PROVIDERS).default("anthropic"),
@@ -134,7 +134,7 @@ export function parseEnv(raw: Record<string, string | undefined>): Env {
 let cached: Env | undefined;
 
 export function getEnv(): Env {
-  // TODO: considerar validar no boot (instrumentation.ts) em vez de no 1º request.
+  // TODO: consider validating at boot (instrumentation.ts) instead of on the first request.
   cached ??= parseEnv(process.env);
   return cached;
 }

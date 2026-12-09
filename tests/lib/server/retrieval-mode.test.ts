@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chooseRetrieval, posthogRetrievalFlag, type RetrievalMode } from "@/lib/server/retrieval-mode";
+import { posthogFlags } from "@/lib/server/flags";
+import { chooseRetrieval, retrievalModeOf, type RetrievalMode } from "@/lib/server/retrieval-mode";
 import type { RateLimiter } from "@/lib/core/ports";
 import type { Retriever } from "@/lib/core/retriever";
 
@@ -28,10 +29,16 @@ const flagResponse = (flag: Record<string, unknown> | undefined) => ({
   errorsWhileComputingFlags: false,
 });
 
-describe("posthogRetrievalFlag", () => {
+/** What the container wires: the PostHog flag reader plus retrievalModeOf. */
+function retrievalFlag(opts: Parameters<typeof posthogFlags>[0]): (distinctId: string) => Promise<RetrievalMode> {
+  const flags = posthogFlags(opts);
+  return async (distinctId) => retrievalModeOf(await flags(distinctId));
+}
+
+describe("posthogFlags + retrievalModeOf", () => {
   it("pergunta ao /flags?v=2 com a chave pública e o id; variante rag → rag", async () => {
     const f = fakeFetch({ json: flagResponse({ enabled: true, variant: "rag" }) });
-    const flag = posthogRetrievalFlag({ host: HOST, key: KEY, fetch: f.fn });
+    const flag = retrievalFlag({ host: HOST, key: KEY, fetch: f.fn });
     expect(await flag("anon_1")).toBe("rag");
     expect(f.calls).toEqual([{ url: `${HOST}/flags?v=2`, body: { api_key: KEY, distinct_id: "anon_1" } }]);
   });
@@ -45,7 +52,7 @@ describe("posthogRetrievalFlag", () => {
     ["cota do PostHog estourada", { flags: {}, quotaLimited: ["feature_flags"] }],
     ["variante desconhecida", flagResponse({ enabled: true, variant: "RAG" })],
   ])("%s → full_context", async (_name, json) => {
-    const flag = posthogRetrievalFlag({ host: HOST, key: KEY, fetch: fakeFetch({ json }).fn });
+    const flag = retrievalFlag({ host: HOST, key: KEY, fetch: fakeFetch({ json }).fn });
     expect(await flag("anon_1")).toBe("full_context");
   });
 
@@ -54,7 +61,7 @@ describe("posthogRetrievalFlag", () => {
     ["rede fora", { error: new Error("ECONNRESET") }],
     ["resposta que não é JSON", { text: "<html>" }],
   ])("%s → full_context, sem lançar erro", async (_name, answer) => {
-    const flag = posthogRetrievalFlag({ host: HOST, key: KEY, fetch: fakeFetch(answer).fn });
+    const flag = retrievalFlag({ host: HOST, key: KEY, fetch: fakeFetch(answer).fn });
     expect(await flag("anon_1")).toBe("full_context");
   });
 
@@ -63,7 +70,7 @@ describe("posthogRetrievalFlag", () => {
       new Promise((_resolve, reject) => {
         init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
       })) as typeof fetch;
-    const flag = posthogRetrievalFlag({ host: HOST, key: KEY, fetch: hanging, timeoutMs: 20 });
+    const flag = retrievalFlag({ host: HOST, key: KEY, fetch: hanging, timeoutMs: 20 });
     const started = Date.now();
     expect(await flag("anon_1")).toBe("full_context");
     expect(Date.now() - started).toBeLessThan(1000);
@@ -72,7 +79,7 @@ describe("posthogRetrievalFlag", () => {
   it("guarda a resposta por id durante o TTL (uma chamada ao PostHog por visitante, não por pergunta)", async () => {
     let clock = 0;
     const f = fakeFetch({ json: flagResponse({ enabled: true, variant: "rag" }) });
-    const flag = posthogRetrievalFlag({ host: HOST, key: KEY, fetch: f.fn, cacheMs: 60_000, now: () => clock });
+    const flag = retrievalFlag({ host: HOST, key: KEY, fetch: f.fn, cacheMs: 60_000, now: () => clock });
     await flag("anon_1");
     await flag("anon_1");
     await flag("anon_2");

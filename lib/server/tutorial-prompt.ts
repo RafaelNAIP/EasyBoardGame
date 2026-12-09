@@ -4,8 +4,8 @@ import path from "node:path";
 import { extractPrompt } from "../core/tutorial-prompt";
 
 /** Single source of the prompt: the same files the README points to, one per site language. */
-export const TUTORIAL_PROMPT_FILE = path.join(process.cwd(), "docs", "PROMPT-CLEAN-MD.md");
-export const TUTORIAL_PROMPT_FILE_EN = path.join(process.cwd(), "docs", "PROMPT-CLEAN-MD.en.md");
+const TUTORIAL_PROMPT_FILE = path.join(process.cwd(), "docs", "PROMPT-CLEAN-MD.md");
+const TUTORIAL_PROMPT_FILE_EN = path.join(process.cwd(), "docs", "PROMPT-CLEAN-MD.en.md");
 
 /**
  * Tutorial prompt in the site language (Phase L): docs/PROMPT-CLEAN-MD.en.md for "en",

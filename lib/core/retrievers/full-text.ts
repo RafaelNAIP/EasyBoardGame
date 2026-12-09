@@ -5,10 +5,10 @@ import { MANUAL_FILES } from "../ports";
 import { GameNotFoundError, ManualInvalidError } from "../errors";
 
 /**
- * MVP: long context. Returns the WHOLE manual (manuais/<gameId>/clean.md)
+ * Full-context mode (the default; RAG is the alternative, see VectorRetriever). Returns the WHOLE manual (manuais/<gameId>/clean.md)
  * as a single ContextChunk, ignoring the question.
  *
- * Why it's good enough for the MVP: board game manuals fit comfortably in the
+ * Why it's good enough: board game manuals fit comfortably in the
  * context window, and with prompt caching the cost of the following questions
  * drops to the cache-read price.
  */

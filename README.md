@@ -215,7 +215,7 @@ lib/
     types.ts                 GameMeta, ContextChunk, Message, Config, AnswerMode...
     schemas.ts               Zod: GameId, GameMeta, Config, ChatRequest
     ports.ts                 ManualStore (porta de leitura dos manuais) + nomes de arquivo
-    errors.ts                GameNotFoundError, ManualInvalidError, NotImplementedError
+    errors.ts                GameNotFoundError, ManualInvalidError
     retriever.ts             interface Retriever
     retrievers/full-text.ts  MVP: devolve o clean.md inteiro (ignora a pergunta)
     retrievers/vector.ts     v2 (RAG): stub com TODOs

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["scripts/*.ts", "evals/*.ts", "ingestion/tests/pglite_server.ts"],
+  "ignore": ["tests/ui/__fixtures__/hardcoded.tsx"],
+  "ignoreDependencies": ["postcss"],
+  "ignoreExportsUsedInFile": { "interface": true, "type": true },
+  "ignoreIssues": {
+    "i18n/navigation.ts": ["exports"],
+    "components/**/*.tsx": ["types"]
+  }
+}

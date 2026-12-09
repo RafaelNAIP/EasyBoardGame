@@ -1,29 +1,18 @@
 import type { RateLimiter } from "../core/ports";
 import type { Retriever } from "../core/retriever";
 import { isTeachingRequest } from "../core/answer-mode";
-import { anonymousVisitorId, posthogFlags, type FlagMap, type PosthogFlagOptions } from "./flags";
+import { anonymousVisitorId, type FlagMap } from "./flags";
 
 /** How the manual reaches the model: whole (cached) or only the chunks found by the search. */
 export type RetrievalMode = "full_context" | "rag";
 
 /** The PostHog feature flag that picks the mode per visitor (Phase R; experiment in Phase X). */
-export const RETRIEVAL_FLAG = "retrieval_mode";
-
-export type { PosthogFlagOptions } from "./flags";
+const RETRIEVAL_FLAG = "retrieval_mode";
 
 /** retrieval_mode from a visitor's flags: rag only when the flag is on with the rag variant. */
 export function retrievalModeOf(flags: FlagMap): RetrievalMode {
   const flag = flags[RETRIEVAL_FLAG];
   return flag?.enabled === true && flag.variant === "rag" ? "rag" : "full_context";
-}
-
-/**
- * Reads retrieval_mode from PostHog (see posthogFlags). Never throws: any failure, timeout, quota
- * limit or unknown variant means full_context, the mode that always works.
- */
-export function posthogRetrievalFlag(opts: PosthogFlagOptions): (distinctId: string) => Promise<RetrievalMode> {
-  const flags = posthogFlags(opts);
-  return async (distinctId) => retrievalModeOf(await flags(distinctId));
 }
 
 export interface RetrievalOptions {

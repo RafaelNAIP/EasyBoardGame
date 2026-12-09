@@ -1,11 +1,8 @@
 import type { AnswerStyle } from "../core/prompt";
 import { anonymousVisitorId, type FlagMap } from "./flags";
 
-export { posthogFlags } from "./flags";
-export { retrievalModeOf } from "./retrieval-mode";
-
 /** The PostHog flag of experiment 001 (docs/experiments/001-resposta-curta-primeiro.md). */
-export const ANSWER_STYLE_FLAG = "answer_style";
+const ANSWER_STYLE_FLAG = "answer_style";
 
 /** answer_style from a visitor's flags: short_first only when the flag is on with that variant. */
 export function answerStyleOf(flags: FlagMap): AnswerStyle {

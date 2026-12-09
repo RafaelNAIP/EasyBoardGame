@@ -1,7 +1,5 @@
 import type { LlmProviderId } from "@/lib/core/providers";
 
-export { isClaudeModelName } from "@/lib/core/model-name";
-
 /** Model used when the user hasn't picked one (same as the server's default, F9). */
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 

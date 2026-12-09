@@ -234,7 +234,7 @@ export async function handleChat(
     const game = await getGame(deps.store, gameId);
     if (!game) throw new GameNotFoundError(gameId);
 
-    // 3. Context. In the MVP (FullTextRetriever) the question is ignored and the whole manual comes back.
+    // 3. Context. Full-context mode ignores the question and returns the whole manual; RAG searches with it.
     const question = lastUserQuestion(uiMessages.map(toDomainMessage));
     const chunks = await deps.retriever.getContext(question, gameId);
 
@@ -375,10 +375,6 @@ function safeRecord(record: ChatDeps["recordGeneration"], r: GenerationRecord): 
   }
 }
 
-/**
- * Text of the last user message in a /api/chat body, or "" if the body is invalid. The route uses it
- * to pick the retrieval mode before handleChat (Phase R); handleChat still validates everything.
- */
 /** Format of the anonymous session id (a UUID from the browser; anything similar is accepted). */
 const SESSION_ID = /^[A-Za-z0-9-]{16,64}$/;
 
@@ -392,6 +388,10 @@ export function chatSessionId(body: unknown): string | null {
   return typeof id === "string" && SESSION_ID.test(id) ? id : null;
 }
 
+/**
+ * Text of the last user message in a /api/chat body, or "" if the body is invalid. The route uses it
+ * to pick the retrieval mode before handleChat (Phase R); handleChat still validates everything.
+ */
 export function chatQuestion(body: unknown): string {
   const parsed = ChatRequestSchema.safeParse(body);
   if (!parsed.success) return "";

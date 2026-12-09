@@ -1,6 +1,6 @@
 import type { ContextChunk, GameMeta } from "./types";
 
-export const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
+const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
 
 /**
  * Sent right after the manual block only when it holds selected parts of the manual (RAG). The

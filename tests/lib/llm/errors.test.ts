@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APICallError, RetryError } from "ai";
-import { FRIENDLY_ERRORS, friendlyErrorMessage } from "@/lib/llm/errors";
-import { friendlyErrors } from "@/lib/llm/friendly-errors";
+import { friendlyErrorMessage } from "@/lib/llm/errors";
+import { FRIENDLY_ERRORS, friendlyErrors } from "@/lib/llm/friendly-errors";
 
 const SECRET = "detalhe-interno-do-provedor sk-ant-xxx";
 

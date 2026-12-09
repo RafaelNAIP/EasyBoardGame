@@ -5,7 +5,7 @@ import type { SqlClient } from "@/lib/infra/db/sql";
 import { applyMigrations } from "@/lib/infra/db/migrate";
 
 export const MIGRATIONS_DIR = path.resolve(__dirname, "../../db/migrations");
-export const DIMENSIONS = 1536;
+const DIMENSIONS = 1536;
 
 /** Real Postgres (WASM, in memory) with pgvector: no network, no Neon. */
 export async function memoryPostgres(): Promise<{ pg: PGlite; sql: SqlClient }> {

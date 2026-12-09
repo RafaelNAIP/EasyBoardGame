@@ -16,11 +16,3 @@ export class ManualInvalidError extends Error {
     this.name = "ManualInvalidError";
   }
 }
-
-/** Marks stubs not implemented yet. Remove when nothing uses it anymore. */
-export class NotImplementedError extends Error {
-  constructor(what: string) {
-    super(`TODO: ${what} ainda não implementado`);
-    this.name = "NotImplementedError";
-  }
-}

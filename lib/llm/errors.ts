@@ -1,8 +1,6 @@
 import { APICallError, RetryError } from "ai";
 import { FRIENDLY_ERRORS, friendlyErrors } from "./friendly-errors";
 
-export { FRIENDLY_ERRORS };
-
 /**
  * The model refused to answer (F9): finishReason "content-filter" (Anthropic's stop_reason
  * "refusal", OpenAI's and Gemini's content filters). handleChat puts it in the stream as an error.

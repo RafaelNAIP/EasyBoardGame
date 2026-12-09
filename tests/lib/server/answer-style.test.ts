@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { answerStyleOf, chooseAnswerStyle, posthogFlags, retrievalModeOf } from "@/lib/server/answer-style";
-import { chooseRetrieval } from "@/lib/server/retrieval-mode";
+import { answerStyleOf, chooseAnswerStyle } from "@/lib/server/answer-style";
+import { posthogFlags } from "@/lib/server/flags";
+import { chooseRetrieval, retrievalModeOf } from "@/lib/server/retrieval-mode";
 import type { AnswerStyle } from "@/lib/core/prompt";
 import type { Retriever } from "@/lib/core/retriever";
 
