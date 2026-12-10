@@ -1103,8 +1103,8 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         continuam, então leitores de tela e E2E leem igual), a capa do jogo esmaecida atrás do
         nome no cabeçalho (`coverColors` vindo da página) e as sugestões em lista com "Comece por
         aqui". Diferente da maquete: a citação continua no meio do texto, sem etiqueta no canto,
-        porque uma resposta pode citar várias páginas, uma por frase. 21 testes novos (nenhum
-        antigo mudou), 15 de 15 mutações pegas (duas escaparam e viraram testes: duas respostas
+        porque uma resposta pode citar várias páginas, uma por frase. 18 testes novos (nenhum
+        antigo mudou), 13 de 13 mutações pegas (duas escaparam e viraram testes: duas respostas
         seguidas; "Consultando" só na última ficha). Os E2E passaram a zerar as variáveis do login:
         com o `.env.local` preenchido, o `next start` as lia e o servidor não subia
 
