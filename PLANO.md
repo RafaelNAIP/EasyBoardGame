@@ -1093,6 +1093,11 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         tablet, 2/3/4 colunas; no celular só jogadores e tempo (descrição e idioma do manual a
         partir do tablet). O teste da grade "1/2/3 colunas" virou "2/3/4" pela escolha. 4 testes
         novos, 8 de 8 mutações pegas, E2E 26 de 26
+      - Página do jogo e chat (2026-12-10): "1 · Conversa na mesa" (balões; a resposta num cartão
+        creme, faixa e miniatura com as cores da capa) e "2 · Fichas de regra" (cada pergunta vira
+        uma ficha com a pergunta de título e a página como etiqueta; capa esmaecida no topo), em
+        `components/propostas/chat-v3.stories.tsx` ("Propostas/V3 · Chat") e capturas em
+        `docs/design/v3/`. **Aguardando a escolha**
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
