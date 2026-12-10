@@ -1196,6 +1196,14 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         passou a lista de pares para fora do `describe`, sem mudar nenhum par), 15 de 15
         mutações pegas (uma escapou, o limite exato de 4,5, e virou teste)
 - [ ] Stories de cada componente com o tema de cada jogo; o usuário escolhe o tema de cada jogo
+      - Duas propostas por jogo ao lado do tema base, no ChatView de verdade (resposta com
+        citações e erro de chave), cada uma medindo o próprio AA com a mesma conferência do
+        catálogo; todas passam (menor contraste de texto entre 5,08 e 5,39). Jogo de Exemplo:
+        "A · Feltro verde" (fundo e fichas verdes, laranja igual) e "B · Madeira com verde"
+        (madeira de sempre, destaque verde-claro no lugar do laranja). Siege: "A · Azul-noite
+        tático" (fundo e fichas azul-escuros, laranja do manual) e "B · Concreto e laranja"
+        (cinza-concreto, laranja do manual). Em `components/propostas/temas-v5.stories.tsx`
+        ("Propostas/V5 · Tema por jogo") e capturas em `docs/design/v5/`. **Aguardando a escolha**
 
 **App Android:** usa os mesmos tokens do `DESIGN.md`; quando o visual mudar, acompanha numa etapa
 própria da Fase D.
