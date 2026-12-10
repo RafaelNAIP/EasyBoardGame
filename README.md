@@ -391,7 +391,7 @@ decisão estão em `docs/decisions/rag-vs-full-context.md`: o `full_context` con
 O login é opcional e fica **desligado** enquanto as variáveis estiverem em branco: o site funciona
 como sempre, e `/api/auth/*` responde 503 (`code: "auth_disabled"`). Para ligar, preencha no
 `.env.local` (e na Vercel) `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (o
-endereço do site, ex.: `http://localhost:3100`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`
+endereço do site, ex.: `http://localhost:3000`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`
 e a `DATABASE_URL`, e rode `npm run db:migrate`. Faltando uma, o servidor não sobe e diz qual.
 
 - [Better Auth](https://www.better-auth.com), só em `lib/server/auth.ts`; tabelas em

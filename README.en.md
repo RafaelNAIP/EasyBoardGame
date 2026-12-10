@@ -405,7 +405,7 @@ default.
 Sign-in is optional and stays **off** while its variables are blank: the site works as always, and
 `/api/auth/*` answers 503 (`code: "auth_disabled"`). To turn it on, set in `.env.local` (and on
 Vercel) `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (the site's address,
-e.g. `http://localhost:3100`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` and
+e.g. `http://localhost:3000`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` and
 `DATABASE_URL`, then run `npm run db:migrate`. If one is missing, the server refuses to start and says which.
 
 - [Better Auth](https://www.better-auth.com), only in `lib/server/auth.ts`; tables in
