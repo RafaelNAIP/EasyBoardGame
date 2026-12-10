@@ -1136,6 +1136,12 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         idioma (nenhum antigo mudou), 16 de 16 mutações pegas (duas escaparam e viraram testes:
         "Sem resposta." só na última ficha; o atalho não fecha o painel já aberto). Visto no
         celular: o cabeçalho do site corta "Entrar" (já era assim; fica para a tela do cabeçalho)
+      - Cabeçalho (2026-12-10): no celular com login ligado, hoje "Entrar" sai cortado. "1 ·
+        Gaveta" (no celular, marca + "Entrar"/inicial + menu; "Adicionar um jogo" e o idioma numa
+        gaveta com rótulos inteiros) e "2 · Tudo à vista" (no celular, "+" e globo "EN" ao lado
+        de "Entrar"). No computador as duas são iguais: tudo na barra, com o globo no idioma. Em
+        `components/propostas/cabecalho-v3.stories.tsx` ("Propostas/V3 · Cabeçalho") e capturas
+        em `docs/design/v3/`. **Aguardando a escolha**
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
