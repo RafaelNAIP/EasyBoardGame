@@ -1021,7 +1021,7 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
       `components/propostas/` (Storybook: "Propostas/V1 · Direções"; `npm run storybook`). Capturas
       lado a lado em `docs/design/v1/` (2026-12-09). A · Compêndio de regras, B · Mesa de jogo,
       C · Arcade colorido; as três com "capa gerada" (cor e ícone do jogo, sem arte de terceiros)
-- [ ] **Decisão do usuário:** escolher uma ou misturar; registrar no `DESIGN.md`
+- [x] **Decisão do usuário** (2026-12-09): **B · Mesa de jogo**, registrada no `DESIGN.md`
 
 **V2 · Fundamentos**
 - [ ] Tokens novos conforme a direção: escala de texto, cores (paleta revista se preciso),

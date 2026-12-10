@@ -8,7 +8,7 @@ Decidido em 2026-11-12. Mudanças aqui precisam de aprovação do dono do projet
 | Modo de cor | **Só escuro** (sem tema claro) |
 | Estilo | **Tailwind + shadcn/ui** (componentes Radix copiados para `components/ui/`, editáveis) |
 | Catálogo de componentes | **Storybook** com integração Vitest (stories = testes de interação) |
-| Tipografia | **Inter** em tudo, via `next/font` |
+| Tipografia | **Inter** em tudo, via `next/font` (até o V2: a direção escolhida no V1 usa **Nunito**) |
 | Layout | **Mobile first** (o uso típico é o celular na mesa de jogo) |
 | Acessibilidade | Contraste **WCAG AA**: texto ≥ 4,5:1, texto grande e bordas/foco ≥ 3:1 |
 | Marca (UI) | **EasyBoardGame**. O código, o repositório e os docs técnicos continuam "RuleBot" |
@@ -18,6 +18,20 @@ Decidido em 2026-11-12. Mudanças aqui precisam de aprovação do dono do projet
 | Citações | **Selo inline** em `--accent`: `(Fonte: 3. Turno, 3.1 Comprar, p. 3)` vira `§3.1 · p. 3`; texto completo no `title`/leitor de tela |
 | Chat vazio | **Sugestões clicáveis** ("Me ensina a jogar do zero", "Como funciona um turno?", "Como se vence?"); um toque envia |
 | Testes de componente | Vitest + Testing Library (jsdom) rodando as **próprias stories** (`composeStories`); sem navegador real |
+
+## Direção visual (Fase V · V1, escolhida em 2026-12-09): **B · Mesa de jogo**
+Escolhida pelo usuário entre três propostas (capturas em `docs/design/v1/`; diagnóstico em
+`docs/design/diagnostico.md`). Os valores finais saem no V2 e substituem a paleta base abaixo.
+- **Clima:** aconchegante e tátil, como uma mesa de jogo. Continua só escuro.
+- **Superfícies:** fundo de feltro verde-escuro com textura sutil; cabeçalho e cards em tom de
+  madeira; a resposta do bot num cartão creme, como uma carta do jogo.
+- **Cores de destaque:** as cores dos meeples (laranja como ação principal, vermelho, azul, verde).
+- **Formas:** cantos bem arredondados e "sombra de peça" (uma borda inferior sólida que dá espessura).
+- **Tipografia:** Nunito (redonda), pesos fortes nos títulos.
+- **Movimento:** card levanta e inclina de leve ao passar o mouse, dados balançam, mensagens entram
+  deslizando; tudo desligado com `prefers-reduced-motion`.
+- **Imagens:** "capa gerada" por jogo (cor do jogo + ícone + dados), sem arte de terceiros, até a
+  decisão sobre capas com licença.
 
 ## Paleta base
 | Nome | Hex |
