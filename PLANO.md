@@ -1007,10 +1007,14 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
   testes antes do componente, mobile first
 
 **V0 · Diagnóstico**
-- [ ] Capturas de todas as telas (celular e computador) e uma lista do que parece básico ou
-      inconsistente, em `docs/design/diagnostico.md`
-- [ ] **Tarefa do usuário:** o que incomoda hoje, e 3 a 5 referências (sites ou apps) com uma linha
-      sobre o que agrada em cada uma
+- [x] Capturas de todas as telas (celular e computador) em `docs/design/v0/` e a lista do que parece
+      básico, em `docs/design/diagnostico.md` (2026-12-09). Maior falta: nenhuma imagem, uma cor de
+      superfície para tudo, tipografia sem personalidade e zero movimento
+- [x] **Tarefa do usuário** (2026-12-09): incomoda a simplicidade de fontes e cores e a falta de
+      animação; quer identidade própria. Referências: Ludopedia, BoardGameGeek, Meeplestarter e a wiki
+      de Elden Ring da Fextralife (o que levar de cada uma está no diagnóstico)
+- [ ] **Decisão do usuário (no V1):** imagens dos jogos. Capas são das editoras, como os manuais:
+      arte própria, capa só com licença, ou "capa gerada" com as cores e o ícone do jogo
 
 **V1 · Direção**
 - [ ] 3 direções visuais aplicadas à mesma tela (catálogo e chat no celular), como stories
