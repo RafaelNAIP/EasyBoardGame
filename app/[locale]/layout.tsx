@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { AnalyticsInit } from "@/components/analytics/analytics-init";
+import { OG_SIZE, siteUrl } from "@/lib/ui/site";
 import "../globals.css";
 
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
@@ -21,8 +22,23 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale, namespace: "metadata" });
-  return { title: "EasyBoardGame", description: t("siteDescription") };
+  const lang = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: lang, namespace: "metadata" });
+  const tOg = await getTranslations({ locale: lang, namespace: "og" });
+  // V4: icon and share image are routes under /<locale>/ (see app/[locale]/icon and friends),
+  // so the links live here, with the share image's text in the page's language.
+  const image = { url: `/${lang}/opengraph-image`, ...OG_SIZE, alt: tOg("alt") };
+  return {
+    metadataBase: siteUrl(process.env),
+    title: "EasyBoardGame",
+    description: t("siteDescription"),
+    icons: {
+      icon: [{ url: `/${lang}/icon`, type: "image/png", sizes: "32x32" }],
+      apple: [{ url: `/${lang}/apple-icon`, type: "image/png", sizes: "180x180" }],
+    },
+    openGraph: { siteName: "EasyBoardGame", type: "website", images: [image] },
+    twitter: { card: "summary_large_image", images: [image] },
+  };
 }
 
 export const viewport: Viewport = {

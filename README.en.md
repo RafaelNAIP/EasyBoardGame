@@ -220,8 +220,12 @@ See a complete example in `manuais/exemplo/`.
 app/
   globals.css                Tailwind + theme tokens (checked by tests/ui/theme.test.ts)
   [locale]/layout.tsx        HTML shell with <html lang>, Nunito font, dark theme, messages
-  [locale]/page.tsx          catalog (listGames), rendered on every visit because of the CSP nonce
-  [locale]/jogo/[id]/page.tsx  game page, rendered on every visit; unknown id → 404
+  [locale]/(catalogo)/page.tsx  catalog (listGames), rendered on every visit because of the CSP nonce
+  [locale]/(catalogo)/loading.tsx  "Setting up the table…" (in the group so it wraps no other page)
+  [locale]/jogo/[id]/layout.tsx  checks the game exists before the loading boundary (unknown id → 404)
+  [locale]/jogo/[id]/page.tsx  game page, rendered on every visit
+  [locale]/jogo/[id]/loading.tsx  "Opening the rulebook…"
+  [locale]/icon, apple-icon, opengraph-image  site icon and share image (generated PNG)
   [locale]/tutorial/page.tsx "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD(.en).md
   [locale]/not-found.tsx     404 in the site language
   [locale]/conta/page.tsx    "Your account": stored data, sign out, delete (Phase C)

@@ -123,3 +123,15 @@ describe("tema base: contraste WCAG AA", () => {
     expect(contrastRatio(tok(fg), tok(bg))).toBeGreaterThanOrEqual(min);
   });
 });
+
+// V4: the generated images (icon, share image) cannot read CSS variables, so they take the
+// colors from lib/ui/brand-colors.ts. Each one must still be the theme's token.
+describe("cores das imagens geradas = tokens do tema", () => {
+  it("cada cor de IMAGE_COLORS é o token de mesmo nome em :root", async () => {
+    const { IMAGE_COLORS } = await import("@/lib/ui/brand-colors");
+    expect(Object.keys(IMAGE_COLORS).sort()).toEqual(
+      ["accent", "background", "card", "foreground", "muted", "muted-foreground", "primary"].sort(),
+    );
+    for (const [name, value] of Object.entries(IMAGE_COLORS)) expect(value, name).toBe(tok(name));
+  });
+});

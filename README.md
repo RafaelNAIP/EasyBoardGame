@@ -208,8 +208,12 @@ Veja um exemplo completo em `manuais/exemplo/`.
 app/
   globals.css                Tailwind + tokens do tema (validados por tests/ui/theme.test.ts)
   [locale]/layout.tsx        casca HTML com <html lang>, fonte Nunito, tema escuro, mensagens
-  [locale]/page.tsx          catálogo (listGames), renderizado a cada visita por causa do nonce da CSP
-  [locale]/jogo/[id]/page.tsx  página do jogo, renderizada a cada visita; id desconhecido → 404
+  [locale]/(catalogo)/page.tsx  catálogo (listGames), renderizado a cada visita por causa do nonce da CSP
+  [locale]/(catalogo)/loading.tsx  "Arrumando a mesa…" (no grupo para não envolver as outras páginas)
+  [locale]/jogo/[id]/layout.tsx  confere se o jogo existe antes do carregamento (id desconhecido → 404)
+  [locale]/jogo/[id]/page.tsx  página do jogo, renderizada a cada visita
+  [locale]/jogo/[id]/loading.tsx  "Abrindo o manual…"
+  [locale]/icon, apple-icon, opengraph-image  ícone do site e imagem de compartilhamento (PNG gerado)
   [locale]/tutorial/page.tsx "adicionar um jogo"; lê o prompt de docs/PROMPT-CLEAN-MD(.en).md
   [locale]/not-found.tsx     404 no idioma do site
   [locale]/conta/page.tsx    "Sua conta": dados guardados, sair, excluir (Fase C)

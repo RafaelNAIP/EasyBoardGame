@@ -7,6 +7,17 @@
     "tutorialTitle": "Add a game · EasyBoardGame",
     "tutorialDescription": "Step by step guide to preparing a game’s rulebook and sending it to EasyBoardGame."
   },
+  "loading": {
+    "catalog": "Setting up the table…",
+    "game": "Opening the rulebook…"
+  },
+  "og": {
+    "alt": "EasyBoardGame: ask about a rule and see the rulebook page the answer came from.",
+    "tagline": "Game rules, with the rulebook page.",
+    "question": "Can I draw two cards in the same turn?",
+    "answer": "No. You take exactly one action per turn",
+    "source": "3. Turn, p. 3"
+  },
   "header": {
     "nav": "Site menu",
     "addGame": "Add a game",

@@ -1155,7 +1155,7 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         nem em 15 repetições dele: fica anotado como intermitente
 
 **V4 · Acabamento**
-- [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
+- [x] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
       site e imagem de compartilhamento (Open Graph)
       - Hoje (2026-12-10): nenhum `loading.tsx`, nenhum ícone do site, nenhuma imagem Open Graph;
         o `prefers-reduced-motion` já zera as animações no CSS global. Duas versões, cada uma com
@@ -1164,7 +1164,21 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         "2 · Meeple" (meeple escuro num quadrado laranja; uma ficha de regra com a página;
         meeple pulando e "Abrindo o manual…"). Em 16 px o dado vira borrão e o meeple continua
         legível. Em `components/propostas/acabamento-v4.stories.tsx` ("Propostas/V4 ·
-        Acabamento") e captura em `docs/design/v4/`. **Aguardando a escolha**
+        Acabamento") e captura em `docs/design/v4/`.
+      - **Escolha (2026-12-10): o ícone do dado (versão 1), o carregamento da versão 2 com o dado
+        pulando no lugar do meeple, e a imagem de compartilhamento da versão 2 com o dado.**
+        Ícone em `/<idioma>/icon` (32 px) e `/<idioma>/apple-icon` (180 px), imagem em
+        `/<idioma>/opengraph-image` (1200×630, texto no idioma da página), todos PNG gerados com
+        `next/og` (rotas sob o idioma porque o middleware redirecionaria `/icon`). As cores vêm de
+        `lib/ui/brand-colors.ts`, conferidas contra os tokens do tema. O endereço absoluto da
+        imagem usa `VERCEL_PROJECT_PRODUCTION_URL` na Vercel. Carregamento `PageLoading`:
+        "Arrumando a mesa…" no catálogo e "Abrindo o manual…" no jogo, com `role="status"`, e o
+        dado parado com movimento reduzido. O catálogo foi para o grupo `(catalogo)` e o jogo
+        ganhou um `layout.tsx` que confere se ele existe antes do carregamento: com o
+        `loading.tsx` a resposta já sai com 200, e o 404 de jogo inexistente tinha quebrado (o E2E
+        pegou). 12 testes novos e 1 E2E por idioma (ícones e imagem existem, são PNG do tamanho
+        certo, e o robô de rede social lê a imagem no `<head>`); nenhum teste antigo mudou. 14 de
+        14 mutações pegas (uma escapou, espaço em volta do domínio, e virou teste)
 
 **V5 · Tema por jogo** (era o "Pós-MVP · Tema por jogo")
 - [ ] Campo `theme` no `meta.json` (Zod) + validação de contraste AA com fallback para o tema base
