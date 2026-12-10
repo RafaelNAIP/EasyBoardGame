@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
 }
 
 export const viewport: Viewport = {
-  themeColor: "#10271f", // = --background (browser bar on phones)
+  themeColor: "#1c140f", // = --background (browser bar on phones)
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // allows env(safe-area-inset-*) on iPhone

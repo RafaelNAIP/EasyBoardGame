@@ -37,15 +37,15 @@ type Args = {
 };
 
 const DEFAULTS: Args = {
-  fundo: "#10271f",
-  card: "#3a2a1f",
+  fundo: "#1c140f",
+  card: "#4a3426",
   destaque: "#f2a541",
   balaoDoUsuario: "#5aa2d6",
   citacao: "#ffc857",
   texto: "#f7eedd",
   textoSecundario: "#d7c6a8",
-  campo: "#183a2e",
-  textura: "feltro",
+  campo: "#2a1f17",
+  textura: "madeira",
   cantos: 1,
   tamanhoDoTexto: 100,
   espacamento: 1,
@@ -191,16 +191,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Painel_: Story = { name: "Painel" };
 
-/** Background candidates that suit the wood cards better than the green felt (2026-12-09). */
-export const TampoDeMadeira: Story = {
-  name: "Fundo · Tampo de madeira",
-  args: { fundo: "#1c140f", card: "#4a3426", campo: "#2a1f17", textura: "madeira" },
+/** Background candidates compared on 2026-12-09; the table top won and is now the default. */
+export const FeltroVerde: Story = {
+  name: "Fundo · Feltro verde (antes)",
+  args: { fundo: "#10271f", card: "#3a2a1f", campo: "#183a2e", textura: "feltro" },
 };
 export const CarvaoQuente: Story = {
   name: "Fundo · Carvão quente",
-  args: { fundo: "#171513", campo: "#24201c", textura: "nenhuma" },
+  args: { fundo: "#171513", card: "#3a2a1f", campo: "#24201c", textura: "nenhuma" },
 };
 export const FeltroVinho: Story = {
   name: "Fundo · Feltro vinho",
-  args: { fundo: "#2a1216", campo: "#3a1c21", textura: "feltro" },
+  args: { fundo: "#2a1216", card: "#3a2a1f", campo: "#3a1c21", textura: "feltro" },
 };

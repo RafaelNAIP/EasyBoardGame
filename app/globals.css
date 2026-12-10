@@ -7,20 +7,20 @@
  * Contrast checked in tests/ui/theme.test.ts: changing a color here runs the AA test.
  */
 :root {
-  /* Phase V · direction "B · Mesa de jogo" (docs/DESIGN.md): felt, wood, meeple colors. */
+  /* Phase V · direction "B · Mesa de jogo" (docs/DESIGN.md): wooden table top, wood pieces, meeple colors. */
   --radius: 1rem;
 
-  --background: #10271f; /* felt */
+  --background: #1c140f; /* dark walnut table top */
   --foreground: #f7eedd; /* cream */
-  --card: #3a2a1f; /* wood */
+  --card: #4a3426; /* lighter wood: pieces on the table */
   --card-foreground: #f7eedd;
-  --popover: #3a2a1f;
+  --popover: #4a3426;
   --popover-foreground: #f7eedd;
   --primary: #f2a541; /* orange meeple: main action */
   --primary-foreground: #2b1f17; /* ink */
   --secondary: #5aa2d6; /* blue meeple: user bubble, secondary button */
   --secondary-foreground: #0c1d2a; /* navy */
-  --muted: #183a2e; /* lighter felt: fields and quiet surfaces */
+  --muted: #2a1f17; /* slightly lighter table top: fields and quiet surfaces */
   --muted-foreground: #d7c6a8; /* sand */
   --accent: #ffc857; /* yellow meeple: citations and highlights */
   --accent-foreground: #2b1f17;
@@ -31,7 +31,7 @@
   --ring: #f2a541;
 
   /* "Piece shadow": a solid bottom edge that gives cards and buttons thickness. */
-  --piece-edge: #241912;
+  --piece-edge: #0d0805;
   --shadow-piece: 0 4px 0 var(--piece-edge), 0 10px 20px rgb(0 0 0 / 0.3);
   --shadow-piece-raised: 0 7px 0 var(--piece-edge), 0 16px 28px rgb(0 0 0 / 0.35);
 }
@@ -76,10 +76,11 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    /* Felt texture: a soft light spot and a fine weave, both just over the background color. */
+    /* Wood grain: a warm light spot, fine light grain and darker plank lines over the table top. */
     background-image:
-      radial-gradient(circle at 20% 0%, rgb(255 255 255 / 0.05), transparent 45%),
-      repeating-radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 4px);
+      radial-gradient(ellipse at 30% 0%, rgb(255 220 170 / 0.06), transparent 55%),
+      repeating-linear-gradient(91deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 11px),
+      repeating-linear-gradient(89deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 37px);
     background-attachment: fixed;
   }
 }

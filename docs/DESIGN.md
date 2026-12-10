@@ -23,8 +23,10 @@ Decidido em 2026-11-12. Mudanças aqui precisam de aprovação do dono do projet
 Escolhida pelo usuário entre três propostas (capturas em `docs/design/v1/`; diagnóstico em
 `docs/design/diagnostico.md`). Os valores finais saem no V2 e substituem a paleta base abaixo.
 - **Clima:** aconchegante e tátil, como uma mesa de jogo. Continua só escuro.
-- **Superfícies:** fundo de feltro verde-escuro com textura sutil; cabeçalho e cards em tom de
-  madeira; a resposta do bot num cartão creme, como uma carta do jogo.
+- **Superfícies:** fundo de **tampo de madeira** escuro (nogueira) com veios sutis; cards em madeira
+  mais clara, como peças sobre a mesa; a resposta do bot num cartão creme, como uma carta do jogo.
+  (O fundo de feltro verde da proposta foi trocado em 2026-12-09: competia com a madeira. Comparação
+  em `docs/design/v2/fundos.png`.)
 - **Cores de destaque:** as cores dos meeples (laranja como ação principal, vermelho, azul, verde).
 - **Formas:** cantos bem arredondados e "sombra de peça" (uma borda inferior sólida que dá espessura).
 - **Tipografia:** Nunito (redonda), pesos fortes nos títulos.
@@ -37,9 +39,9 @@ Escolhida pelo usuário entre três propostas (capturas em `docs/design/v1/`; di
 ## Paleta base (Mesa de jogo, V2: valores provisórios até a aprovação no painel)
 | Nome | Hex |
 |---|---|
-| feltro | `#10271f` |
-| feltro claro | `#183a2e` |
-| madeira | `#3a2a1f` |
+| tampo | `#1c140f` |
+| tampo claro | `#2a1f17` |
+| madeira | `#4a3426` |
 | madeira clara | `#9c7650` |
 | creme | `#f7eedd` |
 | areia | `#d7c6a8` |
@@ -55,10 +57,10 @@ semânticos do shadcn/ui, definidos como variáveis CSS. A paleta preenche os to
 
 | Token | Cor | Uso |
 |---|---|---|
-| `--background` | feltro | fundo da página (com textura de feltro no `body`) |
+| `--background` | tampo | fundo da página (com veios de madeira no `body`) |
 | `--foreground` | creme | texto principal |
 | `--card` / `--popover` | madeira | cards, balão do assistente, painel da chave |
-| `--muted` | feltro claro | campos de texto e superfícies discretas |
+| `--muted` | tampo claro | campos de texto e superfícies discretas |
 | `--muted-foreground` | areia | texto secundário |
 | `--primary` | laranja | botão principal, links e destaques (fundo e card) |
 | `--primary-foreground` | tinta | texto sobre `--primary` |
@@ -81,18 +83,18 @@ Para experimentar valores: Storybook › "Propostas/V2 · Painel de ajuste" (mos
 ### Contraste medido (WCAG)
 | Par | Razão | Uso permitido |
 |---|---|---|
-| creme sobre feltro | 13,68 | qualquer texto |
-| creme sobre madeira | 11,91 | qualquer texto |
-| creme sobre feltro claro | 10,83 | texto dos campos |
-| areia sobre feltro / madeira / feltro claro | 9,41 / 8,19 / 7,44 | texto secundário, placeholder |
-| laranja sobre feltro / madeira | 7,68 / 6,68 | links e destaques |
+| creme sobre tampo | 15,76 | qualquer texto |
+| creme sobre madeira | 10,07 | qualquer texto |
+| creme sobre tampo claro | 13,95 | texto dos campos |
+| areia sobre tampo / madeira / tampo claro | 10,84 / 6,92 / 9,59 | texto secundário, placeholder |
+| laranja sobre tampo / madeira | 8,85 / 5,65 | links e destaques |
 | tinta sobre laranja | 7,81 | texto do botão principal |
 | marinho sobre azul | 6,18 | texto do balão do usuário |
-| amarelo sobre feltro / madeira | 10,25 / 8,92 | citações, ícones |
+| amarelo sobre tampo / madeira | 11,81 / 7,54 | citações, ícones |
 | tinta sobre amarelo | 10,41 | texto sobre realce |
-| `#ff8a80` sobre feltro / madeira | 6,91 / 6,01 | mensagens de erro |
-| madeira clara sobre feltro | **3,84** | ❌ texto; ok para borda e campo |
-| madeira clara sobre madeira | **3,35** | ❌ texto; ok para borda |
+| `#ff8a80` sobre tampo / madeira | 7,96 / 5,08 | mensagens de erro |
+| madeira clara sobre tampo | **4,43** | ❌ texto; ok para borda e campo |
+| madeira clara sobre madeira | **2,83** | ❌ texto e campo; só borda decorativa (campo dentro de card usa borda laranja) |
 
 ## Tema por jogo (pós-MVP)
 - `meta.json` ganha um campo opcional `theme` com os valores dos tokens do jogo.

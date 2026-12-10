@@ -21,11 +21,12 @@ const tok = (name: string) => {
   return v;
 };
 
-// Phase V · V1 direction "B · Mesa de jogo" (docs/DESIGN.md, chosen on 2026-12-09).
+// Phase V · V1 direction "B · Mesa de jogo" (docs/DESIGN.md, chosen on 2026-12-09),
+// on the "tampo de madeira" background (dark walnut table top, chosen on 2026-12-09).
 const PALETTE = {
-  felt: "#10271f",
-  feltLight: "#183a2e",
-  wood: "#3a2a1f",
+  tabletop: "#1c140f",
+  tabletopLight: "#2a1f17",
+  wood: "#4a3426",
   woodLight: "#9c7650",
   cream: "#f7eedd",
   sand: "#d7c6a8",
@@ -38,12 +39,12 @@ const PALETTE = {
 
 describe("tema base: tokens preenchidos com a paleta (docs/DESIGN.md)", () => {
   it.each([
-    ["background", PALETTE.felt],
+    ["background", PALETTE.tabletop],
     ["foreground", PALETTE.cream],
     ["card", PALETTE.wood],
     ["card-foreground", PALETTE.cream],
     ["popover", PALETTE.wood],
-    ["muted", PALETTE.feltLight],
+    ["muted", PALETTE.tabletopLight],
     ["muted-foreground", PALETTE.sand],
     ["primary", PALETTE.orange],
     ["primary-foreground", PALETTE.ink],
@@ -77,8 +78,14 @@ describe("tema base: fundamentos da Mesa de jogo", () => {
     expect(css).toMatch(/--shadow-piece:\s*0 4px 0 /);
   });
 
+  it("veios de madeira no fundo da página (não mais a trama de feltro)", () => {
+    const body = /body\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(body).toMatch(/repeating-linear-gradient\(9\d?deg/);
+    expect(body).not.toMatch(/repeating-radial-gradient/);
+  });
+
   it("barra do navegador no celular acompanha o fundo", () => {
-    expect(layout).toContain(`themeColor: "${PALETTE.felt}"`);
+    expect(layout).toContain(`themeColor: "${PALETTE.tabletop}"`);
   });
 });
 

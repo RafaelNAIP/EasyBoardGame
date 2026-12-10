@@ -1025,8 +1025,9 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
 - [x] **Decisão do usuário** (2026-12-09): **B · Mesa de jogo**, registrada no `DESIGN.md`
 
 **V2 · Fundamentos**
-- [x] Tokens novos conforme a direção (2026-12-09): paleta Mesa de jogo (feltro, madeira, cores de
-      meeple), Nunito, `--radius: 1rem`, sombra de peça, textura de feltro, `animate-piece-in` e
+- [x] Tokens novos conforme a direção (2026-12-09): paleta Mesa de jogo (tampo de madeira escuro com
+      veios, cards em madeira clara, cores de meeple; o feltro verde foi trocado pelo tampo a pedido do
+      usuário, comparação em `docs/design/v2/fundos.png`), Nunito, `--radius: 1rem`, sombra de peça, textura de feltro, `animate-piece-in` e
       `prefers-reduced-motion`; contraste AA de todo par em `tests/ui/theme.test.ts`. Card do catálogo
       com a capa gerada e a sombra de peça. Capturas depois em `docs/design/v2/` (antes: `v0/`)
 - [x] Painel de ajuste no Storybook (2026-12-09): "Propostas/V2 · Painel de ajuste", com controles
