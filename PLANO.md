@@ -1081,8 +1081,8 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
 - [x] **Decisão do usuário** (2026-12-10): valores do painel aprovados como estão (paleta do tampo)
 
 **V3 · Telas, uma por vez** (depois do C5)
-- [ ] Catálogo → página do jogo e chat → tela da chave → erros e estados vazios → cabeçalho; cada
-      tela com 2 versões e a escolha do usuário
+- [x] Catálogo → página do jogo e chat → tela da chave → erros e estados vazios → cabeçalho; cada
+      tela com 2 versões e a escolha do usuário (as cinco aplicadas em 2026-12-10)
       - Catálogo (2026-12-10): "1 · Caixas na prateleira" (capa grande com o nome impresso, dois
         por linha no celular) e "2 · Fichas de jogo" (linhas com capa pequena, favoritos como
         atalhos no topo), maquetes em `components/propostas/catalogo-v3.stories.tsx` (Storybook:
