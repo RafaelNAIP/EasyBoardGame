@@ -11,6 +11,29 @@ export type Account =
 
 export type Provider = "google" | "github";
 
+/** Window event that asks the header to open the sign-in choice (e.g. a star clicked signed out). */
+export const SIGN_IN_REQUEST = "easyboardgame:sign-in";
+
+export function requestSignIn(): void {
+  window.dispatchEvent(new Event(SIGN_IN_REQUEST));
+}
+
+/** Window event sent after signing out, so the catalog drops the favorites it shows. */
+export const SIGNED_OUT = "easyboardgame:signed-out";
+
+export function announceSignedOut(): void {
+  shared = undefined;
+  window.dispatchEvent(new Event(SIGNED_OUT));
+}
+
+let shared: Promise<Account> | undefined;
+
+/** Who is signed in, asked once per page and shared by the header and the catalog. */
+export function sharedAccount(): Promise<Account> {
+  shared ??= accountClient().load();
+  return shared;
+}
+
 export interface AccountClient {
   load(): Promise<Account>;
   /** Starts the sign-in and returns the provider URL the browser must go to. */

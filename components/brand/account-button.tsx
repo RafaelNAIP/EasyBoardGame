@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   accountClient,
+  announceSignedOut,
+  sharedAccount,
+  SIGN_IN_REQUEST,
   type Account,
   type AccountClient,
   type Provider,
@@ -27,14 +30,25 @@ export function AccountButton({
   const api = useMemo(() => client ?? accountClient(), [client]);
   const [account, setAccount] = useState<Account>({ status: "off" });
   const [error, setError] = useState<"signIn" | "signOut">();
+  const [signInRequest, setSignInRequest] = useState(0);
+
+  // A star clicked while signed out asks the header to open the sign-in choice.
+  useEffect(() => {
+    const onRequest = () => setSignInRequest((n) => n + 1);
+    window.addEventListener(SIGN_IN_REQUEST, onRequest);
+    return () => window.removeEventListener(SIGN_IN_REQUEST, onRequest);
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    void api.load().then((a) => alive && setAccount(a));
+    // Without an injected client, the page-wide answer shared with the catalog (one request).
+    void (client ? api.load() : sharedAccount()).then(
+      (a) => alive && setAccount(a),
+    );
     return () => {
       alive = false;
     };
-  }, [api]);
+  }, [api, client]);
 
   async function signIn(provider: Provider) {
     setError(undefined);
@@ -56,6 +70,7 @@ export function AccountButton({
     try {
       await api.signOut();
       setAccount({ status: "signed-out" });
+      announceSignedOut();
     } catch {
       setError("signOut");
     }
@@ -67,6 +82,7 @@ export function AccountButton({
       onSignIn={signIn}
       onSignOut={signOut}
       error={error}
+      signInRequest={signInRequest}
     />
   );
 }

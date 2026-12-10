@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import meta, * as S from "@/components/brand/account-button.stories";
-import type { Account, AccountClient } from "@/lib/ui/account-client";
+import {
+  requestSignIn,
+  SIGNED_OUT,
+  type Account,
+  type AccountClient,
+} from "@/lib/ui/account-client";
 import { renderStory } from "../../helpers/render-story";
 
 function client(over: Partial<AccountClient> = {}): AccountClient {
@@ -105,5 +110,52 @@ describe("AccountButton (menu ligado à API)", () => {
     expect(
       screen.getByRole("button", { name: "Conta de Ana Lima" }),
     ).toBeInTheDocument();
+  });
+
+  it("pedido de login (estrela sem login): abre a escolha e põe o foco no Google", async () => {
+    await renderStory(S.Deslogado, meta);
+    const trigger = await screen.findByRole("button", { name: "Entrar" });
+    act(() => requestSignIn());
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("button", { name: "Entrar com Google" }),
+    ).toHaveFocus();
+  });
+
+  it("pedido de login já logado: não abre nada", async () => {
+    await renderStory(S.Logado, meta);
+    const trigger = await screen.findByRole("button", {
+      name: "Conta de Ana Lima",
+    });
+    act(() => requestSignIn());
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("sair avisa o resto da página (o catálogo tira as estrelas marcadas)", async () => {
+    const heard = vi.fn();
+    window.addEventListener(SIGNED_OUT, heard);
+    try {
+      await renderStory(S.Logado, meta);
+      await userEvent.click(await screen.findByRole("button", { name: "Conta de Ana Lima" }));
+      await userEvent.click(screen.getByRole("button", { name: "Sair" }));
+      await screen.findByRole("button", { name: "Entrar" });
+      expect(heard).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener(SIGNED_OUT, heard);
+    }
+  });
+
+  it("falha ao sair não avisa ninguém", async () => {
+    const heard = vi.fn();
+    window.addEventListener(SIGNED_OUT, heard);
+    try {
+      await renderStory(S.FalhaAoSair, meta);
+      await userEvent.click(await screen.findByRole("button", { name: "Conta de Ana Lima" }));
+      await userEvent.click(screen.getByRole("button", { name: "Sair" }));
+      await screen.findByRole("alert");
+      expect(heard).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener(SIGNED_OUT, heard);
+    }
   });
 });

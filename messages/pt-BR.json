@@ -50,7 +50,12 @@
       "exact": "{count, plural, one {# jogador} other {# jogadores}}",
       "atLeast": "{min}+ jogadores",
       "upTo": "até {max, plural, one {# jogador} other {# jogadores}}"
-    }
+    },
+    "favorite": "Favoritar {game}",
+    "favoritesTitle": "Seus favoritos",
+    "allGamesTitle": "Todos os jogos",
+    "favoritesLoadError": "Não deu para carregar seus favoritos agora. O catálogo continua aqui.",
+    "favoriteError": "Não deu para salvar o favorito agora. Tente de novo."
   },
   "notFound": {
     "title": "Esse jogo não está no catálogo",

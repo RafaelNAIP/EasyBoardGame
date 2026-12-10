@@ -11,6 +11,8 @@ export interface AccountMenuProps {
   onSignOut: () => void;
   /** Last action that failed, shown as an alert under the trigger. */
   error?: "signIn" | "signOut";
+  /** Bumped to open the sign-in choice from elsewhere (a star clicked while signed out). */
+  signInRequest?: number;
 }
 
 const PROVIDERS: { id: Provider; label: string }[] = [
@@ -28,6 +30,7 @@ export function AccountMenu({
   onSignIn,
   onSignOut,
   error,
+  signInRequest,
 }: AccountMenuProps) {
   const t = useTranslations("account");
   if (account.status === "off") return null;
@@ -45,6 +48,7 @@ export function AccountMenu({
     return (
       <Disclosure
         label={t("signInChoices")}
+        openRequest={signInRequest}
         trigger={(props) => (
           <Button size="sm" {...props}>
             {t("signIn")}
@@ -112,16 +116,33 @@ function Disclosure({
   trigger,
   children,
   after,
+  openRequest,
 }: {
   label: string;
   trigger: (props: TriggerProps) => ReactNode;
   children: ReactNode;
   after?: ReactNode;
+  /** Each new value opens the panel and focuses its first option. */
+  openRequest?: number;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const focusFirst = useRef(false);
+
+  useEffect(() => {
+    if (!openRequest) return;
+    focusFirst.current = true;
+    setOpen(true);
+  }, [openRequest]);
+
+  useEffect(() => {
+    if (!open || !focusFirst.current) return;
+    focusFirst.current = false;
+    panelRef.current?.querySelector("button")?.focus();
+  }, [open, openRequest]);
 
   useEffect(() => {
     if (!open) return;
@@ -150,6 +171,7 @@ function Disclosure({
         ref: triggerRef,
       })}
       <div
+        ref={panelRef}
         id={id}
         role="group"
         aria-label={label}

@@ -11,7 +11,7 @@ test("troca de idioma no meio do fluxo: catálogo → jogo → catálogo → Eng
   await page.goto("/pt-BR");
   await expect(page.getByRole("heading", { level: 1, name: ptBR.catalog.title })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  await page.getByRole("link").filter({ has: page.getByRole("heading", { name: exemplo.name }) }).click();
+  await page.getByRole("heading", { name: exemplo.name }).getByRole("link").click();
   await expect(page).toHaveURL(/\/pt-BR\/jogo\/exemplo$/);
   await expect(page.getByRole("textbox", { name: ptBR.chat.input.label })).toBeVisible();
   await expect(page.getByRole("button", { name: ptBR.chat.keySettings })).toBeVisible();
@@ -25,7 +25,7 @@ test("troca de idioma no meio do fluxo: catálogo → jogo → catálogo → Eng
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
   // The game now comes in English, on the /en URL.
-  await page.getByRole("link").filter({ has: page.getByRole("heading", { name: exemplo.name }) }).click();
+  await page.getByRole("heading", { name: exemplo.name }).getByRole("link").click();
   await expect(page).toHaveURL(/\/en\/jogo\/exemplo$/);
   await expect(page.getByRole("textbox", { name: en.chat.input.label })).toBeVisible();
   await expect(page.getByRole("button", { name: en.chat.keySettings })).toBeVisible();

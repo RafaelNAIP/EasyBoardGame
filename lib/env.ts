@@ -271,6 +271,11 @@ export function authConfigOf(env: Env): AuthConfig | null {
   };
 }
 
+/** Login on (every auth variable set)? Pages show the account corner and the stars only then. */
+export function isLoginEnabled(env: Env = getEnv()): boolean {
+  return authConfigOf(env) !== null;
+}
+
 /** Validates a set of variables (exported for the tests). Throws with a clear message. */
 export function parseEnv(raw: Record<string, string | undefined>): Env {
   const result = EnvSchema.safeParse(raw);

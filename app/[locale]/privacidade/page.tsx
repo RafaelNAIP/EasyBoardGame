@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/brand/site-header";
+import { isLoginEnabled } from "@/lib/env";
 import { SiteFooter } from "@/components/brand/site-footer";
 import { PrivacyView } from "@/components/privacy/privacy-view";
 import { DONATE_URL } from "@/lib/ui/site";
@@ -19,7 +20,7 @@ export default async function PrivacyPage({ params }: Params) {
   setRequestLocale(locale);
   return (
     <>
-      <SiteHeader />
+      <SiteHeader showAccount={isLoginEnabled()} />
       <PrivacyView />
       <SiteFooter donateUrl={DONATE_URL} />
     </>

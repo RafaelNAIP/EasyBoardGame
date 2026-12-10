@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/brand/site-header";
+import { isLoginEnabled } from "@/lib/env";
 import { SiteFooter } from "@/components/brand/site-footer";
 import { DONATE_URL } from "@/lib/ui/site";
 import { TutorialView } from "@/components/tutorial/tutorial-view";
@@ -21,7 +22,7 @@ export default async function TutorialPage({ params }: Params) {
   const prompt = await loadTutorialPrompt(locale);
   return (
     <>
-      <SiteHeader />
+      <SiteHeader showAccount={isLoginEnabled()} />
       <TutorialView prompt={prompt} />
       <SiteFooter donateUrl={DONATE_URL} />
     </>

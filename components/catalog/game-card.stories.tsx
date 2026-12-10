@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
 import { GameCard } from "./game-card";
 
 const meta = {
@@ -64,4 +65,19 @@ export const ComCoresDoManual: Story = {
       coverColors: ["#e8862c", "#2f6fb3"],
     },
   },
+};
+
+/** Login on: the star is a button beside the card's link (not inside it). */
+export const ComEstrela: Story = {
+  args: { favorite: { pressed: false, onToggle: fn() } },
+};
+
+/** A favorite game: the star is filled and aria-pressed is true. */
+export const Favoritado: Story = {
+  args: { favorite: { pressed: true, onToggle: fn() } },
+};
+
+export const ComEstrelaEmIngles: Story = {
+  ...ComEstrela,
+  parameters: { locale: "en" },
 };

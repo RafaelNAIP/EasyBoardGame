@@ -1,4 +1,4 @@
-import { BookOpen, Clock, Users } from "lucide-react";
+import { BookOpen, Clock, Star, Users } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { GameMeta } from "@/lib/core/types";
@@ -48,22 +48,52 @@ function Cover({ colors }: { colors?: string[] }) {
   );
 }
 
-export function GameCard({ game }: { game: GameMeta }) {
+export interface GameCardProps {
+  game: GameMeta;
+  /** The star (phase C5). Absent when the login is off. */
+  favorite?: { pressed: boolean; onToggle: () => void };
+  /** Title level: h3 when the card sits under a section heading (e.g. "Seus favoritos"). */
+  titleAs?: "h2" | "h3";
+}
+
+export function GameCard({
+  game,
+  favorite,
+  titleAs: Title = "h2",
+}: GameCardProps) {
   const t = useTranslations("catalog.players");
   const tCatalog = useTranslations("catalog");
   const locale = useLocale();
   const format = useFormatter();
   const players = formatPlayers(t, game.minPlayers, game.maxPlayers);
   return (
-    <Link
-      href={`/jogo/${game.id}`}
-      className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-3 pb-5 text-card-foreground shadow-piece outline-none transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:-rotate-[0.5deg] hover:shadow-piece-raised focus-visible:ring-[3px] focus-visible:ring-ring/60"
-    >
+    // A block, not a link: the title link is stretched over the card (after:inset-0) and the
+    // star is a sibling button on top of it, since a button inside a link is invalid HTML.
+    <div className="group relative flex h-full flex-col gap-3 rounded-2xl bg-card p-3 pb-5 text-card-foreground shadow-piece transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:-rotate-[0.5deg] hover:shadow-piece-raised has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/60">
       <Cover colors={game.coverColors} />
+      {favorite && (
+        <button
+          type="button"
+          aria-pressed={favorite.pressed}
+          aria-label={tCatalog("favorite", { game: game.name })}
+          onClick={favorite.onToggle}
+          className="absolute top-4 right-4 z-10 flex size-11 items-center justify-center rounded-full bg-card text-card-foreground shadow-piece outline-none transition-transform hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/60 active:scale-95"
+        >
+          <Star
+            aria-hidden
+            className={`size-5 ${favorite.pressed ? "fill-accent text-accent" : ""}`}
+          />
+        </button>
+      )}
       <div className="flex flex-1 flex-col gap-3 px-2">
-        <h2 className="text-xl font-extrabold leading-snug break-words group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">
-          {game.name}
-        </h2>
+        <Title className="text-xl font-extrabold leading-snug break-words">
+          <Link
+            href={`/jogo/${game.id}`}
+            className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4"
+          >
+            {game.name}
+          </Link>
+        </Title>
         {game.description && (
           <p className="text-sm text-muted-foreground">{game.description}</p>
         )}
@@ -95,6 +125,6 @@ export function GameCard({ game }: { game: GameMeta }) {
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

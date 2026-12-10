@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import meta, * as S from "@/components/catalog/game-card.stories";
 import { renderStory } from "../../helpers/render-story";
 
@@ -138,5 +139,70 @@ describe("GameCard · capa gerada (Fase V)", () => {
   it("a capa não muda o nome acessível do link", async () => {
     await renderStory(S.ComCoresDoManual, meta);
     expect(screen.getByRole("link", { name: /^6: Siege/ })).toBeInTheDocument();
+  });
+});
+
+// Phase C5: a button inside a link is invalid HTML and breaks screen readers, so the star is a
+// sibling of the title link, which is stretched over the card to keep the whole card clickable.
+describe("GameCard · estrela (Fase C5)", () => {
+  it("sem a prop favorite (login desligado): não há estrela", async () => {
+    await renderStory(S.Completo, meta);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("estrela é um botão fora do link, com rótulo fixo e aria-pressed=false", async () => {
+    await renderStory(S.ComEstrela, meta);
+    const star = screen.getByRole("button", { name: "Favoritar Azul" });
+    expect(star).toHaveAttribute("aria-pressed", "false");
+    expect(star.closest("a")).toBeNull();
+    expect(screen.getByRole("link", { name: "Azul" }).contains(star)).toBe(
+      false,
+    );
+  });
+
+  it("favoritado: aria-pressed=true, mesmo rótulo", async () => {
+    await renderStory(S.Favoritado, meta);
+    expect(
+      screen.getByRole("button", { name: "Favoritar Azul" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("clicar na estrela chama onToggle uma vez", async () => {
+    const onToggle = vi.fn();
+    await renderStory(S.ComEstrela, meta, {
+      favorite: { pressed: false, onToggle },
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Favoritar Azul" }),
+    );
+    expect(onToggle).toHaveBeenCalledOnce();
+  });
+
+  it("com estrela, o link continua indo para o jogo e tem só o nome como rótulo", async () => {
+    await renderStory(S.ComEstrela, meta);
+    expect(screen.getByRole("link", { name: "Azul" })).toHaveAttribute(
+      "href",
+      "/pt-BR/jogo/azul",
+    );
+  });
+
+  it("o link cobre o card inteiro (pseudo-elemento esticado) e a estrela fica por cima", async () => {
+    await renderStory(S.ComEstrela, meta);
+    expect(screen.getByRole("link", { name: "Azul" }).className).toMatch(
+      /after:absolute/,
+    );
+    expect(screen.getByRole("link", { name: "Azul" }).className).toMatch(
+      /after:inset-0/,
+    );
+    expect(
+      screen.getByRole("button", { name: "Favoritar Azul" }).className,
+    ).toMatch(/\bz-10\b/);
+  });
+
+  it("em inglês: 'Favorite Azul'", async () => {
+    await renderStory(S.ComEstrelaEmIngles, meta);
+    expect(
+      screen.getByRole("button", { name: "Favorite Azul" }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 });

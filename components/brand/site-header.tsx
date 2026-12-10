@@ -8,6 +8,9 @@ import { LocaleSwitcher } from "./locale-switcher";
 export interface SiteHeaderProps {
   /** Right side of the header. Defaults to the account corner (sign in / menu, phase C5). */
   actions?: ReactNode;
+  /** Shows the account corner (sign in / menu, phase C5). Only with the login on: off, it would
+   * ask /api/auth on every visit and get a 503. */
+  showAccount?: boolean;
 }
 
 /**
@@ -15,7 +18,7 @@ export interface SiteHeaderProps {
  * Spans the full width: the brand sits on the left and the actions on the right,
  * regardless of the centered content column.
  */
-export function SiteHeader({ actions = <AccountButton /> }: SiteHeaderProps) {
+export function SiteHeader({ actions, showAccount = false }: SiteHeaderProps) {
   const t = useTranslations("header");
   return (
     <header className="sticky top-0 z-10 border-b border-border/60 bg-background/90 backdrop-blur pt-[env(safe-area-inset-top)]">
@@ -37,6 +40,7 @@ export function SiteHeader({ actions = <AccountButton /> }: SiteHeaderProps) {
             {t("addGame")}
           </Link>
           <LocaleSwitcher />
+          {showAccount && <AccountButton />}
           {actions}
         </nav>
       </div>

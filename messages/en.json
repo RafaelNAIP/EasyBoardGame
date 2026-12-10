@@ -50,7 +50,12 @@
       "exact": "{count, plural, one {# player} other {# players}}",
       "atLeast": "{min}+ players",
       "upTo": "up to {max, plural, one {# player} other {# players}}"
-    }
+    },
+    "favorite": "Favorite {game}",
+    "favoritesTitle": "Your favorites",
+    "allGamesTitle": "All games",
+    "favoritesLoadError": "Couldn’t load your favorites right now. The catalog is still here.",
+    "favoriteError": "Couldn’t save the favorite right now. Please try again."
   },
   "notFound": {
     "title": "This game isn’t in the catalog",

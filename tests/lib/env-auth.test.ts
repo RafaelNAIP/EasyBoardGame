@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUTH_VARS, authConfigOf, parseEnv } from "@/lib/env";
+import { AUTH_VARS, authConfigOf, isLoginEnabled, parseEnv } from "@/lib/env";
 
 // Phase C3: the login turns on only with every variable set. None = off (the site works as
 // before, as in local dev and CI). Some but not all = the server refuses to start, naming what is missing.
@@ -83,5 +83,16 @@ describe("parseEnv · login (C3)", () => {
     expect(authConfigOf(parseEnv({ ...FULL, BETTER_AUTH_URL: "https://easyboardgame.example/" }))?.baseURL).toBe(
       "https://easyboardgame.example",
     );
+  });
+});
+
+describe("isLoginEnabled (as páginas só ligam o canto da conta e as estrelas com o login ligado)", () => {
+  it("sem as variáveis: false", () => {
+    expect(isLoginEnabled(parseEnv({}))).toBe(false);
+    expect(isLoginEnabled(parseEnv({ DATABASE_URL: "postgresql://u:p@h/db" }))).toBe(false);
+  });
+
+  it("com todas: true", () => {
+    expect(isLoginEnabled(parseEnv(FULL))).toBe(true);
   });
 });

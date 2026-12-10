@@ -803,20 +803,37 @@ catálogo. O resto do site continua funcionando sem conta.
 - [x] `SiteHeader`: "Entrar" abre a escolha Google / GitHub; logado, avatar com menu (nome, "Sair")
       (2026-12-10). `AccountMenu` (visual) + `AccountButton` (ligado à API) no canto do cabeçalho de
       todas as páginas; o navegador fala com as rotas do Better Auth por `fetch`
-      (`lib/ui/account-client.ts`), então o Better Auth continua só no servidor. Login desligado ou
-      fora do ar: o canto fica vazio. Depois do login volta para a mesma página. O avatar é a
+      (`lib/ui/account-client.ts`), então o Better Auth continua só no servidor. Login desligado
+      (`isLoginEnabled()` no servidor): o canto nem aparece e nada é pedido; fora do ar, fica vazio. Depois do login volta para a mesma página. O avatar é a
       **inicial do nome** numa peça laranja, sem a foto do Google/GitHub: a CSP só aceita imagem do
       próprio site, e assim o provedor não fica sabendo de cada visita. Nunca mostra o e-mail. O
       cliente é testado contra o Better Auth de verdade no PGlite. 30 testes novos; 9 de 9 mutações
       pegas (uma escapou na primeira rodada, e o teste do Esc foi fortalecido)
-- [ ] Estrela no `GameCard`: hoje o card inteiro é um link, e botão dentro de link não vale (HTML e
+- [x] Estrela no `GameCard`: hoje o card inteiro é um link, e botão dentro de link não vale (HTML e
       acessibilidade). O card vira um bloco com o link no título esticado sobre o card e a estrela
-      como botão irmão, com `aria-pressed` e rótulo "Favoritar <jogo>" / "Remover <jogo> dos favoritos"
-- [ ] Sem login, a estrela leva para "Entrar" e volta ao catálogo depois
-- [ ] Seção "Seus favoritos" no topo do catálogo, carregada no navegador: o catálogo continua
-      estático (`force-static`), só os favoritos vêm da API. Erro ao carregar não esconde o catálogo
-- [ ] Estrela atualiza na hora e volta atrás se a API falhar
-- [ ] Contraste AA de todo par novo (tabela no `DESIGN.md`)
+      como botão irmão, com `aria-pressed` (2026-12-10). **Ajuste:** o rótulo é fixo ("Favoritar
+      <jogo>") e o `aria-pressed` diz se está marcado; trocar o rótulo junto com o `aria-pressed` faz
+      o leitor de tela dizer "Remover <jogo> dos favoritos, pressionado", que confunde. Sem login no
+      servidor, não há estrela. Os E2E passaram a achar o link dentro do título (antes achavam o
+      título dentro do link); o que eles conferem não mudou
+- [x] Sem login, a estrela leva para "Entrar" e volta ao catálogo depois (2026-12-10): ela abre a
+      escolha Google / GitHub no cabeçalho (evento `easyboardgame:sign-in`) com o foco no Google; o
+      login volta para a página de onde saiu
+- [x] Seção "Seus favoritos" no topo do catálogo, carregada no navegador (2026-12-10,
+      `FavoritesCatalog` + `lib/ui/favorites-client.ts`): só os favoritos vêm da API; a lista de
+      jogos sai do servidor como antes. Ordem da API (mais recente primeiro); jogo que saiu do
+      catálogo não aparece; com a seção, a lista de baixo ganha o título "Todos os jogos". Erro ao
+      carregar mostra um aviso e não esconde o catálogo. **Achado nos E2E:** cada 503 (login
+      desligado) ou 401 (sem login) vira erro no console do navegador a cada visita. Agora o
+      servidor diz às páginas se o login está ligado, o catálogo pergunta a sessão (uma vez,
+      junto com o cabeçalho) e só pede os favoritos de quem entrou; ao sair, a seção some
+- [x] Estrela atualiza na hora e volta atrás se a API falhar (2026-12-10), com a mensagem da API
+      (ex.: limite de 100) ou uma genérica se a rede cair; clique duplo enquanto salva não manda
+      dois pedidos. 48 testes novos (cliente testado contra o handler real); 21 de 21 mutações
+      pegas (uma escapou na primeira rodada, e o teste da ordem da seção foi fortalecido)
+- [x] Contraste AA de todo par novo: nenhum par novo; estrela usa `accent` e `card-foreground`
+      sobre `card`, e os avisos `destructive` sobre `card` e `muted-foreground` sobre `muted`, todos
+      já na tabela do `DESIGN.md`
 
 **C6 · Privacidade e conta**
 - [ ] Página "Sua conta": o que guardamos (nome, e-mail e foto vindos do Google/GitHub, favoritos),

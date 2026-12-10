@@ -11,7 +11,7 @@ export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
 
-/** Custom right-hand content in place of the account corner. */
+/** Extra right-hand content (the account corner has its own stories: Marca/AccountMenu). */
 export const ComAcoes: StoryObj<typeof meta> = {
   args: {
     actions: (

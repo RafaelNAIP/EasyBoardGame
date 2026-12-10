@@ -21,7 +21,7 @@ for (const { locale, messages } of LOCALES) {
     // 1. Home: the catalog lists the example game.
     await page.goto(`/${locale}`);
     await expect(page.getByRole("heading", { level: 1, name: messages.catalog.title })).toBeVisible();
-    const card = page.getByRole("link").filter({ has: page.getByRole("heading", { name: exemplo.name }) });
+    const card = page.getByRole("heading", { name: exemplo.name }).getByRole("link");
 
     // 2. Open the game.
     await card.click();
