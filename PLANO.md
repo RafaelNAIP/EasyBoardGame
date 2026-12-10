@@ -1017,7 +1017,10 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
       arte própria, capa só com licença, ou "capa gerada" com as cores e o ícone do jogo
 
 **V1 · Direção**
-- [ ] 3 direções visuais aplicadas à mesma tela (catálogo e chat no celular), como stories
+- [x] 3 direções visuais aplicadas à mesma tela (catálogo e chat no celular), como stories em
+      `components/propostas/` (Storybook: "Propostas/V1 · Direções"; `npm run storybook`). Capturas
+      lado a lado em `docs/design/v1/` (2026-12-09). A · Compêndio de regras, B · Mesa de jogo,
+      C · Arcade colorido; as três com "capa gerada" (cor e ícone do jogo, sem arte de terceiros)
 - [ ] **Decisão do usuário:** escolher uma ou misturar; registrar no `DESIGN.md`
 
 **V2 · Fundamentos**
