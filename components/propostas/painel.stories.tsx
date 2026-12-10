@@ -11,6 +11,16 @@ import { contrastRatio } from "@/lib/ui/contrast";
  * AA contrast of each pair recomputed. Storybook only: deleted when Phase V ends.
  */
 
+/** Background textures to try (the app has the felt one on <body>, in app/globals.css). */
+const TEXTURAS = {
+  feltro:
+    "radial-gradient(circle at 20% 0%, rgb(255 255 255 / 0.05), transparent 45%), repeating-radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 4px)",
+  madeira:
+    "radial-gradient(ellipse at 30% 0%, rgb(255 220 170 / 0.06), transparent 55%), repeating-linear-gradient(91deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 11px), repeating-linear-gradient(89deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 37px)",
+  nenhuma: "none",
+} as const;
+type Textura = keyof typeof TEXTURAS;
+
 type Args = {
   fundo: string;
   card: string;
@@ -19,6 +29,8 @@ type Args = {
   citacao: string;
   texto: string;
   textoSecundario: string;
+  campo: string;
+  textura: Textura;
   cantos: number;
   tamanhoDoTexto: number;
   espacamento: number;
@@ -32,6 +44,8 @@ const DEFAULTS: Args = {
   citacao: "#ffc857",
   texto: "#f7eedd",
   textoSecundario: "#d7c6a8",
+  campo: "#183a2e",
+  textura: "feltro",
   cantos: 1,
   tamanhoDoTexto: 100,
   espacamento: 1,
@@ -95,6 +109,7 @@ function Painel(a: Args) {
     "--foreground": a.texto,
     "--card-foreground": a.texto,
     "--muted-foreground": a.textoSecundario,
+    "--muted": a.campo,
     "--radius": `${a.cantos}rem`,
     "--spacing": `${0.25 * a.espacamento}rem`,
   } as CSSProperties;
@@ -104,7 +119,7 @@ function Painel(a: Args) {
     .join("\n");
 
   return (
-    <div style={vars} className="flex flex-wrap items-start gap-8 bg-background p-6 text-foreground">
+    <div style={{ ...vars, backgroundImage: TEXTURAS[a.textura] }} className="flex flex-wrap items-start gap-8 bg-background p-6 text-foreground">
       <section
         style={{ fontFamily: "ui-monospace, monospace", fontSize: 13, width: 340, flexShrink: 0 }}
         className=" rounded-lg border border-border bg-black/40 p-4"
@@ -112,7 +127,7 @@ function Painel(a: Args) {
         <h2 style={{ fontFamily: "inherit" }} className="mb-2 font-bold">
           Valores para copiar (app/globals.css, :root)
         </h2>
-        <pre className="whitespace-pre-wrap">{`:root {\n${css}\n}\n/* texto: ${a.tamanhoDoTexto}% */`}</pre>
+        <pre className="whitespace-pre-wrap">{`:root {\n${css}\n}\n/* texto: ${a.tamanhoDoTexto}%; textura: ${a.textura} */`}</pre>
         <h2 style={{ fontFamily: "inherit" }} className="mt-4 mb-2 font-bold">
           Contraste (WCAG AA)
         </h2>
@@ -127,6 +142,9 @@ function Painel(a: Args) {
           <Pair label="texto do balão do usuário" fg={NAVY} bg={a.balaoDoUsuario} />
           <Pair label="citação no fundo" fg={a.citacao} bg={a.fundo} />
           <Pair label="citação no card" fg={a.citacao} bg={a.card} />
+          <Pair label="texto nos campos" fg={a.texto} bg={a.campo} />
+          <Pair label="secundário nos campos" fg={a.textoSecundario} bg={a.campo} />
+          <Pair label="borda no fundo" fg="#9c7650" bg={a.fundo} min={3} />
         </ul>
       </section>
       {/* Cards stacked as on a phone (the real grid picks columns from the window width). */}
@@ -160,6 +178,8 @@ const meta = {
     citacao: color,
     texto: color,
     textoSecundario: color,
+    campo: color,
+    textura: { control: { type: "inline-radio" as const }, options: Object.keys(TEXTURAS) },
     cantos: { control: { type: "range", min: 0, max: 2, step: 0.125 } },
     tamanhoDoTexto: { control: { type: "range", min: 87.5, max: 125, step: 6.25 } },
     espacamento: { control: { type: "range", min: 0.75, max: 1.5, step: 0.125 } },
@@ -170,3 +190,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Painel_: Story = { name: "Painel" };
+
+/** Background candidates that suit the wood cards better than the green felt (2026-12-09). */
+export const TampoDeMadeira: Story = {
+  name: "Fundo · Tampo de madeira",
+  args: { fundo: "#1c140f", card: "#4a3426", campo: "#2a1f17", textura: "madeira" },
+};
+export const CarvaoQuente: Story = {
+  name: "Fundo · Carvão quente",
+  args: { fundo: "#171513", campo: "#24201c", textura: "nenhuma" },
+};
+export const FeltroVinho: Story = {
+  name: "Fundo · Feltro vinho",
+  args: { fundo: "#2a1216", campo: "#3a1c21", textura: "feltro" },
+};
