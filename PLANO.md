@@ -1083,6 +1083,10 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
 **V3 · Telas, uma por vez** (depois do C5)
 - [ ] Catálogo → página do jogo e chat → tela da chave → erros e estados vazios → cabeçalho; cada
       tela com 2 versões e a escolha do usuário
+      - Catálogo (2026-12-10): "1 · Caixas na prateleira" (capa grande com o nome impresso, dois
+        por linha no celular) e "2 · Fichas de jogo" (linhas com capa pequena, favoritos como
+        atalhos no topo), maquetes em `components/propostas/catalogo-v3.stories.tsx` (Storybook:
+        "Propostas/V3 · Catálogo") e capturas em `docs/design/v3/`. **Aguardando a escolha**
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
