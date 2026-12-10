@@ -836,10 +836,25 @@ catálogo. O resto do site continua funcionando sem conta.
       já na tabela do `DESIGN.md`
 
 **C6 · Privacidade e conta**
-- [ ] Página "Sua conta": o que guardamos (nome, e-mail e foto vindos do Google/GitHub, favoritos),
+- [x] Página "Sua conta": o que guardamos (nome, e-mail e foto vindos do Google/GitHub, favoritos),
       "Sair" e **"Excluir minha conta"** (apaga usuário, sessões e favoritos; direito previsto na LGPD)
-- [ ] Texto curto de privacidade nos dois idiomas, ligado no rodapé
-- [ ] O chat continua funcionando sem login (teste de regressão)
+      (2026-12-10). `/conta` (`AccountView`, fora dos buscadores) e "Sua conta" no menu do cabeçalho.
+      A foto aparece só como "o endereço da foto (o site não a mostra)". Excluir usa o
+      `/api/auth/delete-user` do próprio Better Auth, ligado em `lib/server/auth.ts`; o banco apaga em
+      cascata sessões, contas ligadas e favoritos. Como não há senha, o Better Auth só aceita com
+      login de menos de 1 dia (`freshAge`); senão a tela pede para entrar de novo. Confirmação antes,
+      com o foco em "Cancelar". Testado no Postgres de verdade (PGlite): apaga só a pessoa, limpa o
+      cookie, recusa sem sessão, com sessão antiga e vindo de outro site
+- [x] Texto curto de privacidade nos dois idiomas, ligado no rodapé (2026-12-10): a página
+      `/privacidade` (já no rodapé) ganhou a seção "Conta e favoritos (opcional)", com link para
+      "Sua conta", e a introdução deixou de dizer que o site não tem login
+- [x] O chat continua funcionando sem login (teste de regressão) (2026-12-10): terceiro servidor
+      nos E2E com o login **ligado** (apps OAuth e banco fictícios), `e2e/login-on.spec.ts`: "Entrar"
+      e estrelas aparecem, a estrela abre o "Entrar", o chat responde, "Sua conta" convida a entrar,
+      nenhum pedido de favoritos e nenhum erro no console. O Better Auth lê o esquema do banco na
+      primeira chamada; como o banco é fictício, só a resposta "ninguém entrou" do `get-session` é
+      simulada no navegador (a mesma conferida contra o Better Auth real nos testes de unidade).
+      41 testes novos (unidade e componentes) e 5 E2E; 12 de 12 mutações pegas
 
 **C7 · Fechamento**
 - [ ] README / README.en (como configurar o login e o banco), `.env.example`, `npm run

@@ -12,6 +12,8 @@ function fakeClient(
     load: fn(async () => account),
     signIn: fn(async () => "https://accounts.google.com/o/oauth2/auth?fake"),
     signOut: fn(async () => {}),
+    loadProfile: fn(async () => ({ status: "off" as const })),
+    deleteAccount: fn(async () => {}),
     ...over,
   };
 }

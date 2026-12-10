@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import type { Account, Provider } from "@/lib/ui/account-client";
 
 export interface AccountMenuProps {
@@ -92,6 +93,9 @@ export function AccountMenu({
       after={alert}
     >
       <p className="truncate px-4 py-2 text-sm font-bold">{account.name}</p>
+      <Button asChild variant="ghost" className="w-full justify-start">
+        <Link href="/conta">{t("yourAccount")}</Link>
+      </Button>
       <Button
         variant="ghost"
         className="w-full justify-start"

@@ -27,7 +27,7 @@
   },
   "privacy": {
     "title": "Privacidade",
-    "intro": "O EasyBoardGame não tem conta nem login. Esta página diz o que sai do seu navegador e para onde vai.",
+    "intro": "Você usa o EasyBoardGame sem conta; entrar é opcional e serve só para guardar favoritos. Esta página diz o que sai do seu navegador e para onde vai.",
     "keyTitle": "Sua chave de API",
     "key": "A chave fica salva só neste navegador. Ela vai junto de cada pergunta para o nosso servidor, que a repassa ao provedor do modelo e não a guarda nem a registra. Você pode apagá-la a qualquer momento no painel \"Chave e modelo\".",
     "questionsTitle": "Suas perguntas",
@@ -36,7 +36,10 @@
     "metrics": "Para saber se o site está ajudando, contamos o uso com o PostHog, em servidores na União Europeia: páginas abertas, perguntas feitas (sem o texto), tempo e custo de cada resposta, avaliações 👍/👎 e tipos de erro. Sem cookies, sem guardar seu IP, sem gravar a tela e sem identificar você.",
     "hosting": "A hospedagem (Vercel) registra dados técnicos de cada acesso, como qualquer site.",
     "contactTitle": "Dúvidas",
-    "contact": "Abra uma issue no GitHub"
+    "contact": "Abra uma issue no GitHub",
+    "accountTitle": "Conta e favoritos (opcional)",
+    "account": "Entrar com Google ou GitHub é opcional e serve só para guardar seus jogos favoritos. Se você entrar, guardamos o nome, e-mail e o endereço da foto que o Google ou o GitHub nos passam, e a sua lista de favoritos. O login usa um cookie de sessão, que só diz que você entrou; não guardamos senha, IP nem navegador. Em \"Sua conta\" você vê esses dados e pode excluir a conta, o que apaga tudo na hora (direito previsto na LGPD).",
+    "accountLink": "Sua conta"
   },
   "catalog": {
     "title": "Qual jogo está na mesa?",
@@ -173,6 +176,34 @@
     "accountMenu": "Menu da conta",
     "signOut": "Sair",
     "signInFailed": "Não deu para entrar agora. Tente de novo.",
-    "signOutFailed": "Não deu para sair agora. Tente de novo."
+    "signOutFailed": "Não deu para sair agora. Tente de novo.",
+    "yourAccount": "Sua conta"
+  },
+  "accountPage": {
+    "title": "Sua conta",
+    "metaTitle": "Sua conta · EasyBoardGame",
+    "off": "O login não está ligado neste site. Sem conta, não guardamos nada seu.",
+    "signedOut": "Você não entrou. Entre com Google ou GitHub para guardar seus jogos favoritos.",
+    "signIn": "Entrar",
+    "storedTitle": "O que guardamos",
+    "name": "Nome",
+    "email": "E-mail",
+    "photo": "Foto do perfil",
+    "photoStored": "o endereço da foto no Google ou GitHub (o site não a mostra)",
+    "photoNone": "nenhuma",
+    "favorites": "Favoritos",
+    "favoritesCount": "{count, plural, =0 {nenhum favorito} one {# jogo} other {# jogos}}",
+    "favoritesUnknown": "não deu para contar agora",
+    "storedNote": "Esses dados vêm do Google ou do GitHub quando você entra. Não guardamos senha, IP nem navegador; a sessão é só um cookie que diz que você entrou.",
+    "actionsTitle": "Sair ou excluir",
+    "signOut": "Sair",
+    "delete": "Excluir minha conta",
+    "deleteConfirm": "Isso apaga para sempre seu nome, e-mail, foto, sessões e favoritos. Não dá para desfazer.",
+    "deleteYes": "Excluir de vez",
+    "deleteNo": "Cancelar",
+    "deleted": "Sua conta foi excluída. Nada seu ficou guardado.",
+    "backToCatalog": "Ver o catálogo",
+    "sessionExpired": "Por segurança, entre de novo para excluir a conta (o login precisa ser de menos de 1 dia).",
+    "failed": "Não deu para fazer isso agora. Tente de novo."
   }
 }

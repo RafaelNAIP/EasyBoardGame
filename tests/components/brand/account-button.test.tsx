@@ -15,6 +15,8 @@ function client(over: Partial<AccountClient> = {}): AccountClient {
     load: vi.fn(async () => ({ status: "signed-out" as const })),
     signIn: vi.fn(async () => "https://github.com/login/oauth/authorize?x=1"),
     signOut: vi.fn(async () => {}),
+    loadProfile: vi.fn(async () => ({ status: "off" as const })),
+    deleteAccount: vi.fn(async () => {}),
     ...over,
   };
 }

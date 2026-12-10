@@ -130,3 +130,18 @@ describe("AccountMenu · desligado e idiomas", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("AccountMenu · link da conta (C6)", () => {
+  it("logado: o menu tem 'Sua conta' levando a /<idioma>/conta", async () => {
+    await renderStory(S.Logado, meta);
+    await userEvent.click(screen.getByRole("button", { name: "Conta de Ana Lima" }));
+    const panel = screen.getByRole("group", { name: "Menu da conta" });
+    expect(within(panel).getByRole("link", { name: "Sua conta" })).toHaveAttribute("href", "/pt-BR/conta");
+  });
+
+  it("em inglês: 'Your account' em /en/conta", async () => {
+    await renderStory(S.LogadoEmIngles, meta);
+    await userEvent.click(screen.getByRole("button", { name: "Ana Lima’s account" }));
+    expect(screen.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/en/conta");
+  });
+});

@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { REPO_URL } from "@/lib/ui/site";
 
 /** One titled section, exposed as a named region (heading = its accessible name). */
@@ -16,7 +17,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** /privacidade screen (Phase M): what leaves the browser and where it goes. */
+/** /privacidade screen (Phase M; account section in C6): what leaves the browser and where it goes. */
 export function PrivacyView() {
   const t = useTranslations("privacy");
   return (
@@ -30,6 +31,15 @@ export function PrivacyView() {
       </Section>
       <Section title={t("questionsTitle")}>
         <p>{t("questions")}</p>
+      </Section>
+      <Section title={t("accountTitle")}>
+        <p>{t("account")}</p>
+        <Link
+          href="/conta"
+          className="inline-flex min-h-11 items-center font-medium text-accent underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+        >
+          {t("accountLink")}
+        </Link>
       </Section>
       <Section title={t("metricsTitle")}>
         <p>{t("metrics")}</p>

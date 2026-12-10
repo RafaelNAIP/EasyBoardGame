@@ -27,6 +27,10 @@ export function authOptions(cfg: AuthConfig, database: unknown): BetterAuthOptio
     },
     // Only the site itself may start a sign-in or sign-out (CSRF).
     trustedOrigins: [cfg.baseURL],
+    // Phase C6 · "Excluir minha conta" (LGPD). The database cascades to sessions, linked accounts
+    // and favorites. With no password, Better Auth requires a session younger than freshAge.
+    user: { deleteUser: { enabled: true } },
+    session: { freshAge: 60 * 60 * 24 },
     // We only need who the person is: provider tokens are kept, but encrypted.
     account: { encryptOAuthTokens: true },
     advanced: {

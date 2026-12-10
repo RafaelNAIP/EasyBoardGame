@@ -11,6 +11,20 @@ export type Account =
 
 export type Provider = "google" | "github";
 
+/** The "Sua conta" page's view: the header's, plus the e-mail. */
+export type Profile =
+  | { status: "off" }
+  | { status: "signed-out" }
+  | { status: "signed-in"; name: string; email: string; image: string | null };
+
+/** A failed account change. "session_expired": sign in again to delete the account. */
+export class AccountError extends Error {
+  constructor(readonly code: "session_expired" | "failed") {
+    super(code);
+    this.name = "AccountError";
+  }
+}
+
 /** Window event that asks the header to open the sign-in choice (e.g. a star clicked signed out). */
 export const SIGN_IN_REQUEST = "easyboardgame:sign-in";
 
@@ -39,10 +53,12 @@ export interface AccountClient {
   /** Starts the sign-in and returns the provider URL the browser must go to. */
   signIn(provider: Provider, callbackURL: string): Promise<string>;
   signOut(): Promise<void>;
+  loadProfile(): Promise<Profile>;
+  deleteAccount(): Promise<void>;
 }
 
 interface SessionBody {
-  user?: { name?: unknown; image?: unknown };
+  user?: { name?: unknown; email?: unknown; image?: unknown };
 }
 
 const JSON_POST = {
@@ -51,31 +67,41 @@ const JSON_POST = {
   credentials: "same-origin",
 } as const;
 
+const text = (v: unknown) => (typeof v === "string" ? v : "");
+
 export function accountClient(
   fetchFn: typeof fetch = (...a) => fetch(...a),
 ): AccountClient {
+  async function loadProfile(): Promise<Profile> {
+    try {
+      const res = await fetchFn("/api/auth/get-session", {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!res.ok) return { status: "off" };
+      const user = ((await res.json()) as SessionBody | null)?.user;
+      if (!user) return { status: "signed-out" };
+      return {
+        status: "signed-in",
+        name: text(user.name),
+        email: text(user.email),
+        image: text(user.image) || null,
+      };
+    } catch {
+      return { status: "off" };
+    }
+  }
+
   return {
     async load() {
-      try {
-        const res = await fetchFn("/api/auth/get-session", {
-          cache: "no-store",
-          credentials: "same-origin",
-        });
-        if (!res.ok) return { status: "off" };
-        const body = (await res.json()) as SessionBody | null;
-        const user = body?.user;
-        if (!user) return { status: "signed-out" };
-        // Only what the header shows: never the e-mail.
-        return {
-          status: "signed-in",
-          name: typeof user.name === "string" ? user.name : "",
-          image:
-            typeof user.image === "string" && user.image ? user.image : null,
-        };
-      } catch {
-        return { status: "off" };
-      }
+      const p = await loadProfile();
+      // Only what the header shows: never the e-mail.
+      return p.status === "signed-in"
+        ? { status: "signed-in", name: p.name, image: p.image }
+        : p;
     },
+
+    loadProfile,
 
     async signIn(provider, callbackURL) {
       const res = await fetchFn("/api/auth/sign-in/social", {
@@ -94,6 +120,26 @@ export function accountClient(
         body: "{}",
       });
       if (!res.ok) throw new Error(`sign-out failed (${res.status})`);
+    },
+
+    async deleteAccount() {
+      let res: Response;
+      try {
+        res = await fetchFn("/api/auth/delete-user", {
+          ...JSON_POST,
+          body: "{}",
+        });
+      } catch {
+        throw new AccountError("failed");
+      }
+      if (res.ok) return;
+      const body = (await res.json().catch(() => null)) as {
+        code?: unknown;
+      } | null;
+      // Accounts have no password: Better Auth wants a recent sign-in to delete one.
+      throw new AccountError(
+        body?.code === "SESSION_EXPIRED" ? "session_expired" : "failed",
+      );
     },
   };
 }

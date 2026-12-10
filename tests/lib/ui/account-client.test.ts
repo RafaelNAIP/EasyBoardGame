@@ -4,7 +4,7 @@ import { betterAuth } from "better-auth";
 import type { PGlite } from "@electric-sql/pglite";
 import type { AuthConfig } from "@/lib/env";
 import { authOptions, handleAuth } from "@/lib/server/auth";
-import { accountClient } from "@/lib/ui/account-client";
+import { AccountError, accountClient } from "@/lib/ui/account-client";
 import type { SqlClient } from "@/lib/infra/db/sql";
 import { migratedPostgres, pgPool } from "../../helpers/pglite";
 
@@ -42,9 +42,9 @@ function browser(auth: ReturnType<typeof betterAuth> | null, cookie?: string) {
   return { client: accountClient(fetchFn as typeof fetch), seen };
 }
 
-async function sessionCookie(a: ReturnType<typeof betterAuth>, userId: string) {
+async function sessionCookie(a: ReturnType<typeof betterAuth>, userId: string, createdAt?: Date) {
   const ctx = await a.$context;
-  const session = await ctx.internalAdapter.createSession(userId, false);
+  const session = await ctx.internalAdapter.createSession(userId, false, createdAt ? { createdAt } : undefined, true);
   const signature = createHmac("sha256", CFG.secret)
     .update(session.token)
     .digest("base64");
@@ -154,5 +154,63 @@ describe("accountClient.signOut", () => {
       (async () => new Response("x", { status: 500 })) as typeof fetch,
     );
     await expect(down.signOut()).rejects.toThrow();
+  });
+});
+
+// Phase C6: the "Sua conta" page.
+describe("accountClient.loadProfile (página Sua conta)", () => {
+  it("logado: nome, e-mail e foto (só esta página mostra o e-mail)", async () => {
+    await sql.query(
+      `insert into "user" (id, name, email, "emailVerified", image) values ('u1', 'Ana Lima', 'ana@x.test', true, 'https://img.test/ana.png')`,
+    );
+    const a = betterAuth(authOptions(CFG, pgPool(pg)));
+    expect(await browser(a, await sessionCookie(a, "u1")).client.loadProfile()).toEqual({
+      status: "signed-in",
+      name: "Ana Lima",
+      email: "ana@x.test",
+      image: "https://img.test/ana.png",
+    });
+  });
+
+  it("sem sessão → signed-out; login desligado → off", async () => {
+    const a = betterAuth(authOptions(CFG, pgPool(pg)));
+    expect(await browser(a).client.loadProfile()).toEqual({ status: "signed-out" });
+    expect(await browser(null).client.loadProfile()).toEqual({ status: "off" });
+  });
+});
+
+describe("accountClient.deleteAccount", () => {
+  beforeEach(async () => {
+    await sql.query(`insert into "user" (id, name, email, "emailVerified") values ('u1', 'Ana', 'ana@x.test', true)`);
+    await sql.query(`insert into favorites (user_id, game_id, created_at) values ('u1', 'azul', now())`);
+  });
+
+  it("sessão recente: apaga a conta (e os favoritos)", async () => {
+    const a = betterAuth(authOptions(CFG, pgPool(pg)));
+    const cookie = await sessionCookie(a, "u1");
+    await browser(a, cookie).client.deleteAccount();
+    expect(await sql.query(`select id from "user"`)).toEqual([]);
+    expect(await sql.query(`select user_id from favorites`)).toEqual([]);
+    expect(await browser(a, cookie).client.load()).toEqual({ status: "signed-out" });
+  });
+
+  it("sessão antiga: AccountError session_expired, e a conta fica", async () => {
+    const a = betterAuth(authOptions(CFG, pgPool(pg)));
+    const cookie = await sessionCookie(a, "u1", new Date(Date.now() - 2 * 24 * 60 * 60 * 1000));
+    const err = await browser(a, cookie).client.deleteAccount().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AccountError);
+    expect((err as AccountError).code).toBe("session_expired");
+    expect(await sql.query(`select id from "user"`)).toEqual([{ id: "u1" }]);
+  });
+
+  it("outros erros e rede: AccountError failed", async () => {
+    const down = accountClient((async () => new Response("x", { status: 500 })) as typeof fetch);
+    expect(((await down.deleteAccount().catch((e: unknown) => e)) as AccountError).code).toBe("failed");
+    const offline = accountClient((async () => {
+      throw new TypeError("Failed to fetch");
+    }) as typeof fetch);
+    const err = await offline.deleteAccount().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AccountError);
+    expect((err as AccountError).code).toBe("failed");
   });
 });

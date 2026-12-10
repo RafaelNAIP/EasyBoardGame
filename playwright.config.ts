@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { DEFAULT_MODEL } from "./lib/core/models";
-import { PORT, STRICT_PORT } from "./e2e/servers";
+import { LOGIN_PORT, PORT, STRICT_PORT } from "./e2e/servers";
 
 /**
  * Playwright E2E (Phase 7.5): runs against the production build (`next build && next start`), so the
@@ -47,6 +47,18 @@ const STRICT_ENV: Record<string, string> = {
   E2E_QUESTION_LIMIT: "1",
 };
 
+/** Same environment with the login on. Dummy values only: no real OAuth app, no reachable database. */
+const LOGIN_ENV: Record<string, string> = {
+  ...E2E_ENV,
+  BETTER_AUTH_SECRET: "e2e-dummy-secret-not-used-anywhere-else-0000",
+  BETTER_AUTH_URL: `http://localhost:${LOGIN_PORT}`,
+  GOOGLE_CLIENT_ID: "e2e-google-id",
+  GOOGLE_CLIENT_SECRET: "e2e-google-secret",
+  GITHUB_CLIENT_ID: "e2e-github-id",
+  GITHUB_CLIENT_SECRET: "e2e-github-secret",
+  DATABASE_URL: "postgresql://e2e:e2e@127.0.0.1:1/e2e",
+};
+
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
@@ -83,6 +95,16 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
       env: STRICT_ENV,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+    {
+      // Phase C6: login on, nobody signed in (same build).
+      command: `npm run start -- -p ${LOGIN_PORT}`,
+      url: `http://localhost:${LOGIN_PORT}/pt-BR`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      env: LOGIN_ENV,
       stdout: "pipe",
       stderr: "pipe",
     },

@@ -27,7 +27,7 @@
   },
   "privacy": {
     "title": "Privacy",
-    "intro": "EasyBoardGame has no accounts or sign-in. This page says what leaves your browser and where it goes.",
+    "intro": "You use EasyBoardGame without an account; signing in is optional and only saves favorites. This page says what leaves your browser and where it goes.",
     "keyTitle": "Your API key",
     "key": "The key is stored only in this browser. It goes with each question to our server, which passes it to the model's provider and neither stores nor logs it. You can delete it at any time in the \"Key and model\" panel.",
     "questionsTitle": "Your questions",
@@ -36,7 +36,10 @@
     "metrics": "To know whether the site is helping, we count usage with PostHog, on servers in the European Union: pages opened, questions asked (without their text), time and cost of each answer, 👍/👎 ratings and kinds of error. No cookies, no storing your IP, no screen recording and nothing that identifies you.",
     "hosting": "The host (Vercel) logs technical data of each visit, like any website.",
     "contactTitle": "Questions?",
-    "contact": "Open an issue on GitHub"
+    "contact": "Open an issue on GitHub",
+    "accountTitle": "Account and favorites (optional)",
+    "account": "Signing in with Google or GitHub is optional and only saves your favorite games. If you sign in, we keep the name, email and photo address that Google or GitHub give us, and your list of favorites. Sign-in uses a session cookie, which only says you signed in; we keep no password, IP or browser. In \"Your account\" you can see this data and delete the account, which erases everything at once (a right under Brazil’s LGPD).",
+    "accountLink": "Your account"
   },
   "catalog": {
     "title": "Which game is on the table?",
@@ -173,6 +176,34 @@
     "accountMenu": "Account menu",
     "signOut": "Sign out",
     "signInFailed": "Couldn’t sign in right now. Please try again.",
-    "signOutFailed": "Couldn’t sign out right now. Please try again."
+    "signOutFailed": "Couldn’t sign out right now. Please try again.",
+    "yourAccount": "Your account"
+  },
+  "accountPage": {
+    "title": "Your account",
+    "metaTitle": "Your account · EasyBoardGame",
+    "off": "Sign-in is not turned on for this site. Without an account, we keep nothing about you.",
+    "signedOut": "You are not signed in. Sign in with Google or GitHub to save your favorite games.",
+    "signIn": "Sign in",
+    "storedTitle": "What we keep",
+    "name": "Name",
+    "email": "Email",
+    "photo": "Profile photo",
+    "photoStored": "the address of your Google or GitHub photo (the site does not show it)",
+    "photoNone": "none",
+    "favorites": "Favorites",
+    "favoritesCount": "{count, plural, =0 {no favorites} one {# game} other {# games}}",
+    "favoritesUnknown": "couldn’t count them right now",
+    "storedNote": "This comes from Google or GitHub when you sign in. We keep no password, IP or browser; the session is just a cookie saying you signed in.",
+    "actionsTitle": "Sign out or delete",
+    "signOut": "Sign out",
+    "delete": "Delete my account",
+    "deleteConfirm": "This permanently deletes your name, email, photo, sessions and favorites. It cannot be undone.",
+    "deleteYes": "Delete for good",
+    "deleteNo": "Cancel",
+    "deleted": "Your account was deleted. Nothing about you was kept.",
+    "backToCatalog": "See the catalog",
+    "sessionExpired": "For safety, sign in again to delete the account (the sign-in must be less than 1 day old).",
+    "failed": "Couldn’t do that right now. Please try again."
   }
 }
