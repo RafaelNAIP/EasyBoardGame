@@ -1157,6 +1157,14 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
       site e imagem de compartilhamento (Open Graph)
+      - Hoje (2026-12-10): nenhum `loading.tsx`, nenhum ícone do site, nenhuma imagem Open Graph;
+        o `prefers-reduced-motion` já zera as animações no CSS global. Duas versões, cada uma com
+        ícone, imagem de compartilhamento e carregamento no celular: "1 · Dado na mesa" (o dado
+        do cabeçalho como ícone; nome grande sobre caixas de jogo; o formato da tela pulsando) e
+        "2 · Meeple" (meeple escuro num quadrado laranja; uma ficha de regra com a página;
+        meeple pulando e "Abrindo o manual…"). Em 16 px o dado vira borrão e o meeple continua
+        legível. Em `components/propostas/acabamento-v4.stories.tsx` ("Propostas/V4 ·
+        Acabamento") e captura em `docs/design/v4/`. **Aguardando a escolha**
 
 **V5 · Tema por jogo** (era o "Pós-MVP · Tema por jogo")
 - [ ] Campo `theme` no `meta.json` (Zod) + validação de contraste AA com fallback para o tema base
