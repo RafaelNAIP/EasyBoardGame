@@ -857,8 +857,13 @@ catálogo. O resto do site continua funcionando sem conta.
       41 testes novos (unidade e componentes) e 5 E2E; 12 de 12 mutações pegas
 
 **C7 · Fechamento**
-- [ ] README / README.en (como configurar o login e o banco), `.env.example`, `npm run
-      conferir-deploy` sem mudanças no que sobe
+- [x] README / README.en (como configurar o login e o banco), `.env.example`, `npm run
+      conferir-deploy` sem mudanças no que sobe (2026-12-10). Seção "Login com Google e GitHub":
+      apps OAuth com os endereços de retorno (dois apps no GitHub, um local e um do site), o que
+      aparece na tela, "Sua conta" e a exclusão; Deploy: variáveis do login na Vercel,
+      `db:migrate` contra produção e o smoke com login; Estrutura e E2E com as peças novas
+      (porta 3109). O `.vercelignore` não mudou: tudo da Fase C está em `app/`, `components/`,
+      `lib/` e `messages/`; as migrações rodam do computador e não sobem
 - [ ] Conferência no navegador com login de verdade (o usuário entra com a conta dele; o Claude
       não digita senha) e depois no site publicado
 

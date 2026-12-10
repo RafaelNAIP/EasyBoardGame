@@ -73,7 +73,7 @@ home → example game → question → streamed answer with a page citation, and
 console error. The LLM is a fake model (`E2E_FAKE_LLM=1`, picked only in
 `lib/server/container.ts`): no tokens are spent and PostHog stays off. `playwright.config.ts` sets
 every variable, so your `.env.local` is left out. `E2E_FAKE_LLM=1` is refused on a Vercel deploy
-(the build fails). The E2E also covers the error screens (no key, long question, hourly limit), each provider's key panel, language switching and the smoke flow on a phone (the `mobile` project). The error screens come from a second server on port 3108, with no server key and `E2E_QUESTION_LIMIT=1` (one question per IP per hour, in-memory counter); that variable is refused on a Vercel deploy, like `E2E_FAKE_LLM`. The E2E rebuilds `.next/`. On GitHub, the `check` job runs, in this order: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` and `test:e2e`.
+(the build fails). The E2E also covers the error screens (no key, long question, hourly limit), each provider's key panel, language switching and the smoke flow on a phone (the `mobile` project). The error screens come from a second server on port 3108, with no server key and `E2E_QUESTION_LIMIT=1` (one question per IP per hour, in-memory counter); that variable is refused on a Vercel deploy, like `E2E_FAKE_LLM`. A third server, on port 3109, runs with sign-in **on** (dummy OAuth apps and database) and checks that, without signing in, the chat and the catalog work as before. The E2E rebuilds `.next/`. On GitHub, the `check` job runs, in this order: `lint`, `typecheck`, `knip`, `test`, `validar --publicar`, `build`, `build-storybook` and `test:e2e`.
 
 ## Adding a board game
 
@@ -224,13 +224,18 @@ app/
   [locale]/jogo/[id]/page.tsx  game page, rendered on every visit; unknown id → 404
   [locale]/tutorial/page.tsx "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD(.en).md
   [locale]/not-found.tsx     404 in the site language
+  [locale]/conta/page.tsx    "Your account": stored data, sign out, delete (Phase C)
+  api/auth/[...all]/route.ts Better Auth (503 with sign-in off)
+  api/favoritos/             favorites of signed-in users
   api/chat/route.ts          Next adapter: reads the JSON, validates it once (parseChatRequest) and calls answerChat
 i18n/                        next-intl: languages (routing.ts), per-request messages, locale-aware Link
 messages/pt-BR.json, en.json on-screen texts (same keys in both)
 middleware.ts                / → /pt-BR or /en (browser or NEXT_LOCALE cookie), hreflang, CSP with nonce
                              (lib/server/security-headers.ts; other headers in next.config.ts)
 components/                  UI (EasyBoardGame brand); every component has a *.stories.tsx
-  ui/ brand/ catalog/ feedback/ tutorial/
+  ui/ brand/ catalog/ feedback/ tutorial/ account/ privacy/
+  brand/account-button.tsx   "Sign in" / account menu in the header (talks to /api/auth via fetch)
+  catalog/favorites-catalog.tsx  stars and the "Your favorites" section
   chat/chat-screen.tsx       wires useChat to ChatView (sends gameId in the body)
   chat/chat-view.tsx         chat screen (pure presentation, tested through its stories)
   chat/markdown.tsx          answer Markdown + citation badges
@@ -257,6 +262,9 @@ lib/
   server/chat-metrics.ts     answer metrics (Phase M) and trace (Phase O)
   server/log.ts              redact/loggableError: no key in the log
   server/container.ts        composition root: picks Retriever/Store/model from the Config
+  server/auth.ts             the ONLY place that imports Better Auth
+  ui/account-client.ts       session, sign in, sign out and delete from the browser
+  ui/favorites-client.ts     favorites from the browser
   llm/fake-model.ts          the E2E fake model (E2E_FAKE_LLM=1)
   env.ts                     Zod for env vars (fails early on a bad configuration)
   config.ts                  env → domain Config
@@ -267,7 +275,8 @@ e2e/
   errors.spec.ts             friendly errors: no key, long question, limit (429)
   key-panel.spec.ts          each provider's key: save, it works, forget
   locale.spec.ts             language switch in the middle of the flow
-playwright.config.ts         build + start on ports 3107 and 3108, E2E variables (fake model)
+  login-on.spec.ts           sign-in on, nobody signed in: chat and catalog as before
+playwright.config.ts         build + start on ports 3107, 3108 and 3109, E2E variables (fake model)
 tests/
   helpers/memory-manual-store.ts   in-memory ManualStore fake
   helpers/render-story.tsx         renders a story with the Storybook decorators
@@ -400,7 +409,7 @@ If Windows blocks the `.exe`, use `uv run python -m ingestion.report`. The Phase
 decision are in `docs/decisions/rag-vs-full-context.md` (in Portuguese): `full_context` stays the
 default.
 
-## Sign-in with Google and GitHub (Phase C, in progress)
+## Sign-in with Google and GitHub (Phase C)
 
 Sign-in is optional and stays **off** while its variables are blank: the site works as always, and
 `/api/auth/*` answers 503 (`code: "auth_disabled"`). To turn it on, set in `.env.local` (and on
@@ -408,13 +417,30 @@ Vercel) `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (the
 e.g. `http://localhost:3000`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` and
 `DATABASE_URL`, then run `npm run db:migrate`. If one is missing, the server refuses to start and says which.
 
+**OAuth apps (once per address).** The callback is `<BETTER_AUTH_URL>/api/auth/callback/<provider>`:
+- Google: in the Google Cloud Console, an "OAuth client ID" of type "Web application", with both
+  callbacks `http://localhost:3000/api/auth/callback/google` and
+  `https://<your-site>/api/auth/callback/google`.
+- GitHub: GitHub takes one callback per app, so you need **two** OAuth Apps (local and site), with
+  `http://localhost:3000/api/auth/callback/github` and `https://<your-site>/api/auth/callback/github`.
+  `.env.local` gets the local app; Vercel gets the site's.
+
+With sign-in on, the header shows "Sign in" (signed in: the name's initial and a menu with "Your
+account" and "Sign out") and every game in the catalog gets a star; clicking it while signed out
+opens "Sign in". Favorites show at the top of the catalog. With sign-in off, none of this shows and
+pages make no request to `/api/auth` or `/api/favoritos`.
+
 - [Better Auth](https://www.better-auth.com), only in `lib/server/auth.ts`; tables in
   `db/migrations/0004_auth.sql` (plain SQL, like the rest).
 - Session cookie `HttpOnly`, `SameSite=Lax` and, on https, `Secure`. Requests from other sites and
   redirects off the site are refused.
 - Sessions keep no IP or browser, Google/GitHub tokens are stored encrypted, Better Auth's telemetry
   is off and the log carries no e-mail or token.
-- Deleting the account deletes its sessions and favorites.
+- The **Your account** page (`/conta`, kept out of search engines) shows what we store and has
+  "Sign out" and "Delete my account". Deleting uses Better Auth's `POST /api/auth/delete-user` and
+  cascades to sessions, linked accounts and favorites. With no password, it only works with a
+  sign-in less than 1 day old (`freshAge`); otherwise the page asks you to sign in again. The text
+  for users is on `/privacidade`, section "Account and favorites".
 - Favorites (signed in): `GET /api/favoritos`, `PUT` and `DELETE /api/favoritos/<gameId>`. Errors as
   `{ code, error }`: `auth_disabled` (503), `not_signed_in` (401), `forbidden_origin` (403, a change
   that did not come from the site), `invalid_request` (400), `game_not_found` (404),
@@ -492,8 +518,10 @@ on your machine reach Vercel without going through the public repository. A new 
 uploaded once it gets a `!/manuais/<id>` line in `.vercelignore`.
 
 1. **Once:** install the CLI (`npm i -g vercel`), sign in with `vercel login` and link the folder
-   to a project with `vercel link`. Don't create environment variables: with no
-   `ALLOW_SERVER_KEY` and no provider key, everyone uses their own key.
+   to a project with `vercel link`. Don't create a provider key or `ALLOW_SERVER_KEY`: everyone
+   uses their own key. Sign-in (optional): create on Vercel the variables from *Sign-in with Google
+   and GitHub* (with the site's GitHub app and `BETTER_AUTH_URL` = the published address) and run
+   `npm run db:migrate` against the production database.
 2. **Before each deploy:**
    ```bash
    npm test && npm run typecheck
@@ -502,7 +530,9 @@ uploaded once it gets a `!/manuais/<id>` line in `.vercelignore`.
 3. **Publish:** `vercel --prod`.
 4. **Smoke test** on the published address: `/` goes to `/pt-BR` (or `/en`); the catalog shows
    the games; a game page shows the publisher credit under the question field; with no key, the
-   screen asks for one; with your key, a question comes back with `(Source: …)`.
+   screen asks for one; with your key, a question comes back with `(Source: …)`. With sign-in on:
+   "Sign in with Google" and "with GitHub" come back signed in, a star keeps the favorite after a
+   reload and "Your account" shows your data.
 5. **Rate limit (once):** create the firewall rule described under *Limits* and check it: with
    your key, send questions in a row; the 21st within 60 s must get a 429.
 
