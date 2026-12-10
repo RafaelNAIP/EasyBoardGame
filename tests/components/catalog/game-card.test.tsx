@@ -142,6 +142,49 @@ describe("GameCard · capa gerada (Fase V)", () => {
   });
 });
 
+// Phase V · V3: version 1 "Caixas na prateleira" (chosen 2026-12-10). The cover is the game box,
+// with the name printed on it over a band of the theme's dark wood (tokens only, AA pair
+// foreground/background); on a phone the card keeps only the box, players and time.
+describe("GameCard · caixa na prateleira (V3)", () => {
+  it("o nome fica impresso na caixa, junto da capa, e continua um título acessível", async () => {
+    const { container } = await renderStory(S.ComCoresDoManual, meta);
+    const box = container.querySelector("[data-box]");
+    expect(box).not.toBeNull();
+    expect(box!.querySelector("[data-cover]")).not.toBeNull();
+    const title = screen.getByRole("heading", { name: /^6: Siege/ });
+    expect(box!.contains(title)).toBe(true);
+    // The decorative cover is aria-hidden: the title must not be inside it.
+    expect(box!.querySelector("[data-cover]")!.contains(title)).toBe(false);
+  });
+
+  it("o nome em creme sobre uma faixa da madeira escura do tema (sem cor literal)", async () => {
+    const { container } = await renderStory(S.ComCoresDoManual, meta);
+    const title = screen.getByRole("heading", { name: /^6: Siege/ });
+    expect(title).toHaveClass("text-foreground");
+    const band = container.querySelector("[data-band]");
+    expect(band).not.toBeNull();
+    expect(band).toHaveAttribute("aria-hidden", "true");
+    expect(band!.className).toMatch(/\bbg-gradient-to-t\b/);
+    expect(band!.className).toMatch(/\bfrom-background\/90\b/);
+    expect(container.innerHTML).not.toMatch(/\b(text|from|bg)-(white|black)\b/);
+  });
+
+  it("caixa em pé no celular (4:5) e deitada a partir do tablet (4:3)", async () => {
+    const { container } = await renderStory(S.ComCoresDoManual, meta);
+    expect(container.querySelector("[data-box]")).toHaveClass("aspect-[4/5]", "md:aspect-[4/3]");
+  });
+
+  it("no celular só a caixa, jogadores e tempo: descrição e idioma do manual aparecem a partir do tablet", async () => {
+    await renderStory(S.Completo, meta);
+    const desc = screen.getByText("Monte o mosaico mais bonito do palácio.");
+    expect(desc).toHaveClass("hidden", "md:line-clamp-2");
+    const language = screen.getByText("Manual em português (Brasil)").closest("[data-language]");
+    expect(language).not.toBeNull();
+    expect(language).toHaveClass("hidden", "md:flex");
+    expect(screen.getByText("2–4 jogadores").closest("[data-language]")).toBeNull();
+  });
+});
+
 // Phase C5: a button inside a link is invalid HTML and breaks screen readers, so the star is a
 // sibling of the title link, which is stretched over the card to keep the whole card clickable.
 describe("GameCard · estrela (Fase C5)", () => {

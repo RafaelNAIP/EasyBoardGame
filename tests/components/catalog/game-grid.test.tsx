@@ -16,9 +16,11 @@ describe("GameGrid", () => {
     ]);
   });
 
-  it("grid responsivo: 1 coluna no celular, 2 no tablet, 3 no desktop", async () => {
+  // V3 (2026-12-10): version 1 "Caixas na prateleira" chosen by the user: 2 boxes per row on a phone.
+  it("grid de caixas: 2 colunas no celular, 3 no tablet, 4 no desktop", async () => {
     await renderStory(S.TresJogos, meta);
-    expect(screen.getByRole("list")).toHaveClass("grid", "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-3");
+    expect(screen.getByRole("list")).toHaveClass("grid", "grid-cols-2", "md:grid-cols-3", "lg:grid-cols-4");
+    expect(screen.getByRole("list")).not.toHaveClass("grid-cols-1");
   });
 
   it("sem jogos → estado vazio, sem lista", async () => {

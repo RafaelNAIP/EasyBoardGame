@@ -1086,7 +1086,13 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
       - Catálogo (2026-12-10): "1 · Caixas na prateleira" (capa grande com o nome impresso, dois
         por linha no celular) e "2 · Fichas de jogo" (linhas com capa pequena, favoritos como
         atalhos no topo), maquetes em `components/propostas/catalogo-v3.stories.tsx` (Storybook:
-        "Propostas/V3 · Catálogo") e capturas em `docs/design/v3/`. **Aguardando a escolha**
+        "Propostas/V3 · Catálogo") e capturas em `docs/design/v3/`. **Escolha do usuário
+        (2026-12-10): 1 · Caixas na prateleira**, aplicada no `GameCard` e no `GameGrid`: o nome
+        impresso na capa sobre uma faixa da madeira escura do tema (creme sobre fundo, par AA; a
+        maquete usava branco e preto, trocados por tokens), caixa 4:5 no celular e 4:3 a partir do
+        tablet, 2/3/4 colunas; no celular só jogadores e tempo (descrição e idioma do manual a
+        partir do tablet). O teste da grade "1/2/3 colunas" virou "2/3/4" pela escolha. 4 testes
+        novos, 8 de 8 mutações pegas, E2E 26 de 26
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do

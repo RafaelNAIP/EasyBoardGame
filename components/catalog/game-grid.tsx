@@ -22,7 +22,7 @@ export function GameGrid({ games, label, titleAs, favoriteOf }: GameGridProps) {
   return (
     <ul
       aria-label={label ?? t("listLabel")}
-      className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+      className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
     >
       {games.map((g) => (
         <li key={g.id}>
