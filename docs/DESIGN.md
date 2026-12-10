@@ -21,7 +21,7 @@ Decidido em 2026-11-12. Mudanças aqui precisam de aprovação do dono do projet
 
 ## Direção visual (Fase V · V1, escolhida em 2026-12-09): **B · Mesa de jogo**
 Escolhida pelo usuário entre três propostas (capturas em `docs/design/v1/`; diagnóstico em
-`docs/design/diagnostico.md`). Os valores finais saem no V2 e substituem a paleta base abaixo.
+`docs/design/diagnostico.md`). Os valores finais foram aprovados no V2 (2026-12-10) e são a paleta base abaixo.
 - **Clima:** aconchegante e tátil, como uma mesa de jogo. Continua só escuro.
 - **Superfícies:** fundo de **tampo de madeira** escuro (nogueira) com veios sutis; cards em madeira
   mais clara, como peças sobre a mesa; a resposta do bot num cartão creme, como uma carta do jogo.
@@ -36,7 +36,7 @@ Escolhida pelo usuário entre três propostas (capturas em `docs/design/v1/`; di
   `meta.json`, só `#rrggbb`), sem arte de terceiros. Sem ícone por enquanto (decidido em 2026-12-09;
   ícone fica para outra versão). Sem `coverColors`, a capa usa as cores do tema.
 
-## Paleta base (Mesa de jogo, V2: valores provisórios até a aprovação no painel)
+## Paleta base (Mesa de jogo, aprovada no V2 em 2026-12-10)
 | Nome | Hex |
 |---|---|
 | tampo | `#1c140f` |
