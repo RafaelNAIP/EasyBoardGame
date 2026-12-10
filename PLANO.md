@@ -1111,7 +1111,14 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         explicação abre e fecha) e "2 · Ficha compacta" (um card com a lombada das respostas,
         provedor numa barra, explicação sempre à vista com cadeado, modelos como tabela de
         preços), sem chave e com a chave salva, em `components/propostas/chave-v3.stories.tsx`
-        ("Propostas/V3 · Chave") e capturas em `docs/design/v3/`. **Aguardando a escolha**
+        ("Propostas/V3 · Chave") e capturas em `docs/design/v3/`. **Escolha do usuário
+        (2026-12-10): 2 · Ficha compacta**, aplicada no `KeySettings`: ficha com a lombada laranja,
+        provedor numa barra (o segmento mostra só "Claude/Gemini/GPT"; o rádio de verdade fica
+        transparente por cima do segmento e guarda o nome inteiro, então E2E e leitor de tela não
+        mudam), explicação com cadeado, a chave salva num selo com "Esquecer chave", e os modelos
+        como tabela de preços. 8 testes novos (nenhum antigo mudou), 11 de 12 mutações pegas (a
+        que escapou tira o `aria-hidden` do cadeado, que o lucide já põe sozinho). Primeira
+        tentativa com o rádio `sr-only` quebrou 4 E2E (o Playwright não marca rádio de 1 px)
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do

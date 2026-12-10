@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "@/lib/core/providers";
 import { maskKey } from "@/lib/ui/key-storage";
@@ -10,6 +11,7 @@ import {
   KEY_PLACEHOLDERS,
   MODEL_PLACEHOLDERS,
   PROVIDER_LABELS,
+  PROVIDER_PRODUCTS,
   PROVIDER_MODELS,
 } from "@/lib/ui/models";
 
@@ -38,7 +40,7 @@ const fieldClass =
  * F10 · bring your own key: pick the provider (Phase P), paste its key (kept only in this
  * browser) and pick the model. The provider is not separate state: it comes from the model
  * name, and picking a provider switches to its default model. Presentation only: storage
- * lives in ChatScreen.
+ * lives in ChatScreen. V3 "Ficha compacta": one card with the rule cards' spine.
  */
 export function KeySettings({
   savedKey,
@@ -82,28 +84,35 @@ export function KeySettings({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="w-full space-y-5 rounded-2xl border border-border bg-card p-4 text-left"
+      className="relative w-full space-y-5 rounded-2xl bg-card py-5 pr-5 pl-6 text-left text-card-foreground shadow-piece"
     >
-      <h2 id={`${id}-title`} className="text-base font-semibold">
+      <div data-spine aria-hidden="true" className="absolute inset-y-3 left-0 w-1.5 rounded-r-full bg-primary" />
+      <h2 id={`${id}-title`} className="text-lg font-extrabold">
         {t("title")}
       </h2>
 
-      <div role="radiogroup" aria-labelledby={`${id}-provider`} className="space-y-2">
-        <h3 id={`${id}-provider`} className="text-sm font-semibold">
+      <div className="space-y-2">
+        <h3 id={`${id}-provider`} className="sr-only">
           {t("provider")}
         </h3>
-        <div className="flex flex-wrap gap-x-5">
+        {/* Segmented bar: the real radios stay (keyboard, screen readers), transparent over the
+            whole segment so a tap lands on them. */}
+        <div role="radiogroup" aria-labelledby={`${id}-provider`} className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
           {LLM_PROVIDERS.map((p) => (
-            <label key={p} className="flex min-h-11 items-center gap-3 text-sm">
+            <label
+              key={p}
+              className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg text-sm font-bold text-muted-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:checked]:shadow-piece has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/60"
+            >
               <input
                 type="radio"
                 name={`${id}-provider`}
                 value={p}
+                aria-label={PROVIDER_LABELS[p]}
                 checked={provider === p}
                 onChange={() => pickProvider(p)}
-                className="size-4 accent-primary"
+                className="absolute inset-0 cursor-pointer opacity-0"
               />
-              <span>{PROVIDER_LABELS[p]}</span>
+              {PROVIDER_PRODUCTS[p]}
             </label>
           ))}
         </div>
@@ -111,12 +120,13 @@ export function KeySettings({
 
       <div className="space-y-3">
         {savedKey ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm">
-              {t("saved")}{" "}
-              <span className="font-mono">{maskKey(savedKey)}</span>
+          <div data-saved-key className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 px-4 py-3">
+            <Check aria-hidden="true" className="size-5 shrink-0 text-accent" />
+            <p className="flex-1 text-sm">
+              <span className="block text-xs text-muted-foreground">{t("saved")}</span>
+              <span className="whitespace-nowrap font-mono">{maskKey(savedKey)}</span>
             </p>
-            <Button type="button" variant="outline" onClick={onForgetKey}>
+            <Button type="button" variant="outline" onClick={onForgetKey} className="ml-auto">
               {t("forget")}
             </Button>
           </div>
@@ -140,16 +150,19 @@ export function KeySettings({
             </Button>
           </form>
         )}
-        <p className="text-sm text-muted-foreground">
-          {t("explanation", { provider })}{" "}
-          <a
-            href={CREATE_KEY_URLS[provider]}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-accent underline underline-offset-4"
-          >
-            {t("createKey", { provider })}
-          </a>
+        <p className="flex gap-2 text-sm text-muted-foreground">
+          <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
+          <span>
+            {t("explanation", { provider })}{" "}
+            <a
+              href={CREATE_KEY_URLS[provider]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-primary underline underline-offset-4"
+            >
+              {t("createKey", { provider })}
+            </a>
+          </span>
         </p>
         {provider === "google" && (
           <p className="text-sm text-muted-foreground">{t("geminiFreeTier")}</p>
@@ -161,15 +174,15 @@ export function KeySettings({
         aria-labelledby={`${id}-model`}
         className="space-y-2"
       >
-        <h3 id={`${id}-model`} className="text-sm font-semibold">
+        <h3 id={`${id}-model`} className="text-sm font-bold">
           {t("model")}
         </h3>
         {options.map((m) => (
           <div
             key={m.id}
-            className="flex min-h-11 flex-wrap items-center gap-x-3 text-sm"
+            className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-b border-border/40 text-sm"
           >
-            <label className="flex min-h-11 items-center gap-3">
+            <label className="flex min-h-11 items-center gap-3 font-bold">
               <input
                 type="radio"
                 name={`${id}-model`}
@@ -184,12 +197,12 @@ export function KeySettings({
               />
               <span>{m.label}</span>
             </label>
-            <span id={`${id}-${m.id}-cost`} className="text-muted-foreground">
+            <span id={`${id}-${m.id}-cost`} className="tabular-nums text-accent">
               {t("cost", { price: m.costUsd })}
             </span>
           </div>
         ))}
-        <label className="flex min-h-11 items-center gap-3 text-sm">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-bold">
           <input
             type="radio"
             name={`${id}-model`}

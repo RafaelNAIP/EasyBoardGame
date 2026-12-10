@@ -34,6 +34,13 @@ export const PROVIDER_LABELS: Readonly<Record<LlmProviderId, string>> = {
   openai: "OpenAI (GPT)",
 };
 
+/** Short names for the provider bar (V3); the radio keeps the full PROVIDER_LABELS name. */
+export const PROVIDER_PRODUCTS: Readonly<Record<LlmProviderId, string>> = {
+  anthropic: "Claude",
+  google: "Gemini",
+  openai: "GPT",
+};
+
 /** Example formats shown as placeholders (not translatable): the key and a model name. */
 export const KEY_PLACEHOLDERS: Readonly<Record<LlmProviderId, string>> = {
   anthropic: "sk-ant-…",

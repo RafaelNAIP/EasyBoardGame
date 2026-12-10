@@ -353,3 +353,80 @@ describe("KeySettings · em inglês", () => {
     );
   });
 });
+
+// V3 "Ficha compacta" (user's choice, 2026-12-10): one card with the rule cards' spine, the
+// provider as a segmented bar, the explanation always visible with a lock, models as a price table.
+describe("KeySettings · ficha compacta (V3)", () => {
+  const section = () => screen.getByRole("region", { name: "Chave e modelo" });
+
+  it("é uma ficha de madeira com a lombada laranja, que é só enfeite", async () => {
+    await renderStory(S.SemChave, meta);
+    expect(section()).toHaveClass("bg-card", "shadow-piece", "relative");
+    expect(section()).not.toHaveClass("border");
+    const spine = section().querySelector("[data-spine]");
+    expect(spine).toHaveAttribute("aria-hidden", "true");
+    expect(spine).toHaveClass("bg-primary");
+  });
+
+  it("o título é forte, como o das fichas de regra", async () => {
+    await renderStory(S.SemChave, meta);
+    expect(within(section()).getByRole("heading", { level: 2, name: "Chave e modelo" })).toHaveClass(
+      "font-extrabold",
+    );
+  });
+
+  it("provedor numa barra: o segmento mostra só o produto, o rádio guarda o nome inteiro", async () => {
+    await renderStory(S.SemChave, meta);
+    const group = screen.getByRole("radiogroup", { name: "Provedor" });
+    const segments = [...group.querySelectorAll("label")];
+    expect(segments.map((l) => l.textContent)).toEqual(["Claude", "Gemini", "GPT"]);
+    // The real radio is transparent and covers the whole segment: the tap lands on it.
+    for (const radio of within(group).getAllByRole("radio")) {
+      expect(radio).toHaveClass("absolute", "inset-0", "opacity-0");
+      expect(radio.parentElement).toHaveClass("relative");
+    }
+    // The checked segment is filled and the keyboard focus shows on the segment.
+    for (const label of segments) {
+      expect(label).toHaveClass("has-[:checked]:bg-primary", "has-[:focus-visible]:ring-[3px]");
+    }
+    expect(group).toHaveClass("grid-cols-3", "bg-muted");
+  });
+
+  it("barra em inglês também mostra só o produto", async () => {
+    await renderStory(S.SemChaveEmIngles, meta);
+    const group = screen.getByRole("radiogroup", { name: "Provider" });
+    expect([...group.querySelectorAll("label")].map((l) => l.textContent)).toEqual(["Claude", "Gemini", "GPT"]);
+    expect(within(group).getByRole("radio", { name: "Anthropic (Claude)" })).toBeChecked();
+  });
+
+  it("a explicação fica à vista com um cadeado que é só enfeite", async () => {
+    await renderStory(S.SemChave, meta);
+    const text = screen.getByText(/A chave fica salva só neste navegador/);
+    const p = text.closest("p")!;
+    expect(p.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(within(p).getByRole("link", { name: /criar uma chave/i })).toHaveClass("text-primary");
+  });
+
+  it("chave salva: um selo com a chave mascarada e 'Esquecer chave' ao lado", async () => {
+    await renderStory(S.ComChave, meta);
+    const key = screen.getByText("sk-ant-…wxyz");
+    expect(key).toHaveClass("font-mono");
+    const row = key.closest("[data-saved-key]")!;
+    expect(row).not.toBeNull();
+    expect(row.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(within(row as HTMLElement).getByRole("button", { name: "Esquecer chave" })).toBeInTheDocument();
+  });
+
+  it("modelos como tabela de preços: o custo alinhado à direita, em algarismos iguais", async () => {
+    await renderStory(S.ComChave, meta);
+    const radio = screen.getByRole("radio", { name: "Sonnet 5.5" });
+    const cost = document.getElementById(radio.getAttribute("aria-describedby")!)!;
+    expect(cost).toHaveClass("tabular-nums", "text-accent");
+    expect(cost.parentElement).toHaveClass("justify-between");
+  });
+
+  it("nenhuma cor literal na ficha", async () => {
+    await renderStory(S.ComChave, meta);
+    expect(section().outerHTML).not.toMatch(/(text|bg|border)-(white|black|gray|zinc|neutral|slate|orange|amber)/);
+  });
+});
