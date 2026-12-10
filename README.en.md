@@ -421,9 +421,9 @@ e.g. `http://localhost:3000`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECR
 - Google: in the Google Cloud Console, an "OAuth client ID" of type "Web application", with both
   callbacks `http://localhost:3000/api/auth/callback/google` and
   `https://<your-site>/api/auth/callback/google`.
-- GitHub: GitHub takes one callback per app, so you need **two** OAuth Apps (local and site), with
-  `http://localhost:3000/api/auth/callback/github` and `https://<your-site>/api/auth/callback/github`.
-  `.env.local` gets the local app; Vercel gets the site's.
+- GitHub: one app with both callbacks (`http://localhost:3000/api/auth/callback/github` and
+  `https://<your-site>/api/auth/callback/github`) or two apps, one local and one for the site. With
+  two, `.env.local` gets the local app and Vercel the site's. The callback has no language (`/pt-BR`).
 
 With sign-in on, the header shows "Sign in" (signed in: the name's initial and a menu with "Your
 account" and "Sign out") and every game in the catalog gets a star; clicking it while signed out

@@ -407,9 +407,9 @@ e a `DATABASE_URL`, e rode `npm run db:migrate`. Faltando uma, o servidor não s
 - Google: no Google Cloud Console, um "ID do cliente OAuth" do tipo "Aplicativo da Web", com os
   dois retornos `http://localhost:3000/api/auth/callback/google` e
   `https://<seu-site>/api/auth/callback/google`.
-- GitHub: o GitHub aceita um retorno por app, então são **dois** OAuth Apps (local e site), com
-  `http://localhost:3000/api/auth/callback/github` e `https://<seu-site>/api/auth/callback/github`.
-  O `.env.local` fica com o app local; a Vercel, com o do site.
+- GitHub: um app com os dois retornos (`http://localhost:3000/api/auth/callback/github` e
+  `https://<seu-site>/api/auth/callback/github`) ou dois apps, um local e um do site. Com dois, o
+  `.env.local` fica com o app local e a Vercel com o do site. O retorno não leva idioma (`/pt-BR`).
 
 Com o login ligado, o cabeçalho mostra "Entrar" (logado: a inicial do nome e o menu com "Sua conta"
 e "Sair") e cada jogo do catálogo ganha uma estrela; quem não entrou e clica na estrela vê o
