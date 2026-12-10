@@ -1107,6 +1107,11 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         antigo mudou), 13 de 13 mutações pegas (duas escaparam e viraram testes: duas respostas
         seguidas; "Consultando" só na última ficha). Os E2E passaram a zerar as variáveis do login:
         com o `.env.local` preenchido, o `next start` as lia e o servidor não subia
+      - Tela da chave (2026-12-10): "1 · Três passos" (provedor, chave e modelo numerados; a
+        explicação abre e fecha) e "2 · Ficha compacta" (um card com a lombada das respostas,
+        provedor numa barra, explicação sempre à vista com cadeado, modelos como tabela de
+        preços), sem chave e com a chave salva, em `components/propostas/chave-v3.stories.tsx`
+        ("Propostas/V3 · Chave") e capturas em `docs/design/v3/`. **Aguardando a escolha**
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
