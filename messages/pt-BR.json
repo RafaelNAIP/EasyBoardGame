@@ -159,5 +159,15 @@
       "check": "o Pull Request está aberto com o relatório da revisão.",
       "p1": "Abra um Pull Request no <repo>repositório do EasyBoardGame no GitHub</repo> com a pasta do jogo e a licença do manual. Cole na descrição o relatório que a revisão gravou em <code>evals/results/revisao-'<id>'-…md</code>. Um mantenedor confere e publica."
     }
+  },
+  "account": {
+    "signIn": "Entrar",
+    "signInWith": "Entrar com {provider}",
+    "signInChoices": "Escolha como entrar",
+    "accountOf": "Conta de {name}",
+    "accountMenu": "Menu da conta",
+    "signOut": "Sair",
+    "signInFailed": "Não deu para entrar agora. Tente de novo.",
+    "signOutFailed": "Não deu para sair agora. Tente de novo."
   }
 }

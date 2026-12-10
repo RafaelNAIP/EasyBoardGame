@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { Dices } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { AccountButton } from "./account-button";
 import { LocaleSwitcher } from "./locale-switcher";
 
 export interface SiteHeaderProps {
-  /** Right side of the header: reserved for the user's account (login, see PLANO). */
+  /** Right side of the header. Defaults to the account corner (sign in / menu, phase C5). */
   actions?: ReactNode;
 }
 
@@ -14,7 +15,7 @@ export interface SiteHeaderProps {
  * Spans the full width: the brand sits on the left and the actions on the right,
  * regardless of the centered content column.
  */
-export function SiteHeader({ actions }: SiteHeaderProps) {
+export function SiteHeader({ actions = <AccountButton /> }: SiteHeaderProps) {
   const t = useTranslations("header");
   return (
     <header className="sticky top-0 z-10 border-b border-border/60 bg-background/90 backdrop-blur pt-[env(safe-area-inset-top)]">

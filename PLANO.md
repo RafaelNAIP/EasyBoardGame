@@ -800,7 +800,15 @@ catálogo. O resto do site continua funcionando sem conta.
       (ex.: token do Better Auth) quando ganhar login. Fica para a fase do app
 
 **C5 · Telas** (stories e testes pt/en antes do componente; textos nos catálogos de mensagens)
-- [ ] `SiteHeader`: "Entrar" abre a escolha Google / GitHub; logado, avatar com menu (nome, "Sair")
+- [x] `SiteHeader`: "Entrar" abre a escolha Google / GitHub; logado, avatar com menu (nome, "Sair")
+      (2026-12-10). `AccountMenu` (visual) + `AccountButton` (ligado à API) no canto do cabeçalho de
+      todas as páginas; o navegador fala com as rotas do Better Auth por `fetch`
+      (`lib/ui/account-client.ts`), então o Better Auth continua só no servidor. Login desligado ou
+      fora do ar: o canto fica vazio. Depois do login volta para a mesma página. O avatar é a
+      **inicial do nome** numa peça laranja, sem a foto do Google/GitHub: a CSP só aceita imagem do
+      próprio site, e assim o provedor não fica sabendo de cada visita. Nunca mostra o e-mail. O
+      cliente é testado contra o Better Auth de verdade no PGlite. 30 testes novos; 9 de 9 mutações
+      pegas (uma escapou na primeira rodada, e o teste do Esc foi fortalecido)
 - [ ] Estrela no `GameCard`: hoje o card inteiro é um link, e botão dentro de link não vale (HTML e
       acessibilidade). O card vira um bloco com o link no título esticado sobre o card e a estrela
       como botão irmão, com `aria-pressed` e rótulo "Favoritar <jogo>" / "Remover <jogo> dos favoritos"

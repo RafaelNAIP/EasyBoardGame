@@ -159,5 +159,15 @@
       "check": "the Pull Request is open with the review report.",
       "p1": "Open a Pull Request on the <repo>EasyBoardGame repository on GitHub</repo> with the game folder and the rulebook license. Paste into the description the report the review saved in <code>evals/results/revisao-'<id>'-…md</code>. A maintainer checks it and publishes it."
     }
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signInWith": "Sign in with {provider}",
+    "signInChoices": "Choose how to sign in",
+    "accountOf": "{name}’s account",
+    "accountMenu": "Account menu",
+    "signOut": "Sign out",
+    "signInFailed": "Couldn’t sign in right now. Please try again.",
+    "signOutFailed": "Couldn’t sign out right now. Please try again."
   }
 }

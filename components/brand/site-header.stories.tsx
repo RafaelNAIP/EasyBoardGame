@@ -11,7 +11,7 @@ export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
 
-/** Right-hand space reserved for the user's account (login comes later, see PLANO). */
+/** Custom right-hand content in place of the account corner. */
 export const ComAcoes: StoryObj<typeof meta> = {
   args: {
     actions: (
@@ -27,5 +27,7 @@ export const EmIngles: StoryObj<typeof meta> = { parameters: { locale: "en" } };
 
 /** On the tutorial page: the language switch keeps the user on the same page. */
 export const NoTutorial: StoryObj<typeof meta> = {
-  parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/pt-BR/tutorial" } } },
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: "/pt-BR/tutorial" } },
+  },
 };
