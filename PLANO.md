@@ -1119,6 +1119,14 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         como tabela de preços. 8 testes novos (nenhum antigo mudou), 11 de 12 mutações pegas (a
         que escapou tira o `aria-hidden` do cadeado, que o lucide já põe sozinho). Primeira
         tentativa com o rádio `sr-only` quebrou 4 E2E (o Playwright não marca rádio de 1 px)
+      - Erros e estados vazios (2026-12-10): o catálogo não tem busca, então os casos são o erro
+        do chat, "jogo não encontrado" e o catálogo vazio. "1 · Na própria ficha" (o erro toma o
+        lugar da resposta na ficha, lombada vermelha, botões ali; caixas de jogo tracejadas nos
+        vazios) e "2 · Aviso na mesa" (ficha "sem resposta" e o aviso acima do campo; "não
+        encontrado" já oferece os jogos; vazio numa ficha com lombada). As duas trazem um atalho
+        novo, "Abrir chave e modelo", nos erros da chave. Em
+        `components/propostas/erros-v3.stories.tsx` ("Propostas/V3 · Erros") e capturas em
+        `docs/design/v3/`. **Aguardando a escolha**
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
