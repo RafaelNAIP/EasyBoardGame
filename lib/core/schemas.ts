@@ -24,6 +24,12 @@ export const GameMetaSchema = z.object({
   maxPlayers: z.number().int().positive().optional(),
   playTimeMinutes: z.number().int().positive().optional(),
   coverImage: z.string().optional(),
+  // Only #rrggbb: the values go into an inline style, so nothing else may get through.
+  coverColors: z
+    .array(z.string().regex(/^#[0-9a-fA-F]{6}$/, "cor deve ser #rrggbb"))
+    .min(1)
+    .max(3)
+    .optional(),
   publisher: z.string().min(1).optional(),
   license: z.enum(MANUAL_LICENSES).optional(),
 });

@@ -7,31 +7,39 @@
  * Contrast checked in tests/ui/theme.test.ts: changing a color here runs the AA test.
  */
 :root {
-  --radius: 0.75rem;
+  /* Phase V · direction "B · Mesa de jogo" (docs/DESIGN.md): felt, wood, meeple colors. */
+  --radius: 1rem;
 
-  --background: #181d27; /* shadow-grey */
-  --foreground: #f1f4e8; /* branco-gelo levemente esverdeado */
-  --card: #254d32; /* dark-spruce */
-  --card-foreground: #f1f4e8;
-  --popover: #254d32;
-  --popover-foreground: #f1f4e8;
-  --primary: #69b578; /* emerald */
-  --primary-foreground: #181d27;
-  --secondary: #3a7d44; /* fern */
-  --secondary-foreground: #ffffff;
-  --muted: #1f2633; /* neutral surface slightly above the background */
-  --muted-foreground: #b3bfa3;
-  --accent: #d0db97; /* vanilla-custard */
-  --accent-foreground: #181d27;
-  --destructive: #f87171;
-  --destructive-foreground: #181d27;
-  --border: #3a7d44; /* fern: borders only, never text */
-  --input: #3a7d44;
-  --ring: #69b578;
+  --background: #10271f; /* felt */
+  --foreground: #f7eedd; /* cream */
+  --card: #3a2a1f; /* wood */
+  --card-foreground: #f7eedd;
+  --popover: #3a2a1f;
+  --popover-foreground: #f7eedd;
+  --primary: #f2a541; /* orange meeple: main action */
+  --primary-foreground: #2b1f17; /* ink */
+  --secondary: #5aa2d6; /* blue meeple: user bubble, secondary button */
+  --secondary-foreground: #0c1d2a; /* navy */
+  --muted: #183a2e; /* lighter felt: fields and quiet surfaces */
+  --muted-foreground: #d7c6a8; /* sand */
+  --accent: #ffc857; /* yellow meeple: citations and highlights */
+  --accent-foreground: #2b1f17;
+  --destructive: #ff8a80;
+  --destructive-foreground: #2b1f17;
+  --border: #9c7650; /* light wood: borders only, never text */
+  --input: #9c7650;
+  --ring: #f2a541;
+
+  /* "Piece shadow": a solid bottom edge that gives cards and buttons thickness. */
+  --piece-edge: #241912;
+  --shadow-piece: 0 4px 0 var(--piece-edge), 0 10px 20px rgb(0 0 0 / 0.3);
+  --shadow-piece-raised: 0 7px 0 var(--piece-edge), 0 16px 28px rgb(0 0 0 / 0.35);
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --shadow-piece: var(--shadow-piece);
+  --shadow-piece-raised: var(--shadow-piece-raised);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -68,5 +76,26 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Felt texture: a soft light spot and a fine weave, both just over the background color. */
+    background-image:
+      radial-gradient(circle at 20% 0%, rgb(255 255 255 / 0.05), transparent 45%),
+      repeating-radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 4px);
+    background-attachment: fixed;
+  }
+}
+
+/* Motion (Phase V): short and optional; nothing moves for people who ask the system for less. */
+@keyframes piece-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-piece-in {
+  animation: piece-in 0.35s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1013,8 +1013,9 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
 - [x] **Tarefa do usuário** (2026-12-09): incomoda a simplicidade de fontes e cores e a falta de
       animação; quer identidade própria. Referências: Ludopedia, BoardGameGeek, Meeplestarter e a wiki
       de Elden Ring da Fextralife (o que levar de cada uma está no diagnóstico)
-- [ ] **Decisão do usuário (no V1):** imagens dos jogos. Capas são das editoras, como os manuais:
-      arte própria, capa só com licença, ou "capa gerada" com as cores e o ícone do jogo
+- [x] **Decisão do usuário** (2026-12-09): imagens dos jogos = "capa gerada" com as cores do manual
+      (`coverColors` no `meta.json`), **sem ícone** por enquanto; ícone e capas com licença ficam para
+      outra versão
 
 **V1 · Direção**
 - [x] 3 direções visuais aplicadas à mesma tela (catálogo e chat no celular), como stories em
@@ -1024,10 +1025,13 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
 - [x] **Decisão do usuário** (2026-12-09): **B · Mesa de jogo**, registrada no `DESIGN.md`
 
 **V2 · Fundamentos**
-- [ ] Tokens novos conforme a direção: escala de texto, cores (paleta revista se preciso),
-      espaçamentos, cantos, sombras e ícones; contraste AA de todo par (teste existente)
-- [ ] Painel de ajuste no Storybook: controles de cor de destaque, cantos, tamanho do texto e
-      espaçamento aplicados às telas reais, com os valores para copiar
+- [x] Tokens novos conforme a direção (2026-12-09): paleta Mesa de jogo (feltro, madeira, cores de
+      meeple), Nunito, `--radius: 1rem`, sombra de peça, textura de feltro, `animate-piece-in` e
+      `prefers-reduced-motion`; contraste AA de todo par em `tests/ui/theme.test.ts`. Card do catálogo
+      com a capa gerada e a sombra de peça. Capturas depois em `docs/design/v2/` (antes: `v0/`)
+- [x] Painel de ajuste no Storybook (2026-12-09): "Propostas/V2 · Painel de ajuste", com controles
+      de cores, cantos, tamanho do texto e espaçamento no catálogo e no chat reais, o CSS para copiar e
+      o contraste AA recalculado a cada mudança
 - [ ] **Decisão do usuário:** ajustar no painel e aprovar os valores finais
 
 **V3 · Telas, uma por vez** (depois do C5)

@@ -49,3 +49,19 @@ export const NomeLongo: Story = {
 
 /** English version of the site: same game, players and time in English. */
 export const EmIngles: Story = { parameters: { locale: "en" } };
+export const ComCoresDoManual: Story = {
+  args: {
+    game: {
+      id: "rainbow-six-siege",
+      name: "6: Siege — The Board Game",
+      manualVersion: "1",
+      language: "pt-BR",
+      description: "Atacantes contra Defensores em cenários destrutíveis.",
+      minPlayers: 2,
+      maxPlayers: 4,
+      playTimeMinutes: 60,
+      // Team colors from the manual (orange and blue tokens).
+      coverColors: ["#e8862c", "#2f6fb3"],
+    },
+  },
+};

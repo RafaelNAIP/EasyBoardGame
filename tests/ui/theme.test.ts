@@ -21,30 +21,64 @@ const tok = (name: string) => {
   return v;
 };
 
+// Phase V · V1 direction "B · Mesa de jogo" (docs/DESIGN.md, chosen on 2026-12-09).
 const PALETTE = {
-  vanilla: "#d0db97",
-  emerald: "#69b578",
-  fern: "#3a7d44",
-  spruce: "#254d32",
-  grey: "#181d27",
+  felt: "#10271f",
+  feltLight: "#183a2e",
+  wood: "#3a2a1f",
+  woodLight: "#9c7650",
+  cream: "#f7eedd",
+  sand: "#d7c6a8",
+  orange: "#f2a541",
+  blue: "#5aa2d6",
+  yellow: "#ffc857",
+  ink: "#2b1f17",
+  navy: "#0c1d2a",
 };
 
 describe("tema base: tokens preenchidos com a paleta (docs/DESIGN.md)", () => {
   it.each([
-    ["background", PALETTE.grey],
-    ["card", PALETTE.spruce],
-    ["popover", PALETTE.spruce],
-    ["primary", PALETTE.emerald],
-    ["primary-foreground", PALETTE.grey],
-    ["secondary", PALETTE.fern],
-    ["secondary-foreground", "#ffffff"],
-    ["accent", PALETTE.vanilla],
-    ["accent-foreground", PALETTE.grey],
-    ["ring", PALETTE.emerald],
-    ["border", PALETTE.fern],
-    ["input", PALETTE.fern],
+    ["background", PALETTE.felt],
+    ["foreground", PALETTE.cream],
+    ["card", PALETTE.wood],
+    ["card-foreground", PALETTE.cream],
+    ["popover", PALETTE.wood],
+    ["muted", PALETTE.feltLight],
+    ["muted-foreground", PALETTE.sand],
+    ["primary", PALETTE.orange],
+    ["primary-foreground", PALETTE.ink],
+    ["secondary", PALETTE.blue],
+    ["secondary-foreground", PALETTE.navy],
+    ["accent", PALETTE.yellow],
+    ["accent-foreground", PALETTE.ink],
+    ["ring", PALETTE.orange],
+    ["border", PALETTE.woodLight],
+    ["input", PALETTE.woodLight],
   ])("--%s = %s", (name, hex) => {
     expect(tok(name)).toBe(hex);
+  });
+});
+
+describe("tema base: fundamentos da Mesa de jogo", () => {
+  const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
+  const layout = readFileSync(path.resolve(__dirname, "../../app/[locale]/layout.tsx"), "utf8");
+
+  it("fonte Nunito em todo o site (variável carregada pelo layout)", () => {
+    expect(css).toMatch(/--font-sans:\s*var\(--font-nunito\)/);
+    expect(layout).toMatch(/Nunito\(\{[^}]*variable:\s*"--font-nunito"/);
+    expect(layout).not.toMatch(/\bInter\b/);
+  });
+
+  it("cantos mais redondos: --radius = 1rem", () => {
+    expect(css).toMatch(/--radius:\s*1rem;/);
+  });
+
+  it("sombra de peça (borda inferior sólida) disponível como token", () => {
+    expect(css).toMatch(/--shadow-piece:\s*0 4px 0 /);
+  });
+
+  it("barra do navegador no celular acompanha o fundo", () => {
+    expect(layout).toContain(`themeColor: "${PALETTE.felt}"`);
   });
 });
 
@@ -72,6 +106,10 @@ describe("tema base: contraste WCAG AA", () => {
     ["foreground", "muted", 4.5],
     ["muted-foreground", "muted", 4.5], // placeholder
     ["primary", "card", 3],
+    // Phase V: links and highlights inside cards use the primary color as text now.
+    ["primary", "card", 4.5],
+    ["destructive", "card", 4.5], // error inside the key panel
+    ["border", "background", 3], // cards and chips outlined on the felt
   ];
 
   it.each(pairs)("--%s sobre --%s ≥ %s", (fg, bg, min) => {

@@ -98,3 +98,45 @@ describe("GameCard · idioma do manual", () => {
     expect(screen.getByText("Manual em português (Brasil)")).toBeInTheDocument();
   });
 });
+
+/** jsdom keeps "#rrggbb" when the value has var(), and turns it into rgb() otherwise. */
+function hasColor(css: string, hex: string): boolean {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return css.toLowerCase().includes(hex.toLowerCase()) || css.includes(`rgb(${r}, ${g}, ${b})`);
+}
+
+describe("GameCard · capa gerada (Fase V)", () => {
+  it("com coverColors: capa decorativa em degradê com as cores do manual, sem ícone", async () => {
+    const { container } = await renderStory(S.ComCoresDoManual, meta);
+    const cover = container.querySelector("[data-cover]");
+    expect(cover).not.toBeNull();
+    expect(cover).toHaveAttribute("aria-hidden", "true");
+    const bg = (cover as HTMLElement).style.backgroundImage;
+    expect(bg).toContain("linear-gradient");
+    expect(hasColor(bg, "#e8862c")).toBe(true);
+    expect(hasColor(bg, "#2f6fb3")).toBe(true);
+    expect(cover!.querySelector("svg")).toBeNull();
+  });
+
+  it("uma cor só: degradê da cor para a madeira do card", async () => {
+    const { container } = await renderStory(S.ComCoresDoManual, meta, {
+      game: { id: "uma", name: "Uma", manualVersion: "1", language: "pt-BR", coverColors: ["#2f6fb3"] },
+    });
+    const bg = (container.querySelector("[data-cover]") as HTMLElement).style.backgroundImage;
+    expect(hasColor(bg, "#2f6fb3")).toBe(true);
+    expect(bg).toContain("var(--card)");
+  });
+
+  it("sem coverColors: capa com as cores do tema (nenhuma cor literal)", async () => {
+    const { container } = await renderStory(S.SoObrigatorios, meta);
+    const cover = container.querySelector("[data-cover]") as HTMLElement;
+    expect(cover).not.toBeNull();
+    expect(cover.style.backgroundImage).toBe("");
+    expect(cover.className).toMatch(/from-secondary/);
+  });
+
+  it("a capa não muda o nome acessível do link", async () => {
+    await renderStory(S.ComCoresDoManual, meta);
+    expect(screen.getByRole("link", { name: /^6: Siege/ })).toBeInTheDocument();
+  });
+});

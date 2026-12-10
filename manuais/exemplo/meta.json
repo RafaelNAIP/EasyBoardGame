@@ -8,5 +8,9 @@
   "maxPlayers": 4,
   "playTimeMinutes": 30,
   "publisher": "EasyBoardGame (manual fictício)",
-  "license": "CC0-1.0"
+  "license": "CC0-1.0",
+  "coverColors": [
+    "#3f7d5a",
+    "#f2a541"
+  ]
 }

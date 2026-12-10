@@ -8,7 +8,7 @@ Decidido em 2026-11-12. Mudanças aqui precisam de aprovação do dono do projet
 | Modo de cor | **Só escuro** (sem tema claro) |
 | Estilo | **Tailwind + shadcn/ui** (componentes Radix copiados para `components/ui/`, editáveis) |
 | Catálogo de componentes | **Storybook** com integração Vitest (stories = testes de interação) |
-| Tipografia | **Inter** em tudo, via `next/font` (até o V2: a direção escolhida no V1 usa **Nunito**) |
+| Tipografia | **Nunito** em tudo, via `next/font` (Fase V · V2, 2026-12-09; antes era Inter) |
 | Layout | **Mobile first** (o uso típico é o celular na mesa de jogo) |
 | Acessibilidade | Contraste **WCAG AA**: texto ≥ 4,5:1, texto grande e bordas/foco ≥ 3:1 |
 | Marca (UI) | **EasyBoardGame**. O código, o repositório e os docs técnicos continuam "RuleBot" |
@@ -30,57 +30,69 @@ Escolhida pelo usuário entre três propostas (capturas em `docs/design/v1/`; di
 - **Tipografia:** Nunito (redonda), pesos fortes nos títulos.
 - **Movimento:** card levanta e inclina de leve ao passar o mouse, dados balançam, mensagens entram
   deslizando; tudo desligado com `prefers-reduced-motion`.
-- **Imagens:** "capa gerada" por jogo (cor do jogo + ícone + dados), sem arte de terceiros, até a
-  decisão sobre capas com licença.
+- **Imagens:** "capa gerada" por jogo: degradê com 1 a 3 cores tiradas do manual (`coverColors` no
+  `meta.json`, só `#rrggbb`), sem arte de terceiros. Sem ícone por enquanto (decidido em 2026-12-09;
+  ícone fica para outra versão). Sem `coverColors`, a capa usa as cores do tema.
 
-## Paleta base
+## Paleta base (Mesa de jogo, V2: valores provisórios até a aprovação no painel)
 | Nome | Hex |
 |---|---|
-| vanilla-custard | `#d0db97` |
-| emerald | `#69b578` |
-| fern | `#3a7d44` |
-| dark-spruce | `#254d32` |
-| shadow-grey | `#181d27` |
+| feltro | `#10271f` |
+| feltro claro | `#183a2e` |
+| madeira | `#3a2a1f` |
+| madeira clara | `#9c7650` |
+| creme | `#f7eedd` |
+| areia | `#d7c6a8` |
+| laranja (meeple) | `#f2a541` |
+| azul (meeple) | `#5aa2d6` |
+| amarelo (meeple) | `#ffc857` |
+| tinta | `#2b1f17` |
+| marinho | `#0c1d2a` |
 
 ## Tokens semânticos (regra central)
-Componentes **nunca** usam o nome da cor (`fern`, `#3a7d44`). Usam só os tokens
+Componentes **nunca** usam o nome da cor (`madeira`, `#3a2a1f`). Usam só os tokens
 semânticos do shadcn/ui, definidos como variáveis CSS. A paleta preenche os tokens:
 
 | Token | Cor | Uso |
 |---|---|---|
-| `--background` | shadow-grey | fundo da página |
-| `--foreground` | `#f1f4e8` (branco-gelo) | texto principal (15,2 sobre o fundo; 8,6 sobre o card) |
-| `--card` / `--popover` | dark-spruce | cards, balão do assistente |
-| `--primary` | emerald | botão principal, links e destaques sobre o fundo |
-| `--primary-foreground` | shadow-grey | texto sobre `--primary` |
-| `--secondary` | fern | balão do usuário, botão secundário |
-| `--secondary-foreground` | branco | texto sobre fern |
-| `--accent` | vanilla-custard | citações `(Fonte: …)`, realces, hover do botão principal |
-| `--accent-foreground` | shadow-grey | texto sobre vanilla |
-| `--ring` | emerald | anel de foco |
-| `--border` / `--input` | fern | bordas e campos (só como borda, não como texto) |
-| `--muted-foreground` | `#b3bfa3` | texto secundário (8,8 sobre o fundo; 5,0 sobre o card) |
-| `--destructive` | `#f87171` | mensagens de erro (6,1 sobre o fundo) |
+| `--background` | feltro | fundo da página (com textura de feltro no `body`) |
+| `--foreground` | creme | texto principal |
+| `--card` / `--popover` | madeira | cards, balão do assistente, painel da chave |
+| `--muted` | feltro claro | campos de texto e superfícies discretas |
+| `--muted-foreground` | areia | texto secundário |
+| `--primary` | laranja | botão principal, links e destaques (fundo e card) |
+| `--primary-foreground` | tinta | texto sobre `--primary` |
+| `--secondary` | azul | balão do usuário, botão secundário |
+| `--secondary-foreground` | marinho | texto sobre o azul |
+| `--accent` | amarelo | citações `§ · p.`, ícones dos cards, realces |
+| `--accent-foreground` | tinta | texto sobre o amarelo |
+| `--ring` | laranja | anel de foco |
+| `--border` / `--input` | madeira clara | bordas e campos (só como borda, não como texto) |
+| `--destructive` | `#ff8a80` | mensagens de erro |
+
+Outros fundamentos: `--radius: 1rem`; `--shadow-piece` e `--shadow-piece-raised` (a "sombra de
+peça", classes `shadow-piece` e `shadow-piece-raised`); animação `animate-piece-in`; tudo que se
+move para com `prefers-reduced-motion`.
 
 Os valores vivem em `app/globals.css` e são conferidos por `tests/ui/theme.test.ts`
 (paleta + todos os pares de contraste). Trocar uma cor sem passar no AA quebra o teste.
+Para experimentar valores: Storybook › "Propostas/V2 · Painel de ajuste" (mostra o CSS e o contraste).
 
 ### Contraste medido (WCAG)
 | Par | Razão | Uso permitido |
 |---|---|---|
-| vanilla sobre shadow-grey | 11,47 | qualquer texto |
-| vanilla sobre dark-spruce | 6,52 | qualquer texto (citações dentro do balão) |
-| emerald sobre shadow-grey | 6,82 | qualquer texto |
-| shadow-grey sobre emerald | 6,82 | texto do botão principal |
-| branco sobre fern | 5,00 | texto do balão do usuário / botão secundário |
-| branco sobre dark-spruce | 9,61 | texto do balão do assistente |
-| emerald sobre dark-spruce | **3,88** | ❌ texto normal; ok só para ícone/borda/texto grande |
-| fern sobre shadow-grey | **3,37** | ❌ texto; ok só para borda e foco |
-| vanilla sobre fern | **3,40** | ❌ texto normal |
-| fern sobre dark-spruce | **1,92** | ❌ nem borda: campo dentro de card usa borda emerald (3,88) |
-
-Links dentro de cards/balões usam `--accent` (vanilla), não emerald. Campos de texto têm fundo
-`--muted`; dentro de um card (ex.: painel "Chave e modelo") a borda é `--primary`, não `--input`.
+| creme sobre feltro | 13,68 | qualquer texto |
+| creme sobre madeira | 11,91 | qualquer texto |
+| creme sobre feltro claro | 10,83 | texto dos campos |
+| areia sobre feltro / madeira / feltro claro | 9,41 / 8,19 / 7,44 | texto secundário, placeholder |
+| laranja sobre feltro / madeira | 7,68 / 6,68 | links e destaques |
+| tinta sobre laranja | 7,81 | texto do botão principal |
+| marinho sobre azul | 6,18 | texto do balão do usuário |
+| amarelo sobre feltro / madeira | 10,25 / 8,92 | citações, ícones |
+| tinta sobre amarelo | 10,41 | texto sobre realce |
+| `#ff8a80` sobre feltro / madeira | 6,91 / 6,01 | mensagens de erro |
+| madeira clara sobre feltro | **3,84** | ❌ texto; ok para borda e campo |
+| madeira clara sobre madeira | **3,35** | ❌ texto; ok para borda |
 
 ## Tema por jogo (pós-MVP)
 - `meta.json` ganha um campo opcional `theme` com os valores dos tokens do jogo.

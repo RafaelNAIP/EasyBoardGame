@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -8,7 +8,7 @@ import { routing } from "@/i18n/routing";
 import { AnalyticsInit } from "@/components/analytics/analytics-init";
 import "../globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
 }
 
 export const viewport: Viewport = {
-  themeColor: "#181d27", // = --background (browser bar on phones)
+  themeColor: "#10271f", // = --background (browser bar on phones)
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // allows env(safe-area-inset-*) on iPhone
@@ -39,7 +39,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={`dark ${inter.variable}`}>
+    <html lang={locale} className={`dark ${nunito.variable}`}>
       {/* Column layout: the SiteFooter (mt-auto) stays at the bottom on short pages. */}
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>

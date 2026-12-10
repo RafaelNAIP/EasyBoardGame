@@ -145,6 +145,7 @@ manuais/<game-id>/
 | `manualVersion` | sim | edição/revisão do manual; regras mudam entre edições |
 | `language` | sim | idioma do manual (`pt-BR`, `en`…). O bot responde em português mesmo se o manual for em outro idioma |
 | `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | não | aparecem no card do catálogo |
+| `coverColors` | não | 1 a 3 cores `#rrggbb` tiradas do manual (caixa, equipes, peças) para a capa gerada do card; sem elas, a capa usa as cores do tema |
 
 Campos fora dessa lista são descartados.
 
@@ -206,7 +207,7 @@ Veja um exemplo completo em `manuais/exemplo/`.
 ```
 app/
   globals.css                Tailwind + tokens do tema (validados por tests/ui/theme.test.ts)
-  [locale]/layout.tsx        casca HTML com <html lang>, fonte Inter, tema escuro, mensagens
+  [locale]/layout.tsx        casca HTML com <html lang>, fonte Nunito, tema escuro, mensagens
   [locale]/page.tsx          catálogo (listGames), renderizado a cada visita por causa do nonce da CSP
   [locale]/jogo/[id]/page.tsx  página do jogo, renderizada a cada visita; id desconhecido → 404
   [locale]/tutorial/page.tsx "adicionar um jogo"; lê o prompt de docs/PROMPT-CLEAN-MD(.en).md

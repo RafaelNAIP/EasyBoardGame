@@ -28,7 +28,7 @@ Arquitetura e como rodar: [README.md](README.md).
 - Transcrição fiel e completa, preservando números de seção e `(p. N)`; nunca inventar página.
 
 ## UI (decisões em [docs/DESIGN.md](docs/DESIGN.md))
-- Tema só escuro, Tailwind + shadcn/ui, Inter, mobile first.
+- Tema só escuro, Tailwind + shadcn/ui, Nunito, mobile first (direção "Mesa de jogo", Fase V).
 - Componentes usam **só tokens semânticos** (`bg-primary`, `text-accent`…), nunca cor literal
   nem nome da paleta. É isso que permite o tema por jogo depois.
 - Todo par texto/fundo novo precisa passar no WCAG AA (tabela no DESIGN.md).

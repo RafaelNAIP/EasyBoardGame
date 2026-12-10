@@ -154,6 +154,7 @@ the contribution flow is in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 | `language` | yes | language of the manual (`pt-BR`, `en`…). The bot currently answers in Portuguese even if the manual is in another language |
 | `publisher`, `license` | to publish | required by `npm run validar -- --publicar` (and by CI) |
 | `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | no | shown on the catalog card |
+| `coverColors` | no | 1 to 3 `#rrggbb` colors taken from the manual (box, teams, pieces) for the card's generated cover; without them the cover uses the theme colors |
 
 Fields outside this list are dropped.
 
@@ -218,7 +219,7 @@ See a complete example in `manuais/exemplo/`.
 ```
 app/
   globals.css                Tailwind + theme tokens (checked by tests/ui/theme.test.ts)
-  [locale]/layout.tsx        HTML shell with <html lang>, Inter font, dark theme, messages
+  [locale]/layout.tsx        HTML shell with <html lang>, Nunito font, dark theme, messages
   [locale]/page.tsx          catalog (listGames), rendered on every visit because of the CSP nonce
   [locale]/jogo/[id]/page.tsx  game page, rendered on every visit; unknown id → 404
   [locale]/tutorial/page.tsx "add a game" guide; reads the prompt from docs/PROMPT-CLEAN-MD(.en).md

@@ -27,6 +27,11 @@ export interface GameMeta {
   playTimeMinutes?: number;
   /** Cover image path, relative to public/ (optional). */
   coverImage?: string;
+  /**
+   * 1 to 3 colors (#rrggbb) taken from the manual (box, teams, components) for the generated
+   * cover on the catalog card. Without it the cover uses the theme colors.
+   */
+  coverColors?: string[];
   /** Manual publisher. Required to publish the game in the repository (A5). */
   publisher?: string;
   /** Manual license. Required to publish; "local" never goes to the repository. */

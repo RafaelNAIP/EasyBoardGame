@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ChatRequestSchema, ConfigSchema, GameIdSchema } from "@/lib/core/schemas";
+import { ChatRequestSchema, ConfigSchema, GameIdSchema, GameMetaSchema } from "@/lib/core/schemas";
 
 describe("GameIdSchema", () => {
   it("aceita slugs", () => {
@@ -52,4 +52,29 @@ describe("ConfigSchema · llm.effort", () => {
 describe("GameMetaSchema", () => {
   it.todo("valida manuais/exemplo/meta.json");
   it.todo("z.infer<GameMetaSchema> é atribuível a GameMeta (teste de tipo)");
+});
+
+describe("GameMetaSchema · coverColors (capa gerada com as cores do manual)", () => {
+  const base = { id: "siege", name: "Siege", manualVersion: "1", language: "pt-BR" };
+
+  it("é opcional", () => {
+    expect(GameMetaSchema.safeParse(base).success).toBe(true);
+  });
+
+  it("aceita de 1 a 3 cores #rrggbb", () => {
+    for (const coverColors of [["#e8862c"], ["#e8862c", "#2f6fb3"], ["#E8862C", "#2f6fb3", "#ffc857"]]) {
+      expect(GameMetaSchema.safeParse({ ...base, coverColors }).success).toBe(true);
+    }
+  });
+
+  it("rejeita lista vazia e mais de 3 cores", () => {
+    expect(GameMetaSchema.safeParse({ ...base, coverColors: [] }).success).toBe(false);
+    expect(GameMetaSchema.safeParse({ ...base, coverColors: ["#111111", "#222222", "#333333", "#444444"] }).success).toBe(false);
+  });
+
+  it("rejeita qualquer coisa que não seja #rrggbb (nada de CSS solto no style)", () => {
+    for (const bad of ["red", "#fff", "#12345g", "#123456; background:url(x)", "url(https://x)", "#1234567"]) {
+      expect(GameMetaSchema.safeParse({ ...base, coverColors: [bad] }).success).toBe(false);
+    }
+  });
 });
