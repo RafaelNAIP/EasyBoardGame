@@ -55,5 +55,16 @@ for (const { locale, messages } of LOCALES) {
       expect(res?.status()).toBe(404);
       await expect(page.getByText(messages.notFound.title)).toBeVisible();
     });
+
+    // V3 "Aviso na mesa": the 404 page offers the catalog's games right there.
+    test(`jogo inexistente oferece os jogos do catálogo em ${locale}`, async ({ page }) => {
+      await page.goto(`/${locale}/jogo/nao-existe`);
+      const list = page.getByRole("list", { name: messages.catalog.listLabel });
+      await expect(list.getByRole("link", { name: exemplo.name })).toHaveAttribute(
+        "href",
+        `/${locale}/jogo/${exemplo.id}`,
+      );
+      await expect(page.getByRole("link", { name: messages.notFound.back })).toHaveAttribute("href", `/${locale}`);
+    });
   });
 }

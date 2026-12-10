@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
+import type { FriendlyErrorKey } from "@/lib/llm/friendly-errors";
+import { isKeyErrorKind } from "@/lib/ui/chat-error";
 import { ChatBubble, type FeedbackValue } from "./chat-bubble";
 import { ChatInput } from "./chat-input";
 import { SuggestionChips } from "./suggestion-chips";
@@ -31,6 +33,8 @@ export interface ChatViewProps {
   messages: ChatViewMessage[];
   status: "ready" | "submitted" | "streaming" | "error";
   errorMessage?: string;
+  /** The error's kind (chatErrorKind): key errors get a shortcut to the key panel (V3). */
+  errorKind?: FriendlyErrorKey;
   input: string;
   onInputChange: (value: string) => void;
   onSubmit: () => void;
@@ -83,7 +87,7 @@ function coverStyle(colors?: string[]) {
  * Tablet/desktop: same structure with the conversation column centered.
  */
 export function ChatView(props: ChatViewProps) {
-  const { game, messages, status, errorMessage, input } = props;
+  const { game, messages, status, errorMessage, errorKind, input } = props;
   const t = useTranslations("chat");
   // First-question suggestions in the site language (the bot answers in the question's language).
   const suggestions = [t("suggestions.learn"), t("suggestions.turn"), t("suggestions.win")];
@@ -178,6 +182,8 @@ export function ChatView(props: ChatViewProps) {
               const isLast = i === turns.length - 1;
               const { onFeedback } = props;
               const answer = turn.answer;
+              // V3: the last question left without an answer by an error.
+              const unanswered = isLast && !answer && status === "error";
               return (
                 <div
                   key={(turn.question ?? answer)!.id}
@@ -185,7 +191,11 @@ export function ChatView(props: ChatViewProps) {
                   className="relative flex flex-col gap-2 rounded-2xl bg-card py-4 pr-4 pl-5 text-card-foreground shadow-piece"
                 >
                   {/* The rule card's spine. */}
-                  <div data-spine aria-hidden="true" className="absolute inset-y-3 left-0 w-1.5 rounded-r-full bg-primary" />
+                  <div
+                    data-spine
+                    aria-hidden="true"
+                    className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full ${unanswered ? "bg-border" : "bg-primary"}`}
+                  />
                   {turn.question && <ChatBubble inCard role="user" text={turn.question.text} />}
                   {answer && (
                     <ChatBubble
@@ -199,22 +209,27 @@ export function ChatView(props: ChatViewProps) {
                     />
                   )}
                   {isLast && !answer && waitingFirstToken && <ChatBubble inCard role="assistant" text="" pending />}
+                  {unanswered && <p className="text-sm text-muted-foreground">{t("noAnswer")}</p>}
                 </div>
               );
             })
-          )}
-          {status === "error" && (
-            <ErrorState
-              title={t("errorTitle")}
-              description={errorMessage}
-              onRetry={props.onRetry}
-            />
           )}
         </div>
       </div>
 
       <footer className="shrink-0 border-t border-border/60 bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
         <div className="mx-auto max-w-3xl">
+          {/* V3 "Aviso na mesa": the error sits right above the field, where the user acts next. */}
+          {status === "error" && (
+            <div className="mb-3">
+              <ErrorState
+                title={t("errorTitle")}
+                description={errorMessage}
+                onRetry={props.onRetry}
+                action={isKeyErrorKind(errorKind) ? { label: t("openKeySettings"), onClick: () => setPanelOpen(true) } : undefined}
+              />
+            </div>
+          )}
           <ChatInput
             value={input}
             onChange={props.onInputChange}

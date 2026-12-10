@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Dices } from "lucide-react";
 import type { GameMeta } from "@/lib/core/types";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { GameCard, type GameCardProps } from "./game-card";
@@ -16,7 +17,7 @@ export function GameGrid({ games, label, titleAs, favoriteOf }: GameGridProps) {
   const t = useTranslations("catalog");
   if (games.length === 0) {
     return (
-      <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+      <EmptyState icon={Dices} title={t("emptyTitle")} description={t("emptyDescription")} />
     );
   }
   return (

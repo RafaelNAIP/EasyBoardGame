@@ -43,3 +43,19 @@ function jsonErrorField(raw: string): string | undefined {
   }
   return undefined;
 }
+
+/** Errors the key and model panel can fix: the chat offers to open it (V3). */
+const KEY_ERROR_KINDS: ReadonlySet<FriendlyErrorKey> = new Set<FriendlyErrorKey>([
+  "missingKey",
+  "invalidKey",
+  "keyRejected",
+  "forbidden",
+  "modelNotFound",
+  "invalidModel",
+  "modelNeedsOwnKey",
+  "noCredit",
+]);
+
+export function isKeyErrorKind(kind: FriendlyErrorKey | undefined): boolean {
+  return kind !== undefined && KEY_ERROR_KINDS.has(kind);
+}

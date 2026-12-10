@@ -1126,7 +1126,16 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         encontrado" já oferece os jogos; vazio numa ficha com lombada). As duas trazem um atalho
         novo, "Abrir chave e modelo", nos erros da chave. Em
         `components/propostas/erros-v3.stories.tsx` ("Propostas/V3 · Erros") e capturas em
-        `docs/design/v3/`. **Aguardando a escolha**
+        `docs/design/v3/`. **Escolha do usuário (2026-12-10): 2 · Aviso na mesa**, aplicada: o
+        erro do chat saiu da conversa e virou um aviso acima do campo (`ErrorState` com as ações
+        como botões de texto), a última ficha diz "Sem resposta." com a lombada apagada, e erros
+        que a chave resolve (`isKeyErrorKind`: chave, modelo, saldo) ganham "Abrir chave e
+        modelo", que abre o painel. `EmptyState` virou ficha com lombada e ícone opcional (dados
+        no catálogo vazio); a página "não encontrado" mostra os jogos do catálogo abaixo da ficha
+        (falha ao ler o catálogo não vira 500: só some a lista). 18 testes novos e 1 E2E por
+        idioma (nenhum antigo mudou), 18 de 18 mutações pegas (duas escaparam e viraram testes:
+        "Sem resposta." só na última ficha; o atalho não fecha o painel já aberto). Visto no
+        celular: o cabeçalho do site corta "Entrar" (já era assim; fica para a tela do cabeçalho)
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do

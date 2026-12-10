@@ -1,17 +1,25 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { SearchX } from "lucide-react";
 import { SiteHeader } from "@/components/brand/site-header";
 import { isLoginEnabled } from "@/lib/env";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { GameGrid } from "@/components/catalog/game-grid";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { listGames } from "@/lib/core/catalog";
+import { getStore } from "@/lib/server/container";
 
-export default function NotFound() {
-  const t = useTranslations("notFound");
+export default async function NotFound() {
+  const t = await getTranslations("notFound");
+  // V3 "Aviso na mesa": offer the catalog's games right here. A store failure must not turn the
+  // 404 into a 500, so it just shows no list.
+  const games = await listGames(getStore()).catch(() => []);
   return (
     <>
       <SiteHeader showAccount={isLoginEnabled()} />
-      <main className="mx-auto w-full max-w-5xl px-4 pt-12 md:px-6">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 pt-8 pb-12 md:px-6 md:pt-12">
         <EmptyState
+          icon={SearchX}
           title={t("title")}
           description={t("description")}
           action={
@@ -20,6 +28,7 @@ export default function NotFound() {
             </Button>
           }
         />
+        {games.length > 0 && <GameGrid games={games} />}
       </main>
     </>
   );

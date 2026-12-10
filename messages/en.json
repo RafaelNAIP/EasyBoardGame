@@ -73,6 +73,8 @@
     "emptyTitle": "Ask about any rule of {game}",
     "emptyDescription": "I answer only with what is in the rulebook and show the section and page I took it from.",
     "errorTitle": "I couldn’t answer",
+    "noAnswer": "No answer.",
+    "openKeySettings": "Open key and model",
     "placeholder": "Ask about a rule…",
     "suggestionsLabel": "Question suggestions",
     "suggestionsHeading": "Start here",

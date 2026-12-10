@@ -22,3 +22,8 @@ export const EmIngles: Story = {
   parameters: { locale: "en" },
   args: { title: "I couldn't answer", description: "The AI service is overloaded right now. Try again in a moment." },
 };
+
+/** V3: an extra action next to "Tentar de novo" (the chat uses it to open the key panel). */
+export const ComAtalho: Story = {
+  args: { action: { label: "Abrir chave e modelo", onClick: fn() } },
+};

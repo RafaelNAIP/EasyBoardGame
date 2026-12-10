@@ -41,6 +41,12 @@ describe("GameGrid · em inglês", () => {
     ]);
   });
 
+  it("catálogo vazio é uma ficha com os dados no topo (V3)", async () => {
+    const { container } = await renderStory(S.Vazio, meta);
+    const icon = container.querySelector("[data-empty-state] > svg");
+    expect(icon).toHaveClass("lucide-dices", "text-accent");
+  });
+
   it("catálogo vazio em inglês", async () => {
     await renderStory(S.VazioEmIngles, meta);
     expect(screen.getByRole("heading", { name: "No games in the catalog yet" })).toBeInTheDocument();

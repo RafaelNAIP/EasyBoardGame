@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
-import { FRIENDLY_ERRORS } from "@/lib/llm/friendly-errors";
+import { FRIENDLY_ERRORS, FRIENDLY_ERRORS_BY_LOCALE } from "@/lib/llm/friendly-errors";
 import { ChatView, type ChatViewMessage } from "./chat-view";
 
 const CONVERSA: ChatViewMessage[] = [
@@ -59,6 +59,20 @@ export const Respondendo: Story = {
 };
 export const Erro: Story = {
   args: { messages: [CONVERSA[0]!], status: "error", errorMessage: FRIENDLY_ERRORS.overloaded },
+};
+
+/** V3: a key error offers to open the key panel right from the notice. */
+export const ErroDaChave: Story = {
+  args: {
+    messages: [CONVERSA[0]!],
+    status: "error",
+    errorMessage: FRIENDLY_ERRORS.keyRejected,
+    errorKind: "keyRejected",
+  },
+};
+export const ErroDaChaveEmIngles: Story = {
+  args: { ...ErroDaChave.args, errorMessage: FRIENDLY_ERRORS_BY_LOCALE.en.keyRejected },
+  parameters: { locale: "en" },
 };
 
 /** Phase M: 👍/👎 on finished answers; "a1" already rated as helpful. */

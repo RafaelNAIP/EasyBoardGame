@@ -440,3 +440,89 @@ describe("ChatView · vazio (V3)", () => {
     expect(screen.getByText("Start here")).toBeInTheDocument();
   });
 });
+
+// V3 "Aviso na mesa": the question's card says "Sem resposta." and the notice sits above the field.
+describe("ChatView · erro como aviso na mesa (V3)", () => {
+  it("o aviso fica no rodapé, acima do campo, fora da conversa", async () => {
+    await renderStory(S.Erro, meta);
+    const alert = screen.getByRole("alert");
+    expect(alert.closest("footer")).not.toBeNull();
+    expect(screen.getByRole("log")).not.toContainElement(alert);
+    // Above the field: the notice comes before the textbox in the footer.
+    const field = screen.getByRole("textbox", { name: "Sua pergunta" });
+    expect(alert.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("a ficha da pergunta diz 'Sem resposta.' e a lombada apaga", async () => {
+    const { container } = await renderStory(S.Erro, meta);
+    const [card] = cards(container);
+    expect(within(card!).getByText("Sem resposta.")).toBeInTheDocument();
+    const spine = card!.querySelector("[data-spine]");
+    expect(spine).toHaveClass("bg-border");
+    expect(spine).not.toHaveClass("bg-primary");
+  });
+
+  it("sem erro, nada de 'Sem resposta.' e a lombada continua laranja", async () => {
+    const { container } = await renderStory(S.Conversa, meta, {
+      messages: [{ id: "u1", role: "user", text: "pergunta" }],
+    });
+    expect(screen.queryByText("Sem resposta.")).toBeNull();
+    expect(cards(container)[0]!.querySelector("[data-spine]")).toHaveClass("bg-primary");
+  });
+
+  it("com erro, só a última ficha diz 'Sem resposta.'; as respondidas ficam como estão", async () => {
+    const { container } = await renderStory(S.Erro, meta, {
+      messages: [
+        { id: "u1", role: "user", text: "primeira" },
+        { id: "a1", role: "assistant", text: "resposta" },
+        { id: "u2", role: "user", text: "segunda" },
+      ],
+    });
+    const [first, second] = cards(container);
+    expect(within(first!).queryByText("Sem resposta.")).toBeNull();
+    expect(first!.querySelector("[data-spine]")).toHaveClass("bg-primary");
+    expect(within(second!).getByText("Sem resposta.")).toBeInTheDocument();
+  });
+
+  it("erro da chave: 'Abrir chave e modelo' abre o painel da chave", async () => {
+    await renderStory(S.ErroDaChave, meta);
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("A Anthropic não aceitou essa chave.");
+    const keyButton = screen.getByRole("button", { name: "Chave e modelo" });
+    expect(keyButton).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: "Chave e modelo" })).toBeNull();
+    await userEvent.click(within(alert).getByRole("button", { name: "Abrir chave e modelo" }));
+    expect(keyButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("region", { name: "Chave e modelo" })).toBeInTheDocument();
+  });
+
+  it("duas perguntas sem resposta e erro: só a última diz 'Sem resposta.'", async () => {
+    const { container } = await renderStory(S.Erro, meta, {
+      messages: [
+        { id: "u1", role: "user", text: "primeira" },
+        { id: "u2", role: "user", text: "segunda" },
+      ],
+    });
+    expect(cards(container).map((c) => c.textContent)).toEqual(["primeira", "segundaSem resposta."]);
+  });
+
+  it("com o painel já aberto, 'Abrir chave e modelo' não o fecha", async () => {
+    await renderStory(S.ErroDaChave, meta);
+    const keyButton = screen.getByRole("button", { name: "Chave e modelo" });
+    await userEvent.click(keyButton);
+    await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Abrir chave e modelo" }));
+    expect(keyButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("region", { name: "Chave e modelo" })).toBeInTheDocument();
+  });
+
+  it("erro que a chave não resolve (sobrecarga): sem o atalho", async () => {
+    await renderStory(S.Erro, meta, { errorKind: "overloaded" });
+    expect(within(screen.getByRole("alert")).queryByRole("button", { name: "Abrir chave e modelo" })).toBeNull();
+  });
+
+  it("em inglês: 'No answer.' e 'Open key and model'", async () => {
+    await renderStory(S.ErroDaChaveEmIngles, meta);
+    expect(screen.getByText("No answer.")).toBeInTheDocument();
+    expect(within(screen.getByRole("alert")).getByRole("button", { name: "Open key and model" })).toBeInTheDocument();
+  });
+});

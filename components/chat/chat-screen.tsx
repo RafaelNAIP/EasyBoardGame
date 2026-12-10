@@ -140,6 +140,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
       messages={messages.map(toViewMessage)}
       status={status}
       errorMessage={error ? chatErrorMessage(error, locale) : undefined}
+      errorKind={error ? chatErrorKind(error) : undefined}
       input={input}
       onInputChange={setInput}
       onSubmit={() => send(input)}

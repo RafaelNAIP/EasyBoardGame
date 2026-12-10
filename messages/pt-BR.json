@@ -73,6 +73,8 @@
     "emptyTitle": "Pergunte qualquer regra de {game}",
     "emptyDescription": "Respondo só com o que está no manual e mostro a seção e a página de onde tirei.",
     "errorTitle": "Não consegui responder",
+    "noAnswer": "Sem resposta.",
+    "openKeySettings": "Abrir chave e modelo",
     "placeholder": "Pergunte uma regra…",
     "suggestionsLabel": "Sugestões de pergunta",
     "suggestionsHeading": "Comece por aqui",
