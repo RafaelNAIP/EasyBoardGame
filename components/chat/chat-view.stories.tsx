@@ -88,3 +88,20 @@ export const CreditoEmIngles: Story = { ...CreditoSemLicenca, parameters: { loca
 export const CreditoConversa: Story = {
   args: { messages: CONVERSA, game: { ...meta.args.game, publisher: "Editora Fictícia", license: "CC0-1.0" } },
 };
+
+// V3 "Fichas de regra": two exchanges, and the game's cover colors in the header.
+export const DuasPerguntas: Story = {
+  args: {
+    messages: [
+      ...CONVERSA,
+      { id: "u2", role: "user", text: "e se o baralho acabar?" },
+      { id: "a2", role: "assistant", text: "Embaralhe o descarte para formar um novo baralho (Fonte: 3. Turno, p. 3)." },
+    ],
+  },
+};
+export const ComCapa: Story = {
+  args: {
+    game: { name: "Jogo de Exemplo", manualVersion: "1ª edição (fictício)", coverColors: ["#3f7d5a", "#f2a541"] },
+    messages: CONVERSA,
+  },
+};

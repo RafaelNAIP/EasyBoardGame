@@ -19,3 +19,7 @@ export const Pensando: Story = { args: { text: "", pending: true } };
 export const ComAvaliacao: Story = { args: { feedback: null, onFeedback: fn() } };
 export const AvaliadaUtil: Story = { args: { feedback: "up", onFeedback: fn() } };
 export const ComAvaliacaoEmIngles: Story = { ...ComAvaliacao, parameters: { locale: "en" } };
+
+// V3 "Fichas de regra": inside the rule card the bubble drops its own frame.
+export const PerguntaNaFicha: Story = { args: { ...Usuario.args, inCard: true } };
+export const RespostaNaFicha: Story = { args: { inCard: true } };

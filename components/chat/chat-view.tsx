@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BookOpen, KeyRound } from "lucide-react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -20,7 +20,14 @@ export interface ChatViewMessage {
 
 export interface ChatViewProps {
   /** publisher/license come from meta.json: the page credits the publisher (F11). */
-  game: { name: string; manualVersion: string; publisher?: string; license?: ManualLicense };
+  game: {
+    name: string;
+    manualVersion: string;
+    publisher?: string;
+    license?: ManualLicense;
+    /** The manual's colors (meta.json, validated #rrggbb): the cover behind the header (V3). */
+    coverColors?: string[];
+  };
   messages: ChatViewMessage[];
   status: "ready" | "submitted" | "streaming" | "error";
   errorMessage?: string;
@@ -46,6 +53,30 @@ function creditKey(license: ManualLicense | undefined) {
   return "credit.open" as const;
 }
 
+/** One rule card (V3 "Fichas de regra"): a question and its answer. Either may be missing. */
+interface Turn {
+  question?: ChatViewMessage;
+  answer?: ChatViewMessage;
+}
+
+/** Pairs each question with the answer right after it; a lone message gets its own card. */
+function toTurns(messages: ChatViewMessage[]): Turn[] {
+  const turns: Turn[] = [];
+  for (const m of messages) {
+    const open = turns.at(-1);
+    if (m.role === "assistant" && open?.question && !open.answer) open.answer = m;
+    else turns.push(m.role === "user" ? { question: m } : { answer: m });
+  }
+  return turns;
+}
+
+/** The game's cover colors as a gradient; none: the theme's colors (class fallback). */
+function coverStyle(colors?: string[]) {
+  if (!colors?.length) return undefined;
+  const stops = colors.length === 1 ? [...colors, "var(--background)"] : colors;
+  return { backgroundImage: `linear-gradient(135deg, ${stops.join(", ")})` };
+}
+
 /**
  * Chat screen, presentation only (useChat lives in ChatScreen).
  * Phone: full screen, thin header, scrolling messages and a field pinned to the bottom.
@@ -59,6 +90,7 @@ export function ChatView(props: ChatViewProps) {
   const busy = status === "submitted" || status === "streaming";
   const last = messages.at(-1);
   const waitingFirstToken = status === "submitted" || (status === "streaming" && last?.role !== "assistant");
+  const turns = toTurns(messages);
 
   const panelId = useId();
   const [panelOpen, setPanelOpen] = useState(false);
@@ -83,8 +115,16 @@ export function ChatView(props: ChatViewProps) {
 
   return (
     <div data-slot="chat-view" className="flex h-dvh flex-col bg-background">
-      <header className="shrink-0 border-b border-border/60 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-2 md:px-4">
+      <header className="relative shrink-0 overflow-hidden border-b border-border/60 bg-background pt-[env(safe-area-inset-top)]">
+        {/* V3: the game's cover, faded into the table, behind the name. */}
+        <div
+          data-cover
+          aria-hidden="true"
+          style={coverStyle(game.coverColors)}
+          className={`absolute inset-0 ${game.coverColors?.length ? "" : "bg-gradient-to-br from-secondary to-card"}`}
+        />
+        <div data-fade aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-background/40 to-background" />
+        <div className="relative mx-auto flex min-h-16 max-w-3xl items-center gap-2 px-2 md:px-4">
           <Link
             href="/"
             aria-label={t("back")}
@@ -93,7 +133,7 @@ export function ChatView(props: ChatViewProps) {
             <ArrowLeft aria-hidden className="size-5" />
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-semibold leading-tight">{game.name}</h1>
+            <h1 className="truncate text-xl font-extrabold leading-tight">{game.name}</h1>
             <p className="truncate text-xs text-muted-foreground">{t("rulebook", { version: game.manualVersion })}</p>
           </div>
           <button
@@ -124,33 +164,45 @@ export function ChatView(props: ChatViewProps) {
             </div>
           )}
           {messages.length === 0 ? (
-            <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 py-8 text-center">
-              <BookOpen aria-hidden className="size-10 text-accent" />
-              <div className="space-y-1">
-                <h2 className="text-lg font-semibold">{t("emptyTitle", { game: game.name })}</h2>
-                <p className="text-sm text-muted-foreground">{t("emptyDescription")}</p>
+            <div className="flex w-full flex-col gap-4">
+              <div className="rounded-2xl bg-card p-5 text-card-foreground shadow-piece">
+                <h2 className="text-lg font-extrabold">{t("emptyTitle", { game: game.name })}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("emptyDescription")}</p>
               </div>
               {askKeyInEmptyState && <KeySettings {...props.keySettings} />}
-              <SuggestionChips suggestions={suggestions} onPick={props.onPick} />
+              <p className="text-sm font-bold text-muted-foreground">{t("suggestionsHeading")}</p>
+              <SuggestionChips layout="list" suggestions={suggestions} onPick={props.onPick} />
             </div>
           ) : (
-            messages.map((m) => {
-              const pending = busy && m === last && m.role === "assistant";
+            turns.map((turn, i) => {
+              const isLast = i === turns.length - 1;
               const { onFeedback } = props;
+              const answer = turn.answer;
               return (
-                <ChatBubble
-                  key={m.id}
-                  role={m.role}
-                  text={m.text}
-                  pending={pending}
-                  feedback={props.feedback?.[m.id] ?? null}
-                  // ChatBubble itself hides the rating while the answer is pending.
-                  onFeedback={onFeedback ? (value) => onFeedback(m.id, value) : undefined}
-                />
+                <div
+                  key={(turn.question ?? answer)!.id}
+                  data-rule-card
+                  className="relative flex flex-col gap-2 rounded-2xl bg-card py-4 pr-4 pl-5 text-card-foreground shadow-piece"
+                >
+                  {/* The rule card's spine. */}
+                  <div data-spine aria-hidden="true" className="absolute inset-y-3 left-0 w-1.5 rounded-r-full bg-primary" />
+                  {turn.question && <ChatBubble inCard role="user" text={turn.question.text} />}
+                  {answer && (
+                    <ChatBubble
+                      inCard
+                      role="assistant"
+                      text={answer.text}
+                      pending={busy && answer === last}
+                      feedback={props.feedback?.[answer.id] ?? null}
+                      // ChatBubble itself hides the rating while the answer is pending.
+                      onFeedback={onFeedback ? (value) => onFeedback(answer.id, value) : undefined}
+                    />
+                  )}
+                  {isLast && !answer && waitingFirstToken && <ChatBubble inCard role="assistant" text="" pending />}
+                </div>
               );
             })
           )}
-          {waitingFirstToken && <ChatBubble role="assistant" text="" pending />}
           {status === "error" && (
             <ErrorState
               title={t("errorTitle")}

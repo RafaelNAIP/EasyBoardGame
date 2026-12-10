@@ -307,3 +307,136 @@ describe("ChatView · crédito da editora e licença do manual", () => {
     expect(credit()).not.toHaveTextContent(/licença|autorização|direitos/);
   });
 });
+
+// V3 "Fichas de regra" (chosen 2026-12-10): each question and its answer share one rule card. The
+// two articles ("Sua pergunta", "Resposta do EasyBoardGame") stay, so screen readers and the E2E
+// read the conversation as before.
+const cards = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("[data-rule-card]")];
+const labels = (el: HTMLElement) => within(el).getAllByRole("article").map((a) => a.getAttribute("aria-label"));
+
+describe("ChatView · fichas de regra (V3)", () => {
+  it("pergunta e resposta na mesma ficha, a pergunta primeiro", async () => {
+    const { container } = await renderStory(S.Conversa, meta);
+    expect(cards(container)).toHaveLength(1);
+    expect(labels(cards(container)[0]!)).toEqual(["Sua pergunta", "Resposta do EasyBoardGame"]);
+  });
+
+  it("duas perguntas: duas fichas, na ordem, cada uma com a sua resposta", async () => {
+    const { container } = await renderStory(S.DuasPerguntas, meta);
+    const [first, second] = cards(container);
+    expect(cards(container)).toHaveLength(2);
+    expect(first).toHaveTextContent("posso comprar duas cartas");
+    expect(first).not.toHaveTextContent("Embaralhe");
+    expect(second).toHaveTextContent("e se o baralho acabar?");
+    expect(second).toHaveTextContent("Embaralhe o descarte");
+    expect(labels(second!)).toEqual(["Sua pergunta", "Resposta do EasyBoardGame"]);
+  });
+
+  it("enviada e sem resposta: a própria ficha mostra 'Consultando o manual…'", async () => {
+    const { container } = await renderStory(S.Consultando, meta);
+    expect(cards(container)).toHaveLength(1);
+    expect(within(cards(container)[0]!).getByRole("status")).toHaveTextContent("Consultando o manual…");
+  });
+
+  it("respondendo: o texto parcial fica na ficha da pergunta", async () => {
+    const { container } = await renderStory(S.Respondendo, meta);
+    expect(cards(container)).toHaveLength(1);
+    expect(within(cards(container)[0]!).getByText("Sim.").tagName).toBe("STRONG");
+  });
+
+  it("resposta sem pergunta antes: uma ficha só com a resposta", async () => {
+    const { container } = await renderStory(S.Conversa, meta, {
+      messages: [{ id: "a0", role: "assistant", text: "Olá." }],
+    });
+    expect(cards(container)).toHaveLength(1);
+    expect(labels(cards(container)[0]!)).toEqual(["Resposta do EasyBoardGame"]);
+  });
+
+  it("duas perguntas seguidas sem resposta (erro no meio): cada pergunta na sua ficha", async () => {
+    const { container } = await renderStory(S.Conversa, meta, {
+      messages: [
+        { id: "u1", role: "user", text: "primeira" },
+        { id: "u2", role: "user", text: "segunda" },
+      ],
+    });
+    expect(cards(container).map((c) => c.textContent)).toEqual(["primeira", "segunda"]);
+  });
+
+  it("duas respostas seguidas: a segunda não apaga a primeira, vai para uma ficha própria", async () => {
+    const { container } = await renderStory(S.Conversa, meta, {
+      messages: [
+        { id: "u1", role: "user", text: "pergunta" },
+        { id: "a1", role: "assistant", text: "primeira resposta" },
+        { id: "a2", role: "assistant", text: "segunda resposta" },
+      ],
+    });
+    expect(cards(container).map((c) => c.textContent)).toEqual(["perguntaprimeira resposta", "segunda resposta"]);
+  });
+
+  it("nova pergunta esperando: 'Consultando o manual…' só na última ficha", async () => {
+    const { container } = await renderStory(S.DuasPerguntas, meta, {
+      messages: [
+        { id: "u1", role: "user", text: "primeira" },
+        { id: "a1", role: "assistant", text: "resposta" },
+        { id: "u2", role: "user", text: "segunda" },
+      ],
+      status: "submitted",
+    });
+    const [first, second] = cards(container);
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(within(first!).queryByRole("status")).toBeNull();
+    expect(within(second!).getByRole("status")).toHaveTextContent("Consultando o manual…");
+  });
+
+  it("a ficha é um card de madeira com a lombada laranja, que é só enfeite", async () => {
+    const { container } = await renderStory(S.Conversa, meta);
+    const card = cards(container)[0]!;
+    expect(card).toHaveClass("bg-card", "text-card-foreground", "shadow-piece");
+    const spine = card.querySelector("[data-spine]");
+    expect(spine).toHaveAttribute("aria-hidden", "true");
+    expect(spine).toHaveClass("bg-primary");
+  });
+
+  it("na ficha a pergunta é o título e a resposta não tem balão próprio", async () => {
+    await renderStory(S.Conversa, meta);
+    const q = screen.getByRole("article", { name: "Sua pergunta" });
+    const a = screen.getByRole("article", { name: "Resposta do EasyBoardGame" });
+    expect(q).toHaveClass("font-extrabold");
+    expect(q).not.toHaveClass("bg-secondary");
+    expect(a).not.toHaveClass("bg-card");
+  });
+});
+
+describe("ChatView · cabeçalho com a capa (V3)", () => {
+  it("com coverColors: a capa do jogo, esmaecida, atrás do nome", async () => {
+    const { container } = await renderStory(S.ComCapa, meta);
+    const cover = container.querySelector("header [data-cover]") as HTMLElement;
+    expect(cover).not.toBeNull();
+    expect(cover).toHaveAttribute("aria-hidden", "true");
+    expect(cover.style.backgroundImage).toContain("linear-gradient");
+    expect(cover.style.backgroundImage).toMatch(/#3f7d5a|rgb\(63, 125, 90\)/i);
+    expect(container.querySelector("header [data-fade]")?.className).toMatch(/\bto-background\b/);
+    expect(screen.getByRole("heading", { level: 1, name: "Jogo de Exemplo" })).toHaveClass("text-xl", "font-extrabold");
+  });
+
+  it("sem coverColors: capa com as cores do tema (nenhuma cor literal)", async () => {
+    const { container } = await renderStory(S.Conversa, meta);
+    const cover = container.querySelector("header [data-cover]") as HTMLElement;
+    expect(cover).not.toBeNull();
+    expect(cover.style.backgroundImage).toBe("");
+    expect(cover.className).toMatch(/from-secondary/);
+  });
+});
+
+describe("ChatView · vazio (V3)", () => {
+  it("sugestões em lista, com o título 'Comece por aqui'", async () => {
+    await renderStory(S.Vazio, meta);
+    expect(screen.getByText("Comece por aqui")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Sugestões de pergunta" })).toHaveClass("flex-col");
+  });
+
+  it("em inglês: 'Start here'", async () => {
+    await renderStory(S.VazioEmIngles, meta);
+    expect(screen.getByText("Start here")).toBeInTheDocument();
+  });
+});

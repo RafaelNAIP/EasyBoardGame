@@ -75,6 +75,7 @@
     "errorTitle": "Não consegui responder",
     "placeholder": "Pergunte uma regra…",
     "suggestionsLabel": "Sugestões de pergunta",
+    "suggestionsHeading": "Comece por aqui",
     "suggestions": {
       "learn": "Me ensina a jogar do zero",
       "turn": "Como funciona um turno?",

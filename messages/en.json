@@ -75,6 +75,7 @@
     "errorTitle": "I couldn’t answer",
     "placeholder": "Ask about a rule…",
     "suggestionsLabel": "Question suggestions",
+    "suggestionsHeading": "Start here",
     "suggestions": {
       "learn": "Teach me to play from scratch",
       "turn": "How does a turn work?",

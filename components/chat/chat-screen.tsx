@@ -36,7 +36,7 @@ function loadAllKeys(): ProviderKeys {
 }
 
 interface ChatScreenProps {
-  game: { id: string; name: string; manualVersion: string; publisher?: string; license?: ManualLicense };
+  game: { id: string; name: string; manualVersion: string; publisher?: string; license?: ManualLicense; coverColors?: string[] };
 }
 
 function toViewMessage(m: UIMessage): ChatViewMessage {

@@ -37,6 +37,16 @@ const E2E_ENV: Record<string, string> = {
   NEXT_TELEMETRY_DISABLED: "1",
   // Phase 12: no question limit on the main server (the strict one sets it).
   E2E_QUESTION_LIMIT: "",
+  // Login off (phase C): blank values win over a filled .env.local, which `next start` also reads.
+  // Without these, a developer's real login settings and the blank DATABASE_URL above would make
+  // a half-on login and the server would refuse to start. The login-on server sets dummies.
+  BETTER_AUTH_SECRET: "",
+  BETTER_AUTH_URL: "",
+  GOOGLE_CLIENT_ID: "",
+  GOOGLE_CLIENT_SECRET: "",
+  GITHUB_CLIENT_ID: "",
+  GITHUB_CLIENT_SECRET: "",
+  DATABASE_URL_UNPOOLED: "",
 };
 
 /** Same environment, but like a deploy: no server key, so a question without the user's key is refused. */

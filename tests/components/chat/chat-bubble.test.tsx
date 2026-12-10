@@ -42,3 +42,22 @@ describe("ChatBubble", () => {
     expect(screen.getByRole("article").className).toMatch(/max-w-/);
   });
 });
+
+// V3 "Fichas de regra" (chosen 2026-12-10): inside the rule card, no bubble frame; the question is
+// the card's title. The standalone bubble above stays as it was.
+describe("ChatBubble · dentro da ficha (V3)", () => {
+  it("pergunta na ficha: título em negrito, sem balão, quebras de linha preservadas", async () => {
+    await renderStory(S.PerguntaNaFicha, meta);
+    const q = screen.getByRole("article", { name: "Sua pergunta" });
+    expect(q).toHaveClass("font-extrabold", "whitespace-pre-wrap");
+    expect(q.className).not.toMatch(/\b(bg-secondary|self-end|max-w-)/);
+  });
+
+  it("resposta na ficha: Markdown e citação, sem balão", async () => {
+    const { container } = await renderStory(S.RespostaNaFicha, meta);
+    const a = screen.getByRole("article", { name: "Resposta do EasyBoardGame" });
+    expect(container.querySelector("strong")?.textContent).toBe("Sim.");
+    expect(screen.getByLabelText("Fonte: 3. Turno, 3.1 Comprar, p. 3")).toBeInTheDocument();
+    expect(a.className).not.toMatch(/\b(bg-card|self-start|max-w-)/);
+  });
+});

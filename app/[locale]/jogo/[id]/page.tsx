@@ -26,7 +26,7 @@ export default async function GamePage({ params }: Params) {
   const { publisher, license } = game;
   return (
     <ChatScreen
-      game={{ id: game.id, name: game.name, manualVersion: game.manualVersion, publisher, license }}
+      game={{ id: game.id, name: game.name, manualVersion: game.manualVersion, publisher, license, coverColors: game.coverColors }}
     />
   );
 }

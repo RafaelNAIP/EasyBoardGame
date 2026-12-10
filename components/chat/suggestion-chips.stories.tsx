@@ -13,3 +13,6 @@ const meta = {
 export default meta;
 
 export const Padrao: StoryObj<typeof meta> = {};
+
+// V3 "Fichas de regra": the empty chat lists the suggestions one per row.
+export const EmLista: StoryObj<typeof meta> = { args: { layout: "list" } };

@@ -12,6 +12,9 @@ export interface ChatBubbleProps {
   feedback?: FeedbackValue | null;
   /** Phase M: shows 👍/👎 under a finished answer. Absent = no rating (questions, old answers). */
   onFeedback?: (value: FeedbackValue) => void;
+  /** V3 "Fichas de regra": inside the rule card (ChatView) there is no bubble frame and the
+   * question is the card's title. */
+  inCard?: boolean;
 }
 
 export type FeedbackValue = "up" | "down";
@@ -19,7 +22,7 @@ export type FeedbackValue = "up" | "down";
 const RATE_BUTTON =
   "inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60 aria-pressed:text-accent";
 
-export function ChatBubble({ role, text, pending = false, feedback = null, onFeedback }: ChatBubbleProps) {
+export function ChatBubble({ role, text, pending = false, feedback = null, onFeedback, inCard = false }: ChatBubbleProps) {
   const t = useTranslations("chat.bubble");
   const isUser = role === "user";
   const showFeedback = !isUser && !pending && onFeedback !== undefined;
@@ -31,10 +34,16 @@ export function ChatBubble({ role, text, pending = false, feedback = null, onFee
     <article
       aria-label={isUser ? t("user") : t("assistant")}
       className={cn(
-        "max-w-[88%] rounded-2xl px-4 py-3 text-[0.95rem] md:max-w-[80%]",
-        isUser
-          ? "self-end whitespace-pre-wrap rounded-br-md bg-secondary text-secondary-foreground"
-          : "self-start rounded-bl-md bg-card text-card-foreground",
+        inCard
+          ? isUser
+            ? "whitespace-pre-wrap pr-2 text-base font-extrabold leading-snug"
+            : "text-[0.95rem] leading-relaxed"
+          : [
+              "max-w-[88%] rounded-2xl px-4 py-3 text-[0.95rem] md:max-w-[80%]",
+              isUser
+                ? "self-end whitespace-pre-wrap rounded-br-md bg-secondary text-secondary-foreground"
+                : "self-start rounded-bl-md bg-card text-card-foreground",
+            ],
       )}
     >
       {isUser ? (

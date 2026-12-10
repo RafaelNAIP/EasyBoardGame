@@ -31,3 +31,20 @@ describe("SuggestionChips", () => {
     for (const b of screen.getAllByRole("button")) expect(b).toHaveClass("min-h-11");
   });
 });
+
+describe("SuggestionChips · em lista (V3)", () => {
+  it("uma sugestão por linha, largura toda, mesmo alvo de toque e mesmo envio", async () => {
+    const onPick = vi.fn();
+    await renderStory(S.EmLista, meta, { onPick });
+    expect(screen.getByRole("group", { name: "Sugestões de pergunta" })).toHaveClass("flex-col");
+    for (const b of screen.getAllByRole("button")) expect(b).toHaveClass("min-h-11", "w-full");
+    await userEvent.click(screen.getByRole("button", { name: "Como se vence?" }));
+    expect(onPick).toHaveBeenCalledExactlyOnceWith("Como se vence?");
+  });
+
+  it("sem layout: continuam os botões redondos lado a lado", async () => {
+    await renderStory(S.Padrao, meta);
+    expect(screen.getByRole("group", { name: "Sugestões de pergunta" })).toHaveClass("flex-wrap");
+    expect(screen.getByRole("group", { name: "Sugestões de pergunta" })).not.toHaveClass("flex-col");
+  });
+});

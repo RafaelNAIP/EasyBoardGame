@@ -1097,7 +1097,16 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         creme, faixa e miniatura com as cores da capa) e "2 · Fichas de regra" (cada pergunta vira
         uma ficha com a pergunta de título e a página como etiqueta; capa esmaecida no topo), em
         `components/propostas/chat-v3.stories.tsx` ("Propostas/V3 · Chat") e capturas em
-        `docs/design/v3/`. **Aguardando a escolha**
+        `docs/design/v3/`. **Escolha do usuário (2026-12-10): 2 · Fichas de regra**, aplicada no
+        `ChatView`: cada pergunta e a resposta dela numa ficha de madeira com a lombada laranja (a
+        pergunta é o título; os dois `article` "Sua pergunta" e "Resposta do EasyBoardGame"
+        continuam, então leitores de tela e E2E leem igual), a capa do jogo esmaecida atrás do
+        nome no cabeçalho (`coverColors` vindo da página) e as sugestões em lista com "Comece por
+        aqui". Diferente da maquete: a citação continua no meio do texto, sem etiqueta no canto,
+        porque uma resposta pode citar várias páginas, uma por frase. 21 testes novos (nenhum
+        antigo mudou), 15 de 15 mutações pegas (duas escaparam e viraram testes: duas respostas
+        seguidas; "Consultando" só na última ficha). Os E2E passaram a zerar as variáveis do login:
+        com o `.env.local` preenchido, o `next start` as lia e o servidor não subia
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
