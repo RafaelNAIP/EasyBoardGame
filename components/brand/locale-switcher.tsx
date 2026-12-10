@@ -9,14 +9,14 @@ import { routing } from "@/i18n/routing";
  * ("English", "Português") and marked with lang/hreflang. Following one makes the
  * middleware save the choice in the NEXT_LOCALE cookie.
  */
-export function LocaleSwitcher() {
+export function LocaleSwitcher({ className = "flex" }: { className?: string }) {
   const t = useTranslations("localeSwitcher");
   const current = useLocale();
   const pathname = usePathname();
   const others = routing.locales.filter((l) => l !== current);
 
   return (
-    <nav aria-label={t("label")} className="flex items-center">
+    <nav aria-label={t("label")} className={`${className} items-center`}>
       {others.map((locale) => (
         <Link
           key={locale}

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { AccountButton } from "./account-button";
 import { LocaleSwitcher } from "./locale-switcher";
+import { MobileMenu } from "./mobile-menu";
 
 export interface SiteHeaderProps {
   /** Right side of the header. Defaults to the account corner (sign in / menu, phase C5). */
@@ -16,7 +17,8 @@ export interface SiteHeaderProps {
 /**
  * Header with the brand. The product name in the UI is EasyBoardGame (the project is RuleBot).
  * Spans the full width: the brand sits on the left and the actions on the right,
- * regardless of the centered content column.
+ * regardless of the centered content column. V3 "Gaveta": on the phone, "Adicionar um jogo" and
+ * the language move to the MobileMenu drawer, so the account corner always fits.
  */
 export function SiteHeader({ actions, showAccount = false }: SiteHeaderProps) {
   const t = useTranslations("header");
@@ -32,16 +34,17 @@ export function SiteHeader({ actions, showAccount = false }: SiteHeaderProps) {
             Easy<span className="text-primary">BoardGame</span>
           </span>
         </Link>
-        <nav aria-label={t("nav")} className="ml-auto flex items-center gap-2">
+        <nav aria-label={t("nav")} className="ml-auto flex items-center gap-1 md:gap-2">
           <Link
             href="/tutorial"
-            className="flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
+            className="hidden min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted-foreground md:flex transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
           >
             {t("addGame")}
           </Link>
-          <LocaleSwitcher />
+          <LocaleSwitcher className="hidden md:flex" />
           {showAccount && <AccountButton />}
           {actions}
+          <MobileMenu />
         </nav>
       </div>
     </header>

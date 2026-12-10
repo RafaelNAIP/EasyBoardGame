@@ -9,7 +9,8 @@
   },
   "header": {
     "nav": "Site menu",
-    "addGame": "Add a game"
+    "addGame": "Add a game",
+    "menu": "More options"
   },
   "localeSwitcher": {
     "label": "Language",

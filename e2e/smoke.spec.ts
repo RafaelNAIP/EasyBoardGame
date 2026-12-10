@@ -63,3 +63,27 @@ for (const { locale, messages } of LOCALES) {
     // 5. No console error: checked by the failOnConsoleErrors fixture when the test ends.
   });
 }
+
+// V3 "Gaveta": on the phone, "Adicionar um jogo" and the language live in the header's drawer;
+// on the computer they stay in the bar. Runs in both projects (desktop and Pixel 7).
+for (const { locale, messages } of LOCALES) {
+  test(`cabeçalho ${locale}: no celular, idioma pela gaveta; no computador, na barra`, async ({ page, isMobile }) => {
+    await page.goto(`/${locale}`);
+    const banner = page.getByRole("banner");
+    const menu = banner.getByRole("button", { name: messages.header.menu });
+    const other = LOCALES.find((l) => l.locale !== locale)!;
+    const otherName = messages.localeSwitcher.names[other.locale as keyof typeof messages.localeSwitcher.names];
+    if (isMobile) {
+      await expect(banner.getByRole("link", { name: messages.header.addGame })).toBeHidden();
+      await menu.click();
+      await expect(banner.getByRole("link", { name: messages.header.addGame })).toBeVisible();
+      await banner.getByRole("group", { name: messages.localeSwitcher.label }).getByRole("link", { name: otherName }).click();
+    } else {
+      await expect(menu).toBeHidden();
+      await expect(banner.getByRole("link", { name: messages.header.addGame })).toBeVisible();
+      await page.getByRole("navigation", { name: messages.localeSwitcher.label }).getByRole("link", { name: otherName }).click();
+    }
+    await expect(page).toHaveURL(new RegExp(`/${other.locale}$`));
+    await expect(page.getByRole("heading", { level: 1, name: other.messages.catalog.title })).toBeVisible();
+  });
+}

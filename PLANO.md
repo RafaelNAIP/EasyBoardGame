@@ -1141,7 +1141,18 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         gaveta com rótulos inteiros) e "2 · Tudo à vista" (no celular, "+" e globo "EN" ao lado
         de "Entrar"). No computador as duas são iguais: tudo na barra, com o globo no idioma. Em
         `components/propostas/cabecalho-v3.stories.tsx` ("Propostas/V3 · Cabeçalho") e capturas
-        em `docs/design/v3/`. **Aguardando a escolha**
+        em `docs/design/v3/`. **Escolha do usuário (2026-12-10): 1 · Gaveta**, aplicada: no
+        celular, "Adicionar um jogo" e o idioma saem da barra (`hidden md:flex`) e o botão "Mais
+        opções" (`MobileMenu`, depois da conta) abre uma gaveta com o link e os idiomas (o atual
+        marcado com `aria-current`); Esc devolve o foco ao botão, escolher um link fecha. No
+        computador a barra ficou como era (sem o globo da maquete). "Menu" virou "Mais opções" /
+        "More options" porque o teste de mensagens não aceita texto igual nos dois idiomas. Com o
+        login ligado, "Entrar" agora cabe no celular (borda em 348 px de 412). 10 testes novos e
+        1 E2E por idioma rodando no computador e no Pixel 7 (nenhum antigo mudou), 16 de 16
+        mutações pegas (duas escaparam e viraram testes: foco volta ao botão no Esc; "Adicionar
+        um jogo" também fecha). Numa das 4 rodadas completas dos E2E, o de login ligado (pt-BR)
+        falhou uma vez com erro de hidratação do React (#418); não voltou em 2 rodadas completas
+        nem em 15 repetições dele: fica anotado como intermitente
 
 **V4 · Acabamento**
 - [ ] Estados de carregamento, animações leves (respeitando `prefers-reduced-motion`), ícone do
