@@ -78,3 +78,25 @@ describe("GameMetaSchema · coverColors (capa gerada com as cores do manual)", (
     }
   });
 });
+
+describe("GameMetaSchema · theme (cores do jogo, V5)", () => {
+  const base = { id: "siege", name: "Siege", manualVersion: "1", language: "pt-BR" };
+
+  it("é opcional e aceita qualquer parte dos tokens do tema, em #rrggbb", () => {
+    expect(GameMetaSchema.safeParse(base).success).toBe(true);
+    const theme = { background: "#0f2a1d", "muted-foreground": "#D7C6A8", ring: "#f2a541" };
+    expect(GameMetaSchema.parse({ ...base, theme }).theme).toEqual(theme);
+  });
+
+  it("rejeita token que não existe (erro de digitação não some calado)", () => {
+    for (const key of ["--primary", "primay", "font", "radius", "piece-edge"]) {
+      expect(GameMetaSchema.safeParse({ ...base, theme: { [key]: "#111111" } }).success, key).toBe(false);
+    }
+  });
+
+  it("rejeita valor que não seja #rrggbb (nada de CSS solto no style)", () => {
+    for (const bad of ["red", "#fff", "#12345g", "#123456; color:red", "var(--x)", "#1234567"]) {
+      expect(GameMetaSchema.safeParse({ ...base, theme: { primary: bad } }).success, bad).toBe(false);
+    }
+  });
+});

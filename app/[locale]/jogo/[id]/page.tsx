@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChatScreen } from "@/components/chat/chat-screen";
 import { getGame } from "@/lib/core/catalog";
 import { getStore } from "@/lib/server/container";
+import { toChatGame } from "@/lib/ui/chat-game";
 import type { Locale } from "@/i18n/routing";
 
 type Params = { params: Promise<{ locale: Locale; id: string }> };
@@ -23,10 +24,5 @@ export default async function GamePage({ params }: Params) {
   if (!game) notFound();
 
   // Only what's needed goes down to the client; the gameId goes in the body of each POST /api/chat.
-  const { publisher, license } = game;
-  return (
-    <ChatScreen
-      game={{ id: game.id, name: game.name, manualVersion: game.manualVersion, publisher, license, coverColors: game.coverColors }}
-    />
-  );
+  return <ChatScreen game={toChatGame(game)} />;
 }

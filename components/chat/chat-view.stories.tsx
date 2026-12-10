@@ -119,3 +119,14 @@ export const ComCapa: Story = {
     messages: CONVERSA,
   },
 };
+
+/** V5: a game with its own colors (a green table); the chat takes them, the components don't change. */
+export const ComTemaDoJogo: Story = {
+  args: {
+    messages: CONVERSA,
+    game: {
+      ...meta.args.game,
+      theme: { background: "#0f2a1d", card: "#1a3d2b", "card-foreground": "#f7eedd", popover: "#1a3d2b", muted: "#16382a" },
+    },
+  },
+};

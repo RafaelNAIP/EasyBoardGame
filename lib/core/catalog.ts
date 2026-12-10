@@ -2,6 +2,7 @@ import type { GameId, GameMeta } from "./types";
 import type { ManualStore } from "./ports";
 import { MANUAL_FILES } from "./ports";
 import { GameIdSchema, GameMetaSchema } from "./schemas";
+import { themeContrastFailures } from "./theme";
 
 /**
  * Reads manuais/*\/meta.json and returns the catalog games, sorted by name (pt-BR).
@@ -63,8 +64,19 @@ async function loadGame(store: ManualStore, dir: string): Promise<LoadResult> {
     if (parsed.data.id !== dir) {
       return { ok: false, reason: `id "${parsed.data.id}" difere do nome da pasta` };
     }
-    return { ok: true, game: parsed.data };
+    return { ok: true, game: withReadableTheme(parsed.data) };
   } catch (err) {
     return { ok: false, reason: `erro de leitura (${err instanceof Error ? err.message : String(err)})` };
   }
+}
+
+/** V5: keeps the game's theme only if it passes WCAG AA; otherwise drops it, with a warning. */
+function withReadableTheme(game: GameMeta): GameMeta {
+  if (!game.theme) return game;
+  const failures = themeContrastFailures(game.theme);
+  if (failures.length === 0) return game;
+  const list = failures.map((f) => `${f.fg} sobre ${f.bg} ${f.ratio} < ${f.min}`).join(", ");
+  console.warn(`[catalog] tema do jogo "${game.id}" ignorado (contraste abaixo do AA): ${list}`);
+  const { theme: _dropped, ...rest } = game;
+  return rest;
 }

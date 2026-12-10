@@ -526,3 +526,20 @@ describe("ChatView · erro como aviso na mesa (V3)", () => {
     expect(within(screen.getByRole("alert")).getByRole("button", { name: "Open key and model" })).toBeInTheDocument();
   });
 });
+
+describe("ChatView · tema do jogo (V5)", () => {
+  it("as cores do jogo viram variáveis CSS no container do chat", async () => {
+    const { container } = await renderStory(S.ComTemaDoJogo, meta);
+    const root = container.querySelector<HTMLElement>("[data-slot=chat-view]")!;
+    expect(root.style.getPropertyValue("--background")).toBe("#0f2a1d");
+    expect(root.style.getPropertyValue("--card")).toBe("#1a3d2b");
+    expect(root.style.getPropertyValue("--muted")).toBe("#16382a");
+    // Only what the game sets: the rest keeps the base theme.
+    expect(root.style.getPropertyValue("--primary")).toBe("");
+  });
+
+  it("sem tema: o container não sobrescreve nada", async () => {
+    const { container } = await renderStory(S.Conversa, meta);
+    expect(container.querySelector("[data-slot=chat-view]")).not.toHaveAttribute("style");
+  });
+});

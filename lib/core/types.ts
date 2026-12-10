@@ -4,6 +4,7 @@
  */
 
 import type { LlmProviderId } from "./providers";
+import type { GameTheme } from "./theme";
 
 export type { LlmProviderId };
 
@@ -36,6 +37,11 @@ export interface GameMeta {
   publisher?: string;
   /** Manual license. Required to publish; "local" never goes to the repository. */
   license?: ManualLicense;
+  /**
+   * V5: the game's colors over the base theme, applied to its page. Dropped when the mix fails
+   * WCAG AA (lib/core/theme.ts), so the game falls back to the base theme.
+   */
+  theme?: GameTheme;
 }
 
 /**

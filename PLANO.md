@@ -1181,8 +1181,20 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         14 mutações pegas (uma escapou, espaço em volta do domínio, e virou teste)
 
 **V5 · Tema por jogo** (era o "Pós-MVP · Tema por jogo")
-- [ ] Campo `theme` no `meta.json` (Zod) + validação de contraste AA com fallback para o tema base
-- [ ] Aplicar o tema do jogo como variáveis CSS no container do chat
+- [x] Campo `theme` no `meta.json` (Zod) + validação de contraste AA com fallback para o tema base
+      - `theme` aceita qualquer parte dos 19 tokens de cor (`lib/core/theme.ts`), só `#rrggbb`;
+        token desconhecido invalida o `meta.json` (erro de digitação não some calado). O catálogo
+        mistura as cores do jogo com o tema base e confere os mesmos 22 pares AA do tema base;
+        se algum falhar, o jogo continua no catálogo sem o tema e o log lista os pares com a
+        razão medida. `BASE_THEME` e `CONTRAST_PAIRS` são conferidos contra o `globals.css` e o
+        teste de contraste do tema base. O cálculo de contraste foi para `lib/core/contrast.ts`
+        (o `lib/ui/contrast.ts` reexporta)
+- [x] Aplicar o tema do jogo como variáveis CSS no container do chat
+      - `themeStyle` põe cada cor como `--token` no `style` do container do chat; os componentes
+        não mudaram. A página passa o jogo por `toChatGame`. Story "Telas/ChatView · Com tema do
+        jogo" (mesa verde). Junto com o item acima: 21 testes novos (o teste do tema base só
+        passou a lista de pares para fora do `describe`, sem mudar nenhum par), 15 de 15
+        mutações pegas (uma escapou, o limite exato de 4,5, e virou teste)
 - [ ] Stories de cada componente com o tema de cada jogo; o usuário escolhe o tema de cada jogo
 
 **App Android:** usa os mesmos tokens do `DESIGN.md`; quando o visual mudar, acompanha numa etapa

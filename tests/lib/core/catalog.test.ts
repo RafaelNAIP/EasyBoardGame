@@ -154,3 +154,33 @@ describe("getGame", () => {
     expect(list).not.toHaveBeenCalled();
   });
 });
+
+describe("tema do jogo (V5): passa no AA ou o jogo usa o tema base", () => {
+  const verde = { background: "#0f2a1d", card: "#1a3d2b" };
+  const ilegivel = { primary: "#8a4b0f" };
+  const store = () =>
+    new MemoryManualStore({
+      azul: game({ ...AZUL, theme: verde }),
+      arvore: game({ ...ARVORE, theme: ilegivel }),
+    });
+
+  it("tema que passa: o jogo vem com ele", async () => {
+    const games = await listGames(store());
+    expect(games.find((g) => g.id === "azul")?.theme).toEqual(verde);
+    expect((await getGame(store(), "azul"))?.theme).toEqual(verde);
+  });
+
+  it("tema que não passa: o jogo continua no catálogo, sem o tema, e o log diz por quê", async () => {
+    const games = await listGames(store());
+    const arvore = games.find((g) => g.id === "arvore");
+    expect(arvore).toEqual(ARVORE);
+    expect(arvore).not.toHaveProperty("theme");
+    expect(warn).toHaveBeenCalledWith(
+      '[catalog] tema do jogo "arvore" ignorado (contraste abaixo do AA): primary-foreground sobre primary 2.36 < 4.5, primary sobre background 2.68 < 4.5, primary sobre card 1.71 < 3, primary sobre card 1.71 < 4.5',
+    );
+  });
+
+  it("getGame também descarta o tema que não passa", async () => {
+    expect(await getGame(store(), "arvore")).toEqual(ARVORE);
+  });
+});

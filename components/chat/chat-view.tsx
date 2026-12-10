@@ -13,6 +13,8 @@ import { SuggestionChips } from "./suggestion-chips";
 import { shouldFollowScroll } from "./auto-scroll";
 import { KeySettings, type KeySettingsProps } from "@/components/settings/key-settings";
 import type { ManualLicense } from "@/lib/core/types";
+import type { GameTheme } from "@/lib/core/theme";
+import { themeStyle } from "@/lib/ui/theme-style";
 
 export interface ChatViewMessage {
   id: string;
@@ -29,6 +31,8 @@ export interface ChatViewProps {
     license?: ManualLicense;
     /** The manual's colors (meta.json, validated #rrggbb): the cover behind the header (V3). */
     coverColors?: string[];
+    /** V5: the game's colors (already AA-checked by the catalog), over the base theme. */
+    theme?: GameTheme;
   };
   messages: ChatViewMessage[];
   status: "ready" | "submitted" | "streaming" | "error";
@@ -118,7 +122,7 @@ export function ChatView(props: ChatViewProps) {
   }, [messages, status]);
 
   return (
-    <div data-slot="chat-view" className="flex h-dvh flex-col bg-background">
+    <div data-slot="chat-view" className="flex h-dvh flex-col bg-background" style={themeStyle(game.theme)}>
       <header className="relative shrink-0 overflow-hidden border-b border-border/60 bg-background pt-[env(safe-area-inset-top)]">
         {/* V3: the game's cover, faded into the table, behind the name. */}
         <div

@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { LLM_EFFORTS, MANUAL_LICENSES, RETRIEVER_KINDS } from "./types";
 import { LLM_PROVIDERS } from "./providers";
+import { THEME_TOKENS } from "./theme";
 
 /** Safe slug: prevents path traversal (../) when building manuais/<gameId>/. */
 export const GameIdSchema = z
@@ -13,6 +14,9 @@ export const GameIdSchema = z
   .min(1)
   .max(64)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "gameId deve ser um slug (a-z, 0-9, hífen)");
+
+// Only #rrggbb: colors go into inline styles, so nothing else may get through.
+const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "cor deve ser #rrggbb");
 
 export const GameMetaSchema = z.object({
   id: GameIdSchema,
@@ -24,14 +28,15 @@ export const GameMetaSchema = z.object({
   maxPlayers: z.number().int().positive().optional(),
   playTimeMinutes: z.number().int().positive().optional(),
   coverImage: z.string().optional(),
-  // Only #rrggbb: the values go into an inline style, so nothing else may get through.
   coverColors: z
-    .array(z.string().regex(/^#[0-9a-fA-F]{6}$/, "cor deve ser #rrggbb"))
+    .array(HexColor)
     .min(1)
     .max(3)
     .optional(),
   publisher: z.string().min(1).optional(),
   license: z.enum(MANUAL_LICENSES).optional(),
+  // V5: the game's colors over the base theme. Strict: a misspelled token is an error, not a no-op.
+  theme: z.record(z.enum(THEME_TOKENS), HexColor).optional(),
 });
 
 export const ConfigSchema = z.object({

@@ -146,6 +146,7 @@ manuais/<game-id>/
 | `language` | sim | idioma do manual (`pt-BR`, `en`…). O bot responde em português mesmo se o manual for em outro idioma |
 | `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | não | aparecem no card do catálogo |
 | `coverColors` | não | 1 a 3 cores `#rrggbb` tiradas do manual (caixa, equipes, peças) para a capa gerada do card; sem elas, a capa usa as cores do tema |
+| `theme` | não | cores do jogo na página do chat, por token do tema (`{"background": "#0f2a1d", "card": "#1a3d2b"}`; tokens em `lib/core/theme.ts`), só `#rrggbb`. Se a mistura com o tema base não passar no contraste AA, o jogo usa o tema base e o log diz quais pares falharam |
 
 Campos fora dessa lista são descartados.
 

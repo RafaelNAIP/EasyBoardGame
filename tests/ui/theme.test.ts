@@ -89,37 +89,37 @@ describe("tema base: fundamentos da Mesa de jogo", () => {
   });
 });
 
-describe("tema base: contraste WCAG AA", () => {
-  // [text, background, minimum]: 4.5 for normal text; 3 for focus/field borders.
-  const pairs: Array<[string, string, number]> = [
-    ["foreground", "background", 4.5],
-    ["foreground", "card", 4.5],
-    ["card-foreground", "card", 4.5],
-    ["popover-foreground", "popover", 4.5],
-    ["muted-foreground", "background", 4.5],
-    ["muted-foreground", "card", 4.5],
-    ["primary-foreground", "primary", 4.5],
-    ["secondary-foreground", "secondary", 4.5],
-    ["accent-foreground", "accent", 4.5],
-    ["destructive-foreground", "destructive", 4.5],
-    ["destructive", "background", 4.5], // error message as text
-    ["primary", "background", 4.5], // links and highlights on the background
-    ["accent", "background", 4.5], // citation badge outside the bubble
-    ["accent", "card", 4.5], // citation badge inside the assistant's bubble
-    ["ring", "background", 3],
-    ["input", "background", 3],
-    // Text fields (chat question, key and model name) use bg-muted. Inside the key panel
-    // (bg-card) their border is primary: input on card is only 1.9.
-    ["foreground", "muted", 4.5],
-    ["muted-foreground", "muted", 4.5], // placeholder
-    ["primary", "card", 3],
-    // Phase V: links and highlights inside cards use the primary color as text now.
-    ["primary", "card", 4.5],
-    ["destructive", "card", 4.5], // error inside the key panel
-    ["border", "background", 3], // cards and chips outlined on the felt
-  ];
+// [text, background, minimum]: 4.5 for normal text; 3 for focus/field borders.
+const BASE_PAIRS: Array<[string, string, number]> = [
+  ["foreground", "background", 4.5],
+  ["foreground", "card", 4.5],
+  ["card-foreground", "card", 4.5],
+  ["popover-foreground", "popover", 4.5],
+  ["muted-foreground", "background", 4.5],
+  ["muted-foreground", "card", 4.5],
+  ["primary-foreground", "primary", 4.5],
+  ["secondary-foreground", "secondary", 4.5],
+  ["accent-foreground", "accent", 4.5],
+  ["destructive-foreground", "destructive", 4.5],
+  ["destructive", "background", 4.5], // error message as text
+  ["primary", "background", 4.5], // links and highlights on the background
+  ["accent", "background", 4.5], // citation badge outside the bubble
+  ["accent", "card", 4.5], // citation badge inside the assistant's bubble
+  ["ring", "background", 3],
+  ["input", "background", 3],
+  // Text fields (chat question, key and model name) use bg-muted. Inside the key panel
+  // (bg-card) their border is primary: input on card is only 1.9.
+  ["foreground", "muted", 4.5],
+  ["muted-foreground", "muted", 4.5], // placeholder
+  ["primary", "card", 3],
+  // Phase V: links and highlights inside cards use the primary color as text now.
+  ["primary", "card", 4.5],
+  ["destructive", "card", 4.5], // error inside the key panel
+  ["border", "background", 3], // cards and chips outlined on the felt
+];
 
-  it.each(pairs)("--%s sobre --%s ≥ %s", (fg, bg, min) => {
+describe("tema base: contraste WCAG AA", () => {
+  it.each(BASE_PAIRS)("--%s sobre --%s ≥ %s", (fg, bg, min) => {
     expect(contrastRatio(tok(fg), tok(bg))).toBeGreaterThanOrEqual(min);
   });
 });
@@ -133,5 +133,19 @@ describe("cores das imagens geradas = tokens do tema", () => {
       ["accent", "background", "card", "foreground", "muted", "muted-foreground", "primary"].sort(),
     );
     for (const [name, value] of Object.entries(IMAGE_COLORS)) expect(value, name).toBe(tok(name));
+  });
+});
+
+// V5: the game themes are checked in lib/core/theme.ts, which keeps its own copy of the base
+// theme and of the pairs above. Both must stay equal to the ones checked here.
+describe("tema por jogo usa o mesmo tema base e os mesmos pares", () => {
+  it("BASE_THEME = cores de :root", async () => {
+    const { BASE_THEME } = await import("@/lib/core/theme");
+    for (const [name, value] of Object.entries(BASE_THEME)) expect(value, name).toBe(tok(name));
+  });
+
+  it("CONTRAST_PAIRS = os pares do teste de contraste do tema base", async () => {
+    const { CONTRAST_PAIRS } = await import("@/lib/core/theme");
+    expect(CONTRAST_PAIRS).toEqual(BASE_PAIRS);
   });
 });

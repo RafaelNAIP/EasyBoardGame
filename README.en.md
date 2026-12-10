@@ -155,6 +155,7 @@ the contribution flow is in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 | `publisher`, `license` | to publish | required by `npm run validar -- --publicar` (and by CI) |
 | `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | no | shown on the catalog card |
 | `coverColors` | no | 1 to 3 `#rrggbb` colors taken from the manual (box, teams, pieces) for the card's generated cover; without them the cover uses the theme colors |
+| `theme` | no | the game's colors on its chat page, per theme token (`{"background": "#0f2a1d", "card": "#1a3d2b"}`; tokens in `lib/core/theme.ts`), `#rrggbb` only. If the mix with the base theme fails AA contrast, the game uses the base theme and the log names the failing pairs |
 
 Fields outside this list are dropped.
 

@@ -21,7 +21,7 @@ import { API_KEY_HEADER, textOfParts } from "@/lib/core/api";
 import { DEFAULT_MODEL } from "@/lib/ui/models";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "@/lib/core/providers";
 import { ChatView, type ChatViewMessage } from "./chat-view";
-import type { ManualLicense } from "@/lib/core/types";
+import type { ChatGame } from "@/lib/ui/chat-game";
 import { chatRequestBody, newSessionId } from "@/lib/ui/chat-body";
 
 type ProviderKeys = Partial<Record<LlmProviderId, string>>;
@@ -36,7 +36,7 @@ function loadAllKeys(): ProviderKeys {
 }
 
 interface ChatScreenProps {
-  game: { id: string; name: string; manualVersion: string; publisher?: string; license?: ManualLicense; coverColors?: string[] };
+  game: ChatGame;
 }
 
 function toViewMessage(m: UIMessage): ChatViewMessage {
