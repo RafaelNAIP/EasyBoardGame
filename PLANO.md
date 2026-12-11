@@ -623,6 +623,13 @@ RAG. O modo padrão só muda se os números mandarem.
       Pergunta em inglês acha o trecho em português (embedding multilíngue). Ainda falta corrigir
       os níveis de título do `clean.md` do Siege (Introdução dentro de Sumário; Piso principal
       dentro de Linha de visão), o que deixa a seção citada errada
+      - Corrigido pelo usuário em 2026-12-11, conferido contra o Sumário do manual: Introdução,
+        Piso principal e Áreas Piso superior viraram seções próprias; Proteção ficou dentro de
+        Ação Atirar; Inclinar-se e Endireitar-se dentro de Ação Mover-se. Reingerido no Neon (183
+        trechos). Eval com Haiku 5.5 low: `full_context` 56/58 e `rag` 55/58, os dois jogos
+        aprovados (armadilhas 15/15). As falhas são perguntas de ícone respondidas só com
+        "(Fonte: Glossário de símbolos)", sem página, e uma de número de jogadores no `rag`; nenhuma
+        ligada aos títulos. O `rag` agora cita, por exemplo, "Piso principal › Porta e janela, p. 7"
 - [x] Resultado em `docs/RESULTADOS.md` (2026-12-08). **Fase Py fechada**
 
 ## Fase X · Feature flags e experimento A/B (pedida em 2026-12-07)

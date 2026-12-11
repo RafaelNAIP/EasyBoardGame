@@ -108,8 +108,9 @@ with a privacy-preserving visitor id, and a per-IP rate limit for the server-pai
 - Pelo relatório, com 8 rodadas reais do Siege, o `rag` usa 85% menos tokens de entrada e custa 19%
   menos por pergunta, na média de 4 rodadas de cada modo.
 
-**Parcial.** Os níveis de título do `clean.md` do Siege ainda estão errados num trecho, o que deixa a
-seção citada errada. Depois de corrigir, é preciso ingerir de novo.
+Os níveis de título do `clean.md` do Siege foram corrigidos em 2026-12-11 e o manual foi reingerido.
+No eval seguinte (Haiku 5.5, 58 casos), o `full_context` acertou 56 e o `rag` 55, os dois jogos
+aprovados, com a seção certa nas citações do `rag`.
 
 **Para o currículo (en).** Wrote the RAG ingestion pipeline in Python (uv, pytest): section- and
 page-aware chunking, idempotent re-ingestion with atomic swaps, and a cross-language chunking
