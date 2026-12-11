@@ -51,6 +51,21 @@ Escolhida pelo usuário entre três propostas (capturas em `docs/design/v1/`; di
 | tinta | `#2b1f17` |
 | marinho | `#0c1d2a` |
 
+## Telas (Fase V · V3 a V5, escolhidas em 2026-12-10)
+Cada tela foi escolhida pelo usuário entre propostas no Storybook (`Propostas/…`). As capturas estão
+em `docs/design/v3/`, `v4/` e `v5/`.
+
+| Tela | Escolha | Como ficou |
+|---|---|---|
+| Catálogo | Caixas na prateleira | Capa grande com o nome impresso, duas por linha no celular. No celular aparecem só jogadores e tempo; descrição e idioma do manual aparecem a partir do tablet |
+| Chat | Fichas de regra | Cada pergunta e cada resposta numa ficha, com a capa do jogo no topo. A citação fica no meio do texto |
+| Painel da chave | Ficha compacta | Um card só, com a mesma lombada das respostas e a explicação sempre à vista. Os modelos aparecem como tabela de preços, com rádios de verdade sobre a barra de provedores |
+| Erros | Aviso na mesa | O erro do chat aparece acima do campo, e os erros de chave abrem o painel. A página "não encontrado" mostra os jogos do catálogo |
+| Cabeçalho | Gaveta no celular | No celular: marca, conta e "Mais opções" ("Adicionar um jogo" e idioma ficam na gaveta). No computador, a barra inteira |
+| Ícone do site | Dado (versão 1) | Dado laranja (ícone "Dices" do lucide) |
+| Carregamento | Versão 2, com o dado | O dado pula com "Abrindo o manual…" ou "Arrumando a mesa…". Fica parado com movimento reduzido |
+| Compartilhamento | Versão 2, com o dado | Uma ficha de regra com a página citada, no idioma da página (1200×630) |
+
 ## Tokens semânticos (regra central)
 Componentes **nunca** usam o nome da cor (`madeira`, `#3a2a1f`). Usam só os tokens
 semânticos do shadcn/ui, definidos como variáveis CSS. A paleta preenche os tokens:
@@ -96,13 +111,17 @@ Para experimentar valores: Storybook › "Propostas/V2 · Painel de ajuste" (mos
 | madeira clara sobre tampo | **4,43** | ❌ texto; ok para borda e campo |
 | madeira clara sobre madeira | **2,83** | ❌ texto e campo; só borda decorativa (campo dentro de card usa borda laranja) |
 
-## Tema por jogo (pós-MVP)
-- `meta.json` ganha um campo opcional `theme` com os valores dos tokens do jogo.
-- O container da página `/jogo/[id]` aplica esses valores como variáveis CSS, sobrescrevendo
-  o tema base só dentro do chat. Nenhum componente muda.
-- Os pares de contraste da tabela acima são validados (teste automatizado) ao carregar o
-  catálogo; tema que não passa no AA é rejeitado e o jogo usa o tema base.
-- O Storybook mostra cada componente com o tema base e com o tema de cada jogo.
+## Tema por jogo (Fase V · V5, 2026-12-10)
+- O campo opcional `theme` do `meta.json` aceita qualquer parte dos 19 tokens de cor, só em
+  `#rrggbb`. Um token desconhecido invalida o `meta.json`.
+- Só a página do chat de cada jogo usa o tema, como variáveis CSS no container. O catálogo continua
+  em madeira e nenhum componente muda.
+- O catálogo confere os 22 pares de contraste do tema base. Se algum falhar, o jogo fica sem tema e
+  o log mostra os pares.
+- **Jogo de Exemplo: "Madeira com verde"**: a madeira de sempre, com verde-claro `#7fcf9a` no lugar
+  do laranja.
+- **6: Siege: "Azul-noite tático"**: mesa `#0d1620` e fichas `#1c2b3d` azul-escuras, com o laranja
+  do manual `#e8862c`. Este tema fica só local, porque o manual não vai para o git.
 
 ## Componentes padrão (MVP)
 Button, Card (do catálogo), ChatBubble (usuário/assistente), Citation, ChatInput,

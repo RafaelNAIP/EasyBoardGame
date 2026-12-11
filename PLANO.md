@@ -1210,6 +1210,11 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         cada jogo e que o tema de todo jogo em `manuais/` passa no AA (o catálogo descartaria o
         tema calado); 4 testes novos, 2 mutações pegas
 
+**Fim da Fase V** (2026-12-10): as escolhas do V3 ao V5 (telas, ícone, carregamento,
+compartilhamento e tema de cada jogo) entraram no `docs/DESIGN.md`, aprovadas pelo dono. As maquetes
+em `components/propostas/` foram apagadas; as capturas continuam em `docs/design/`. Fica só o
+"Propostas/V2 · Painel de ajuste", que o `DESIGN.md` indica para experimentar cores.
+
 **App Android:** usa os mesmos tokens do `DESIGN.md`; quando o visual mudar, acompanha numa etapa
 própria da Fase D.
 
