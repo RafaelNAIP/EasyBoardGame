@@ -12,5 +12,10 @@
   "coverColors": [
     "#3f7d5a",
     "#f2a541"
-  ]
+  ],
+  "theme": {
+    "primary": "#7fcf9a",
+    "ring": "#7fcf9a",
+    "primary-foreground": "#0f2a1d"
+  }
 }

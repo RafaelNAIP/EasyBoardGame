@@ -1195,7 +1195,7 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         jogo" (mesa verde). Junto com o item acima: 21 testes novos (o teste do tema base só
         passou a lista de pares para fora do `describe`, sem mudar nenhum par), 15 de 15
         mutações pegas (uma escapou, o limite exato de 4,5, e virou teste)
-- [ ] Stories de cada componente com o tema de cada jogo; o usuário escolhe o tema de cada jogo
+- [x] Stories de cada componente com o tema de cada jogo; o usuário escolhe o tema de cada jogo
       - Duas propostas por jogo ao lado do tema base, no ChatView de verdade (resposta com
         citações e erro de chave), cada uma medindo o próprio AA com a mesma conferência do
         catálogo; todas passam (menor contraste de texto entre 5,08 e 5,39). Jogo de Exemplo:
@@ -1203,7 +1203,12 @@ Claude executando. Ordem: V0 a V2 → C5 (telas do login e da estrela, já no vi
         (madeira de sempre, destaque verde-claro no lugar do laranja). Siege: "A · Azul-noite
         tático" (fundo e fichas azul-escuros, laranja do manual) e "B · Concreto e laranja"
         (cinza-concreto, laranja do manual). Em `components/propostas/temas-v5.stories.tsx`
-        ("Propostas/V5 · Tema por jogo") e capturas em `docs/design/v5/`. **Aguardando a escolha**
+        ("Propostas/V5 · Tema por jogo") e capturas em `docs/design/v5/`
+      - Escolha do dono (2026-12-10): Jogo de Exemplo "B · Madeira com verde" e Siege "A ·
+        Azul-noite tático", gravados no `theme` de cada `meta.json`. O do Siege fica só local
+        (o manual não vai para o git). `tests/manuais/temas.test.ts` confere o tema escolhido de
+        cada jogo e que o tema de todo jogo em `manuais/` passa no AA (o catálogo descartaria o
+        tema calado); 4 testes novos, 2 mutações pegas
 
 **App Android:** usa os mesmos tokens do `DESIGN.md`; quando o visual mudar, acompanha numa etapa
 própria da Fase D.
