@@ -17,18 +17,22 @@ export interface AccountButtonProps {
   client?: AccountClient;
   /** Leaves the site for the provider's sign-in page. */
   navigate?: (url: string) => void;
+  /** Who is signed in, read by the server with the page: shown at once, with no request. */
+  initial?: Account;
 }
 
 /**
- * Phase C5 · the header's account corner wired to the API. Loads in the browser, so the static
- * pages stay static; shows nothing while loading or when the login is off.
+ * Phase C5 · the header's account corner wired to the API. Uses the account the server sent with
+ * the page when there is one; otherwise loads it in the browser, showing nothing meanwhile or when
+ * the login is off.
  */
 export function AccountButton({
   client,
   navigate = (url) => window.location.assign(url),
+  initial,
 }: AccountButtonProps) {
   const api = useMemo(() => client ?? accountClient(), [client]);
-  const [account, setAccount] = useState<Account>({ status: "off" });
+  const [account, setAccount] = useState<Account>(initial ?? { status: "off" });
   const [error, setError] = useState<"signIn" | "signOut">();
   const [signInRequest, setSignInRequest] = useState(0);
 
@@ -39,7 +43,9 @@ export function AccountButton({
     return () => window.removeEventListener(SIGN_IN_REQUEST, onRequest);
   }, []);
 
+  const fromServer = initial !== undefined;
   useEffect(() => {
+    if (fromServer) return;
     let alive = true;
     // Without an injected client, the page-wide answer shared with the catalog (one request).
     void (client ? api.load() : sharedAccount()).then(
@@ -48,7 +54,7 @@ export function AccountButton({
     return () => {
       alive = false;
     };
-  }, [api, client]);
+  }, [api, client, fromServer]);
 
   async function signIn(provider: Provider) {
     setError(undefined);

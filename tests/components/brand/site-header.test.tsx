@@ -170,3 +170,13 @@ describe("SiteHeader · gaveta no celular (V3)", () => {
     expect(within(drawer()).getByRole("link", { name: "English" })).toHaveAttribute("href", "/en/tutorial");
   });
 });
+
+describe("SiteHeader · conta vinda do servidor", () => {
+  it("repassa a conta inicial ao canto da conta: avatar na primeira pintura", async () => {
+    await renderStory(S.Default, meta, {
+      showAccount: true,
+      initialAccount: { status: "signed-in", name: "Bia", image: null },
+    });
+    expect(screen.getByRole("button", { name: "Conta de Bia" })).toBeInTheDocument();
+  });
+});

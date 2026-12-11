@@ -268,6 +268,7 @@ lib/
   server/log.ts              redact/loggableError: no key in the log
   server/container.ts        composition root: picks Retriever/Store/model from the Config
   server/auth.ts             the ONLY place that imports Better Auth
+  server/initial-session.ts  session and favorites read on the server for the catalog
   ui/account-client.ts       session, sign in, sign out and delete from the browser
   ui/favorites-client.ts     favorites from the browser
   llm/fake-model.ts          the E2E fake model (E2E_FAKE_LLM=1)
@@ -432,7 +433,9 @@ e.g. `http://localhost:3000`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECR
 
 With sign-in on, the header shows "Sign in" (signed in: the name's initial and a menu with "Your
 account" and "Sign out") and every game in the catalog gets a star; clicking it while signed out
-opens "Sign in". Favorites show at the top of the catalog. With sign-in off, none of this shows and
+opens "Sign in". Favorites show at the top of the catalog. On the catalog, the server reads the
+session and the favorites before sending the page, which arrives with the header, the stars and
+"Your favorites" (if that read fails, the browser loads them as before). With sign-in off, none of this shows and
 pages make no request to `/api/auth` or `/api/favoritos`.
 
 - [Better Auth](https://www.better-auth.com), only in `lib/server/auth.ts`; tables in

@@ -26,6 +26,8 @@ export interface FavoritesCatalogProps {
   loginEnabled: boolean;
   /** Who is signed in (shared with the header). */
   account?: () => Promise<Account>;
+  /** Favorites read by the server with the page: shown at once, with no request. */
+  initial?: { status: "signed-out" } | { status: "ok"; ids: string[] };
 }
 
 type State =
@@ -34,8 +36,9 @@ type State =
   | { status: "ok"; ids: string[] };
 
 /**
- * Phase C5 · the catalog with stars and "Seus favoritos" on top. The page stays static: the
- * favorites load here, in the browser, and a failure never hides the catalog. Stars update at once
+ * Phase C5 · the catalog with stars and "Seus favoritos" on top. The favorites come with the page
+ * when the server could read them; otherwise they load here, in the browser, and a failure never
+ * hides the catalog. Stars update at once
  * and roll back if the API fails.
  */
 export function FavoritesCatalog({
@@ -44,6 +47,7 @@ export function FavoritesCatalog({
   onSignInRequest = requestSignIn,
   loginEnabled,
   account = sharedAccount,
+  initial,
 }: FavoritesCatalogProps) {
   const t = useTranslations("catalog");
   const locale = useLocale();
@@ -51,19 +55,20 @@ export function FavoritesCatalog({
     () => client ?? favoritesClient(locale),
     [client, locale],
   );
-  const [state, setState] = useState<State>({
-    status: loginEnabled ? "loading" : "off",
-  });
+  const [state, setState] = useState<State>(
+    initial ?? { status: loginEnabled ? "loading" : "off" },
+  );
   const [error, setError] = useState<string>();
   // Games with a request in flight: a second click waits for the first to finish.
   const pending = useRef(new Set<string>());
 
   // Login off: no request at all. Signed out: the favorites are never asked for (each 401 would
   // log an error in the browser console on every visit).
+  const fromServer = initial !== undefined;
   useEffect(() => {
     if (!loginEnabled) return;
     let alive = true;
-    void (async () => {
+    if (!fromServer) void (async () => {
       const who = await account();
       if (!alive) return;
       if (who.status !== "signed-in") return setState({ status: who.status });
@@ -76,7 +81,7 @@ export function FavoritesCatalog({
       alive = false;
       window.removeEventListener(SIGNED_OUT, onSignedOut);
     };
-  }, [api, account, loginEnabled]);
+  }, [api, account, loginEnabled, fromServer]);
 
   const ids = state.status === "ok" ? state.ids : [];
   const favoriteSet = new Set(ids);

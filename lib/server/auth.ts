@@ -59,7 +59,11 @@ export function authOptions(cfg: AuthConfig, database: unknown): BetterAuthOptio
 /** The part of a Better Auth instance the site uses. */
 export interface AuthHandler {
   handler(request: Request): Promise<Response>;
-  api: { getSession(input: { headers: Headers }): Promise<{ user: { id: string } } | null> };
+  api: {
+    getSession(input: { headers: Headers }): Promise<{
+      user: { id: string; name?: string | null; image?: string | null };
+    } | null>;
+  };
 }
 
 /** Reads who is signed in from the request's session cookie (null: none, tampered or expired). */

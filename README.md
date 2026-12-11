@@ -256,6 +256,7 @@ lib/
   server/log.ts              redact/loggableError: nada de chave no log
   server/container.ts        composition root: escolhe Retriever/Store/modelo pela Config
   server/auth.ts             ÚNICO ponto que importa o Better Auth
+  server/initial-session.ts  sessão e favoritos lidos no servidor para o catálogo
   ui/account-client.ts       sessão, entrar, sair e excluir pelo navegador
   ui/favorites-client.ts     favoritos pelo navegador
   llm/fake-model.ts          modelo falso do E2E (E2E_FAKE_LLM=1)
@@ -418,7 +419,9 @@ e a `DATABASE_URL`, e rode `npm run db:migrate`. Faltando uma, o servidor não s
 
 Com o login ligado, o cabeçalho mostra "Entrar" (logado: a inicial do nome e o menu com "Sua conta"
 e "Sair") e cada jogo do catálogo ganha uma estrela; quem não entrou e clica na estrela vê o
-"Entrar". Os favoritos aparecem no topo do catálogo. Com o login desligado, nada disso aparece e
+"Entrar". Os favoritos aparecem no topo do catálogo. No catálogo, o servidor lê a sessão e os
+favoritos antes de mandar a página, que já chega com o cabeçalho, as estrelas e "Seus favoritos"
+(se a leitura falhar, o navegador carrega como antes). Com o login desligado, nada disso aparece e
 as páginas não fazem nenhum pedido a `/api/auth` nem a `/api/favoritos`.
 
 - [Better Auth](https://www.better-auth.com), só em `lib/server/auth.ts`; tabelas em

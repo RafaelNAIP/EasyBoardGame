@@ -161,3 +161,21 @@ describe("AccountButton (menu ligado à API)", () => {
     }
   });
 });
+
+describe("AccountButton · conta vinda do servidor (initial)", () => {
+  it("logado vindo do servidor: o avatar aparece na primeira pintura, sem pedir a sessão", async () => {
+    const c = client();
+    await renderStory(S.Deslogado, meta, { client: c, initial: { status: "signed-in", name: "Ana", image: null } });
+    expect(screen.getByRole("button", { name: "Conta de Ana" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(c.load).not.toHaveBeenCalled();
+  });
+
+  it("deslogado vindo do servidor: 'Entrar' na hora, sem pedir a sessão", async () => {
+    const c = client({ load: vi.fn(async (): Promise<Account> => ({ status: "signed-in", name: "Ana", image: null })) });
+    await renderStory(S.Deslogado, meta, { client: c, initial: { status: "signed-out" } });
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(c.load).not.toHaveBeenCalled();
+  });
+});

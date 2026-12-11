@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Account } from "@/lib/ui/account-client";
 import { Dices } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +13,8 @@ export interface SiteHeaderProps {
   /** Shows the account corner (sign in / menu, phase C5). Only with the login on: off, it would
    * ask /api/auth on every visit and get a 503. */
   showAccount?: boolean;
+  /** Who is signed in, when the page read it on the server (no request from the browser). */
+  initialAccount?: Account;
 }
 
 /**
@@ -20,7 +23,7 @@ export interface SiteHeaderProps {
  * regardless of the centered content column. V3 "Gaveta": on the phone, "Adicionar um jogo" and
  * the language move to the MobileMenu drawer, so the account corner always fits.
  */
-export function SiteHeader({ actions, showAccount = false }: SiteHeaderProps) {
+export function SiteHeader({ actions, showAccount = false, initialAccount }: SiteHeaderProps) {
   const t = useTranslations("header");
   return (
     <header className="sticky top-0 z-10 border-b border-border/60 bg-background/90 backdrop-blur pt-[env(safe-area-inset-top)]">
@@ -42,7 +45,7 @@ export function SiteHeader({ actions, showAccount = false }: SiteHeaderProps) {
             {t("addGame")}
           </Link>
           <LocaleSwitcher className="hidden md:flex" />
-          {showAccount && <AccountButton />}
+          {showAccount && <AccountButton initial={initialAccount} />}
           {actions}
           <MobileMenu />
         </nav>

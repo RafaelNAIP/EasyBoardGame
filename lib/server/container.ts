@@ -13,6 +13,7 @@ import { listGames } from "../core/catalog";
 import { authConfigOf } from "../env";
 import { getAuth, sessionUserId } from "./auth";
 import type { FavoritesDeps } from "./favorites-handler";
+import type { InitialSessionDeps } from "./initial-session";
 import { DEFAULT_TOP_K, EMBEDDING_QUESTIONS_PER_HOUR } from "../core/limits";
 import { aiSdkEmbedder } from "../llm/embeddings";
 import { getEmbeddingModel } from "../llm/embedding-provider";
@@ -89,6 +90,13 @@ export function getFavoritesDeps(): FavoritesDeps | null {
     };
   }
   return favorites.deps;
+}
+
+/** Session and favorites read on the server for the catalog page. null = login off. */
+export function getInitialSessionDeps(): InitialSessionDeps | null {
+  const auth = getAuth();
+  const deps = getFavoritesDeps();
+  return auth && deps ? { session: (headers) => auth.api.getSession({ headers }), store: deps.store } : null;
 }
 
 let container: Container | undefined;

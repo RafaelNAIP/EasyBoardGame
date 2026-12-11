@@ -235,3 +235,45 @@ describe("FavoritesCatalog · estrela", () => {
     expect(star("Catan")).toHaveAttribute("aria-pressed", "false");
   });
 });
+
+describe("FavoritesCatalog · vindo do servidor (initial)", () => {
+  it("favoritos vindos do servidor: a seção aparece já na primeira pintura, sem nenhum pedido", async () => {
+    const c = client({ status: "ok", ids: [] });
+    const account = vi.fn(async (): Promise<Account> => ({ status: "signed-out" }));
+    await renderStory(S.ComFavoritos, meta, { client: c, account, initial: { status: "ok", ids: ["catan"] } });
+    // No await on the list: it must be there on the first render.
+    expect(within(favorites()!).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Catan"]);
+    expect(star("Catan")).toHaveAttribute("aria-pressed", "true");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(account).not.toHaveBeenCalled();
+    expect(c.list).not.toHaveBeenCalled();
+  });
+
+  it("deslogado vindo do servidor: estrelas na hora, sem pedido, e a estrela pede o login", async () => {
+    const c = client({ status: "ok", ids: [] });
+    const account = vi.fn(async (): Promise<Account> => ({ status: "signed-in", name: "Ana", image: null }));
+    const onSignInRequest = vi.fn();
+    await renderStory(S.ComFavoritos, meta, { client: c, account, onSignInRequest, initial: { status: "signed-out" } });
+    expect(star("Catan")).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(star("Catan"));
+    expect(onSignInRequest).toHaveBeenCalledOnce();
+    expect(account).not.toHaveBeenCalled();
+    expect(c.list).not.toHaveBeenCalled();
+  });
+
+  it("favoritar depois de vir do servidor continua chamando a API", async () => {
+    const c = client({ status: "ok", ids: [] });
+    await renderStory(S.ComFavoritos, meta, { client: c, initial: { status: "ok", ids: [] } });
+    await userEvent.click(star("Catan"));
+    expect(c.add).toHaveBeenCalledWith("catan");
+    expect(within(favorites()!).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Catan"]);
+  });
+
+  it("sair no cabeçalho depois de vir do servidor: a seção some", async () => {
+    await renderStory(S.ComFavoritos, meta, { client: client({ status: "ok", ids: [] }), initial: { status: "ok", ids: ["catan"] } });
+    expect(favorites()).not.toBeNull();
+    act(() => announceSignedOut());
+    expect(favorites()).toBeNull();
+    expect(star("Catan")).toHaveAttribute("aria-pressed", "false");
+  });
+});

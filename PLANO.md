@@ -864,8 +864,20 @@ catálogo. O resto do site continua funcionando sem conta.
       `db:migrate` contra produção e o smoke com login; Estrutura e E2E com as peças novas
       (porta 3109). O `.vercelignore` não mudou: tudo da Fase C está em `app/`, `components/`,
       `lib/` e `messages/`; as migrações rodam do computador e não sobem
-- [ ] Conferência no navegador com login de verdade (o usuário entra com a conta dele; o Claude
+- [x] Conferência no navegador com login de verdade (o usuário entra com a conta dele; o Claude
       não digita senha) e depois no site publicado
+      - 2026-12-11, no site publicado: GitHub entrou de primeira; o Google deu `redirect_uri_mismatch`
+        até o usuário pôr o endereço de retorno do site no app OAuth do Google. Com os dois, o
+        favorito ficou salvo depois de sair e entrar
+- [x] Favoritos junto com a página (pedido do usuário, 2026-12-11): no site publicado, "Seus
+      favoritos" e as estrelas apareciam um instante depois, porque o navegador fazia dois pedidos
+      seguidos (sessão, depois favoritos) e a lista pulava. Agora o catálogo lê a sessão e os
+      favoritos no servidor (`lib/server/initial-session.ts`) e a página já chega com o cabeçalho,
+      as estrelas e a seção; o `AccountButton` e o `FavoritesCatalog` aceitam o estado inicial e
+      aí não pedem nada. Se a leitura falhar, o navegador carrega como antes; o log leva só o nome
+      do erro. Sem cookie de sessão, nenhuma consulta ao banco. Conferido no servidor local com
+      login: deslogado, nenhum pedido a `/api/` ao abrir o catálogo. 15 testes novos; 12 de 12
+      mutações pegas
 
 ## Fase D · App Android nativo (antecipada em 2026-12-08, antes da Fase C)
 Objetivo: um app Android nativo que faz o mesmo que o site: catálogo, chat com o manual,
