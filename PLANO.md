@@ -586,7 +586,9 @@ RAG. O modo padrão só muda se os números mandarem.
         15:52 UTC: 57/58, armadilhas 15/15; uma resposta usou "os trechos sobre fim de jogo" no
         sentido de partes do manual, que o gabarito aceita. A falha que se repete é
         `rainbow-six-siege-padrao-jogadores` (cita Multijogador e não diz "2"). O `full_context`
-        do mesmo dia: 56/58. Ligar o `rag` (flag `retrieval_mode` ou padrão) é decisão do usuário
+        do mesmo dia: 56/58. **Decisão do usuário (2026-12-11):**
+        o `rag` espera o experimento 001 terminar (2027-01-20 ou 300 respostas avaliadas numa
+        variante), para não misturar os dois efeitos; até lá, `full_context`
 - [x] No relatório de aprovação, separar "falou da busca" de "respondeu em vez de não encontrei"
       (2026-12-08): armadilha que só falou da busca ganha motivo próprio; as duas continuam
       reprovando. 3 testes; mutações 5 de 5
