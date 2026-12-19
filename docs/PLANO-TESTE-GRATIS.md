@@ -89,17 +89,24 @@ US$ 0,0065). Só vale depois de medir o uso real (etapa G5).
 TDD do projeto em todas: teste vermelho, verde, mutações e um commit.
 
 ### G1 · Regra e contagem
-- [ ] `lib/core/free-tier.ts`, puro: recebe contadores e limites e decide `libera` ou o motivo do
+Implementado em `lib/core/free-tier.ts`, `lib/core/micro-usd.ts`, porta `UsageStore` (`lib/core/ports.ts`),
+`lib/infra/pg-usage-store.ts` e `db/migrations/0005_free_tier.sql` (funções `plpgsql` com
+`pg_advisory_xact_lock`; o corpo usa `;` no começo da linha por causa do `splitStatements`). Convite
+sem IP conhecido não importa; teste aberto sem IP bloqueia (`ip_unknown`). A migração ainda **não** foi
+aplicada no banco real.
+- [x] `lib/core/free-tier.ts`, puro: recebe contadores e limites e decide `libera` ou o motivo do
       bloqueio (pessoa, IP, convite, dia, mês). Dia e mês no fuso de São Paulo
-- [ ] Custo em micro-dólares inteiros, com a tabela que já existe em `lib/core/models.ts`
-- [ ] Porta `UsageStore` e tabelas novas no Neon: contadores, gasto e convites. **Não reusar a
+- [x] Custo em micro-dólares inteiros, com a tabela que já existe em `lib/core/models.ts`
+- [x] Porta `UsageStore` e tabelas novas no Neon: contadores, gasto e convites. **Não reusar a
       `rate_limits`**: cada acerto de uma janela curta apaga as linhas mais antigas, e apagaria os
       contadores do dia
-- [ ] A porta é genérica: recebe uma lista de contadores (chave, limite, quanto somar) e reserva
+- [x] A porta é genérica: recebe uma lista de contadores (chave, limite, quanto somar) e reserva
       tudo ou nada. Quais contadores e limites valem é decisão do `lib/core/free-tier.ts`
-- [ ] Reserva atômica do **pior caso** antes de chamar o modelo, trocada pelo custo real no fim. Se a
+- [x] Reserva atômica do **pior caso** antes de chamar o modelo, trocada pelo custo real no fim. Se a
       pessoa fechar a página no meio e o custo não chegar, a reserva fica: o erro é para o lado seguro
-- [ ] Testes com pedidos ao mesmo tempo: o limite não pode ser furado
+- [ ] Testes com pedidos ao mesmo tempo: o limite não pode ser furado. **Feito só no PGlite** (uma
+      conexão: `Promise.all` não roda dois comandos juntos, então não prova a trava). Falta provar com
+      conexões de verdade no Neon, sem gastar token: fazer antes do G5
 
 ### G2 · Rota do chat
 - [ ] Sem chave própria, usa a chave do grátis (`FREE_API_KEY`, variável nova). A trava que proíbe

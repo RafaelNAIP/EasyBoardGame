@@ -1273,7 +1273,8 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 - **Limites:** 5 perguntas por dia por pessoa no teste aberto (US$ 2 por mês no total); 15 com convite
   de loja (US$ 1,50 por mês cada); no site todo, US$ 0,50 por dia e US$ 5 por mês
 - **Só** Haiku 5.5, effort low, com o manual inteiro. Banco fora do ar = grátis desligado
-- [ ] G1 · Regra e contagem (`lib/core/free-tier.ts`, porta `UsageStore`, tabelas no Neon)
+- [ ] G1 · Regra e contagem (`lib/core/free-tier.ts`, porta `UsageStore`, tabelas no Neon) — código e testes
+      prontos no PGlite; falta provar a trava com conexões reais no Neon (detalhe no docs/PLANO-TESTE-GRATIS.md)
 - [ ] G2 · Rota do chat com a chave separada do grátis (`FREE_API_KEY`, `FREE_TIER`)
 - [ ] G3 · Tela: contador, avisos de limite e privacidade
 - [ ] G4 · Convites por link e QR code (`npm run convite`)
