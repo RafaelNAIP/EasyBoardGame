@@ -992,6 +992,10 @@ modelos, limites e o campo da chave na tela.
 - [x] Coup no site (2026-12-19, decisão do usuário; licença `local`, fora do GitHub):
       `npm run revisar` com o Haiku: 22/23, armadilhas 9/9. A falha: contestar com sucesso o bloqueio
       da Ajuda Externa (respondeu que não encontrou)
+- [x] Splendor no site (2026-12-19, decisão do usuário; licença `local`, fora do GitHub): primeiro
+      teste do prompt corrigido, que entregou os arquivos e acertou as páginas, mas ainda reescreveu
+      frases e pôs marcadores em palavras comuns (corrigido à mão). `npm run revisar` com o Haiku:
+      37/37, armadilhas 9/9
 
 **A2 · Validador do manual (sem tokens)**
 - [x] Regra pura `lib/core/manual-lint.ts` + `npm run validar <id>`, com mensagem clara por problema

@@ -114,6 +114,8 @@ describe("o .vercelignore do projeto", () => {
       "manuais/dixit/meta.json",
       "manuais/coup/clean.md",
       "manuais/coup/meta.json",
+      "manuais/splendor/clean.md",
+      "manuais/splendor/meta.json",
     ]) {
       expect(up(p), p).toBe(true);
     }
