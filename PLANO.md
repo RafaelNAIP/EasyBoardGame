@@ -16,6 +16,7 @@ Detalhar os itens aqui à medida que as features forem sendo feitas.
 ## Rumo do projeto e direitos autorais (revisto em 2026-12-01)
 - **Código aberto, portfólio e uso próprio**, sem fins lucrativos. Cada pessoa usa a **própria
   chave** da Anthropic ("traga sua chave", F10); no máximo um link de doação no rodapé.
+  Em 2026-12-19 o usuário aprovou também um **teste grátis com teto de US$ 5 por mês** (Fase G).
 - O código é do projeto; o **texto, os ícones e as imagens dos manuais são das editoras** (as
   regras em si não são protegidas, LDA art. 8º, II, mas o `clean.md` é quase cópia literal).
 - **Decisão do usuário:** publicar no Vercel os jogos que ele adicionar (ex.: 6: Siege), ciente do
@@ -217,7 +218,8 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       a chave do servidor fica desligada**: `ALLOW_SERVER_KEY` só aceita `"true"`/`"false"`, o
       padrão é `false`, e a `ANTHROPIC_API_KEY` só é obrigatória com ela ligada (+12 testes em
       `tests/lib/env.test.ts`). Os servidores de eval do `launch.json` ligam a flag
-- [x] **Sem teste grátis** (decisão de 2026-12-03, provisória): quem usa o site precisa da própria
+- [x] **Sem teste grátis** (decisão de 2026-12-03, provisória; **substituída pela Fase G** em
+      2026-12-19, vale até o G2 ir ao ar; a trava abaixo continua): quem usa o site precisa da própria
       chave. Trava de produção: num deploy da Vercel (`VERCEL` definida e `VERCEL_ENV` diferente
       de `development`, ou seja, production, preview ou desconhecido), `ALLOW_SERVER_KEY=true` faz
       o servidor recusar a configuração com erro claro. Só o `vercel dev` no computador pode usar
@@ -401,7 +403,8 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
    favoritos no app. **C1 a C4 prontos em 2026-12-09; o C5 (telas) espera o V0 a V2**
 7. **Fase V** · visual (oficializada em 2026-12-09): V0 a V2 antes do C5, para as telas do login e
    da estrela já nascerem no visual novo; V3 a V5 depois do C5
-8. Depois: o resto da Fase A
+8. **Fase G** · teste grátis com limite de gasto (pedida e aprovada em 2026-12-19). **É a atual**
+9. Depois: o resto da Fase A e, se aprovado, o FAQ oficial ([proposta](docs/PLANO-FAQ.md))
 
 **Regras que valem para todas essas fases**
 - TDD e suíte verde, como sempre (CLAUDE.md)
@@ -1262,6 +1265,23 @@ em `components/propostas/` foram apagadas; as capturas continuam em `docs/design
 
 **App Android:** usa os mesmos tokens do `DESIGN.md`; quando o visual mudar, acompanha numa etapa
 própria da Fase D.
+
+## Fase G · Teste grátis com limite de gasto (aprovada em 2026-12-19)
+Objetivo: alguém numa loja ou comunidade pergunta **sem chave e sem cadastro**, e o dono gasta no
+máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
+[docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md).
+- **Limites:** 5 perguntas por dia por pessoa no teste aberto (US$ 2 por mês no total); 15 com convite
+  de loja (US$ 1,50 por mês cada); no site todo, US$ 0,50 por dia e US$ 5 por mês
+- **Só** Haiku 5.5, effort low, com o manual inteiro. Banco fora do ar = grátis desligado
+- [ ] G1 · Regra e contagem (`lib/core/free-tier.ts`, porta `UsageStore`, tabelas no Neon)
+- [ ] G2 · Rota do chat com a chave separada do grátis (`FREE_API_KEY`, `FREE_TIER`)
+- [ ] G3 · Tela: contador, avisos de limite e privacidade
+- [ ] G4 · Convites por link e QR code (`npm run convite`)
+- [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade
+- [ ] G6 · App Android (depois do piloto)
+
+**Só o usuário pode fazer, antes do G5:** criar o workspace com limite de US$ 5 e a chave dele no
+Console da Anthropic, conferir a recarga automática, pôr a `FREE_API_KEY` na Vercel e falar com a loja.
 
 ## ~~v2 · RAG~~
 Virou a Fase R (2026-12-07).
