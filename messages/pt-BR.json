@@ -157,14 +157,14 @@
     "step2": {
       "title": "Gere o clean.md com IA",
       "check": "você aprovou o glossário de ícones e recebeu o clean.md, o meta.json e o gabarito.json.",
-      "p1": "Abra uma conversa nova com o Claude, cole o prompt abaixo e anexe o manual (PDF ou fotos das páginas). Ele trabalha em etapas e para para perguntar sobre cada ícone: só você vê os componentes na mesa, e essa é a parte mais importante.",
-      "promptLabel": "Prompt para o Claude",
+      "p1": "Abra uma conversa nova com uma IA que leia PDF ou imagens (Claude, Gemini ou ChatGPT, por exemplo), cole o prompt abaixo e anexe o manual (PDF ou fotos das páginas). Ela trabalha em etapas e para para perguntar sobre cada ícone: só você vê os componentes na mesa, e essa é a parte mais importante.",
+      "promptLabel": "Prompt para a IA",
       "copyPrompt": "Copiar prompt"
     },
     "step3": {
       "title": "Confira o meta.json",
       "check": "o <code>id</code> do <code>meta.json</code> é igual ao nome da pasta.",
-      "p1": "Crie a pasta <code>manuais/'<id>'/</code> no projeto e salve nela o <code>meta.json</code>, o <code>clean.md</code> e o <code>gabarito.json</code>. Confira no <code>meta.json</code> o nome, a edição do manual e o número de jogadores. O <code>id</code> usa só letras minúsculas, números e hífen, e vira o endereço do jogo no site."
+      "p1": "Crie a pasta <code>manuais/'<id>'/</code> no projeto e salve nela o <code>meta.json</code>, o <code>clean.md</code> e o <code>gabarito.json</code>. Confira no <code>meta.json</code> o nome, a edição do manual, o número de jogadores, a editora e a licença. O <code>id</code> usa só letras minúsculas, números e hífen, e vira o endereço do jogo no site."
     },
     "step4": {
       "title": "Salve as perguntas de teste",
@@ -174,7 +174,7 @@
     "step5": {
       "title": "Valide e revise",
       "check": "o validador não aponta erro e a revisão mostra o jogo como APROVADO.",
-      "p1": "<code>npm run validar '<id>'</code> confere o formato sem gastar nada: glossário, ícones, páginas. Corrija o que ele apontar; se precisar, cole os erros na conversa com o Claude.",
+      "p1": "<code>npm run validar '<id>'</code> confere o formato sem gastar nada: glossário, ícones, páginas. Corrija o que ele apontar; se precisar, cole os erros na conversa com a IA.",
       "p2": "Com o <code>npm run dev</code> rodando, <code>npm run revisar '<id>'</code> faz as perguntas de teste ao chat, com a sua chave da Anthropic. Antes de gastar, ele mostra o custo estimado e pede confirmação. No Haiku custa poucos centavos de dólar."
     },
     "step6": {

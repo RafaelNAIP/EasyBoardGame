@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { lintManual } from "@/lib/core/manual-lint";
+import { GameMetaSchema } from "@/lib/core/schemas";
+import { MANUAL_LICENSES } from "@/lib/core/types";
 import { loadTutorialPrompt } from "@/lib/server/tutorial-prompt";
 
 // Reads the real file: if someone breaks the fence in docs/PROMPT-CLEAN-MD.md, the test
@@ -20,7 +23,7 @@ describe("loadTutorialPrompt (docs/PROMPT-CLEAN-MD.md real)", () => {
 });
 
 // Phase L: the English tutorial shows the English prompt (docs/PROMPT-CLEAN-MD.en.md), which
-// makes Claude write the clean.md and the test questions in English, in the format the
+// makes the AI write the clean.md and the test questions in English, in the format the
 // validator and the review accept.
 describe("loadTutorialPrompt · em inglês (docs/PROMPT-CLEAN-MD.en.md real)", () => {
   it("começa e termina no prompt em inglês, com as 6 etapas", async () => {
@@ -47,5 +50,61 @@ describe("loadTutorialPrompt · em inglês (docs/PROMPT-CLEAN-MD.en.md real)", (
     expect(await loadTutorialPrompt("pt-BR")).toBe(pt);
     expect(await loadTutorialPrompt("fr")).toBe(pt);
     expect(pt.startsWith("Você vai transformar o manual de regras")).toBe(true);
+  });
+});
+
+// What the first test with another AI showed (Dixit in Gemini, 2026-12-19): a game without icons, a
+// meta.json without publisher and license, notes about contradictions that weren't there, and test
+// questions that failed right answers.
+describe.each([
+  {
+    locale: "pt-BR",
+    glossary: "## Glossário de símbolos",
+    noIcons: "Este manual não usa ícones de regra.",
+    figure: "Figura:",
+    denial: '"não"',
+  },
+  {
+    locale: "en",
+    glossary: "## Symbol glossary",
+    noIcons: "This rulebook has no rules icons.",
+    figure: "Figure:",
+    denial: '"no"',
+  },
+])("loadTutorialPrompt · serve para qualquer IA e jogo ($locale)", ({ locale, glossary, noIcons, figure, denial }) => {
+  const metaOf = (prompt: string) => {
+    const blocks = [...prompt.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]!));
+    return blocks.find((b) => "manualVersion" in b);
+  };
+
+  it("não cita uma IA específica", async () => {
+    expect(await loadTutorialPrompt(locale)).not.toMatch(/claude|gemini|chatgpt/i);
+  });
+
+  it("o meta.json de exemplo é aceito pelo site e traz editora e licença", async () => {
+    const meta = GameMetaSchema.parse(metaOf(await loadTutorialPrompt(locale)));
+    expect(meta.publisher).toBeTruthy();
+    expect(meta.license).toBe("local");
+  });
+
+  it("explica todas as licenças aceitas", async () => {
+    const prompt = await loadTutorialPrompt(locale);
+    for (const license of MANUAL_LICENSES) expect(prompt).toContain(`\`${license}\``);
+  });
+
+  it("jogo sem ícones: a frase pedida no glossário passa no validador", async () => {
+    const prompt = await loadTutorialPrompt(locale);
+    expect(prompt).toContain(noIcons);
+    const meta = metaOf(prompt);
+    const cleanMd = `${glossary}\n${noIcons}\n\n<!-- p. 1 -->\n# Jogo\n\n## Turno (p. 1)\nCompre uma carta.\n`;
+    const lint = lintManual({ dir: meta.id, metaJson: JSON.stringify(meta), cleanMd });
+    expect(lint.issues).toEqual([]);
+  });
+
+  it("orienta sobre figuras, contradições e palavras do mustInclude", async () => {
+    const prompt = await loadTutorialPrompt(locale);
+    expect(prompt.split(figure).length).toBeGreaterThan(3);
+    expect(prompt).toMatch(/manual se contradiz|rulebook contradicts itself/);
+    expect(prompt).toContain(denial);
   });
 });

@@ -957,7 +957,7 @@ modelos, limites e o campo da chave na tela.
 **Como vai funcionar para quem é de fora**
 1. A pessoa escolhe um jogo cujo manual pode ser publicado (licença livre ou autorização da
    editora). Manual de editora sem licença não entra no repositório público.
-2. Gera o `clean.md` com o prompt do tutorial, numa conversa com o Claude.
+2. Gera o `clean.md` com o prompt do tutorial, numa conversa com uma IA que leia PDF.
 3. Escreve as perguntas de teste do jogo e roda a **revisão** no próprio computador, com a
    própria chave. No Haiku custa cerca de US$ 0,02.
 4. Manda por **Pull Request no GitHub**, com o relatório da revisão. O GitHub confere o
@@ -978,6 +978,13 @@ modelos, limites e o campo da chave na tela.
       Conferido no navegador: 6 passos, prompt inteiro, sem rolagem lateral em 375 px, console
       limpo. A cópia em si não pôde ser vista: o painel de navegador do app nega a área de
       transferência, e aí aparece o aviso "Não consegui copiar", como previsto
+- [x] Tutorial e prompt para qualquer IA que leia PDF (2026-12-19), depois do teste com o Dixit no
+      Gemini: os textos não falam só do Claude; o prompt entrega editora e licença no `meta.json`
+      (perguntando, `local` na dúvida), cobre jogo sem ícones, pede as figuras no lugar certo, manda
+      reler antes de anotar contradição e evita `mustInclude` que reprova resposta certa. Em pt e en
+- [x] Dixit no site (2026-12-19, decisão do usuário; licença `local`, fora do GitHub): `clean.md` feito
+      no Gemini com o prompt do tutorial e corrigido; `npm run revisar` com o Haiku: 21/21,
+      armadilhas 9/9
 
 **A2 · Validador do manual (sem tokens)**
 - [x] Regra pura `lib/core/manual-lint.ts` + `npm run validar <id>`, com mensagem clara por problema

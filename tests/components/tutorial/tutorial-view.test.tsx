@@ -63,7 +63,7 @@ describe("TutorialView", () => {
 
   it("o bloco do prompt tem rótulo acessível e rola sozinho (não estoura a tela do celular)", async () => {
     await renderStory(S.Padrao, meta, { prompt: PROMPT });
-    const region = within(step(2)).getByRole("region", { name: "Prompt para o Claude" });
+    const region = within(step(2)).getByRole("region", { name: "Prompt para a IA" });
     expect(region.querySelector("pre")).toHaveClass("overflow-auto");
   });
 
@@ -134,7 +134,7 @@ describe("TutorialView · em inglês", () => {
 
   it("botão e bloco do prompt em inglês", async () => {
     await renderStory(S.EmIngles, meta);
-    const region = screen.getByRole("region", { name: "Prompt for Claude" });
+    const region = screen.getByRole("region", { name: "Prompt for the AI" });
     expect(within(region).getByRole("button", { name: "Copy prompt" })).toBeInTheDocument();
     expect(region).toHaveTextContent("You are going to turn a board game rulebook");
   });

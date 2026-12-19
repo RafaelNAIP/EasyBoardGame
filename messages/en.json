@@ -157,14 +157,14 @@
     "step2": {
       "title": "Generate the clean.md with AI",
       "check": "you approved the icon glossary and got the clean.md, the meta.json and the gabarito.json.",
-      "p1": "Start a new conversation with Claude, paste the prompt below and attach the rulebook (PDF or photos of the pages). It works in stages and stops to ask about each icon: only you can see the components on the table, and that is the most important part.",
-      "promptLabel": "Prompt for Claude",
+      "p1": "Start a new conversation with an AI that reads PDFs or images (Claude, Gemini or ChatGPT, for example), paste the prompt below and attach the rulebook (PDF or photos of the pages). It works in stages and stops to ask about each icon: only you can see the components on the table, and that is the most important part.",
+      "promptLabel": "Prompt for the AI",
       "copyPrompt": "Copy prompt"
     },
     "step3": {
       "title": "Check the meta.json",
       "check": "the <code>id</code> in <code>meta.json</code> matches the folder name.",
-      "p1": "Create the folder <code>manuais/'<id>'/</code> in the project and save the <code>meta.json</code>, the <code>clean.md</code> and the <code>gabarito.json</code> in it. Check the name, the rulebook edition and the number of players in <code>meta.json</code>. The <code>id</code> uses only lowercase letters, numbers and hyphens, and becomes the game’s address on the site."
+      "p1": "Create the folder <code>manuais/'<id>'/</code> in the project and save the <code>meta.json</code>, the <code>clean.md</code> and the <code>gabarito.json</code> in it. Check the name, the rulebook edition, the number of players, the publisher and the license in <code>meta.json</code>. The <code>id</code> uses only lowercase letters, numbers and hyphens, and becomes the game’s address on the site."
     },
     "step4": {
       "title": "Save the test questions",
@@ -174,7 +174,7 @@
     "step5": {
       "title": "Validate and review",
       "check": "the validator reports no errors and the review shows the game as APPROVED.",
-      "p1": "<code>npm run validar '<id>'</code> checks the format at no cost: glossary, icons, pages. Fix what it points out; if needed, paste the errors into the conversation with Claude.",
+      "p1": "<code>npm run validar '<id>'</code> checks the format at no cost: glossary, icons, pages. Fix what it points out; if needed, paste the errors into the conversation with the AI.",
       "p2": "With <code>npm run dev</code> running, <code>npm run revisar '<id>' --en</code> asks the chat the test questions (and the standard questions in English), using your Anthropic key. Before spending anything, it shows the estimated cost and asks for confirmation. On Haiku it costs a few cents of a dollar."
     },
     "step6": {
