@@ -985,6 +985,13 @@ modelos, limites e o campo da chave na tela.
 - [x] Dixit no site (2026-12-19, decisão do usuário; licença `local`, fora do GitHub): `clean.md` feito
       no Gemini com o prompt do tutorial e corrigido; `npm run revisar` com o Haiku: 21/21,
       armadilhas 9/9
+- [x] Prompt sem travar (2026-12-19), depois do teste com o Coup: a IA se recusou a entregar porque a
+      etapa 4 exigia conferir palavra por palavra. Agora entrega sempre e lista as dúvidas, avisa na
+      etapa 1 se não vê as páginas, deixa as palavras do texto como estão e, sem número impresso,
+      usa a página do PDF contando a capa. Em pt e en
+- [x] Coup no site (2026-12-19, decisão do usuário; licença `local`, fora do GitHub):
+      `npm run revisar` com o Haiku: 22/23, armadilhas 9/9. A falha: contestar com sucesso o bloqueio
+      da Ajuda Externa (respondeu que não encontrou)
 
 **A2 · Validador do manual (sem tokens)**
 - [x] Regra pura `lib/core/manual-lint.ts` + `npm run validar <id>`, com mensagem clara por problema

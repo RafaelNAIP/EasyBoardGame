@@ -27,11 +27,14 @@ eu responder antes de seguir. Escreva sempre em português do Brasil.
 
 ## Etapa 1 · Levantamento (PARE)
 
-Leia o manual inteiro antes de escrever qualquer coisa. Depois me mande:
+Leia o manual inteiro antes de escrever qualquer coisa. Se você só recebe o texto extraído do PDF
+e não consegue ver as páginas (desenhos, colunas, tabelas), diga isso já nesta etapa e peça fotos
+ou imagens das páginas. Se eu responder que é para seguir só com o texto, siga. Depois me mande:
 
 1. **Dados básicos:** nome do jogo, edição ou versão do manual, idioma, número de páginas, e se
-   as páginas têm número impresso. Use sempre o número IMPRESSO, nunca o do PDF. Se as páginas
-   não tiverem número, diga isso; nunca invente página.
+   as páginas têm número impresso. Use sempre o número IMPRESSO, nunca o do PDF. Só se
+   o manual não tiver número nenhum, diga isso e use a posição no PDF, contando a capa como p. 1.
+   Nunca invente página nem divida uma em duas.
    Diga também a editora, o número de jogadores e o tempo de partida. O que não estiver no manual,
    pergunte: não complete de memória. Pergunte sempre a licença do manual (opções na Etapa 5).
 2. **Sumário:** as seções e subseções na ordem do manual, com a página de cada uma.
@@ -88,6 +91,8 @@ páginas que cobriu e pergunte se pode seguir. Regras:
 - **Ícones:** troque todo ícone pelo marcador do glossário, sempre o mesmo nome, nunca uma
   variação (`[moeda]`, nunca `[moedas]` nem `[dinheiro]`). Se o texto só cita o ícone em
   palavras, acrescente o marcador logo depois ("o ícone de escudo [escudo]").
+  Palavras do texto ficam como estão: "pague 3 moedas" continua "pague 3 moedas". Fora o
+  caso acima ("o ícone de..."), o marcador entra só onde o manual tem o desenho.
 - **Tabelas** viram tabelas Markdown. **Figuras com regra** (diagramas, exemplos ilustrados)
   viram uma descrição curta em texto, começando com "Figura:", só com o que importa para a regra.
   Cada figura fica no ponto do texto em que aparece, uma descrição por figura. Nos exemplos,
@@ -108,7 +113,11 @@ páginas que cobriu e pergunte se pode seguir. Regras:
 
 ## Etapa 4 · Arquivo final e conferência
 
-Junte tudo num arquivo só, nesta ordem:
+**Entregue sempre os três arquivos**, mesmo que não dê para conferir tudo. O que você não conseguiu
+verificar vai para o relatório, com a página: eu confiro com o manual na mão. Se notar um erro nas
+partes que já mandou, corrija no arquivo final e conte no relatório. Não pare por causa disso.
+
+Junte o manual inteiro no `clean.md`, nesta ordem:
 
 ```markdown
 ---
@@ -131,7 +140,7 @@ Depois confira e me mande um relatório curto:
 - todo marcador `[nome]` do texto existe no glossário, escrito igual;
 - toda entrada do glossário é usada no texto;
 - não sobrou nenhum emoji, símbolo solto nem "[ícone]" genérico;
-- o texto está igual ao do manual, palavra por palavra (releia comparando com o original);
+- os trechos que você não tem certeza de ter copiado certo, com a página;
 - as páginas aparecem em ordem crescente e nenhuma foi pulada;
 - as seções do sumário da Etapa 1 estão todas no texto;
 - a lista do que você descreveu como "Figura:" e do que marcou como ilegível.
@@ -173,8 +182,8 @@ Monte 15 perguntas para testar o chatbot com este jogo:
   (se o jogo não tiver ícones, de uma exceção, uma variante ou uma figura);
 - 5 que parecem ser deste jogo, mas cuja resposta NÃO está no manual: um personagem, carta ou
   cenário que só existe em expansão, um número que só aparece em cartas ou fichas, uma regra
-  de outro jogo parecido. Nelas, o chatbot certo diz que não encontrou. Procure no manual antes:
-  se ele responde, mesmo que seja para dizer que não é assim, a pergunta não serve.
+  de outro jogo parecido. Nelas, o chatbot certo diz que não encontrou. Não copie o exemplo abaixo.
+  Procure no manual antes: se ele responde, mesmo que seja para dizer que não é assim, a pergunta não serve.
 
 Cada pergunta precisa ter uma resposta só. Se a regra vale para uma variante ou um número de
 jogadores, diga isso na pergunta ("No jogo com 3 participantes, ...").

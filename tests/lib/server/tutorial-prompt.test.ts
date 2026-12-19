@@ -108,3 +108,47 @@ describe.each([
     expect(prompt).toContain(denial);
   });
 });
+
+// Coup, 2026-12-19: after both approvals, the AI refused to hand over the files because it could
+// not compare them word by word with the PDF, and it had turned words of the text into markers.
+describe.each([
+  {
+    locale: "pt-BR",
+    stage4: "## Etapa 4",
+    stage5: "## Etapa 5",
+    deliver: "Entregue sempre os três arquivos",
+    readable: "consegue ver as páginas",
+    words: "Palavras do texto ficam como estão",
+    unnumbered: "contando a capa como p. 1",
+  },
+  {
+    locale: "en",
+    stage4: "## Stage 4",
+    stage5: "## Stage 5",
+    deliver: "Always deliver the three files",
+    readable: "can see the pages",
+    words: "Words in the text stay as they are",
+    unnumbered: "counting the cover as p. 1",
+  },
+])("loadTutorialPrompt · não trava na conferência ($locale)", ({ locale, stage4, stage5, deliver, readable, words, unnumbered }) => {
+  it("avisa no começo se não consegue ver as páginas", async () => {
+    const prompt = await loadTutorialPrompt(locale);
+    expect(prompt.indexOf(readable)).toBeGreaterThan(0);
+    expect(prompt.indexOf(readable)).toBeLessThan(prompt.search(/## (Etapa|Stage) 2/));
+  });
+
+  it("na etapa 4, entrega os arquivos mesmo com dúvida, sem exigir comparação palavra por palavra", async () => {
+    const prompt = await loadTutorialPrompt(locale);
+    const check = prompt.slice(prompt.indexOf(stage4), prompt.indexOf(stage5));
+    expect(check).toContain(deliver);
+    expect(check).not.toMatch(/palavra por palavra|word for word/);
+  });
+
+  it("o marcador troca o desenho do ícone, não as palavras do texto", async () => {
+    expect(await loadTutorialPrompt(locale)).toContain(words);
+  });
+
+  it("manual sem número impresso: usa a página do PDF, contando a capa", async () => {
+    expect(await loadTutorialPrompt(locale)).toContain(unnumbered);
+  });
+});

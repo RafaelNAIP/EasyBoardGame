@@ -28,11 +28,15 @@ original language when transcribing (stage 3).
 
 ## Stage 1 · Survey (STOP)
 
-Read the whole rulebook before writing anything. Then send me:
+Read the whole rulebook before writing anything. If you only get the text extracted from the PDF
+instead of something where you can see the pages (drawings, columns, tables), say so now, in this
+stage, and ask for photos or images of the pages. If I answer that you should go on with the text
+only, go on. Then send me:
 
 1. **Basic data:** game name, rulebook edition or version, language, number of pages, and whether
-   the pages have printed numbers. Always use the PRINTED number, never the PDF's. If the pages
-   have no numbers, say so; never make up a page.
+   the pages have printed numbers. Always use the PRINTED number, never the PDF's. Only if
+   the rulebook has no numbers at all, say so and use the position in the PDF, counting the cover as p. 1.
+   Never make up a page or split one in two.
    Also give the publisher, the number of players and the playing time. Ask about anything that
    isn't in the rulebook: don't fill it in from memory. Always ask for the rulebook's license
    (options in Stage 5).
@@ -93,6 +97,8 @@ pages you covered and ask whether you can go on. Rules:
 - **Icons:** replace every icon with the glossary marker, always the same name, never a
   variation (`[coin]`, never `[coins]` or `[money]`). If the text only mentions the icon in
   words, add the marker right after it ("the shield icon [shield]").
+  Words in the text stay as they are: "pay 3 coins" remains "pay 3 coins". Except for the case
+  above ("the ... icon"), the marker goes only where the rulebook has the drawing.
 - **Tables** become Markdown tables. **Figures with rules** (diagrams, illustrated examples)
   become a short text description, starting with "Figure:", with only what matters for the rule.
   Each figure goes at the point of the text where it appears, one description per figure. In
@@ -114,7 +120,11 @@ pages you covered and ask whether you can go on. Rules:
 
 ## Stage 4 · Final file and check
 
-Put everything in a single file, in this order:
+**Always deliver the three files**, even if you can't check everything. Whatever you couldn't verify
+goes in the report, with the page: I'll check it against the rulebook. If you notice a mistake in
+the chunks you already sent, fix it in the final file and say so in the report. Don't stop for it.
+
+Put the whole rulebook in `clean.md`, in this order:
 
 ```markdown
 ---
@@ -137,7 +147,7 @@ Then check it and send me a short report:
 - every `[name]` marker in the text exists in the glossary, spelled the same;
 - every glossary entry is used in the text;
 - no emoji, stray symbol or generic "[icon]" is left;
-- the text matches the rulebook word for word (reread it against the original);
+- the passages you aren't sure you copied correctly, with the page;
 - pages appear in increasing order and none was skipped;
 - all sections from the Stage 1 table of contents are in the text;
 - the list of what you described as "Figure:" and of what you marked as illegible.
@@ -182,6 +192,7 @@ Write 15 questions in English to test the chatbot with this game:
 - 5 that look like they're about this game, but whose answer is NOT in the rulebook: a character,
   card or scenario that only exists in an expansion, a number that only appears on cards or tokens,
   a rule from a similar game. For these, the right chatbot says it couldn't find it.
+  Don't copy the example below.
   Search the rulebook first: if it answers the question, even to say that it doesn't work that
   way, the question is no good.
 

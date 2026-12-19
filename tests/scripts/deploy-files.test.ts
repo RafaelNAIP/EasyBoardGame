@@ -112,6 +112,8 @@ describe("o .vercelignore do projeto", () => {
       "manuais/rainbow-six-siege/meta.json",
       "manuais/dixit/clean.md",
       "manuais/dixit/meta.json",
+      "manuais/coup/clean.md",
+      "manuais/coup/meta.json",
     ]) {
       expect(up(p), p).toBe(true);
     }
