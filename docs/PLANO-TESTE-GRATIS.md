@@ -139,8 +139,13 @@ Códigos novos: `free_person_limit`, `free_ip_limit`, `free_ip_unknown`, `free_g
       para os contadores; a limpeza de 35 dias é do `PgUsageStore`, G1)
 
 ### G3 · Tela
-- [ ] Sem chave, o chat abre pronto para perguntar, com o contador discreto
-- [ ] Aviso de limite com o dia da renovação e o caminho da chave própria
+Contador escolhido pelo usuário em 2026-12-20: **"Fichas na mesa"**. Cinco fichas redondas da cor
+principal acima do campo, uma se esvazia a cada pergunta, com o texto "3 perguntas grátis hoje". No
+limite, um cartão ocupa o lugar do campo: "Suas fichas de hoje acabaram / Amanhã você ganha mais 5. /
+Continuar com minha chave". Com convite (15 perguntas), uma ficha só e o número ao lado.
+- [ ] Leitura do saldo ao abrir o chat (`GET`, não gasta pergunta e não cria cookie)
+- [ ] Sem chave, o chat abre pronto para perguntar, com as fichas
+- [ ] Cartão de limite com o dia da renovação e o caminho da chave própria
 - [ ] Privacidade atualizada: no grátis, a pergunta vai para a Anthropic pela conta do site; explicar o
       cookie e os contadores
 - [ ] Conferir a tela no celular, que é onde a loja vai usar
