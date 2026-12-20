@@ -3,6 +3,7 @@
  * Concrete implementations live outside lib/core (see lib/infra/).
  * This keeps the core testable with in-memory fakes.
  */
+import type { Invite } from "./invite";
 import type { ContextChunk, GameId } from "./types";
 
 /** Read-only access to the manuals folder. */
@@ -116,4 +117,39 @@ export interface UsageStore {
   release(reservationId: string): Promise<boolean>;
   /** Current use of each counter, in the order sent (0 for one never counted). */
   read(counters: UsageCounterRef[]): Promise<number[]>;
+}
+
+/** What `InviteStore.create` needs. The code itself is never here: only its hash. */
+export interface NewInvite {
+  /** Random id (the cookie holds it). */
+  id: string;
+  /** SHA-256 of the code, unique. */
+  codeHash: string;
+  groupName: string;
+  /** The shop allowed its name on the screen. */
+  showName: boolean;
+  expiresAt: Date;
+  createdAt: Date;
+}
+
+/** Invites of the free test (Phase G4): shop or community links with their own monthly balance. */
+export interface InviteStore {
+  /** Saves a new invite, turned on. Rejects on a repeated id or code hash. */
+  create(input: NewInvite): Promise<Invite>;
+  /** Every invite, oldest first. */
+  list(): Promise<Invite[]>;
+  findByCodeHash(codeHash: string): Promise<Invite | null>;
+  findById(id: string): Promise<Invite | null>;
+  /** Sets a new expiry. false = no such invite. */
+  renew(id: string, expiresAt: Date): Promise<boolean>;
+  /** Swaps the code: the old one stops finding the invite. false = no such invite; rejects on another invite's hash. */
+  replaceCodeHash(id: string, codeHash: string): Promise<boolean>;
+  /** Turns the invite on or off (off works at once: every request checks it). false = no such invite. */
+  setEnabled(id: string, enabled: boolean): Promise<boolean>;
+}
+
+/** Reads how many questions a counter's reservations hold (for the owner's report). */
+export interface UsageQuestionCounter {
+  /** Reservations on this money counter and period that were not given back. */
+  questionsOf(ref: UsageCounterRef): Promise<number>;
 }

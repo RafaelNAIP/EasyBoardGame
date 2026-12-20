@@ -8,21 +8,22 @@ const ID_FORMAT = /^[A-Za-z0-9_-]{22}$/;
 const hmac = (key: string, data: string) => createHmac("sha256", key).update(data);
 
 /**
- * The two keys derived from FREE_TIER_SECRET, one per purpose (domain separation): a signature
- * made for the cookie can never be mistaken for a counter hash, and the other way around.
+ * The keys derived from FREE_TIER_SECRET, one per purpose (domain separation): a signature
+ * made for one purpose can never be mistaken for another (person cookie, counter hash, invite cookie).
  */
-export function freeKeys(secret: string): { cookie: string; counters: string } {
+export function freeKeys(secret: string): { cookie: string; counters: string; invite: string } {
   return {
     cookie: hmac(secret, "rulebot/free-tier/cookie/v1").digest("hex"),
     counters: hmac(secret, "rulebot/free-tier/counters/v1").digest("hex"),
+    invite: hmac(secret, "rulebot/free-tier/invite/v1").digest("hex"),
   };
 }
 
-function sign(id: string, cookieKey: string): string {
+export function sign(id: string, cookieKey: string): string {
   return hmac(cookieKey, id).digest("base64url");
 }
 
-function readCookie(header: string | null, name: string): string | null {
+export function readCookie(header: string | null, name: string): string | null {
   for (const pair of (header ?? "").split(";")) {
     const eq = pair.indexOf("=");
     if (eq > 0 && pair.slice(0, eq).trim() === name) return pair.slice(eq + 1).trim();
@@ -31,7 +32,7 @@ function readCookie(header: string | null, name: string): string | null {
 }
 
 /** Id of the cookie if its signature holds (compared in constant time), else null. */
-function verifiedId(value: string | null, cookieKey: string): string | null {
+export function verifiedId(value: string | null, cookieKey: string): string | null {
   if (!value) return null;
   const dot = value.indexOf(".");
   if (dot < 0) return null;

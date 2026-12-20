@@ -41,14 +41,37 @@ the configuration and nobody can use the server key.
 US$ 5 monthly cap (plan in [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md), in Portuguese),
 but it only turns on with `FREE_API_KEY` (the key of a workspace made for the test, with a monthly
 limit), `FREE_TIER_SECRET` (32 characters or more; signs the person's cookie and hides person and IP in
-the database) and `DATABASE_URL` (migration 0005 applied). Without the first two the site is as before;
+the database) and `DATABASE_URL` (migrations 0005 and 0006 applied). Without the first two the site is as before;
 with only one of them, or without the database, the server does not start; `FREE_TIER=off` switches it
 off without an error. It serves only requests from the site itself (`Origin` header), always with Haiku
 5.5, effort low and the whole manual. The screen (G3) reads the balance from `GET /api/free` (read only: it
 reserves nothing, calls no model, sets no cookie, `Cache-Control: no-store`; it answers `{ "enabled": false }`
 with the free test off or the database failing or slow, and, when on, `limit`, `questionsLeft` and, if blocked,
 the same `code` and `resetsAt` as the POST). With no key of their own and the free test on, the chat opens
-ready, with the day's "tokens"; at the limit a card leads to the person's own key. The invites (G4) do not exist yet.
+ready, with the day's "tokens"; at the limit a card leads to the person's own key.
+
+**Free-test invites (G4).** A shop or community gets a `/convite/<code>` link (and a QR code): whoever
+opens it gets the signed `rb_invite` cookie (the invite's id, never the code), 15 questions a day
+instead of 5, no per-IP limit, and the cost goes to the invite's own balance (US$ 1.50 a month). The
+invite is checked in the database on every question: turning it off works at once and the person falls
+back to the open test (the cookie is deleted). Opening the link spends no question; a wrong, expired or
+turned-off code leads to the catalog with the same notice, without saying why. With `--mostrar-nome` the
+screen says "Acesso oferecido por Loja X" ("Access offered by Shop X"). Whoever manages the invites uses,
+with `DATABASE_URL` in `.env.local` (and `FREE_TIER_SECRET`, only so `listar` can show the spend):
+
+```
+npm run convite criar "Group name" [--dias 30] [--mostrar-nome] [--url https://...]
+npm run convite listar
+npm run convite renovar <id> [--dias 30]
+npm run convite trocar <id>      # new code; the old link stops working
+npm run convite desligar <id>
+npm run convite ligar <id>
+```
+
+`criar` and `trocar` print the link once (only the hash stays in the database) and write the QR code as
+a 10 cm SVG in the git-ignored `convites/` folder (made locally, never by an outside service). The base
+address is `--url`, the `SITE_URL` variable or the published site. The command warns when more than 2
+invites are on: the US$ 5 cap only holds the open test (US$ 2) and two invites. Output is Portuguese only.
 
 **Limits.** Each question is capped at 2000 characters and only the last 20 messages of the
 conversation go to the model (`lib/core/limits.ts`). The per-IP request limit lives in the Vercel

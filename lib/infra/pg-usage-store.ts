@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
-import type { UsageCounter, UsageCounterRef, UsageReserveResult, UsageStore } from "../core/ports";
+import type { UsageCounter, UsageCounterRef, UsageQuestionCounter, UsageReserveResult, UsageStore } from "../core/ports";
 import type { SqlClient } from "./db/sql";
 
 export interface PgUsageStoreOptions {
@@ -15,7 +15,7 @@ const SCOPE = /^[a-z_]+$/;
  * Free-tier counters in Postgres (migration 0005). Each operation is ONE call to a plpgsql function
  * that takes a database lock first, because Neon over HTTP has no transaction across calls.
  */
-export class PgUsageStore implements UsageStore {
+export class PgUsageStore implements UsageStore, UsageQuestionCounter {
   constructor(
     private readonly sql: SqlClient,
     private readonly opts: PgUsageStoreOptions,
@@ -69,6 +69,18 @@ export class PgUsageStore implements UsageStore {
       [JSON.stringify(payload)],
     );
     return rows.map((r) => Number(r.used));
+  }
+
+  /** Questions held by a money counter: its reservations not given back (settled and still-open ones count). */
+  async questionsOf(ref: UsageCounterRef): Promise<number> {
+    const rows = await this.sql.query<{ n: number | string }>(
+      `select count(*)::float8 as n
+       from usage_reservation_items i
+       join usage_reservations r on r.id = i.reservation_id
+       where i.key = $1 and i.period = $2 and i.money and r.status <> 'released'`,
+      [this.keyOf(ref), ref.period],
+    );
+    return Number(rows[0]?.n ?? 0);
   }
 
   /** "<scope>:<HMAC>"; the scope is mixed into the HMAC so the same text in two scopes never collides. */

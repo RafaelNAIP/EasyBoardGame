@@ -193,6 +193,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
             state: "ready",
             limit: free.limit,
             questionsLeft: free.questionsLeft,
+            ...(free.inviteName ? { inviteName: free.inviteName } : {}),
             ...(free.code ? { block: { code: free.code, ...(free.resetsAt ? { resetsAt: free.resetsAt } : {}) } } : {}),
           };
 

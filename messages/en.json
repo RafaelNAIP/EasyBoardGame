@@ -53,9 +53,14 @@
     "account": "Signing in with Google or GitHub is optional and only saves your favorite games. If you sign in, we keep the name, email and photo address that Google or GitHub give us, and your list of favorites. Sign-in uses a session cookie, which only says you signed in; we keep no password, IP or browser. In \"Your account\" you can see this data and delete the account, which erases everything at once (a right under Brazil’s LGPD).",
     "accountLink": "Your account",
     "free": "If you ask without your own key, we use the site's free test. In it, your question and this conversation's history (text only, up to 12,000 characters) go to Anthropic through the site's account, which writes the answer. This applies only to people using the site without a key; with your own key, what is said above applies.",
-    "freeCookie": "To count your 5 questions per day, the free test stores a cookie called rb_free in your browser, holding a signed random number, for 35 days. Our counters keep only codes made from that number and from your IP (HMAC, which cannot be turned back into the original), together with the day's count and spending; all of it is deleted after 35 days. The cookie is only for that count: it is not used for ads or to identify you."
+    "freeCookie": "To count your 5 questions per day, the free test stores a cookie called rb_free in your browser, holding a signed random number, for 35 days. Our counters keep only codes made from that number and from your IP (HMAC, which cannot be turned back into the original), together with the day's count and spending; all of it is deleted after 35 days. The cookie is only for that count: it is not used for ads or to identify you.",
+    "freeInvite": "If you came in through an invite from a shop or community (QR code or link), the site stores a second cookie called rb_invite in your browser, with the random identifier of the invite (not the code in the link), signed, for up to 35 days and never past the invite's expiry. With it you get 15 questions a day, and the cost counts against the invite's own monthly balance; in that case your IP does not enter the counters. The server checks the invite on every question and deletes the cookie if it stops working. The name of the shop or community is shown above the question field only if it agreed. This cookie is not for advertising or for identifying you either."
   },
   "catalog": {
+    "inviteNotice": {
+      "title": "This invite is not working",
+      "body": "The link may be wrong, expired or turned off. Ask whoever gave you the QR code for a new link, or just use the site as usual."
+    },
     "title": "Which game is on the table?",
     "intro": "Pick the game and ask about any rule. Answers come from the official rulebook, with the section and page so you can check.",
     "manualLanguage": "Rulebook in {language}",
@@ -121,6 +126,7 @@
     },
     "free": {
       "tokens": "{count, plural, =0 {No free questions today} one {# free question today} other {# free questions today}}",
+      "inviteBand": "Access offered by {name}",
       "card": {
         "action": "Continue with my own key",
         "person": {

@@ -33,6 +33,8 @@ export default function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the API, Next internals and files with an extension (favicon.ico, images…).
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Everything except the API, the invite link (app/convite/[code]/route.ts: a redirect that must
+  // not be sent to a /pt-BR/convite/... page, so the code never becomes a page address), Next
+  // internals and files with an extension (favicon.ico, images…).
+  matcher: "/((?!api|convite/|_next|_vercel|.*\\..*).*)",
 };

@@ -2,6 +2,7 @@ import "server-only";
 import { loadConfig } from "../config";
 import { freeTierConfigOf, getEnv, serverApiKey, type Env } from "../env";
 import { PgUsageStore } from "../infra/pg-usage-store";
+import { PgInviteStore } from "../infra/pg-invite-store";
 import { freeKeys } from "./free-person";
 import { FsManualStore } from "../infra/fs-manual-store";
 import { FullTextRetriever } from "../core/retrievers/full-text";
@@ -27,7 +28,7 @@ import { answerStyleOf, type AnswerStyleOptions } from "./answer-style";
 import { anonymousVisitorId, posthogFlags, type FlagMap } from "./flags";
 import { posthogCapture, visitorTraces, type GenerationRecord } from "./llm-telemetry";
 import { randomBytes } from "node:crypto";
-import type { ManualStore, RateLimiter, UsageStore } from "../core/ports";
+import type { InviteStore, ManualStore, RateLimiter, UsageStore } from "../core/ports";
 import type { Config } from "../core/types";
 import type { LanguageModel } from "ai";
 
@@ -68,6 +69,10 @@ export interface Container {
     /** Signs the person's cookie (derived from FREE_TIER_SECRET; never the counters' key). */
     cookieKey: string;
     usage: UsageStore;
+    /** Invites of shops and communities (Phase G4), checked in the database on every request. */
+    invites: InviteStore;
+    /** Signs the invite cookie (derived from FREE_TIER_SECRET; never the person's or the counters' key). */
+    inviteKey: string;
   };
 }
 
@@ -162,6 +167,8 @@ export function buildContainer(env: Env, manualStore?: ManualStore): Container {
             cookieKey: keys.cookie,
             // The counters keep only keyed hashes of the person and the IP, under their own key.
             usage: new PgUsageStore(neonSql(freeTier.databaseUrl), { secret: keys.counters }),
+            invites: new PgInviteStore(neonSql(freeTier.databaseUrl)),
+            inviteKey: keys.invite,
           },
         }
       : {}),

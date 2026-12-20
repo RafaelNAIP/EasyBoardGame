@@ -1,5 +1,5 @@
 import { FREE_RESERVE_TIMEOUT_MS } from "../core/limits";
-import { FREE_LIMITS, freeBalance, planFreeTier } from "../core/free-tier";
+import { FREE_LIMITS, freeBalance, planFreeTier, type FreeInvite } from "../core/free-tier";
 import type { FreeBalance } from "../core/api";
 import type { UsageStore } from "../core/ports";
 import { BLOCK_CODES, withTimeout } from "./free-chat";
@@ -23,14 +23,21 @@ const NOBODY = "-";
  */
 export async function readFreeBalance(
   free: FreeBalanceDeps | undefined,
-  who: { cookie: string | null; ip: string | null },
+  who: {
+    cookie: string | null;
+    ip: string | null;
+    /** The valid invite of this person (Phase G4), already checked by the route; null = the open test. */
+    invite?: FreeInvite | null;
+    /** The shop's name, only when it agreed to show it. */
+    inviteName?: string;
+  },
   now: Date,
   timeoutMs: number = FREE_RESERVE_TIMEOUT_MS,
 ): Promise<FreeBalance> {
   if (!free) return { enabled: false };
   const personId = readPerson(who.cookie, free.cookieKey);
   // 1 micro-dollar stands for the worst case, which depends on a manual this read does not load.
-  const plan = planFreeTier({ personId: personId ?? NOBODY, ip: who.ip, invite: null }, now, 1);
+  const plan = planFreeTier({ personId: personId ?? NOBODY, ip: who.ip, invite: who.invite ?? null }, now, 1);
   try {
     if (!plan.ok) {
       // Nothing can be counted (the open test without a known IP): the same block the POST gives.
@@ -43,6 +50,7 @@ export async function readFreeBalance(
       enabled: true,
       limit: read.limit,
       questionsLeft: read.questionsLeft,
+      ...(who.inviteName ? { inviteName: who.inviteName } : {}),
       ...(read.blocked
         ? { code: BLOCK_CODES[read.blocked.reason], resetsAt: read.blocked.resetsAt.toISOString() }
         : {}),

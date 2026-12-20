@@ -10,6 +10,7 @@ import type { FreeBlockCode } from "@/lib/core/api";
 import { isKeyErrorKind } from "@/lib/ui/chat-error";
 import { freeCardKind } from "@/lib/ui/free-balance";
 import { FreeLimitCard } from "./free-limit-card";
+import { FreeInviteBand } from "./free-invite-band";
 import { FreeTokens } from "./free-tokens";
 import { ChatBubble, type FeedbackValue } from "./chat-bubble";
 import { ChatInput } from "./chat-input";
@@ -39,6 +40,8 @@ export type ChatViewFree =
       questionsLeft: number;
       /** Set when the test would refuse the next question: the limit card replaces the field. */
       block?: { code: FreeBlockCode; resetsAt?: string };
+      /** The shop or community that offered the access, when it agreed to be named (Phase G4). */
+      inviteName?: string;
     };
 
 export interface ChatViewProps {
@@ -272,6 +275,7 @@ export function ChatView(props: ChatViewProps) {
             <FreeLimitCard kind={freeCardKind(block.code)} limit={free.limit} resetsAt={block.resetsAt} onUseKey={() => setPanelOpen(true)} />
           ) : (
             <>
+              {free?.state === "ready" && free.inviteName && <FreeInviteBand name={free.inviteName} />}
               {free?.state === "ready" && <FreeTokens limit={free.limit} left={free.questionsLeft} />}
               <ChatInput
                 value={input}

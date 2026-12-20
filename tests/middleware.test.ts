@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import middleware from "@/middleware";
+import middleware, { config } from "@/middleware";
 import nextConfig from "@/next.config";
 import { staticSecurityHeaders } from "@/lib/server/security-headers";
 
@@ -55,5 +55,25 @@ describe("next.config · cabeçalhos fixos em todas as rotas", () => {
       },
     ]);
     expect(rules[0]!.headers).toHaveLength(4);
+  });
+});
+
+describe("middleware · link do convite (G4)", () => {
+  // The code must never become part of a PAGE address: /convite/<code> has its own route handler that
+  // redirects to the catalog, so the i18n middleware must leave it alone (it would send it to /pt-BR/convite/...).
+  const matcher = new RegExp(`^${nextMatcher()}$`);
+
+  function nextMatcher(): string {
+    return (config as { matcher: string }).matcher;
+  }
+
+  it("/convite/<código> fica fora do middleware; páginas, a raiz e a API continuam como estavam", () => {
+    expect(matcher.test("/convite/abc_DEF-123")).toBe(false);
+    expect(matcher.test("/")).toBe(true);
+    expect(matcher.test("/pt-BR")).toBe(true);
+    expect(matcher.test("/en/jogo/azul")).toBe(true);
+    expect(matcher.test("/convites-da-casa")).toBe(true);
+    expect(matcher.test("/api/chat")).toBe(false);
+    expect(matcher.test("/_next/static/x")).toBe(false);
   });
 });

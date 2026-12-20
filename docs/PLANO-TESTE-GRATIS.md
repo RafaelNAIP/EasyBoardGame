@@ -161,9 +161,26 @@ painel da chave rola até ficar visível numa conversa longa. O teto por pessoa 
       a ligação do `ChatScreen` com rotas simuladas está em `tests/components/chat/chat-screen-free.test.tsx`)
 
 ### G4 · Convites
-- [ ] Link `/convite/<código>`: código aleatório, guardado com hash, trocado por cookie assinado
-- [ ] `npm run convite` cria, lista, renova e desliga convites, e gera o QR code para imprimir
-- [ ] Faixa discreta na tela: "Acesso oferecido por Loja X", só com autorização da loja
+Implementado (2026-12-20), **não publicado** e com a **migração 0006 ainda não aplicada no Neon**
+(`npm run db:migrate` antes de usar). Módulos: `lib/core/invite.ts` (regras), porta `InviteStore` e
+`UsageQuestionCounter` (`lib/core/ports.ts`), `lib/infra/pg-invite-store.ts`, `db/migrations/0006_invite_show_name.sql`
+(`show_name`), `lib/server/invite-{code,cookie,session,link,admin,cli}.ts`, `lib/server/qr.ts` (QR local, `uqr`),
+`app/convite/[code]/route.ts` (fora do middleware do next-intl: o endereço com o código nunca vira uma página,
+só um redirecionamento 303, e por isso não chega ao `Referer` nem ao `$current_url` do PostHog),
+`scripts/convite.ts`, `components/chat/free-invite-band.tsx` e `components/catalog/invite-notice.tsx`.
+- Código de 192 bits em base64url; o banco guarda só o SHA-256. O cookie `rb_invite` leva o **id** do convite,
+  assinado com uma terceira chave derivada do `FREE_TIER_SECRET` (`freeKeys().invite`), HttpOnly, SameSite=Lax,
+  Secure em produção, 35 dias no máximo e nunca além da validade.
+- `POST /api/chat` e `GET /api/free` conferem o convite no banco **a cada pedido**. Vencido, desligado ou
+  apagado: `free_invite_unavailable` uma vez e o cookie é apagado (a pessoa segue no teste aberto); banco fora
+  do ar: 503 no chat e `{ enabled: false }` no saldo; cookie adulterado: ignorado. Chave própria vence sempre.
+- Link ruim (inexistente, vencido, desligado, formato errado, grátis desligado, banco fora): o mesmo
+  redirecionamento para `/<idioma>?convite=invalido`, com o mesmo aviso, sem dizer o motivo.
+- O contador da pessoa é o mesmo no teste aberto e no convite: quem gastou 15 com convite e perde o convite
+  no mesmo dia fica no limite do teste aberto (5) até o dia seguinte.
+- [x] Link `/convite/<código>`: código aleatório, guardado com hash, trocado por cookie assinado
+- [x] `npm run convite` cria, lista, renova e desliga convites, e gera o QR code para imprimir
+- [x] Faixa discreta na tela: "Acesso oferecido por Loja X", só com autorização da loja
 
 ### G5 · Piloto e ajuste
 - [ ] Rodar os evals com os limites do grátis

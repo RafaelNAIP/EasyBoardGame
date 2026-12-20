@@ -145,6 +145,16 @@ export const GratisUmaFicha: Story = {
 export const GratisConvite: Story = {
   args: { keySettings: SEM_CHAVE, free: { state: "ready", limit: 15, questionsLeft: 12 } },
 };
+/** Phase G4: the shop agreed to be named, so a quiet line says who offered the access. */
+export const GratisConviteComNome: Story = {
+  args: { keySettings: SEM_CHAVE, free: { state: "ready", limit: 15, questionsLeft: 12, inviteName: "Ludoteca Dado Certo" } },
+};
+export const GratisConviteNomeLongo: Story = {
+  args: {
+    keySettings: SEM_CHAVE,
+    free: { state: "ready", limit: 15, questionsLeft: 12, inviteName: "Associação Brasileira dos Jogadores de Tabuleiro e Amigos da Mesa Redonda de Campinas" },
+  },
+};
 export const GratisCarregando: Story = { args: { keySettings: SEM_CHAVE, free: { state: "loading" } } };
 export const GratisLimiteDaPessoa: Story = {
   args: { keySettings: SEM_CHAVE, free: { state: "ready", limit: 5, questionsLeft: 0, block: { code: "free_person_limit" } } },

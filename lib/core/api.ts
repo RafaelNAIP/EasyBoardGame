@@ -43,7 +43,12 @@ export type FreeBalance =
       code?: FreeBlockCode;
       /** ISO instant when the block lifts; absent when there is no date to give. */
       resetsAt?: string;
+      /** The shop or community that offers the access; only present when it agreed to be named (G4). */
+      inviteName?: string;
     };
+
+/** Longest shop name the screen takes from the server (more is cut). */
+export const INVITE_NAME_MAX = 80;
 
 /** Reads a GET /api/free body. Anything odd means "off": the screen then behaves as it always did. */
 export function parseFreeBalance(raw: unknown): FreeBalance {
@@ -51,7 +56,7 @@ export function parseFreeBalance(raw: unknown): FreeBalance {
   if (typeof raw !== "object" || raw === null) return off;
   const b = raw as Record<string, unknown>;
   if (b.enabled !== true) return off;
-  const { limit, questionsLeft, code, resetsAt } = b;
+  const { limit, questionsLeft, code, resetsAt, inviteName } = b;
   if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1) return off;
   if (typeof questionsLeft !== "number" || !Number.isInteger(questionsLeft) || questionsLeft < 0) return off;
   const out: FreeBalance = { enabled: true, limit, questionsLeft: Math.min(questionsLeft, limit) };
@@ -63,5 +68,7 @@ export function parseFreeBalance(raw: unknown): FreeBalance {
     if (typeof resetsAt !== "string" || Number.isNaN(Date.parse(resetsAt))) return off;
     out.resetsAt = resetsAt;
   }
+  // The name is decoration: an odd value is dropped instead of turning the whole balance off.
+  if (typeof inviteName === "string" && inviteName.trim() !== "") out.inviteName = inviteName.trim().slice(0, INVITE_NAME_MAX);
   return out;
 }

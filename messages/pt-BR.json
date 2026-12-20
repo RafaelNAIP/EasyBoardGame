@@ -53,9 +53,14 @@
     "account": "Entrar com Google ou GitHub é opcional e serve só para guardar seus jogos favoritos. Se você entrar, guardamos o nome, e-mail e o endereço da foto que o Google ou o GitHub nos passam, e a sua lista de favoritos. O login usa um cookie de sessão, que só diz que você entrou; não guardamos senha, IP nem navegador. Em \"Sua conta\" você vê esses dados e pode excluir a conta, o que apaga tudo na hora (direito previsto na LGPD).",
     "accountLink": "Sua conta",
     "free": "Se você pergunta sem chave própria, usamos o teste grátis do site. Nele, a sua pergunta e o histórico desta conversa (só o texto, até 12 mil caracteres) vão para a Anthropic pela conta do site, que gera a resposta. Isso vale só para quem usa sem chave; com a sua chave, vale o que está acima.",
-    "freeCookie": "Para contar suas 5 perguntas por dia, o teste grátis guarda no seu navegador um cookie chamado rb_free, com um número aleatório assinado, por 35 dias. Nos nossos contadores ficam só códigos feitos a partir desse número e do seu IP (HMAC, sem dar para voltar ao original), junto com a contagem do dia e do gasto; tudo isso é apagado depois de 35 dias. O cookie é só para essa contagem: não serve para publicidade nem para identificar você."
+    "freeCookie": "Para contar suas 5 perguntas por dia, o teste grátis guarda no seu navegador um cookie chamado rb_free, com um número aleatório assinado, por 35 dias. Nos nossos contadores ficam só códigos feitos a partir desse número e do seu IP (HMAC, sem dar para voltar ao original), junto com a contagem do dia e do gasto; tudo isso é apagado depois de 35 dias. O cookie é só para essa contagem: não serve para publicidade nem para identificar você.",
+    "freeInvite": "Se você entrou por um convite de uma loja ou comunidade (QR code ou link), o site guarda no navegador um segundo cookie chamado rb_invite, com o identificador aleatório do convite (não o código do link), assinado, por até 35 dias e nunca além da validade do convite. Com ele você tem 15 perguntas por dia, e o gasto conta no saldo mensal do próprio convite; nesse caso o seu IP não entra nos contadores. O servidor confere o convite a cada pergunta e apaga o cookie se ele deixar de valer. O nome da loja ou da comunidade aparece acima do campo de pergunta só se ela autorizou. Esse cookie também não serve para publicidade nem para identificar você."
   },
   "catalog": {
+    "inviteNotice": {
+      "title": "Este convite não está valendo",
+      "body": "O link pode estar errado, vencido ou desligado. Peça um link novo a quem te passou o QR code, ou use o site normalmente."
+    },
     "title": "Qual jogo está na mesa?",
     "intro": "Escolha o jogo e pergunte qualquer regra. As respostas saem do manual oficial, com a seção e a página para você conferir.",
     "manualLanguage": "Manual em {language}",
@@ -121,6 +126,7 @@
     },
     "free": {
       "tokens": "{count, plural, =0 {Nenhuma pergunta grátis hoje} one {# pergunta grátis hoje} other {# perguntas grátis hoje}}",
+      "inviteBand": "Acesso oferecido por {name}",
       "card": {
         "action": "Continuar com minha chave",
         "person": {

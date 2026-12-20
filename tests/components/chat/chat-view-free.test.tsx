@@ -113,3 +113,25 @@ describe("ChatView · teste grátis", () => {
     expect(screen.getByRole("region", { name: "You're out of tokens for today" })).toBeInTheDocument();
   });
 });
+
+describe("ChatView · faixa do convite (G4)", () => {
+  it("com o nome autorizado, a faixa aparece acima das fichas e do campo", async () => {
+    await renderStory(S.GratisConviteComNome, meta);
+    const band = screen.getByText("Acesso oferecido por Ludoteca Dado Certo");
+    const tokens = screen.getByText("12 perguntas grátis hoje");
+    expect(band.compareDocumentPosition(tokens) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tokens.compareDocumentPosition(question()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sem nome (a loja não autorizou), nada de faixa", async () => {
+    await renderStory(S.GratisConvite, meta);
+    expect(screen.queryByText(/Acesso oferecido por/)).toBeNull();
+  });
+
+  it("com chave própria salva ou no limite, a faixa some junto com as fichas", async () => {
+    await renderStory(S.Vazio, meta, { free: { state: "ready", limit: 15, questionsLeft: 3, inviteName: "Loja" } });
+    expect(screen.queryByText(/Acesso oferecido por/)).toBeNull();
+    await renderStory(S.GratisLimiteDaPessoa, meta, { free: { state: "ready", limit: 15, questionsLeft: 0, inviteName: "Loja", block: { code: "free_person_limit" } } });
+    expect(screen.queryByText(/Acesso oferecido por/)).toBeNull();
+  });
+});

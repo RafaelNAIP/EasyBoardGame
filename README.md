@@ -38,14 +38,36 @@ preview), o servidor recusa a configuração e ninguém usa a chave do servidor.
 teto de US$ 5 por mês (plano em [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md)), mas ele só
 liga com `FREE_API_KEY` (chave de um workspace só do teste, com limite mensal), `FREE_TIER_SECRET`
 (32 caracteres ou mais; assina o cookie da pessoa e esconde pessoa e IP no banco) e `DATABASE_URL`
-(com a migração 0005 aplicada). Sem as duas primeiras, o site fica como antes; só uma delas, ou sem o
+(com as migrações 0005 e 0006 aplicadas). Sem as duas primeiras, o site fica como antes; só uma delas, ou sem o
 banco, o servidor não sobe; `FREE_TIER=off` desliga sem erro. Vale só para pedidos do próprio site
 (cabeçalho `Origin`), sempre com Haiku 5.5, effort low e o manual inteiro. A tela (G3) lê o saldo em
 `GET /api/free` (só leitura: não reserva, não chama o modelo, não cria cookie, `Cache-Control: no-store`;
 devolve `{ "enabled": false }` com o grátis desligado ou o banco com erro ou lento, e, ligado, `limit`,
 `questionsLeft` e, se bloqueado, o mesmo `code` e `resetsAt` do POST). Sem chave própria e com o grátis
-ligado, o chat abre pronto, com as "fichas" do dia; no limite, um cartão leva à chave própria. Os
-convites (G4) ainda não existem.
+ligado, o chat abre pronto, com as "fichas" do dia; no limite, um cartão leva à chave própria.
+
+**Convites do teste grátis (G4).** Uma loja ou comunidade ganha um link `/convite/<código>` (e um QR
+code): quem abre recebe o cookie assinado `rb_invite` (o id do convite, nunca o código), tem 15
+perguntas por dia em vez de 5, sem limite por IP, e o gasto vai para o saldo do próprio convite
+(US$ 1,50 por mês). O convite é conferido no banco a cada pergunta: desligar vale na hora, e a pessoa
+volta ao teste aberto (o cookie é apagado). Abrir o link não gasta pergunta; um código errado, vencido
+ou desligado leva ao catálogo com o mesmo aviso, sem dizer o motivo. Com `--mostrar-nome`, a tela diz
+"Acesso oferecido por Loja X". Quem cuida dos convites usa, com a `DATABASE_URL` no `.env.local`
+(e a `FREE_TIER_SECRET`, só para o gasto aparecer no `listar`):
+
+```
+npm run convite criar "Nome do grupo" [--dias 30] [--mostrar-nome] [--url https://...]
+npm run convite listar
+npm run convite renovar <id> [--dias 30]
+npm run convite trocar <id>      # código novo; o link antigo para de valer
+npm run convite desligar <id>
+npm run convite ligar <id>
+```
+
+`criar` e `trocar` mostram o link uma única vez (só o hash fica no banco) e gravam o QR code em SVG,
+de 10 cm, na pasta `convites/` (ignorada pelo git; o QR é gerado localmente, nunca por um serviço
+externo). O endereço base é `--url`, a variável `SITE_URL` ou o site publicado. O comando avisa
+quando há mais de 2 convites ligados: o teto de US$ 5 só comporta o teste aberto (US$ 2) e dois convites.
 
 **Limites.** Cada pergunta tem até 2000 caracteres e só as últimas 20 mensagens da conversa vão
 para o modelo (`lib/core/limits.ts`). O limite de requisições por IP fica no firewall da Vercel,
@@ -234,6 +256,7 @@ app/
   api/auth/[...all]/route.ts Better Auth (503 com o login desligado)
   api/favoritos/             favoritos de quem entrou
   api/free/route.ts          GET: saldo do teste grátis (só leitura; lógica em lib/server/free-balance.ts)
+  convite/[code]/route.ts    link do convite (G4): troca o código pelo cookie rb_invite e vai ao catálogo
   api/chat/route.ts          adaptador Next: lê o JSON, valida uma vez (parseChatRequest) e chama answerChat
 i18n/                        next-intl: idiomas (routing.ts), mensagens por pedido, Link com idioma
 messages/pt-BR.json, en.json textos da tela (mesmas chaves nos dois)

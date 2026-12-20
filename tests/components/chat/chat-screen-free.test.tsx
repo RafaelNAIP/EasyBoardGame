@@ -311,3 +311,34 @@ describe("ChatScreen · teste grátis", () => {
     expect(calls.filter((c) => c === "GET free")).toHaveLength(reads);
   });
 });
+
+describe("ChatScreen · convite (G4)", () => {
+  it("o nome da loja que a rota devolve vira a faixa acima das fichas", async () => {
+    free = { enabled: true, limit: 15, questionsLeft: 15, inviteName: "Ludoteca Dado Certo" };
+    await mount();
+    expect(await screen.findByText("Acesso oferecido por Ludoteca Dado Certo")).toBeInTheDocument();
+    expect(screen.getByText("15 perguntas grátis hoje")).toBeInTheDocument();
+  });
+
+  it("convite que a rota não nomeou: fichas sem faixa", async () => {
+    free = { enabled: true, limit: 15, questionsLeft: 15 };
+    await mount();
+    expect(await screen.findByText("15 perguntas grátis hoje")).toBeInTheDocument();
+    expect(screen.queryByText(/Acesso oferecido por/)).toBeNull();
+  });
+
+  it("convite que deixou de valer (429 free_invite_unavailable): erro com atalho para a chave, e a releitura volta ao teste aberto sem cartão", async () => {
+    free = { enabled: true, limit: 15, questionsLeft: 15, inviteName: "Ludoteca Dado Certo" };
+    chat = () => {
+      free = ON(5);
+      return json({ code: "free_invite_unavailable", error: "Este convite não vale mais." }, 429);
+    };
+    await mount();
+    await screen.findByText("15 perguntas grátis hoje");
+    await ask("como vence?");
+    expect(await screen.findByText("5 perguntas grátis hoje")).toBeInTheDocument();
+    expect(screen.queryByText(/Acesso oferecido por/)).toBeNull();
+    expect(screen.queryByRole("region", { name: "Este convite não está disponível" })).toBeNull();
+    expect(screen.getByText("Este convite não vale mais.")).toBeInTheDocument();
+  });
+});

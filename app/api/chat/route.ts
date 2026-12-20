@@ -7,6 +7,10 @@ import { chooseRetrieval } from "@/lib/server/retrieval-mode";
 import { chooseAnswerStyle } from "@/lib/server/answer-style";
 import { isSameSiteRequest } from "@/lib/server/free-origin";
 import { identifyPerson } from "@/lib/server/free-person";
+import { freeUnavailableResponse } from "@/lib/server/free-chat";
+import { clearInviteCookie } from "@/lib/server/invite-cookie";
+import { resolveInvite } from "@/lib/server/invite-session";
+import type { FreeInvite } from "@/lib/core/free-tier";
 
 export const runtime = "nodejs"; // needs node:fs to read manuais/
 export const maxDuration = 60;
@@ -38,6 +42,22 @@ export async function POST(req: Request): Promise<Response> {
   const person = request.free && freeOffer
     ? identifyPerson(req.headers.get("cookie"), freeOffer.cookieKey, { secure: process.env.NODE_ENV === "production" })
     : undefined;
+  // Phase G4: an invite cookie is checked in the database on EVERY request (turning it off works at once).
+  // Only for a request that is on the free test: a key of the person's own always wins and never looks.
+  const secure = process.env.NODE_ENV === "production";
+  let invite: FreeInvite | null = null;
+  let clearInvite = false;
+  if (person && freeOffer) {
+    const found = await resolveInvite(freeOffer, req.headers.get("cookie"), new Date());
+    // Cannot check it: fail closed, never serve on the open test's counters by mistake.
+    if (found.kind === "error") return freeUnavailableResponse(request.locale);
+    if (found.kind === "valid") invite = { id: found.invite.id, enabled: true, expiresAt: found.invite.expiresAt };
+    // Off, expired or gone: the planner refuses it once (free_invite_unavailable) and the cookie goes away.
+    if (found.kind === "gone") {
+      invite = { id: "gone", enabled: false, expiresAt: new Date(0) };
+      clearInvite = true;
+    }
+  }
   // retrieval_mode flag (Phase R): whole manual or RAG, per conversation; a lesson from scratch
   // always gets the whole manual. Never throws. The free test always gets the whole manual (no flag).
   const [{ retriever, embeddingLimiter }, answerStyle] = await Promise.all([
@@ -61,9 +81,9 @@ export async function POST(req: Request): Promise<Response> {
     },
     request,
     ip,
-    // No invite yet (G4): the open test.
-    person ? { personId: person.personId, invite: null } : undefined,
+    person ? { personId: person.personId, invite } : undefined,
   );
   if (person?.setCookie) res.headers.append("Set-Cookie", person.setCookie);
+  if (clearInvite) res.headers.append("Set-Cookie", clearInviteCookie({ secure }));
   return res;
 }

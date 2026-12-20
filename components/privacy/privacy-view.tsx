@@ -33,6 +33,7 @@ export function PrivacyView() {
         <p>{t("questions")}</p>
         <p>{t("free")}</p>
         <p>{t("freeCookie")}</p>
+        <p>{t("freeInvite")}</p>
       </Section>
       <Section title={t("accountTitle")}>
         <p>{t("account")}</p>
