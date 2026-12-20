@@ -34,9 +34,17 @@ panel keeps one key per provider, only in the browser. Without a key, the route 
 the model is never called. With `ALLOW_SERVER_KEY=true`, requests without a key use the server key
 of `LLM_PROVIDER` (`ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` or `OPENAI_API_KEY`; local
 use and evals). **In production (Vercel) do not set `ALLOW_SERVER_KEY`** (it defaults to `false`)
-nor the keys. There is no free tier: if
-the flag is turned on in a Vercel deploy (production or preview), the server rejects the
-configuration and nobody can use your key.
+nor the keys: if the flag is turned on in a Vercel deploy (production or preview), the server rejects
+the configuration and nobody can use the server key.
+
+**Free test (Phase G, not published yet).** The route can already serve people who send no key, with a
+US$ 5 monthly cap (plan in [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md), in Portuguese),
+but it only turns on with `FREE_API_KEY` (the key of a workspace made for the test, with a monthly
+limit), `FREE_TIER_SECRET` (32 characters or more; signs the person's cookie and hides person and IP in
+the database) and `DATABASE_URL` (migration 0005 applied). Without the first two the site is as before;
+with only one of them, or without the database, the server does not start; `FREE_TIER=off` switches it
+off without an error. It serves only requests from the site itself (`Origin` header), always with Haiku
+5.5, effort low and the whole manual. The counter screen (G3) and the invites (G4) do not exist yet.
 
 **Limits.** Each question is capped at 2000 characters and only the last 20 messages of the
 conversation go to the model (`lib/core/limits.ts`). The per-IP request limit lives in the Vercel
@@ -472,6 +480,10 @@ messages). The text lives in `lib/llm/friendly-errors.ts`.
 | 401 | `invalid_key` | key with an invalid format |
 | 404 | `game_not_found` | `gameId` is not in the catalog |
 | 429 | `too_many_questions` | per-IP limit of RAG mode (`Retry-After` header) |
+| 429 | `free_person_limit`, `free_ip_limit`, `free_group_limit`, `free_site_day_limit`, `free_site_month_limit` | free test: the person's, IP's, group's, or the site's day or month limit. Carries `resetsAt` (ISO) and `Retry-After` |
+| 429 | `free_ip_unknown` | free test: the IP could not be read, so it neither counts nor serves |
+| 422 | `free_input_too_large` | free test: the game's manual is over 100k tokens |
+| 503 | `free_unavailable` | free test: the database failed or took over 5 s, so it does not serve |
 | 500 | `manual_unavailable` | the game's manual exists but is invalid |
 | 500 | `internal_error` | any other server failure |
 

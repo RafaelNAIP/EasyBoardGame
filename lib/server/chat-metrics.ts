@@ -31,10 +31,16 @@ export interface AnswerMetrics {
   retrievalMode: RetrievalMode;
   /** Answer style of experiment 001 (the answer_style flag, Phase X). */
   answerStyle: AnswerStyle;
+  /**
+   * Present only when the answer came from the free test (Phase G2): the questions the person still
+   * has today, for the screen. Absent = their own key: nothing changes for them.
+   */
+  free?: { questionsLeft: number };
 }
 
 /** What is fixed for the whole answer: the fields of AnswerMetrics that aren't measured. */
-export type AnswerContext = Pick<AnswerMetrics, "model" | "provider" | "retrievalMode" | "answerStyle">;
+export type AnswerContext = Pick<AnswerMetrics, "model" | "provider" | "retrievalMode" | "answerStyle"> &
+  Partial<Pick<AnswerMetrics, "free">>;
 
 /**
  * The `messageMetadata` callback of toUIMessageStreamResponse. Called for every part; only the
@@ -60,6 +66,7 @@ export function answerMetadata(
       cacheHit: m.cacheReadTokens === null ? null : m.cacheReadTokens > 0,
       retrievalMode: ctx.retrievalMode,
       answerStyle: ctx.answerStyle,
+      ...(ctx.free ? { free: ctx.free } : {}),
     };
   };
 }

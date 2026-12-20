@@ -1,6 +1,8 @@
 import "server-only";
 import { loadConfig } from "../config";
-import { getEnv, serverApiKey, type Env } from "../env";
+import { freeTierConfigOf, getEnv, serverApiKey, type Env } from "../env";
+import { PgUsageStore } from "../infra/pg-usage-store";
+import { freeKeys } from "./free-person";
 import { FsManualStore } from "../infra/fs-manual-store";
 import { FullTextRetriever } from "../core/retrievers/full-text";
 import { VectorRetriever } from "../core/retrievers/vector";
@@ -25,7 +27,7 @@ import { answerStyleOf, type AnswerStyleOptions } from "./answer-style";
 import { anonymousVisitorId, posthogFlags, type FlagMap } from "./flags";
 import { posthogCapture, visitorTraces, type GenerationRecord } from "./llm-telemetry";
 import { randomBytes } from "node:crypto";
-import type { ManualStore, RateLimiter } from "../core/ports";
+import type { ManualStore, RateLimiter, UsageStore } from "../core/ports";
 import type { Config } from "../core/types";
 import type { LanguageModel } from "ai";
 
@@ -56,6 +58,17 @@ export interface Container {
   questionLimiter?: RateLimiter;
   /** Only with ALLOW_SERVER_KEY=true (local mode). Undefined on deploy. */
   serverApiKey?: string;
+  /**
+   * The free test (Phase G2). Undefined = off: the site works exactly as before. On only with
+   * FREE_API_KEY, FREE_TIER_SECRET and DATABASE_URL, and FREE_TIER not "off" (parseEnv checks them).
+   */
+  free?: {
+    /** The key of the Anthropic workspace made for the free test. */
+    apiKey: string;
+    /** Signs the person's cookie (derived from FREE_TIER_SECRET; never the counters' key). */
+    cookieKey: string;
+    usage: UsageStore;
+  };
 }
 
 let store: ManualStore | undefined;
@@ -128,6 +141,9 @@ export function buildContainer(env: Env, manualStore?: ManualStore): Container {
     ...(flags ? { flag: async (id: string) => answerStyleOf(await flags(id)) } : {}),
   };
 
+  const freeTier = freeTierConfigOf(env);
+  const keys = freeTier ? freeKeys(freeTier.secret) : undefined;
+
   return {
     config,
     store,
@@ -139,6 +155,16 @@ export function buildContainer(env: Env, manualStore?: ManualStore): Container {
       ? (_apiKey, model) => fakeLanguageModel(model)
       : (apiKey, model) => getLanguageModel(config.llm, apiKey, model),
     serverApiKey: serverApiKey(env),
+    ...(freeTier && keys
+      ? {
+          free: {
+            apiKey: freeTier.apiKey,
+            cookieKey: keys.cookie,
+            // The counters keep only keyed hashes of the person and the IP, under their own key.
+            usage: new PgUsageStore(neonSql(freeTier.databaseUrl), { secret: keys.counters }),
+          },
+        }
+      : {}),
     questionLimiter:
       env.E2E_QUESTION_LIMIT === undefined
         ? undefined

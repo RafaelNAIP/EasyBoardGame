@@ -26,6 +26,8 @@ export interface GenerationRecord {
   chunkIds: string[];
   /** Provider error: only the friendly-error kind and the HTTP status, never the message. */
   error: { kind: string; httpStatus: number | null } | null;
+  /** true = served by the free test (Phase G2). Absent = the person's own key. Never who asked. */
+  free?: true;
 }
 
 export interface CaptureEvent {
@@ -71,6 +73,7 @@ export function posthogGenerationEvent(r: GenerationRecord, distinctId: string):
       answer_style: r.answerStyle,
       chunk_ids: r.chunkIds,
       chunk_count: r.chunkIds.length,
+      ...(r.free ? { free_tier: true } : {}),
     },
   };
 }

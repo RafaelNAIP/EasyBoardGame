@@ -8,14 +8,18 @@ import { getGame } from "../core/catalog";
 import type { AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { generationProviderOptions } from "../llm/provider";
-import { AnswerRefusedError, friendlyErrorMessage } from "../llm/errors";
+import { AnswerRefusedError, freeFriendlyErrorMessage, friendlyErrorMessage } from "../llm/errors";
 import { friendlyErrors } from "../llm/friendly-errors";
+import { FREE_EFFORT, freeWorstCase, historyBytes } from "../core/free-input";
+import { FREE_MAX_OUTPUT_TOKENS } from "../core/limits";
+import { answerCostMicros } from "../core/micro-usd";
 import { usageMetrics } from "../llm/usage";
 import type { GenerationRecord } from "./llm-telemetry";
 import { parseChatRequest, questionOf, type ChatRequest } from "./chat-request";
 import { buildModelMessages } from "./chat-messages";
 import { answerMetadata, errorOutcome, finishOutcome, safeRecord, type GenerationOutcome } from "./chat-metrics";
 import { loggableError } from "./log";
+import { freeUnavailableResponse, reservationEnd, reserveFreeQuestion, type FreeAsk, type FreeDeps, type ReservationEnd } from "./free-chat";
 
 /** Chat dependencies: injected by the route (production) or by the tests (fakes + model mock). */
 export interface ChatDeps {
@@ -40,7 +44,26 @@ export interface ChatDeps {
    * no traces. Its failures are swallowed: the answer never depends on the telemetry.
    */
   recordGeneration?: (record: GenerationRecord) => void | Promise<void>;
+  /**
+   * The free test (Phase G2): its counters and its whole-manual retriever. Absent = off; a request
+   * that came in on the free key without it is refused (503), never served uncounted.
+   */
+  free?: FreeDeps;
 }
+
+/** Stream parts that carry the answer itself: once one went out, a provider error no longer gives the question back. */
+const CONTENT_PARTS = new Set([
+  "text-start",
+  "text-delta",
+  "reasoning-start",
+  "reasoning-delta",
+  "source",
+  "file",
+  "tool-input-start",
+  "tool-input-delta",
+  "tool-call",
+  "tool-result",
+]);
 
 /**
  * POST /api/chat logic without Next: body already parsed from JSON → Response.
@@ -63,22 +86,31 @@ export async function handleChat(
  *   2. resolve the game (catalog)  → 404
  *   3. Retriever.getContext        → manual chunks (ManualInvalidError → 500)
  *   4. build the messages (buildModelMessages: system → manual → history, cache breakpoint)
+ *   4b. free test only (Phase G2): reserve the worst case of this question → 429 / 422 / 503
  *   5. streamText → stream to useChat; provider errors become a friendly message
+ * `freeAsk` says who asks on the free test; the route passes it only for a request served by it.
  */
 export async function answerChat(
   deps: ChatDeps,
   request: ChatRequest,
   clientIp?: string | null,
+  freeAsk?: FreeAsk,
 ): Promise<Response> {
   const now = deps.now ?? Date.now;
   const startedAt = now();
   const latencyMs = () => Math.max(0, Math.round(now() - startedAt));
   const { gameId, apiKey, model, provider, locale, history } = request;
+  const free = request.free === true;
+  // The reservation of the free test, once made: closed by settle or release (or left as is).
+  let reservation: { end: ReservationEnd; questionsLeft: number } | undefined;
+
+  // Wiring bug guard: never serve on the free key without the means to count it.
+  if (free && (!deps.free || !freeAsk)) return freeUnavailableResponse(locale);
 
   try {
     // 1. Per-IP limit (Phase R): after the cheap checks, so invalid requests don't spend the
     //    quota; before the retriever, so nothing over the limit reaches the embeddings.
-    if (deps.embeddingLimiter) {
+    if (deps.embeddingLimiter && !free) {
       const limit = await deps.embeddingLimiter.hit(clientIp || "unknown");
       if (!limit.allowed) {
         return Response.json(
@@ -93,11 +125,30 @@ export async function answerChat(
     if (!game) throw new GameNotFoundError(gameId);
 
     // 3. Context. Full-context mode ignores the question and returns the whole manual; RAG searches with it.
-    const chunks = await deps.retriever.getContext(questionOf(history), gameId);
+    //    The free test always gets the whole manual, never RAG.
+    const retriever = free ? deps.free!.retriever : deps.retriever;
+    const chunks = await retriever.getContext(questionOf(history), gameId);
 
     // 4. Messages (order and cache breakpoint: see buildModelMessages).
-    const stableManual = deps.retriever.stablePerGame !== false;
+    const stableManual = retriever.stablePerGame !== false;
     const messages = buildModelMessages({ game, chunks, answerStyle: deps.answerStyle, provider, stableManual, history });
+
+    // 4b. Free test: reserve the worst case BEFORE the model. Invalid requests, unknown games and
+    //     unreadable manuals never got here, so they never spend a question.
+    if (free) {
+      const systemChars = messages.reduce((n, m) => n + (m.role === "system" && typeof m.content === "string" ? m.content.length : 0), 0);
+      const reserved = await reserveFreeQuestion({
+        deps: deps.free!,
+        ask: freeAsk!,
+        ip: clientIp ?? null,
+        now: new Date(now()),
+        worstCase: freeWorstCase({ systemChars, historyBytes: historyBytes(history) }),
+        locale,
+        apiKey,
+      });
+      if (!reserved.ok) return reserved.response;
+      reservation = { end: reservationEnd(deps.free!.usage, reserved.reservationId, apiKey), questionsLeft: reserved.questionsLeft };
+    }
 
     // 5. Streaming generation
     const traceId = randomUUID();
@@ -113,25 +164,31 @@ export async function answerChat(
         retrievalMode,
         answerStyle,
         chunkIds: chunks.map((c) => c.id),
+        ...(free ? { free: true as const } : {}),
         ...outcome,
       });
+    let contentSeen = false;
     const result = streamText({
       model: deps.modelFor(apiKey, model),
       messages,
-      maxOutputTokens: deps.llm.maxOutputTokens,
-      providerOptions: generationProviderOptions({ provider, effort: deps.llm.effort }),
+      // The free test has its own cap, effort and model: the server's LLM_* settings never reach it.
+      maxOutputTokens: free ? FREE_MAX_OUTPUT_TOKENS : deps.llm.maxOutputTokens,
+      providerOptions: generationProviderOptions({ provider, effort: free ? FREE_EFFORT : deps.llm.effort }),
       // F9: a refusal ends the stream "normally" with finishReason content-filter, leaving an empty
       // or cut answer. An error part right before the step's end turns it into a friendly error.
       experimental_transform: () =>
         new TransformStream({
           transform(part, controller) {
+            if (CONTENT_PARTS.has(part.type)) contentSeen = true;
             if (part.type === "finish-step" && part.finishReason === "content-filter") {
               controller.enqueue({ type: "error", error: new AnswerRefusedError() });
             }
             controller.enqueue(part);
           },
         }),
-      onFinish: ({ usage, providerMetadata, finishReason }) => {
+      // Async on purpose: the AI SDK awaits onFinish before it closes the stream, so the settle
+      // below ends before the serverless function can stop (confirmed in ai@5 streamText's flush).
+      onFinish: async ({ usage, providerMetadata, finishReason }) => {
         // Confirms the prefix (system + manual) is being reused: from the
         // 2nd question on the same game (within the TTL), cacheReadTokens should be > 0.
         // If it stays 0, something in the prefix is changing (see lib/core/prompt.ts).
@@ -139,23 +196,34 @@ export async function answerChat(
         const m = usageMetrics(usage, providerMetadata);
         console.info("[api/chat] uso", { gameId, model, ...m });
         trace(finishOutcome(model, m, usage.reasoningTokens, finishReason));
+        // Finished, a refusal or a cut included: the real cost replaces the worst case. An unknown
+        // cost leaves the reservation as it is (the safe side).
+        await reservation?.end.settle(answerCostMicros(model, { ...m, reasoningTokens: usage.reasoningTokens ?? null }));
       },
-      onError: ({ error }) => {
+      onError: async ({ error }) => {
         // The provider error may echo the key: only the cleaned version goes to the log.
         console.error("[api/chat] erro no stream", loggableError(error, apiKey));
         // The refusal has its trace in onFinish, with the tokens it spent.
         if (error instanceof AnswerRefusedError) return;
         trace(errorOutcome(error));
+        // Error before any content: the question goes back. After content (or a closed page) the
+        // reservation stays: the model may have spent tokens.
+        if (!contentSeen) await reservation?.end.release();
       },
     });
 
     // Provider errors arrive INSIDE the stream (the HTTP status was already 200):
     // useChat only gets the friendly message in `errorText`.
     return result.toUIMessageStreamResponse({
-      onError: (error) => friendlyErrorMessage(error, locale, provider),
-      messageMetadata: answerMetadata({ model, provider, retrievalMode, answerStyle }, latencyMs),
+      onError: (error) => (free ? freeFriendlyErrorMessage(error, locale) : friendlyErrorMessage(error, locale, provider)),
+      messageMetadata: answerMetadata(
+        { model, provider, retrievalMode, answerStyle, ...(reservation ? { free: { questionsLeft: reservation.questionsLeft } } : {}) },
+        latencyMs,
+      ),
     });
   } catch (err) {
+    // A reservation made before the failure: nothing was sent to the person, so the question goes back.
+    await reservation?.end.release();
     // Stable code + message in the site language (A2); the domain error's text never goes out.
     const errors = friendlyErrors(locale, provider);
     if (err instanceof GameNotFoundError) {

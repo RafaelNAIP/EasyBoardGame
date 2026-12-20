@@ -3,6 +3,7 @@ import type { Config, GameId, Message } from "../core/types";
 import { textOfParts } from "../core/api";
 import { ChatRequestSchema } from "../core/schemas";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
+import { FREE_MODEL, freeHistory } from "../core/free-input";
 import { isModelName, providerOfModel, type LlmProviderId } from "../core/providers";
 import { lastUserQuestion } from "../core/context";
 import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
@@ -12,6 +13,11 @@ export interface ChatRequestDeps {
   /** Server key, used only when no key comes in the header. Absent on deploy. */
   serverApiKey?: string;
   llm: Pick<Config["llm"], "provider" | "model">;
+  /**
+   * The free test's key (Phase G2), offered only when the free test is on AND the request comes from
+   * our own site (Origin). Used when no key comes in the header and there is no server key.
+   */
+  freeApiKey?: string;
 }
 
 /** A /api/chat body that passed every check, with everything the answer needs from it. */
@@ -29,6 +35,8 @@ export interface ChatRequest {
   question: string;
   /** Anonymous session id (Phase X), or null if missing or odd. */
   sessionId: string | null;
+  /** true = served by the free test (Phase G2): fixed model, text-only capped history. Absent otherwise. */
+  free?: true;
 }
 
 export type ParsedChatRequest = { ok: true; request: ChatRequest } | { ok: false; response: Response };
@@ -37,10 +45,14 @@ export type ParsedChatRequest = { ok: true; request: ChatRequest } | { ok: false
 const KEY_FORMAT = /^[\x21-\x7E]{1,256}$/;
 
 type KeyResult =
-  | { ok: true; key: string; own: boolean }
+  | { ok: true; key: string; own: boolean; free?: true }
   | { ok: false; code: "missing_key" | "invalid_key" };
 
-function resolveApiKey(header: string | null | undefined, serverKey: string | undefined): KeyResult {
+function resolveApiKey(
+  header: string | null | undefined,
+  serverKey: string | undefined,
+  freeKey: string | undefined,
+): KeyResult {
   const trimmed = header?.trim();
   if (trimmed) {
     // A malformed key never falls back to the server's: the user needs to know they got it wrong.
@@ -48,7 +60,9 @@ function resolveApiKey(header: string | null | undefined, serverKey: string | un
       ? { ok: true, key: trimmed, own: true }
       : { ok: false, code: "invalid_key" };
   }
-  return serverKey ? { ok: true, key: serverKey, own: false } : { ok: false, code: "missing_key" };
+  if (serverKey) return { ok: true, key: serverKey, own: false };
+  // Last resort before the 401: the free test's key (never reached with a malformed own key above).
+  return freeKey ? { ok: true, key: freeKey, own: false, free: true } : { ok: false, code: "missing_key" };
 }
 
 type ModelResult =
@@ -57,7 +71,8 @@ type ModelResult =
 
 /**
  * With their own key, the user pays: any Claude, Gemini or GPT model (Phase P). With the server
- * key (local mode), only the default, so nobody spends the owner's account on a pricier model.
+ * key (local mode) or the free test's, only the default, so nobody spends the owner's account on a
+ * pricier model.
  */
 function resolveModel(
   requested: unknown,
@@ -121,7 +136,7 @@ export function parseChatRequest(
     (typeof requestedModel === "string" ? providerOfModel(requestedModel.trim()) : undefined) ?? deps.llm.provider;
   const errors = friendlyErrors(locale, provider);
 
-  const auth = resolveApiKey(apiKeyHeader, deps.serverApiKey);
+  const auth = resolveApiKey(apiKeyHeader, deps.serverApiKey, deps.freeApiKey);
   if (!auth.ok) {
     const error = auth.code === "missing_key" ? errors.missingKey : errors.invalidKey;
     return { ok: false, response: Response.json({ code: auth.code, error }, { status: 401 }) };
@@ -136,7 +151,8 @@ export function parseChatRequest(
     };
   }
 
-  const chosen = resolveModel(parsed.data.model, deps.llm.model, auth.own, errors);
+  // The free test has ONE model (Haiku 5.5, Anthropic), whatever LLM_MODEL and LLM_PROVIDER say.
+  const chosen = resolveModel(parsed.data.model, auth.free ? FREE_MODEL : deps.llm.model, auth.own, errors);
   if (!chosen.ok) {
     return { ok: false, response: Response.json({ code: chosen.code, error: chosen.error }, { status: 400 }) };
   }
@@ -152,17 +168,20 @@ export function parseChatRequest(
     };
   }
 
+  const recent = recentHistory(messages);
   return {
     ok: true,
     request: {
       gameId: parsed.data.gameId,
       apiKey: auth.key,
       model: chosen.model,
-      provider,
+      provider: auth.free ? "anthropic" : provider,
       locale,
-      history: recentHistory(messages),
+      // The free test pays for these tokens, and the browser sends them: text only, capped.
+      history: auth.free ? freeHistory(recent) : recent,
       question: questionOf(messages),
       sessionId: chatSessionId(body),
+      ...(auth.free ? { free: true as const } : {}),
     },
   };
 }

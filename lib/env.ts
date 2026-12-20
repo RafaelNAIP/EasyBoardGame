@@ -103,6 +103,17 @@ const EnvSchema = z
     GOOGLE_CLIENT_SECRET: z.preprocess(trimToUndefined, z.string().optional()),
     GITHUB_CLIENT_ID: z.preprocess(trimToUndefined, z.string().optional()),
     GITHUB_CLIENT_SECRET: z.preprocess(trimToUndefined, z.string().optional()),
+    // Phase G2 · free test with a US$ 5 monthly cap (docs/PLANO-TESTE-GRATIS.md). It turns on only with
+    // FREE_API_KEY + FREE_TIER_SECRET + DATABASE_URL and FREE_TIER not "off". None of the two = off (the
+    // site works as before); only one = boot error. "off" switches it off without touching the rest.
+    FREE_TIER: z.preprocess(
+      trimToUndefined,
+      z
+        .enum(["on", "off"], { errorMap: () => ({ message: 'FREE_TIER deve ser "on" ou "off" (ou vazio)' }) })
+        .default("on"),
+    ),
+    FREE_API_KEY: z.preprocess(trimToUndefined, z.string().optional()),
+    FREE_TIER_SECRET: z.preprocess(trimToUndefined, z.string().optional()),
     // Set by Vercel itself: VERCEL=1 and VERCEL_ENV = production | preview | development.
     VERCEL: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
@@ -214,6 +225,31 @@ const EnvSchema = z
         }
       }
     }
+    // Free test (G2): both variables or none. Values are never echoed in the messages.
+    if (env.FREE_TIER !== "off") {
+      if ((env.FREE_API_KEY === undefined) !== (env.FREE_TIER_SECRET === undefined)) {
+        const missing = env.FREE_API_KEY === undefined ? "FREE_API_KEY" : "FREE_TIER_SECRET";
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [missing],
+          message: `${missing} falta: o teste grátis precisa de FREE_API_KEY e FREE_TIER_SECRET, ou de nenhuma das duas (ou FREE_TIER=off)`,
+        });
+      }
+      if (env.FREE_API_KEY !== undefined && env.FREE_TIER_SECRET !== undefined && (!env.DATABASE_URL || !/^postgres(ql)?:\/\//.test(env.DATABASE_URL))) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["DATABASE_URL"],
+          message: "DATABASE_URL (postgresql://…) é obrigatória com o teste grátis ligado (os contadores ficam no banco)",
+        });
+      }
+      if (env.FREE_TIER_SECRET !== undefined && env.FREE_TIER_SECRET.length < 32) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["FREE_TIER_SECRET"],
+          message: "FREE_TIER_SECRET precisa de pelo menos 32 caracteres (ex.: openssl rand -base64 32)",
+        });
+      }
+    }
     // The default model must belong to the server's provider (claude-… anthropic, gemini-… google, gpt-… openai).
     const modelProvider = providerOfModel(env.LLM_MODEL);
     if (modelProvider && modelProvider !== env.LLM_PROVIDER) {
@@ -269,6 +305,19 @@ export function authConfigOf(env: Env): AuthConfig | null {
     google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET! },
     github: { clientId: env.GITHUB_CLIENT_ID!, clientSecret: env.GITHUB_CLIENT_SECRET! },
   };
+}
+
+/** What the free test needs, already validated by parseEnv. */
+export interface FreeTierConfig {
+  apiKey: string;
+  secret: string;
+  databaseUrl: string;
+}
+
+/** The free test settings, or null when it is off (FREE_TIER=off, or neither variable set). */
+export function freeTierConfigOf(env: Env): FreeTierConfig | null {
+  if (env.FREE_TIER === "off" || env.FREE_API_KEY === undefined || env.FREE_TIER_SECRET === undefined) return null;
+  return { apiKey: env.FREE_API_KEY, secret: env.FREE_TIER_SECRET, databaseUrl: env.DATABASE_URL! };
 }
 
 /** Login on (every auth variable set)? Pages show the account corner and the stars only then. */

@@ -14,3 +14,18 @@ export const EMBEDDING_QUESTIONS_PER_HOUR = 60;
 
 /** Chunks the RAG search returns per question (Phase R); config.ts and the container both read it. */
 export const DEFAULT_TOP_K = 8;
+
+/** Free test (Phase G, docs/PLANO-TESTE-GRATIS.md): answer size. A 6: Siege lesson once used 4,947 tokens. */
+export const FREE_MAX_OUTPUT_TOKENS = 6000;
+
+/** Free test: characters of conversation history sent to the model (the browser sends it, so it is capped). */
+export const FREE_MAX_HISTORY_CHARS = 12_000;
+
+/** Free test: fixed extra input tokens in the worst case (message framing the character count misses). */
+export const FREE_INPUT_SLACK_TOKENS = 200;
+
+/** Free test: past this the reservation counts as failed and the request is refused (fail closed). */
+export const FREE_RESERVE_TIMEOUT_MS = 5000;
+
+/** Free test: how long the person's cookie lives, in seconds (35 days; counters are kept as long). */
+export const FREE_COOKIE_MAX_AGE_SECONDS = 35 * 24 * 60 * 60;

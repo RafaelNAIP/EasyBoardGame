@@ -19,9 +19,15 @@ ou com erro do provedor:
 | `$ai_stop_reason` | `stop`, `length`… |
 | `$ai_is_error`, `$ai_error`, `$ai_http_status` | só o tipo do erro amigável (`keyRejected`, `rateLimited`…) e o status |
 | `game`, `retrieval_mode`, `answer_style`, `chunk_ids`, `chunk_count` | o que entrou no prompt, só ids |
+| `free_tier` | `true` só quando a resposta veio do teste grátis (Fase G). Ausente = chave própria. Nunca quem perguntou |
+
+**Teste grátis (G2).** O mesmo vale para o `AnswerMetrics` que o servidor manda no fim do stream: o
+campo `free` (`{ questionsLeft }`) só existe nas respostas do grátis, e é o que o G3 mostra na tela.
+Quem usa a própria chave recebe exatamente o que recebia. Para o custo do grátis, filtre os
+`$ai_generation` com `free_tier = true`.
 
 **Nunca vão:** a pergunta, a resposta, o texto do manual, a chave, a mensagem do provedor (pode
-ecoar a chave) e o IP. Não existe campo para isso, e um teste confere que a chave não aparece no
+ecoar a chave) e o IP, a pessoa ou o cookie do teste grátis. Não existe campo para isso, e um teste confere que a chave não aparece no
 registro. Não há `$ai_input` nem `$ai_output_choices`.
 
 O `distinct_id` é o mesmo id anônimo das feature flags (HMAC da sessão, ou do IP sem sessão), sem

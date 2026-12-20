@@ -31,8 +31,17 @@ chave no header `x-llm-key`. Vale chave da Anthropic (Claude), do Google (Gemini
 e o modelo nem é chamado. Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a chave do
 servidor do `LLM_PROVIDER` (`ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` ou
 `OPENAI_API_KEY`; uso local e evals). **Em produção (Vercel) não defina `ALLOW_SERVER_KEY`** (o
-padrão é `false`) nem as chaves. Não existe teste grátis: se a flag for ligada num deploy da
-Vercel (production ou preview), o servidor recusa a configuração e ninguém usa a sua chave.
+padrão é `false`) nem as chaves: se a flag for ligada num deploy da Vercel (production ou
+preview), o servidor recusa a configuração e ninguém usa a chave do servidor.
+
+**Teste grátis (Fase G, ainda não publicado).** A rota já sabe atender quem não manda chave, com um
+teto de US$ 5 por mês (plano em [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md)), mas ele só
+liga com `FREE_API_KEY` (chave de um workspace só do teste, com limite mensal), `FREE_TIER_SECRET`
+(32 caracteres ou mais; assina o cookie da pessoa e esconde pessoa e IP no banco) e `DATABASE_URL`
+(com a migração 0005 aplicada). Sem as duas primeiras, o site fica como antes; só uma delas, ou sem o
+banco, o servidor não sobe; `FREE_TIER=off` desliga sem erro. Vale só para pedidos do próprio site
+(cabeçalho `Origin`), sempre com Haiku 5.5, effort low e o manual inteiro. A tela do contador (G3) e
+os convites (G4) ainda não existem.
 
 **Limites.** Cada pergunta tem até 2000 caracteres e só as últimas 20 mensagens da conversa vão
 para o modelo (`lib/core/limits.ts`). O limite de requisições por IP fica no firewall da Vercel,
@@ -458,6 +467,10 @@ de exceção). O texto fica em `lib/llm/friendly-errors.ts`.
 | 401 | `invalid_key` | chave com formato inválido |
 | 404 | `game_not_found` | `gameId` não existe no catálogo |
 | 429 | `too_many_questions` | limite por IP do modo RAG (cabeçalho `Retry-After`) |
+| 429 | `free_person_limit`, `free_ip_limit`, `free_group_limit`, `free_site_day_limit`, `free_site_month_limit` | teste grátis: limite da pessoa, do IP, do grupo, do dia ou do mês do site. Traz `resetsAt` (ISO) e `Retry-After` |
+| 429 | `free_ip_unknown` | teste grátis: não deu para ler o IP, então não conta nem atende |
+| 422 | `free_input_too_large` | teste grátis: o manual do jogo passa de 100 mil tokens |
+| 503 | `free_unavailable` | teste grátis: o banco falhou ou demorou mais de 5 s, então não atende |
 | 500 | `manual_unavailable` | o manual do jogo existe mas está inválido |
 | 500 | `internal_error` | qualquer outra falha do servidor |
 

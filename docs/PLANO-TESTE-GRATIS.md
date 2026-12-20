@@ -113,16 +113,27 @@ aplicada no banco real.
       conexões de verdade no Neon, sem gastar token: fazer antes do G5
 
 ### G2 · Rota do chat
-- [ ] Sem chave própria, usa a chave do grátis (`FREE_API_KEY`, variável nova, junto com
+Implementado (2026-12-20), **mas o grátis ainda não foi publicado**: só liga com `FREE_API_KEY`,
+`FREE_TIER_SECRET` e `DATABASE_URL` (migração 0005 ainda não aplicada no banco real), e falta a tela
+(G3). Sem essas variáveis o site se comporta como antes. Módulos: `lib/core/free-input.ts` (histórico
+só texto, 12 mil caracteres, pior caso da entrada), `lib/server/free-chat.ts` (reserva, 429/422/503,
+fim da reserva), `free-person.ts` (cookie assinado), `free-origin.ts` (Origin), e a ligação no
+`chat-handler.ts`, no `container.ts` e na rota. O `onFinish` do AI SDK é esperado antes de o stream
+fechar (conferido no `ai@5.0.287`), então o `settle` termina antes de a função da Vercel encerrar.
+Códigos novos: `free_person_limit`, `free_ip_limit`, `free_ip_unknown`, `free_group_limit`,
+`free_site_day_limit`, `free_site_month_limit` (429, com `resetsAt` e `Retry-After`),
+`free_input_too_large` (422) e `free_unavailable` (503).
+- [x] Sem chave própria, usa a chave do grátis (`FREE_API_KEY`, variável nova, junto com
       `FREE_TIER_SECRET`, que assina o cookie e esconde pessoa e IP no banco). A trava que proíbe
       `ALLOW_SERVER_KEY` no deploy **continua**
-- [ ] Só o Haiku 5.5, só o manual inteiro, com os limites de tamanho acima
-- [ ] Só para pedidos vindos do próprio site (`Origin`): outro site não gasta o saldo, e o app Android
+- [x] Só o Haiku 5.5, só o manual inteiro, com os limites de tamanho acima
+- [x] Só para pedidos vindos do próprio site (`Origin`): outro site não gasta o saldo, e o app Android
       continua recebendo "falta a chave" até o G6
-- [ ] `FREE_TIER=off` desliga tudo sem mexer em código (precisa de um deploy novo)
-- [ ] Mensagens claras para cada bloqueio, em português e inglês, incluindo o limite do workspace
-- [ ] Erro do provedor antes da resposta devolve a pergunta da pessoa
-- [ ] IP e cookie só como HMAC no banco, apagados depois de 35 dias
+- [x] `FREE_TIER=off` desliga tudo sem mexer em código (precisa de um deploy novo)
+- [x] Mensagens claras para cada bloqueio, em português e inglês, incluindo o limite do workspace
+- [x] Erro do provedor antes da resposta devolve a pergunta da pessoa
+- [x] IP e cookie só como HMAC no banco, apagados depois de 35 dias (o HMAC usa uma chave derivada só
+      para os contadores; a limpeza de 35 dias é do `PgUsageStore`, G1)
 
 ### G3 · Tela
 - [ ] Sem chave, o chat abre pronto para perguntar, com o contador discreto

@@ -219,7 +219,7 @@ Substitui o desenho de cota grátis + créditos (histórico em [docs/LIMITES.md]
       padrão é `false`, e a `ANTHROPIC_API_KEY` só é obrigatória com ela ligada (+12 testes em
       `tests/lib/env.test.ts`). Os servidores de eval do `launch.json` ligam a flag
 - [x] **Sem teste grátis** (decisão de 2026-12-03, provisória; **substituída pela Fase G** em
-      2026-12-19, vale até o G2 ir ao ar; a trava abaixo continua): quem usa o site precisa da própria
+      2026-12-19; o G2 já está no código, mas só vale quando o grátis for publicado; a trava abaixo continua): quem usa o site precisa da própria
       chave. Trava de produção: num deploy da Vercel (`VERCEL` definida e `VERCEL_ENV` diferente
       de `development`, ou seja, production, preview ou desconhecido), `ALLOW_SERVER_KEY=true` faz
       o servidor recusar a configuração com erro claro. Só o `vercel dev` no computador pode usar
@@ -1275,7 +1275,9 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 - **Só** Haiku 5.5, effort low, com o manual inteiro. Banco fora do ar = grátis desligado
 - [ ] G1 · Regra e contagem (`lib/core/free-tier.ts`, porta `UsageStore`, tabelas no Neon) — código e testes
       prontos no PGlite; falta provar a trava com conexões reais no Neon (detalhe no docs/PLANO-TESTE-GRATIS.md)
-- [ ] G2 · Rota do chat com a chave separada do grátis (`FREE_API_KEY`, `FREE_TIER`)
+- [x] G2 · Rota do chat com a chave separada do grátis (`FREE_API_KEY`, `FREE_TIER`) — feito em
+      2026-12-20, **não publicado** (sem as variáveis o site é o de hoje; falta o G3 e a migração 0005 no
+      banco real). Detalhe no docs/PLANO-TESTE-GRATIS.md
 - [ ] G3 · Tela: contador, avisos de limite e privacidade
 - [ ] G4 · Convites por link e QR code (`npm run convite`)
 - [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade

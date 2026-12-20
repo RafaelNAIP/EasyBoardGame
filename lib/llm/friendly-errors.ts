@@ -25,6 +25,9 @@ const PT_BR = {
   gameNotFound: "Jogo não encontrado. Volte ao catálogo e escolha outro.",
   manualUnavailable: "O manual deste jogo está indisponível agora. Tente de novo mais tarde.",
   internalError: "Erro interno. Tente de novo em instantes.",
+  // Phase G2 · free test. Never says why: no "your key", no provider detail.
+  freeUnavailable: "O teste grátis está indisponível agora. Tente de novo mais tarde.",
+  freeTooLarge: "O manual deste jogo é grande demais para o teste grátis. Para perguntar sobre ele, use sua própria chave da Anthropic.",
 } as const;
 
 export type FriendlyErrorKey = keyof typeof PT_BR;
@@ -49,6 +52,8 @@ const EN: FriendlyErrorSet = {
   gameNotFound: "Game not found. Go back to the catalog and pick another one.",
   manualUnavailable: "This game's manual is unavailable right now. Try again later.",
   internalError: "Internal error. Try again in a moment.",
+  freeUnavailable: "The free test is unavailable right now. Try again later.",
+  freeTooLarge: "This game's manual is too big for the free test. To ask about it, use your own Anthropic key.",
 };
 
 export const FRIENDLY_ERRORS_BY_LOCALE = { "pt-BR": PT_BR, en: EN } as const;
@@ -138,4 +143,85 @@ export function friendlyErrors(locale: unknown, provider?: unknown): FriendlyErr
   return typeof provider === "string" && Object.hasOwn(byProvider, provider)
     ? byProvider[provider as keyof typeof byProvider]
     : byProvider.anthropic;
+}
+
+/** Why the free test said no (Phase G2): the counter that blocked, or a reason before any counting. */
+export const FREE_BLOCK_REASONS = [
+  "person",
+  "ip",
+  "ip_unknown",
+  "group",
+  "invite",
+  "site_day",
+  "site_month",
+  "invite_off",
+  "invite_expired",
+] as const;
+export type FreeBlockReason = (typeof FREE_BLOCK_REASONS)[number];
+
+/** When the block lifts: "day" (tomorrow), "month" (the 1st), or no date to give. */
+const BLOCK_WHEN: Record<FreeBlockReason, "day" | "month" | "none"> = {
+  person: "day",
+  ip: "day",
+  site_day: "day",
+  group: "month",
+  invite: "month",
+  site_month: "month",
+  ip_unknown: "none",
+  invite_off: "none",
+  invite_expired: "none",
+};
+
+/** Lead of each message; "{when}" is replaced by the date words. Plain language: the reader is a player in a shop. */
+const BLOCK_LEAD: Record<Locale, Record<FreeBlockReason, string>> = {
+  "pt-BR": {
+    person: "Você já usou as perguntas grátis de hoje. Elas voltam {when}.",
+    ip: "Já foram feitas muitas perguntas grátis desta conexão hoje. Elas voltam {when}.",
+    group: "O teste grátis deste mês acabou. Ele volta {when}.",
+    invite: "O saldo do seu convite neste mês acabou. Ele volta {when}.",
+    site_day: "O teste grátis chegou ao limite de hoje. Ele volta {when}.",
+    site_month: "O teste grátis do site chegou ao limite deste mês. Ele volta {when}.",
+    ip_unknown: "Não consegui identificar sua conexão, então o teste grátis não está disponível agora.",
+    invite_off: "Este convite não vale mais.",
+    invite_expired: "Este convite venceu.",
+  },
+  en: {
+    person: "You've used today's free questions. They come back {when}.",
+    ip: "Too many free questions were asked from this connection today. They come back {when}.",
+    group: "This month's free test has run out. It comes back {when}.",
+    invite: "This invite's balance for the month has run out. It comes back {when}.",
+    site_day: "The free test reached today's limit. It comes back {when}.",
+    site_month: "The site's free test reached this month's limit. It comes back {when}.",
+    ip_unknown: "I couldn't identify your connection, so the free test isn't available right now.",
+    invite_off: "This invite is no longer valid.",
+    invite_expired: "This invite has expired.",
+  },
+};
+
+const BLOCK_TAIL: Record<Locale, string> = {
+  "pt-BR": "Para continuar agora, use sua própria chave da Anthropic.",
+  en: "To keep going now, use your own Anthropic key.",
+};
+
+const SAO_PAULO = "America/Sao_Paulo";
+
+/** "1º de janeiro" / "January 1", in São Paulo time (the free test renews at its midnight). */
+function dateWords(locale: Locale, at: Date): string {
+  const parts = new Intl.DateTimeFormat(locale, { timeZone: SAO_PAULO, day: "numeric", month: "long" }).formatToParts(at);
+  const day = Number(parts.find((p) => p.type === "day")?.value);
+  const month = parts.find((p) => p.type === "month")?.value ?? "";
+  return locale === "en" ? `on ${month} ${day}` : `em ${day === 1 ? "1º" : day} de ${month}`;
+}
+
+/**
+ * The message of a free-test block, in the site language: what happened, when it comes back
+ * (`resetsAt`, when there is one) and that the person can go on with their own key.
+ */
+export function freeBlockMessage(locale: unknown, reason: FreeBlockReason, resetsAt: Date | null): string {
+  const lang: Locale =
+    typeof locale === "string" && Object.hasOwn(FRIENDLY_ERRORS_BY_LOCALE, locale) ? (locale as Locale) : "pt-BR";
+  const kind = BLOCK_WHEN[reason];
+  const tomorrow = lang === "en" ? "tomorrow" : "amanhã";
+  const when = kind === "day" || resetsAt === null ? tomorrow : dateWords(lang, resetsAt);
+  return `${BLOCK_LEAD[lang][reason].replace("{when}", when)} ${BLOCK_TAIL[lang]}`;
 }
