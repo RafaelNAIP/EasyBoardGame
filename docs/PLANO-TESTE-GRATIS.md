@@ -96,8 +96,8 @@ TDD do projeto em todas: teste vermelho, verde, mutações e um commit.
 Implementado em `lib/core/free-tier.ts`, `lib/core/micro-usd.ts`, porta `UsageStore` (`lib/core/ports.ts`),
 `lib/infra/pg-usage-store.ts` e `db/migrations/0005_free_tier.sql` (funções `plpgsql` com
 `pg_advisory_xact_lock`; o corpo usa `;` no começo da linha por causa do `splitStatements`). Convite
-sem IP conhecido não importa; teste aberto sem IP bloqueia (`ip_unknown`). A migração ainda **não** foi
-aplicada no banco real.
+sem IP conhecido não importa; teste aberto sem IP bloqueia (`ip_unknown`). A migração foi
+aplicada no Neon em 2026-12-20.
 - [x] `lib/core/free-tier.ts`, puro: recebe contadores e limites e decide `libera` ou o motivo do
       bloqueio (pessoa, IP, convite, dia, mês). Dia e mês no fuso de São Paulo
 - [x] Custo em micro-dólares inteiros, com a tabela que já existe em `lib/core/models.ts`
@@ -108,9 +108,12 @@ aplicada no banco real.
       tudo ou nada. Quais contadores e limites valem é decisão do `lib/core/free-tier.ts`
 - [x] Reserva atômica do **pior caso** antes de chamar o modelo, trocada pelo custo real no fim. Se a
       pessoa fechar a página no meio e o custo não chegar, a reserva fica: o erro é para o lado seguro
-- [ ] Testes com pedidos ao mesmo tempo: o limite não pode ser furado. **Feito só no PGlite** (uma
-      conexão: `Promise.all` não roda dois comandos juntos, então não prova a trava). Falta provar com
-      conexões de verdade no Neon, sem gastar token: fazer antes do G5
+- [x] Testes com pedidos ao mesmo tempo: o limite não pode ser furado. **Provado no Neon em 2026-12-20**,
+      com dados de teste apagados no fim: 60 reservas juntas onde cabiam 10 liberaram exatamente 10, em 3
+      rodadas; pessoa e dinheiro somaram tudo ou nada; reserva, custo real e devolução misturados
+      fecharam a conta; a mesma reserva fechada 20 vezes valeu uma. O controle sem a trava liberou 40 de
+      10, então os pedidos se cruzavam mesmo. Uma reserva levou cerca de 0,15 s. (No PGlite, que tem uma
+      conexão só, os testes automáticos não provam isso.)
 
 ### G2 · Rota do chat
 Implementado (2026-12-20), **mas o grátis ainda não foi publicado**: só liga com `FREE_API_KEY`,
