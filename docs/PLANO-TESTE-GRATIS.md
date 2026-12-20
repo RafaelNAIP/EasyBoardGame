@@ -117,7 +117,7 @@ aplicada no Neon em 2026-12-20.
 
 ### G2 · Rota do chat
 Implementado (2026-12-20), **mas o grátis ainda não foi publicado**: só liga com `FREE_API_KEY`,
-`FREE_TIER_SECRET` e `DATABASE_URL` (migração 0005 ainda não aplicada no banco real), e falta a tela
+`FREE_TIER_SECRET` e `DATABASE_URL` (migração 0005 aplicada no Neon), e falta a tela
 (G3). Sem essas variáveis o site se comporta como antes. Módulos: `lib/core/free-input.ts` (histórico
 só texto, 12 mil caracteres, pior caso da entrada), `lib/server/free-chat.ts` (reserva, 429/422/503,
 fim da reserva), `free-person.ts` (cookie assinado), `free-origin.ts` (Origin), e a ligação no
