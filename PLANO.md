@@ -404,7 +404,9 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
 7. **Fase V** · visual (oficializada em 2026-12-09): V0 a V2 antes do C5, para as telas do login e
    da estrela já nascerem no visual novo; V3 a V5 depois do C5
 8. **Fase G** · teste grátis com limite de gasto (pedida e aprovada em 2026-12-19). **É a atual**
-9. Depois: o resto da Fase A e, se aprovado, o FAQ oficial ([proposta](docs/PLANO-FAQ.md))
+9. **Fase E** · respostas mais versáteis (pedida em 2026-12-20, [proposta](docs/PLANO-VERSATILIDADE.md),
+   **espera aprovação**). E1 e E2 antes do piloto do teste grátis (G5)
+10. Depois: o resto da Fase A e, se aprovado, o FAQ oficial ([proposta](docs/PLANO-FAQ.md))
 
 **Regras que valem para todas essas fases**
 - TDD e suíte verde, como sempre (CLAUDE.md)
@@ -1285,6 +1287,16 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 
 **Só o usuário pode fazer, antes do G5:** criar o workspace com limite de US$ 5 e a chave dele no
 Console da Anthropic, conferir a recarga automática, pôr a `FREE_API_KEY` na Vercel e falar com a loja.
+
+## Fase E · Respostas mais versáteis (pedida em 2026-12-20, espera aprovação)
+Origem: "O que é stamina?" no 6: Siege voltou como "não encontrei", e o manual responde com o nome
+Resistência (p. 11). Objetivo: o bot fica **livre para entender a pergunta e preso ao manual para
+afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md](docs/PLANO-VERSATILIDADE.md).
+- [ ] E1 · Medir como está hoje: perguntas com outros nomes, de conclusão, vagas e armadilhas novas
+- [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
+- [ ] E3 · Lista "outros nomes" por jogo (só se o E2 não bastar)
+- [ ] E4 · Comparar effort low e medium (só se ainda faltar)
+- [ ] E5 · Publicar e acompanhar a taxa de "não encontrei"
 
 ## ~~v2 · RAG~~
 Virou a Fase R (2026-12-07).

@@ -11,6 +11,9 @@ deixa claro que ela veio do FAQ e não do manual.
 Fica fora: resposta de jogador (mesmo muito votada), regra da casa e busca na internet durante a
 conversa. O FAQ é um arquivo preparado e revisado antes, como o manual.
 
+O FAQ não resolve a pergunta feita com outro nome ("stamina" em vez de Resistência): isso é o
+[plano de versatilidade](PLANO-VERSATILIDADE.md), que vem antes.
+
 ## Como vai funcionar
 
 Cada jogo pode ter um `manuais/<id>/faq.md`, **opcional**. Sem ele, nada muda no jogo: o texto
