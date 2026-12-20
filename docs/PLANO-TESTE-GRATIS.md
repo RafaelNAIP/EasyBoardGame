@@ -41,7 +41,7 @@ cobrado de novo como escrita. Numa mesa de jogo isso é o normal, porque as dúv
 |---|---|---|
 | Cache quente | US$ 0,0008 | US$ 0,0004 |
 | **Cache frio** | **US$ 0,0065** | **US$ 0,0012** |
-| Pior caso, com os limites deste plano | US$ 0,0087 | US$ 0,0034 |
+| Pior caso, com os limites deste plano | cerca de US$ 0,012 | cerca de US$ 0,006 |
 
 São contas com a tabela de preços. Para comparar, a média medida nos evals do 6: Siege foi cerca de
 US$ 0,001 por pergunta, mas nos evals o cache quase sempre está quente. O jogo pequeno é uma
@@ -77,11 +77,15 @@ US$ 0,0065). Só vale depois de medir o uso real (etapa G5).
 **Se o banco cair, o grátis desliga.** Nunca libera sem contar.
 
 ### Tamanho de cada pergunta no grátis
-- Resposta de até 4.000 tokens (hoje 8.000). Conferir nos evals se a aula do 6: Siege cabe: já houve
-  aula com 4.947 tokens. Se cortar, subir o limite e refazer a conta do pior caso.
-- Histórico de até 6.000 tokens no total, descartando o mais antigo. Hoje as respostas do assistente
-  vêm do navegador **sem limite de tamanho**: com a chave do dono, alguém poderia forjar um histórico
-  enorme.
+- Resposta de até **6.000 tokens** (hoje 8.000). O plano dizia 4.000, mas já houve aula do 6: Siege com
+  4.947 e ela sairia cortada (revisto em 2026-12-20). Só a reserva cresce, US$ 0,001; o gasto final
+  contado continua sendo o real.
+- Histórico de até **12.000 caracteres** no total, descartando o mais antigo. Hoje as respostas do
+  assistente vêm do navegador **sem limite de tamanho**: com a chave do dono, alguém poderia forjar um
+  histórico enorme.
+- **Só texto:** anexos no histórico (imagem, PDF) são descartados, porque também virariam tokens.
+- O pior caso é calculado em cada pedido: manual e prompt a 2 caracteres por token (o 6: Siege mediu
+  2,2) e o histórico a 1 token por byte, porque quem o manda não é de confiança.
 - Isso também evita passar de 100 mil tokens no pedido, ponto em que o Haiku 5.5 cobra 5 vezes mais.
 
 ## Etapas
@@ -109,9 +113,12 @@ aplicada no banco real.
       conexões de verdade no Neon, sem gastar token: fazer antes do G5
 
 ### G2 · Rota do chat
-- [ ] Sem chave própria, usa a chave do grátis (`FREE_API_KEY`, variável nova). A trava que proíbe
+- [ ] Sem chave própria, usa a chave do grátis (`FREE_API_KEY`, variável nova, junto com
+      `FREE_TIER_SECRET`, que assina o cookie e esconde pessoa e IP no banco). A trava que proíbe
       `ALLOW_SERVER_KEY` no deploy **continua**
 - [ ] Só o Haiku 5.5, só o manual inteiro, com os limites de tamanho acima
+- [ ] Só para pedidos vindos do próprio site (`Origin`): outro site não gasta o saldo, e o app Android
+      continua recebendo "falta a chave" até o G6
 - [ ] `FREE_TIER=off` desliga tudo sem mexer em código (precisa de um deploy novo)
 - [ ] Mensagens claras para cada bloqueio, em português e inglês, incluindo o limite do workspace
 - [ ] Erro do provedor antes da resposta devolve a pergunta da pessoa
@@ -161,7 +168,8 @@ aplicada no banco real.
 1. Criar no Console da Anthropic o workspace "EasyBoardGame grátis", com limite mensal de US$ 5 e uma
    chave só dele.
 2. Conferir na página de cobrança se a recarga automática está desligada, se ela existir na conta.
-3. Pôr a chave na Vercel como `FREE_API_KEY`. Nunca no chat.
+3. Pôr na Vercel a chave como `FREE_API_KEY` e um segredo aleatório de 32 caracteres ou mais como
+   `FREE_TIER_SECRET`. Nunca no chat.
 4. Conversar com a loja e a comunidade do piloto.
 
 ## Decisões do usuário (2026-12-19)
