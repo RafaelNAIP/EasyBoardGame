@@ -1283,8 +1283,7 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 - [x] G3 · Tela: contador "Fichas na mesa", cartão de limite e privacidade — feito em 2026-12-20,
       **não publicado** (`GET /api/free`; detalhe no docs/PLANO-TESTE-GRATIS.md)
 - [x] G4 · Convites por link e QR code (`npm run convite`) — feito em 2026-12-20, **não publicado**
-      (migração `0006_invite_show_name.sql` escrita e testada no PGlite, **ainda não aplicada no Neon**;
-      detalhe no docs/PLANO-TESTE-GRATIS.md)
+      (migração `0006_invite_show_name.sql` aplicada no Neon em 2026-12-20; detalhe no docs/PLANO-TESTE-GRATIS.md)
 - [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade
 - [ ] G6 · App Android (depois do piloto)
 

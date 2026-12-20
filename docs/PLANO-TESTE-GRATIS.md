@@ -161,8 +161,8 @@ painel da chave rola até ficar visível numa conversa longa. O teto por pessoa 
       a ligação do `ChatScreen` com rotas simuladas está em `tests/components/chat/chat-screen-free.test.tsx`)
 
 ### G4 · Convites
-Implementado (2026-12-20), **não publicado** e com a **migração 0006 ainda não aplicada no Neon**
-(`npm run db:migrate` antes de usar). Módulos: `lib/core/invite.ts` (regras), porta `InviteStore` e
+Implementado (2026-12-20), **não publicado**. Migração 0006 aplicada no Neon em 2026-12-20
+(`npm run convite listar` já lê o banco; nenhum convite criado ainda). Módulos: `lib/core/invite.ts` (regras), porta `InviteStore` e
 `UsageQuestionCounter` (`lib/core/ports.ts`), `lib/infra/pg-invite-store.ts`, `db/migrations/0006_invite_show_name.sql`
 (`show_name`), `lib/server/invite-{code,cookie,session,link,admin,cli}.ts`, `lib/server/qr.ts` (QR local, `uqr`),
 `app/convite/[code]/route.ts` (fora do middleware do next-intl: o endereço com o código nunca vira uma página,
