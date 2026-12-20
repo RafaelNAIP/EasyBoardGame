@@ -48,6 +48,21 @@ export function freeAfterBlock(state: FreeState, block: { code: FreeBlockCode; r
   };
 }
 
+/**
+ * The read made right after a 429. The route that refused knew the question's real worst case and the
+ * read does not, so near a money cap the read still says "free": it never lifts the block.
+ */
+export function freeAfterRefusedRead(state: FreeState, read: FreeBalance): FreeState {
+  const blocked = state !== "loading" && state.enabled && state.code !== undefined;
+  return blocked && !(read.enabled && read.code) ? state : read;
+}
+
+/** Back on the tab: is the balance on screen worth reading again? Not while its block has yet to lift. */
+export function freeIsStale(state: FreeState, now: Date): boolean {
+  if (state === "loading" || !state.enabled) return false;
+  return !state.code || !state.resetsAt || Date.parse(state.resetsAt) <= now.getTime();
+}
+
 /** Reads GET /api/free. Any failure (network, status, odd body) means "off": the screen stays as it was. */
 export async function fetchFreeBalance(signal?: AbortSignal): Promise<FreeBalance> {
   try {

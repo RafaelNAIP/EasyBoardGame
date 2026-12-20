@@ -148,6 +148,13 @@ export function ChatView(props: ChatViewProps) {
     if (el && followRef.current && messages.length > 0) el.scrollTop = el.scrollHeight;
   }, [messages, status]);
 
+  // The key panel opens at the top of the conversation: in a long one it would open out of sight.
+  useEffect(() => {
+    const el = logRef.current;
+    if (!panelOpen || !el) return;
+    el.scrollTop = 0;
+  }, [panelOpen]);
+
   return (
     <div data-slot="chat-view" className="flex h-dvh flex-col bg-background" style={themeStyle(game.theme)}>
       <header className="relative shrink-0 overflow-hidden border-b border-border/60 bg-background pt-[env(safe-area-inset-top)]">

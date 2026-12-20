@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { freeAfterAnswer, freeAfterBlock, freeCardKind, freeQuestionsLeftOf } from "@/lib/ui/free-balance";
+import { freeAfterAnswer, freeAfterBlock, freeAfterRefusedRead, freeCardKind, freeIsStale, freeQuestionsLeftOf } from "@/lib/ui/free-balance";
 import type { FreeBalance } from "@/lib/core/api";
 
 // Phase G3: how the counter on the screen follows the answers and the blocks.
@@ -68,5 +68,36 @@ describe("freeCardKind", () => {
     ["free_invite_unavailable", "invite"],
   ] as const)("%s → cartão %s", (code, kind) => {
     expect(freeCardKind(code)).toBe(kind);
+  });
+});
+
+describe("freeAfterRefusedRead", () => {
+  const blocked = on(3, { code: "free_site_day_limit", resetsAt: "2026-12-21T03:00:00.000Z" });
+
+  it("a releitura sem bloqueio, ou desligada, não apaga o bloqueio que o POST acabou de dar", () => {
+    expect(freeAfterRefusedRead(blocked, on(3))).toEqual(blocked);
+    expect(freeAfterRefusedRead(blocked, { enabled: false })).toEqual(blocked);
+  });
+
+  it("a releitura com bloqueio vale, e sem bloqueio na tela vale sempre a releitura", () => {
+    const month = on(3, { code: "free_site_month_limit" });
+    expect(freeAfterRefusedRead(blocked, month)).toEqual(month);
+    expect(freeAfterRefusedRead(on(3), on(4))).toEqual(on(4));
+    expect(freeAfterRefusedRead("loading", on(4))).toEqual(on(4));
+  });
+});
+
+describe("freeIsStale", () => {
+  const now = new Date("2026-12-21T03:00:00.000Z");
+
+  it.each<[string, Parameters<typeof freeIsStale>[0], boolean]>([
+    ["ainda lendo", "loading", false],
+    ["grátis desligado", { enabled: false }, false],
+    ["sem bloqueio", on(2), true],
+    ["bloqueio sem data", on(0, { code: "free_person_limit" }), true],
+    ["bloqueio que venceu agora", on(0, { code: "free_person_limit", resetsAt: "2026-12-21T03:00:00.000Z" }), true],
+    ["bloqueio que ainda vale", on(0, { code: "free_person_limit", resetsAt: "2026-12-21T03:00:00.001Z" }), false],
+  ])("%s", (_name, state, stale) => {
+    expect(freeIsStale(state, now)).toBe(stale);
   });
 });

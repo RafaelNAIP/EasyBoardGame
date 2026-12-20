@@ -5,7 +5,15 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { chatErrorKind, chatErrorMessage, chatErrorOffersKey, freeBlockOf } from "@/lib/ui/chat-error";
-import { fetchFreeBalance, freeAfterAnswer, freeAfterBlock, freeQuestionsLeftOf, type FreeState } from "@/lib/ui/free-balance";
+import {
+  fetchFreeBalance,
+  freeAfterAnswer,
+  freeAfterBlock,
+  freeAfterRefusedRead,
+  freeIsStale,
+  freeQuestionsLeftOf,
+  type FreeState,
+} from "@/lib/ui/free-balance";
 import { answerEvents, feedbackProps, nextQuestionIsFirst } from "@/lib/ui/chat-analytics";
 import { track } from "@/lib/analytics/events";
 import { analyticsClient } from "@/lib/analytics/posthog";
@@ -69,15 +77,26 @@ export function ChatScreen({ game }: ChatScreenProps) {
   // sees tokens, so nothing is asked.
   const noKeyRef = useRef(true);
   noKeyRef.current = apiKey === null;
-  function refreshFree() {
+  function refreshFree({ keepBlock = false } = {}) {
     if (!noKeyRef.current) return;
     // A key saved while the read is out hides the answer: the view shows no tokens with a key.
-    void fetchFreeBalance().then(setFree);
+    void fetchFreeBalance().then((read) => setFree((prev) => (keepBlock ? freeAfterRefusedRead(prev, read) : read)));
   }
   useEffect(() => {
     if (keysLoaded && apiKey === null) refreshFree();
     // refreshFree only reads refs and setters.
   }, [keysLoaded, apiKey]);
+
+  // A phone keeps the tab open overnight: back on it, yesterday's tokens or limit are read again.
+  const freeRef = useRef(free);
+  freeRef.current = free;
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && freeIsStale(freeRef.current, new Date())) refreshFree();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   // The transport is created once; it reads the current key and model on every request.
   const keyRef = useRef(apiKey);
@@ -123,6 +142,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
     transport,
     // Phase M: the answer's numbers come from the server in the metadata; none on abort or error.
     onFinish: ({ message, isAbort, isError }) => {
+      // A stopped answer brings no metadata, but its question was spent.
+      if (isAbort) refreshFree();
       if (isAbort || isError) return;
       // The metadata says how many questions are left; 0 left already shows the limit card.
       const left = freeQuestionsLeftOf(message.metadata);
@@ -137,7 +158,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
       // back, so the balance is read again.
       const block = freeBlockOf(err);
       if (block) setFree((prev) => freeAfterBlock(prev, block));
-      refreshFree();
+      refreshFree({ keepBlock: true });
       track(analyticsClient(), "chat_error", { kind: chatErrorKind(err), provider: providerRef.current });
     },
   });

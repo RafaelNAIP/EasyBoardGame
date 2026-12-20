@@ -208,6 +208,80 @@ describe("ChatScreen · teste grátis", () => {
     expect(await screen.findByText("Ele volta em 1 de janeiro.")).toBeInTheDocument();
   });
 
+  // The read cannot know a question's worst case, so near the money cap it still says "free".
+  it("limite de dinheiro no POST: o cartão fica, mesmo que a releitura diga que há saldo", async () => {
+    chat = () => json({ code: "free_site_day_limit", error: "x", resetsAt: "2099-01-01T03:00:00.000Z" }, 429);
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("como vence?");
+    await waitFor(() => expect(calls.filter((c) => c === "GET free")).toHaveLength(2));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByRole("region", { name: "O teste grátis chegou ao limite de hoje" })).toBeInTheDocument();
+    expect(field()).toBeNull();
+  });
+
+  it("parar a resposta no meio: a pergunta foi gasta, então as fichas são lidas de novo", async () => {
+    chat = () =>
+      new Response(
+        new ReadableStream({
+          start(c) {
+            const part = (p: object) => c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(p)}\n\n`));
+            part({ type: "start", messageId: "a1", messageMetadata: {} });
+            part({ type: "text-start", id: "t1" });
+            part({ type: "text-delta", id: "t1", delta: "Vence quem" });
+          },
+        }),
+        { headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" } },
+      );
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    free = ON(2);
+    await ask("como vence?");
+    await screen.findByText("Vence quem");
+    await userEvent.click(screen.getByRole("button", { name: /parar/i }));
+    expect(await screen.findByText("2 perguntas grátis hoje")).toBeInTheDocument();
+  });
+
+  it("voltar à aba no dia seguinte: o limite que já venceu é lido de novo e as fichas voltam", async () => {
+    free = ON(0, { code: "free_person_limit", resetsAt: "2020-01-02T03:00:00.000Z" });
+    await mount();
+    await screen.findByRole("region", { name: "Suas fichas de hoje acabaram" });
+    free = ON(5);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(await screen.findByText("5 perguntas grátis hoje")).toBeInTheDocument();
+  });
+
+  it("voltar à aba antes da renovação: o cartão fica e nada é consultado", async () => {
+    free = ON(0, { code: "free_site_day_limit", resetsAt: "2099-01-01T03:00:00.000Z" });
+    await mount();
+    await screen.findByRole("region", { name: "O teste grátis chegou ao limite de hoje" });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toEqual(["GET free"]);
+  });
+
+  it("voltar à aba com chave própria: nada é consultado", async () => {
+    stored.key = "sk-ant-teste-0000";
+    await mount();
+    await waitFor(() => expect(field()).toBeInTheDocument());
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toEqual([]);
+  });
+
+  it("continuar com a chave numa conversa longa: rola até o painel, que abre no topo", async () => {
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    free = ON(0, { code: "free_person_limit" });
+    await ask("como vence?");
+    const log = screen.getByRole("log");
+    await screen.findByRole("button", { name: "Continuar com minha chave" });
+    log.scrollTop = 900;
+    await userEvent.click(screen.getByRole("button", { name: "Continuar com minha chave" }));
+    expect(keyPanel()).toBeInTheDocument();
+    expect(log.scrollTop).toBe(0);
+  });
+
   it("IP desconhecido no POST: aviso com o atalho da chave, não o cartão", async () => {
     chat = () => json({ code: "free_ip_unknown", error: "Não consegui identificar sua conexão, então o teste grátis não está disponível agora." }, 429);
     await mount();
