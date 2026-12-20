@@ -42,6 +42,11 @@ function verifiedId(value: string | null, cookieKey: string): string | null {
   return timingSafeEqual(given, expected) ? id : null;
 }
 
+/** Who the Cookie header says, only looking: null without a valid cookie. Never makes or renews one. */
+export function readPerson(cookieHeader: string | null, cookieKey: string): string | null {
+  return verifiedId(readCookie(cookieHeader, FREE_COOKIE_NAME), cookieKey);
+}
+
 export interface Person {
   personId: string;
   /** The Set-Cookie header value to send, or null when the cookie was valid and stays. */

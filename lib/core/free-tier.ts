@@ -129,6 +129,33 @@ export function questionsLeft(counters: FreeCounter[], used: number[]): number {
   return Math.max(0, counters[i]!.limit - used[i]!);
 }
 
+export interface FreeBalanceRead {
+  /** Questions the person gets per day (5 open, 15 with an invite). */
+  limit: number;
+  questionsLeft: number;
+  /** The first counter, in plan order, with no room for one more question; null = free to ask. */
+  blocked: { reason: FreeCounterReason; resetsAt: Date } | null;
+}
+
+/**
+ * The balance shown on the screen, from the counters of a plan and their current use, with the same
+ * rule the reservation applies (`used + amount > limit` blocks). Plan with a tiny `worstCaseMicros`
+ * (1): the real worst case of a question is only known with its manual, so the screen may say "free"
+ * for a question that is then refused, never the other way around by much.
+ */
+export function freeBalance(counters: FreeCounter[], used: number[]): FreeBalanceRead {
+  if (used.length !== counters.length) throw new Error("usage length does not match counters");
+  const person = counters.find((c) => c.reason === "person");
+  if (!person) throw new Error("plan has no person counter");
+  const i = counters.findIndex((c, n) => used[n]! + c.amount > c.limit);
+  const hit = i < 0 ? undefined : counters[i];
+  return {
+    limit: person.limit,
+    questionsLeft: questionsLeft(counters, used),
+    blocked: hit ? { reason: hit.reason, resetsAt: hit.periodEnd } : null,
+  };
+}
+
 /** Turns the store's answer into the decision for the route and the screen. Fails closed on a bad index. */
 export function decideFreeTier(counters: FreeCounter[], result: UsageReserveResult): FreeDecision {
   if (result.ok) return { allowed: true, questionsLeft: questionsLeft(counters, result.used) };

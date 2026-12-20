@@ -130,3 +130,53 @@ export const ComTemaDoJogo: Story = {
     },
   },
 };
+
+// Phase G3 "Fichas na mesa": no key of their own and the free test on.
+const SEM_CHAVE = { ...meta.args.keySettings, savedKey: null };
+export const GratisCincoFichas: Story = {
+  args: { keySettings: SEM_CHAVE, free: { state: "ready", limit: 5, questionsLeft: 5 } },
+};
+export const GratisTresFichas: Story = {
+  args: { keySettings: SEM_CHAVE, messages: CONVERSA, free: { state: "ready", limit: 5, questionsLeft: 3 } },
+};
+export const GratisUmaFicha: Story = {
+  args: { keySettings: SEM_CHAVE, messages: CONVERSA, free: { state: "ready", limit: 5, questionsLeft: 1 } },
+};
+export const GratisConvite: Story = {
+  args: { keySettings: SEM_CHAVE, free: { state: "ready", limit: 15, questionsLeft: 12 } },
+};
+export const GratisCarregando: Story = { args: { keySettings: SEM_CHAVE, free: { state: "loading" } } };
+export const GratisLimiteDaPessoa: Story = {
+  args: { keySettings: SEM_CHAVE, free: { state: "ready", limit: 5, questionsLeft: 0, block: { code: "free_person_limit" } } },
+};
+/** The conversation stays visible; the card takes the field's place and the question is not lost. */
+export const GratisLimiteNaConversa: Story = {
+  args: {
+    keySettings: SEM_CHAVE,
+    messages: [...CONVERSA, { id: "u2", role: "user", text: "e se o baralho acabar?" }],
+    status: "error",
+    errorMessage: "Você já usou as perguntas grátis de hoje.",
+    free: { state: "ready", limit: 5, questionsLeft: 0, block: { code: "free_person_limit" } },
+  },
+};
+export const GratisLimiteDoMes: Story = {
+  args: {
+    keySettings: SEM_CHAVE,
+    free: { state: "ready", limit: 5, questionsLeft: 5, block: { code: "free_site_month_limit", resetsAt: "2027-01-01T03:00:00.000Z" } },
+  },
+};
+export const GratisLimiteEmIngles: Story = {
+  args: { ...GratisLimiteDaPessoa.args },
+  parameters: { locale: "en" },
+};
+export const GratisTresFichasEmIngles: Story = { ...GratisTresFichas, parameters: { locale: "en" } };
+export const GratisIndisponivel: Story = {
+  args: {
+    keySettings: SEM_CHAVE,
+    messages: [CONVERSA[0]!],
+    status: "error",
+    errorMessage: FRIENDLY_ERRORS.freeUnavailable,
+    errorOffersKey: true,
+    free: { state: "ready", limit: 5, questionsLeft: 4 },
+  },
+};

@@ -143,12 +143,20 @@ Contador escolhido pelo usuário em 2026-12-20: **"Fichas na mesa"**. Cinco fich
 principal acima do campo, uma se esvazia a cada pergunta, com o texto "3 perguntas grátis hoje". No
 limite, um cartão ocupa o lugar do campo: "Suas fichas de hoje acabaram / Amanhã você ganha mais 5. /
 Continuar com minha chave". Com convite (15 perguntas), uma ficha só e o número ao lado.
-- [ ] Leitura do saldo ao abrir o chat (`GET`, não gasta pergunta e não cria cookie)
-- [ ] Sem chave, o chat abre pronto para perguntar, com as fichas
-- [ ] Cartão de limite com o dia da renovação e o caminho da chave própria
-- [ ] Privacidade atualizada: no grátis, a pergunta vai para a Anthropic pela conta do site; explicar o
-      cookie e os contadores
-- [ ] Conferir a tela no celular, que é onde a loja vai usar
+Implementado (2026-12-20), **ainda não publicado** (o grátis só liga com as variáveis do G2). Módulos:
+`GET /api/free` (`app/api/free/route.ts`, lógica em `lib/server/free-balance.ts`, regra em `freeBalance`
+no `lib/core/free-tier.ts`), `lib/ui/free-balance.ts` e `lib/ui/chat-error.ts` (estado da tela e erros),
+`components/chat/free-tokens.tsx` e `free-limit-card.tsx`, ligação no `chat-view.tsx` e `chat-screen.tsx`.
+A leitura usa os mesmos contadores do `planFreeTier`, com 1 micro-dólar no lugar do pior caso: a tela pode
+dizer "livre" para uma pergunta que a reserva depois recusa (o cartão aparece então, pelo 429), nunca o
+contrário por muito. O teto por pessoa do convite (15) já vale no contador; os convites são do G4.
+- [x] Leitura do saldo ao abrir o chat (`GET`, não gasta pergunta e não cria cookie)
+- [x] Sem chave, o chat abre pronto para perguntar, com as fichas
+- [x] Cartão de limite com o dia da renovação e o caminho da chave própria
+- [x] Privacidade atualizada: no grátis, a pergunta vai para a Anthropic pela conta do site; explicar o
+      cookie e os contadores (dois parágrafos na seção "Suas perguntas", sem seção nova)
+- [x] Conferir a tela no celular, que é onde a loja vai usar (Storybook em 375x812 e desktop, pt e en;
+      a ligação do `ChatScreen` com rotas simuladas está em `tests/components/chat/chat-screen-free.test.tsx`)
 
 ### G4 · Convites
 - [ ] Link `/convite/<código>`: código aleatório, guardado com hash, trocado por cookie assinado

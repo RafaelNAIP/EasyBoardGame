@@ -44,7 +44,11 @@ limit), `FREE_TIER_SECRET` (32 characters or more; signs the person's cookie and
 the database) and `DATABASE_URL` (migration 0005 applied). Without the first two the site is as before;
 with only one of them, or without the database, the server does not start; `FREE_TIER=off` switches it
 off without an error. It serves only requests from the site itself (`Origin` header), always with Haiku
-5.5, effort low and the whole manual. The counter screen (G3) and the invites (G4) do not exist yet.
+5.5, effort low and the whole manual. The screen (G3) reads the balance from `GET /api/free` (read only: it
+reserves nothing, calls no model, sets no cookie, `Cache-Control: no-store`; it answers `{ "enabled": false }`
+with the free test off or the database failing or slow, and, when on, `limit`, `questionsLeft` and, if blocked,
+the same `code` and `resetsAt` as the POST). With no key of their own and the free test on, the chat opens
+ready, with the day's "tokens"; at the limit a card leads to the person's own key. The invites (G4) do not exist yet.
 
 **Limits.** Each question is capped at 2000 characters and only the last 20 messages of the
 conversation go to the model (`lib/core/limits.ts`). The per-IP request limit lives in the Vercel

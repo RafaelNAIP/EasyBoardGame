@@ -52,7 +52,7 @@ export default defineConfig({
           // New UI package that imports React? Add it here.
           server: {
             deps: {
-              inline: [/vite-plugin-storybook-nextjs/, /@storybook\//, /react-markdown/, /@radix-ui\//, /lucide-react/, /next-intl/, /use-intl/],
+              inline: [/vite-plugin-storybook-nextjs/, /@storybook\//, /react-markdown/, /@radix-ui\//, /lucide-react/, /next-intl/, /use-intl/, /@ai-sdk\//, /swr/, /[\\/]node_modules[\\/]ai[\\/]/, /@opentelemetry/],
             },
           },
         },

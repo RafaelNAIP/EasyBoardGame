@@ -4,7 +4,8 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { chatErrorKind, chatErrorMessage } from "@/lib/ui/chat-error";
+import { chatErrorKind, chatErrorMessage, chatErrorOffersKey, freeBlockOf } from "@/lib/ui/chat-error";
+import { fetchFreeBalance, freeAfterAnswer, freeAfterBlock, freeQuestionsLeftOf, type FreeState } from "@/lib/ui/free-balance";
 import { answerEvents, feedbackProps, nextQuestionIsFirst } from "@/lib/ui/chat-analytics";
 import { track } from "@/lib/analytics/events";
 import { analyticsClient } from "@/lib/analytics/posthog";
@@ -20,7 +21,7 @@ import {
 import { API_KEY_HEADER, textOfParts } from "@/lib/core/api";
 import { DEFAULT_MODEL } from "@/lib/ui/models";
 import { LLM_PROVIDERS, providerOfModel, type LlmProviderId } from "@/lib/core/providers";
-import { ChatView, type ChatViewMessage } from "./chat-view";
+import { ChatView, type ChatViewFree, type ChatViewMessage } from "./chat-view";
 import type { ChatGame } from "@/lib/ui/chat-game";
 import { chatRequestBody, newSessionId } from "@/lib/ui/chat-body";
 
@@ -49,6 +50,10 @@ export function ChatScreen({ game }: ChatScreenProps) {
   const [input, setInput] = useState("");
   const [keys, setKeys] = useState<ProviderKeys>({});
   const [model, setModel] = useState(DEFAULT_MODEL);
+  // Saved keys are read after mounting; until then we cannot tell whether the free test applies.
+  const [keysLoaded, setKeysLoaded] = useState(false);
+  // Phase G3: the free test's balance (only asked for people with no key of their own).
+  const [free, setFree] = useState<FreeState>("loading");
   // Phase P: the model name picks the provider, and the key sent is that provider's.
   const provider = providerOfModel(model) ?? "anthropic";
   const apiKey = keys[provider] ?? null;
@@ -57,7 +62,22 @@ export function ChatScreen({ game }: ChatScreenProps) {
   useEffect(() => {
     setKeys(loadAllKeys());
     setModel(loadModel());
+    setKeysLoaded(true);
   }, []);
+
+  // Reads the free balance (never spends a question). With a key of their own the person never
+  // sees tokens, so nothing is asked.
+  const noKeyRef = useRef(true);
+  noKeyRef.current = apiKey === null;
+  function refreshFree() {
+    if (!noKeyRef.current) return;
+    // A key saved while the read is out hides the answer: the view shows no tokens with a key.
+    void fetchFreeBalance().then(setFree);
+  }
+  useEffect(() => {
+    if (keysLoaded && apiKey === null) refreshFree();
+    // refreshFree only reads refs and setters.
+  }, [keysLoaded, apiKey]);
 
   // The transport is created once; it reads the current key and model on every request.
   const keyRef = useRef(apiKey);
@@ -97,19 +117,27 @@ export function ChatScreen({ game }: ChatScreenProps) {
   const providerRef = useRef(provider);
   providerRef.current = provider;
 
-  const { messages, sendMessage, status, error, stop, regenerate } = useChat({
+  const { messages, setMessages, sendMessage, status, error, stop, regenerate, clearError } = useChat({
     // MVP without a database: 1 conversation per game, lost on refresh.
     id: `game-${game.id}`,
     transport,
     // Phase M: the answer's numbers come from the server in the metadata; none on abort or error.
     onFinish: ({ message, isAbort, isError }) => {
       if (isAbort || isError) return;
+      // The metadata says how many questions are left; 0 left already shows the limit card.
+      const left = freeQuestionsLeftOf(message.metadata);
+      if (left !== undefined) setFree((prev) => freeAfterAnswer(prev, left));
       const client = analyticsClient();
       for (const [name, props] of answerEvents(game.id, { text: textOfParts(message), metadata: message.metadata })) {
         track(client, name, props as never);
       }
     },
     onError: (err) => {
+      // A refusal of the free test shows its card at once; any error may have given the question
+      // back, so the balance is read again.
+      const block = freeBlockOf(err);
+      if (block) setFree((prev) => freeAfterBlock(prev, block));
+      refreshFree();
       track(analyticsClient(), "chat_error", { kind: chatErrorKind(err), provider: providerRef.current });
     },
   });
@@ -134,6 +162,29 @@ export function ChatScreen({ game }: ChatScreenProps) {
     track(analyticsClient(), "answer_feedback", feedbackProps(game.id, answer?.metadata, model, value));
   }
 
+  // What ChatView shows of the free test: nothing with a key of their own or with the test off.
+  const freeView: ChatViewFree | undefined =
+    apiKey !== null || (free !== "loading" && !free.enabled)
+      ? undefined
+      : free === "loading"
+        ? { state: "loading" }
+        : {
+            state: "ready",
+            limit: free.limit,
+            questionsLeft: free.questionsLeft,
+            ...(free.code ? { block: { code: free.code, ...(free.resetsAt ? { resetsAt: free.resetsAt } : {}) } } : {}),
+          };
+
+  /** The last question was refused by the free test: put it back in the field, so a saved key can send it. */
+  function takeBackRefusedQuestion() {
+    if (!freeBlockOf(error)) return;
+    const last = messages.at(-1);
+    if (last?.role !== "user") return;
+    setInput((current) => (current === "" ? textOfParts(last) : current));
+    setMessages(messages.slice(0, -1));
+    clearError();
+  }
+
   return (
     <ChatView
       game={game}
@@ -141,6 +192,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
       status={status}
       errorMessage={error ? chatErrorMessage(error, locale) : undefined}
       errorKind={error ? chatErrorKind(error) : undefined}
+      errorOffersKey={error ? chatErrorOffersKey(error) : undefined}
+      free={freeView}
       input={input}
       onInputChange={setInput}
       onSubmit={() => send(input)}
@@ -156,6 +209,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
           saveProviderKey(provider, key);
           // Even if the browser refuses to store it, the key works until the page is closed.
           setKeys((prev) => ({ ...prev, [provider]: key }));
+          takeBackRefusedQuestion();
           // Only the provider: the key never goes to the analytics.
           track(analyticsClient(), "byok_key_added", { provider });
         },

@@ -51,7 +51,9 @@
     "contact": "Abra uma issue no GitHub",
     "accountTitle": "Conta e favoritos (opcional)",
     "account": "Entrar com Google ou GitHub é opcional e serve só para guardar seus jogos favoritos. Se você entrar, guardamos o nome, e-mail e o endereço da foto que o Google ou o GitHub nos passam, e a sua lista de favoritos. O login usa um cookie de sessão, que só diz que você entrou; não guardamos senha, IP nem navegador. Em \"Sua conta\" você vê esses dados e pode excluir a conta, o que apaga tudo na hora (direito previsto na LGPD).",
-    "accountLink": "Sua conta"
+    "accountLink": "Sua conta",
+    "free": "Se você pergunta sem chave própria, usamos o teste grátis do site. Nele, a sua pergunta e o histórico desta conversa (só o texto, até 12 mil caracteres) vão para a Anthropic pela conta do site, que gera a resposta. Isso vale só para quem usa sem chave; com a sua chave, vale o que está acima.",
+    "freeCookie": "Para contar suas 5 perguntas por dia, o teste grátis guarda no seu navegador um cookie chamado rb_free, com um número aleatório assinado, por 35 dias. Nos nossos contadores ficam só códigos feitos a partir desse número e do seu IP (HMAC, sem dar para voltar ao original), junto com a contagem do dia e do gasto; tudo isso é apagado depois de 35 dias. O cookie é só para essa contagem: não serve para publicidade nem para identificar você."
   },
   "catalog": {
     "title": "Qual jogo está na mesa?",
@@ -116,6 +118,42 @@
       "open": "Manual de {publisher}, sob a licença {license}.",
       "authorized": "Manual de {publisher}, usado com autorização.",
       "reserved": "Manual de {publisher}. Todos os direitos são da editora."
+    },
+    "free": {
+      "tokens": "{count, plural, =0 {Nenhuma pergunta grátis hoje} one {# pergunta grátis hoje} other {# perguntas grátis hoje}}",
+      "card": {
+        "action": "Continuar com minha chave",
+        "person": {
+          "title": "Suas fichas de hoje acabaram",
+          "body": "Amanhã você ganha mais {limit}."
+        },
+        "ip": {
+          "title": "Esta conexão já gastou as fichas de hoje",
+          "body": "Muita gente perguntou pela mesma rede. O teste volta amanhã."
+        },
+        "group": {
+          "title": "As fichas deste mês acabaram",
+          "body": "O teste grátis volta em {date}.",
+          "bodyNoDate": "O teste grátis volta no mês que vem."
+        },
+        "siteDay": {
+          "title": "O teste grátis chegou ao limite de hoje",
+          "body": "Ele volta amanhã."
+        },
+        "siteMonth": {
+          "title": "O teste grátis chegou ao limite do mês",
+          "body": "Ele volta em {date}.",
+          "bodyNoDate": "Ele volta no mês que vem."
+        },
+        "ipUnknown": {
+          "title": "O teste grátis não está disponível agora",
+          "body": "Não consegui identificar a sua conexão."
+        },
+        "invite": {
+          "title": "Este convite não está disponível",
+          "body": "Ele venceu ou foi desligado."
+        }
+      }
     }
   },
   "keySettings": {

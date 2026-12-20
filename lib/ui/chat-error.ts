@@ -1,3 +1,4 @@
+import { FREE_BLOCK_CODES, type FreeBlockCode } from "../core/api";
 import {
   ALL_FRIENDLY_MESSAGES,
   friendlyErrorKey,
@@ -19,7 +20,11 @@ export function chatErrorMessage(error: unknown, locale?: string): string {
   const msg = error instanceof Error ? error.message.trim() : "";
   if (KNOWN.has(msg)) return msg;
   const fromJson = jsonErrorField(msg);
-  return fromJson !== undefined && KNOWN.has(fromJson) ? fromJson : friendlyErrors(locale).generic;
+  if (fromJson !== undefined && KNOWN.has(fromJson)) return fromJson;
+  // The free test's blocks carry a message the server wrote in the site language, with the date in it.
+  const code = jsonField(msg, "code");
+  if (fromJson !== undefined && typeof code === "string" && isFreeBlockCode(code)) return fromJson;
+  return friendlyErrors(locale).generic;
 }
 
 /**
@@ -33,15 +38,58 @@ export function chatErrorKind(error: unknown): FriendlyErrorKey {
 }
 
 function jsonErrorField(raw: string): string | undefined {
+  const error = jsonField(raw, "error");
+  return typeof error === "string" ? error : undefined;
+}
+
+/** A field of the JSON body the transport leaves in an HTTP error's message, or undefined. */
+function jsonField(raw: string, name: string): unknown {
   try {
     const body: unknown = JSON.parse(raw);
-    if (typeof body === "object" && body !== null && "error" in body && typeof body.error === "string") {
-      return body.error;
-    }
+    if (typeof body === "object" && body !== null && name in body) return (body as Record<string, unknown>)[name];
   } catch {
     // not JSON
   }
   return undefined;
+}
+
+function isFreeBlockCode(code: string): code is FreeBlockCode {
+  return (FREE_BLOCK_CODES as readonly string[]).includes(code);
+}
+
+/** Blocks the screen shows as the limit card (the others are errors with the key shortcut). */
+const LIMIT_CODES: ReadonlySet<string> = new Set<FreeBlockCode>([
+  "free_person_limit",
+  "free_ip_limit",
+  "free_group_limit",
+  "free_site_day_limit",
+  "free_site_month_limit",
+]);
+
+/**
+ * The free test's 429 for a useChat error: its code and, when valid, when it lifts (ISO). Only the
+ * limits that become the card; undefined for any other error.
+ */
+export function freeBlockOf(error: unknown): { code: FreeBlockCode; resetsAt?: string } | undefined {
+  const raw = error instanceof Error ? error.message.trim() : "";
+  const code = jsonField(raw, "code");
+  if (typeof code !== "string" || !LIMIT_CODES.has(code) || !isFreeBlockCode(code)) return undefined;
+  const resetsAt = jsonField(raw, "resetsAt");
+  const valid = typeof resetsAt === "string" && !Number.isNaN(Date.parse(resetsAt));
+  return { code, ...(valid ? { resetsAt } : {}) };
+}
+
+/** Free-test errors that are not the limit card but still lead to the person's own key. */
+const FREE_KEY_CODES: ReadonlySet<string> = new Set(["free_ip_unknown", "free_invite_unavailable", "free_unavailable", "free_input_too_large"]);
+const FREE_KEY_KINDS: ReadonlySet<FriendlyErrorKey> = new Set<FriendlyErrorKey>(["freeUnavailable", "freeTooLarge"]);
+
+/** Does this useChat error get the shortcut to the key panel? A key error, or a free-test one the own key gets around. */
+export function chatErrorOffersKey(error: unknown): boolean {
+  const kind = chatErrorKind(error);
+  if (isKeyErrorKind(kind) || FREE_KEY_KINDS.has(kind)) return true;
+  const raw = error instanceof Error ? error.message.trim() : "";
+  const code = jsonField(raw, "code");
+  return typeof code === "string" && FREE_KEY_CODES.has(code);
 }
 
 /** Errors the key and model panel can fix: the chat offers to open it (V3). */

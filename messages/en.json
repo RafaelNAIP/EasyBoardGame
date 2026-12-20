@@ -51,7 +51,9 @@
     "contact": "Open an issue on GitHub",
     "accountTitle": "Account and favorites (optional)",
     "account": "Signing in with Google or GitHub is optional and only saves your favorite games. If you sign in, we keep the name, email and photo address that Google or GitHub give us, and your list of favorites. Sign-in uses a session cookie, which only says you signed in; we keep no password, IP or browser. In \"Your account\" you can see this data and delete the account, which erases everything at once (a right under Brazil’s LGPD).",
-    "accountLink": "Your account"
+    "accountLink": "Your account",
+    "free": "If you ask without your own key, we use the site's free test. In it, your question and this conversation's history (text only, up to 12,000 characters) go to Anthropic through the site's account, which writes the answer. This applies only to people using the site without a key; with your own key, what is said above applies.",
+    "freeCookie": "To count your 5 questions per day, the free test stores a cookie called rb_free in your browser, holding a signed random number, for 35 days. Our counters keep only codes made from that number and from your IP (HMAC, which cannot be turned back into the original), together with the day's count and spending; all of it is deleted after 35 days. The cookie is only for that count: it is not used for ads or to identify you."
   },
   "catalog": {
     "title": "Which game is on the table?",
@@ -116,6 +118,42 @@
       "open": "Rulebook by {publisher}, under the {license} license.",
       "authorized": "Rulebook by {publisher}, used with permission.",
       "reserved": "Rulebook by {publisher}. All rights belong to the publisher."
+    },
+    "free": {
+      "tokens": "{count, plural, =0 {No free questions today} one {# free question today} other {# free questions today}}",
+      "card": {
+        "action": "Continue with my own key",
+        "person": {
+          "title": "You're out of tokens for today",
+          "body": "Tomorrow you get {limit} more."
+        },
+        "ip": {
+          "title": "This connection has used today's tokens",
+          "body": "Many people asked from the same network. The test comes back tomorrow."
+        },
+        "group": {
+          "title": "This month's tokens are gone",
+          "body": "The free test comes back on {date}.",
+          "bodyNoDate": "The free test comes back next month."
+        },
+        "siteDay": {
+          "title": "The free test hit today's limit",
+          "body": "It comes back tomorrow."
+        },
+        "siteMonth": {
+          "title": "The free test hit this month's limit",
+          "body": "It comes back on {date}.",
+          "bodyNoDate": "It comes back next month."
+        },
+        "ipUnknown": {
+          "title": "The free test isn't available right now",
+          "body": "I couldn't identify your connection."
+        },
+        "invite": {
+          "title": "This invite isn't available",
+          "body": "It expired or was turned off."
+        }
+      }
     }
   },
   "keySettings": {

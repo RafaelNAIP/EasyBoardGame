@@ -1,3 +1,4 @@
+import type { FreeBlockCode } from "../core/api";
 import { decideFreeTier, planFreeTier, type FreeAsker, type FreeCounterReason } from "../core/free-tier";
 import type { UsageStore } from "../core/ports";
 import type { Retriever } from "../core/retriever";
@@ -18,7 +19,7 @@ export interface FreeDeps {
 export type FreeAsk = Pick<FreeAsker, "personId" | "invite">;
 
 /** Stable machine-readable code of each block, for the screen (G3). */
-const BLOCK_CODES: Record<FreeBlockReason, string> = {
+export const BLOCK_CODES: Record<FreeBlockReason, FreeBlockCode> = {
   person: "free_person_limit",
   ip: "free_ip_limit",
   ip_unknown: "free_ip_unknown",
@@ -54,7 +55,7 @@ export type FreeReservation =
   | { ok: false; response: Response };
 
 /** Rejects after `ms` (and frees the timer when the work finishes first). */
-function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+export function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error("free tier reservation timed out")), ms);

@@ -1279,8 +1279,9 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
       aplicada e trava provada no Neon com 60 pedidos ao mesmo tempo em 2026-12-20 (detalhe no
       docs/PLANO-TESTE-GRATIS.md)
 - [x] G2 · Rota do chat com a chave separada do grátis (`FREE_API_KEY`, `FREE_TIER`) — feito em
-      2026-12-20, **não publicado** (sem as variáveis o site é o de hoje; falta o G3). Detalhe no docs/PLANO-TESTE-GRATIS.md
-- [ ] G3 · Tela: contador, avisos de limite e privacidade
+      2026-12-20, **não publicado** (sem as variáveis o site é o de hoje). Detalhe no docs/PLANO-TESTE-GRATIS.md
+- [x] G3 · Tela: contador "Fichas na mesa", cartão de limite e privacidade — feito em 2026-12-20,
+      **não publicado** (`GET /api/free`; detalhe no docs/PLANO-TESTE-GRATIS.md)
 - [ ] G4 · Convites por link e QR code (`npm run convite`)
 - [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade
 - [ ] G6 · App Android (depois do piloto)

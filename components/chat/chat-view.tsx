@@ -6,7 +6,11 @@ import { Link } from "@/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
 import type { FriendlyErrorKey } from "@/lib/llm/friendly-errors";
+import type { FreeBlockCode } from "@/lib/core/api";
 import { isKeyErrorKind } from "@/lib/ui/chat-error";
+import { freeCardKind } from "@/lib/ui/free-balance";
+import { FreeLimitCard } from "./free-limit-card";
+import { FreeTokens } from "./free-tokens";
 import { ChatBubble, type FeedbackValue } from "./chat-bubble";
 import { ChatInput } from "./chat-input";
 import { SuggestionChips } from "./suggestion-chips";
@@ -21,6 +25,21 @@ export interface ChatViewMessage {
   role: "user" | "assistant";
   text: string;
 }
+
+/**
+ * What the screen shows of the free test (Phase G3). Absent = the test is off or the person uses
+ * their own key: the screen is the one it always was.
+ */
+export type ChatViewFree =
+  | { state: "loading" }
+  | {
+      state: "ready";
+      /** Questions per day (5, or 15 with an invite). */
+      limit: number;
+      questionsLeft: number;
+      /** Set when the test would refuse the next question: the limit card replaces the field. */
+      block?: { code: FreeBlockCode; resetsAt?: string };
+    };
 
 export interface ChatViewProps {
   /** publisher/license come from meta.json: the page credits the publisher (F11). */
@@ -39,6 +58,10 @@ export interface ChatViewProps {
   errorMessage?: string;
   /** The error's kind (chatErrorKind): key errors get a shortcut to the key panel (V3). */
   errorKind?: FriendlyErrorKey;
+  /** The error can be got around with the person's own key (a free-test one the kind alone does not say). */
+  errorOffersKey?: boolean;
+  /** The free test's counter and limit (Phase G3). */
+  free?: ChatViewFree;
   input: string;
   onInputChange: (value: string) => void;
   onSubmit: () => void;
@@ -102,8 +125,12 @@ export function ChatView(props: ChatViewProps) {
 
   const panelId = useId();
   const [panelOpen, setPanelOpen] = useState(false);
-  // No free trial: with no saved key, the empty chat asks for one (unless the header panel is open).
-  const askKeyInEmptyState = !props.keySettings.savedKey && !panelOpen;
+  // A saved key always wins: the free test is for people without one.
+  const free = props.keySettings.savedKey ? undefined : props.free;
+  const block = free?.state === "ready" ? free.block : undefined;
+  // Free test on (or about to be known): the chat opens ready to ask. Otherwise, with no saved key,
+  // the empty chat asks for one (unless the header panel is open).
+  const askKeyInEmptyState = !props.keySettings.savedKey && !free && !panelOpen;
 
   const logRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
@@ -179,7 +206,7 @@ export function ChatView(props: ChatViewProps) {
               </div>
               {askKeyInEmptyState && <KeySettings {...props.keySettings} />}
               <p className="text-sm font-bold text-muted-foreground">{t("suggestionsHeading")}</p>
-              <SuggestionChips layout="list" suggestions={suggestions} onPick={props.onPick} />
+              <SuggestionChips layout="list" suggestions={suggestions} onPick={props.onPick} disabled={block !== undefined} />
             </div>
           ) : (
             turns.map((turn, i) => {
@@ -224,24 +251,31 @@ export function ChatView(props: ChatViewProps) {
       <footer className="shrink-0 border-t border-border/60 bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
         <div className="mx-auto max-w-3xl">
           {/* V3 "Aviso na mesa": the error sits right above the field, where the user acts next. */}
-          {status === "error" && (
+          {status === "error" && !block && (
             <div className="mb-3">
               <ErrorState
                 title={t("errorTitle")}
                 description={errorMessage}
                 onRetry={props.onRetry}
-                action={isKeyErrorKind(errorKind) ? { label: t("openKeySettings"), onClick: () => setPanelOpen(true) } : undefined}
+                action={props.errorOffersKey || isKeyErrorKind(errorKind) ? { label: t("openKeySettings"), onClick: () => setPanelOpen(true) } : undefined}
               />
             </div>
           )}
-          <ChatInput
-            value={input}
-            onChange={props.onInputChange}
-            onSubmit={props.onSubmit}
-            onStop={props.onStop}
-            busy={busy}
-            placeholder={t("placeholder")}
-          />
+          {block && free?.state === "ready" ? (
+            <FreeLimitCard kind={freeCardKind(block.code)} limit={free.limit} resetsAt={block.resetsAt} onUseKey={() => setPanelOpen(true)} />
+          ) : (
+            <>
+              {free?.state === "ready" && <FreeTokens limit={free.limit} left={free.questionsLeft} />}
+              <ChatInput
+                value={input}
+                onChange={props.onInputChange}
+                onSubmit={props.onSubmit}
+                onStop={props.onStop}
+                busy={busy}
+                placeholder={t("placeholder")}
+              />
+            </>
+          )}
           {game.publisher && (
             <p className="mt-2 text-center text-xs text-muted-foreground">
               {t(creditKey(game.license), { publisher: game.publisher, license: game.license ?? "" })}

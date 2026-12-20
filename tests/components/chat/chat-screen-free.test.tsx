@@ -1,0 +1,239 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ChatScreen } from "@/components/chat/chat-screen";
+import { renderStory } from "../../helpers/render-story";
+
+// jsdom here has no usable localStorage (opaque origin), so the saved key is a variable.
+const stored = vi.hoisted(() => ({ key: null as string | null }));
+vi.mock("@/lib/ui/key-storage", async (orig) => ({
+  ...(await orig<typeof import("@/lib/ui/key-storage")>()),
+  loadProviderKey: (provider: string) => (provider === "anthropic" ? stored.key : null),
+  saveProviderKey: (provider: string, key: string) => {
+    if (provider === "anthropic") stored.key = key;
+    return true;
+  },
+  forgetProviderKey: () => {
+    stored.key = null;
+  },
+}));
+
+// Phase G3: ChatScreen with the real useChat and a fake network. Only fetch is replaced: the balance
+// route and the chat route answer what the real ones would (see tests/lib/server/free-balance.test.ts).
+
+const GAME = { id: "exemplo", name: "Jogo de Exemplo", manualVersion: "1ª edição (fictício)" };
+const story = { render: () => <ChatScreen game={GAME} /> };
+const meta = { title: "Tests/ChatScreen", component: ChatScreen };
+const mount = () => renderStory(story, meta);
+
+type Free = Record<string, unknown>;
+let free: Free;
+/** When set, the balance route waits for it (a slow read). */
+let freeGate: Promise<void> | null;
+let chat: () => Response;
+let calls: string[];
+let chatHeaders: Array<Record<string, string>>;
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const ON = (questionsLeft: number, extra: Free = {}): Free => ({ enabled: true, limit: 5, questionsLeft, ...extra });
+const PERSON_BLOCK = { code: "free_person_limit", error: "limite", resetsAt: "2026-12-21T03:00:00.000Z" };
+
+/** A finished answer in the AI SDK's UI message stream, with the free metadata the route sends. */
+function answer(questionsLeft: number): Response {
+  const part = (p: object) => `data: ${JSON.stringify(p)}\n\n`;
+  const body =
+    part({ type: "start", messageId: "a1", messageMetadata: {} }) +
+    part({ type: "text-start", id: "t1" }) +
+    part({ type: "text-delta", id: "t1", delta: "Vence quem tiver mais." }) +
+    part({ type: "text-end", id: "t1" }) +
+    part({ type: "finish", messageMetadata: { free: { questionsLeft } } }) +
+    "data: [DONE]\n\n";
+  return new Response(body, { headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" } });
+}
+
+beforeEach(() => {
+  stored.key = null;
+  calls = [];
+  chatHeaders = [];
+  free = ON(3);
+  freeGate = null;
+  chat = () => json(PERSON_BLOCK, 429);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith("/api/free")) {
+        calls.push("GET free");
+        const answerNow = free;
+        if (freeGate) await freeGate;
+        return json(answerNow);
+      }
+      if (url.endsWith("/api/chat")) {
+        calls.push("POST chat");
+        chatHeaders.push(Object.fromEntries(new Headers(init?.headers).entries()));
+        return chat();
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    }),
+  );
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const field = () => screen.queryByRole("textbox", { name: "Sua pergunta" }) as HTMLTextAreaElement | null;
+const keyPanel = () => screen.queryByLabelText(/^Sua chave da Anthropic/);
+async function ask(text: string) {
+  await userEvent.type(field()!, `${text}{Enter}`);
+}
+
+describe("ChatScreen · teste grátis", () => {
+  it("sem chave e com o grátis ligado: lê o saldo uma vez, mostra as fichas e não pede a chave", async () => {
+    await mount();
+    expect(await screen.findByText("3 perguntas grátis hoje")).toBeInTheDocument();
+    expect(calls).toEqual(["GET free"]);
+    expect(keyPanel()).toBeNull();
+    expect(field()).toBeInTheDocument();
+  });
+
+  it("grátis desligado: a tela de hoje, com o painel da chave e sem fichas", async () => {
+    free = { enabled: false };
+    await mount();
+    expect(await screen.findByLabelText(/^Sua chave da Anthropic/)).toBeInTheDocument();
+    expect(screen.queryByText(/perguntas? grátis hoje/)).toBeNull();
+  });
+
+  it("resposta estranha da rota (sem enabled) conta como desligado", async () => {
+    free = { limit: 5 };
+    await mount();
+    expect(await screen.findByLabelText(/^Sua chave da Anthropic/)).toBeInTheDocument();
+  });
+
+  it("com chave própria salva: não consulta o saldo e não mostra fichas", async () => {
+    stored.key = "sk-ant-teste-0000";
+    await mount();
+    await waitFor(() => expect(field()).toBeInTheDocument());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toEqual([]);
+    expect(screen.queryByText(/perguntas? grátis hoje/)).toBeNull();
+  });
+
+  it("abrir a página já bloqueada: cartão no lugar do campo, sem consultar de novo", async () => {
+    free = ON(0, { code: "free_person_limit", resetsAt: "2026-12-21T03:00:00.000Z" });
+    await mount();
+    expect(await screen.findByRole("region", { name: "Suas fichas de hoje acabaram" })).toBeInTheDocument();
+    expect(field()).toBeNull();
+    expect(calls).toEqual(["GET free"]);
+  });
+
+  it("pergunta com sucesso: sem chave no cabeçalho, e as fichas seguem o metadado da resposta", async () => {
+    chat = () => answer(2);
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("como vence?");
+    expect(await screen.findByText("2 perguntas grátis hoje")).toBeInTheDocument();
+    expect(chatHeaders[0]).not.toHaveProperty("x-llm-key");
+  });
+
+  it("a última ficha gasta já mostra o cartão, sem esperar a próxima pergunta falhar", async () => {
+    free = ON(1);
+    chat = () => answer(0);
+    await mount();
+    await screen.findByText("1 pergunta grátis hoje");
+    // What the server will say when the screen reads the balance again after the answer.
+    free = ON(0, { code: "free_person_limit", resetsAt: "2026-12-21T03:00:00.000Z" });
+    await ask("como vence?");
+    expect(await screen.findByRole("region", { name: "Suas fichas de hoje acabaram" })).toBeInTheDocument();
+    expect(screen.getByText("Vence quem tiver mais.")).toBeInTheDocument();
+  });
+
+  it("429 no meio da conversa: o cartão aparece, a conversa fica, o saldo é lido de novo e nada mais é enviado", async () => {
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    free = ON(0, { code: "free_person_limit", resetsAt: "2026-12-21T03:00:00.000Z" });
+    await ask("como vence?");
+    expect(await screen.findByRole("region", { name: "Suas fichas de hoje acabaram" })).toBeInTheDocument();
+    expect(screen.getByText("como vence?")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(calls.filter((c) => c === "GET free")).toHaveLength(2));
+  });
+
+  it("bloqueado ao abrir: tocar numa sugestão não envia nada", async () => {
+    free = ON(0, { code: "free_person_limit" });
+    await mount();
+    await screen.findByRole("region", { name: "Suas fichas de hoje acabaram" });
+    for (const b of screen.getByRole("group", { name: "Sugestões de pergunta" }).querySelectorAll("button")) await userEvent.click(b);
+    expect(calls).toEqual(["GET free"]);
+  });
+
+  it("429: o cartão aparece na hora, sem esperar a releitura do saldo", async () => {
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    let release = () => {};
+    freeGate = new Promise<void>((r) => (release = r));
+    await ask("como vence?");
+    expect(await screen.findByRole("region", { name: "Suas fichas de hoje acabaram" })).toBeInTheDocument();
+    release();
+  });
+
+  it("chave salva enquanto o saldo ainda era lido: a resposta atrasada não traz as fichas de volta", async () => {
+    let release = () => {};
+    freeGate = new Promise<void>((r) => (release = r));
+    await mount();
+    await userEvent.click(await screen.findByRole("button", { name: "Chave e modelo" }));
+    await userEvent.type(await screen.findByLabelText(/^Sua chave da Anthropic/), "sk-ant-api03-teste-0000");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
+    release();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText(/perguntas? grátis hoje/)).toBeNull();
+  });
+
+  it("erro que devolveu a pergunta: o saldo é lido de novo e as fichas voltam", async () => {
+    chat = () => json({ code: "internal_error", error: "x" }, 500);
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    free = ON(3);
+    await ask("como vence?");
+    await waitFor(() => expect(calls.filter((c) => c === "GET free")).toHaveLength(2));
+    expect(await screen.findByText("3 perguntas grátis hoje")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("limite do mês do site no POST: cartão com a data de volta", async () => {
+    chat = () => json({ code: "free_site_month_limit", error: "x", resetsAt: "2027-01-01T03:00:00.000Z" }, 429);
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    free = ON(3, { code: "free_site_month_limit", resetsAt: "2027-01-01T03:00:00.000Z" });
+    await ask("como vence?");
+    expect(await screen.findByText("Ele volta em 1 de janeiro.")).toBeInTheDocument();
+  });
+
+  it("IP desconhecido no POST: aviso com o atalho da chave, não o cartão", async () => {
+    chat = () => json({ code: "free_ip_unknown", error: "Não consegui identificar sua conexão, então o teste grátis não está disponível agora." }, 429);
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("como vence?");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não consegui identificar sua conexão");
+    expect(screen.getByRole("button", { name: "Abrir chave e modelo" })).toBeInTheDocument();
+  });
+
+  it("salvar a chave depois do limite: o campo volta com a última pergunta, o cartão some e não há mais consulta de saldo", async () => {
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    free = ON(0, { code: "free_person_limit" });
+    await ask("como vence?");
+    await userEvent.click(await screen.findByRole("button", { name: "Continuar com minha chave" }));
+    await userEvent.type(await screen.findByLabelText(/^Sua chave da Anthropic/), "sk-ant-api03-teste-0000");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
+    await waitFor(() => expect(field()).toBeInTheDocument());
+    expect(field()!.value).toBe("como vence?");
+    expect(screen.queryByRole("region", { name: "Suas fichas de hoje acabaram" })).toBeNull();
+    expect(screen.queryByText("como vence?", { selector: "p, div, span" })).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    const reads = calls.filter((c) => c === "GET free").length;
+    chat = () => answer(0);
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    await waitFor(() => expect(chatHeaders.at(-1)).toHaveProperty("x-llm-key", "sk-ant-api03-teste-0000"));
+    expect(calls.filter((c) => c === "GET free")).toHaveLength(reads);
+  });
+});

@@ -40,8 +40,12 @@ liga com `FREE_API_KEY` (chave de um workspace só do teste, com limite mensal),
 (32 caracteres ou mais; assina o cookie da pessoa e esconde pessoa e IP no banco) e `DATABASE_URL`
 (com a migração 0005 aplicada). Sem as duas primeiras, o site fica como antes; só uma delas, ou sem o
 banco, o servidor não sobe; `FREE_TIER=off` desliga sem erro. Vale só para pedidos do próprio site
-(cabeçalho `Origin`), sempre com Haiku 5.5, effort low e o manual inteiro. A tela do contador (G3) e
-os convites (G4) ainda não existem.
+(cabeçalho `Origin`), sempre com Haiku 5.5, effort low e o manual inteiro. A tela (G3) lê o saldo em
+`GET /api/free` (só leitura: não reserva, não chama o modelo, não cria cookie, `Cache-Control: no-store`;
+devolve `{ "enabled": false }` com o grátis desligado ou o banco com erro ou lento, e, ligado, `limit`,
+`questionsLeft` e, se bloqueado, o mesmo `code` e `resetsAt` do POST). Sem chave própria e com o grátis
+ligado, o chat abre pronto, com as "fichas" do dia; no limite, um cartão leva à chave própria. Os
+convites (G4) ainda não existem.
 
 **Limites.** Cada pergunta tem até 2000 caracteres e só as últimas 20 mensagens da conversa vão
 para o modelo (`lib/core/limits.ts`). O limite de requisições por IP fica no firewall da Vercel,
@@ -229,6 +233,7 @@ app/
   [locale]/conta/page.tsx    "Sua conta": dados guardados, sair, excluir (Fase C)
   api/auth/[...all]/route.ts Better Auth (503 com o login desligado)
   api/favoritos/             favoritos de quem entrou
+  api/free/route.ts          GET: saldo do teste grátis (só leitura; lógica em lib/server/free-balance.ts)
   api/chat/route.ts          adaptador Next: lê o JSON, valida uma vez (parseChatRequest) e chama answerChat
 i18n/                        next-intl: idiomas (routing.ts), mensagens por pedido, Link com idioma
 messages/pt-BR.json, en.json textos da tela (mesmas chaves nos dois)
@@ -535,8 +540,8 @@ push (`git.deploymentEnabled: false`), e o `.vercelignore` é uma lista do que *
    ```
 3. **Publicar:** `vercel --prod`.
 4. **Smoke test** no endereço publicado: `/` leva a `/pt-BR` (ou `/en`); o catálogo mostra os
-   jogos; a página de um jogo mostra o crédito da editora embaixo do campo; sem chave, a tela pede
-   a chave; com a sua chave, uma pergunta volta com `(Fonte: …)`. Com o login ligado: "Entrar com
+   jogos; a página de um jogo mostra o crédito da editora embaixo do campo; sem chave (e sem o grátis
+   ligado), a tela pede a chave; com o grátis ligado, o chat abre com as fichas; com a sua chave, uma pergunta volta com `(Fonte: …)`. Com o login ligado: "Entrar com
    Google" e "com GitHub" voltam logado, a estrela guarda o favorito depois de recarregar e
    "Sua conta" mostra seus dados.
 5. **Rate limit (uma vez só):** crie a regra do firewall descrita em *Limites* e confira: com a
