@@ -178,6 +178,8 @@ só um redirecionamento 303, e por isso não chega ao `Referer` nem ao `$current
   redirecionamento para `/<idioma>?convite=invalido`, com o mesmo aviso, sem dizer o motivo.
 - O contador da pessoa é o mesmo no teste aberto e no convite: quem gastou 15 com convite e perde o convite
   no mesmo dia fica no limite do teste aberto (5) até o dia seguinte.
+- As opções do comando vão depois de `--` (`npm run convite -- criar "Loja X" --mostrar-nome`): sem ele o npm fica com
+  elas, e o comando para e avisa. O id do convite nunca começa com `-`.
 - [x] Link `/convite/<código>`: código aleatório, guardado com hash, trocado por cookie assinado
 - [x] `npm run convite` cria, lista, renova e desliga convites, e gera o QR code para imprimir
 - [x] Faixa discreta na tela: "Acesso oferecido por Loja X", só com autorização da loja

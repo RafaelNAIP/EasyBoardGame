@@ -151,12 +151,21 @@ export type ConviteCommand =
   | { cmd: "ligar"; id: string };
 
 const CONVITE_USAGE = `Uso:
-  npm run convite criar "Nome do grupo" [--dias 30] [--mostrar-nome] [--url https://...]
+  npm run convite -- criar "Nome do grupo" [--dias 30] [--mostrar-nome] [--url https://...]
   npm run convite listar
-  npm run convite renovar <id> [--dias 30]
-  npm run convite trocar <id> [--url https://...]
+  npm run convite -- renovar <id> [--dias 30]
+  npm run convite -- trocar <id> [--url https://...]
   npm run convite desligar <id>
   npm run convite ligar <id>`;
+
+/**
+ * Without "--", npm takes our options for itself and the script never sees them: "--mostrar-nome" would
+ * be dropped in silence. npm leaves them in npm_config_*, so stop and show the right way to write it.
+ */
+export function checkNpmKeptFlags(env: Record<string, string | undefined>): void {
+  const kept = ["--dias", "--mostrar-nome", "--url"].filter((f) => env[`npm_config_${f.slice(2).replace("-", "_")}`] !== undefined);
+  if (kept.length) throw new Error(`O npm ficou com ${kept.join(", ")} em vez de passar para o comando. Ponha "--" logo depois de "convite".\n${CONVITE_USAGE}`);
+}
 
 /** Reads the command line of `npm run convite`. Throws a message in Portuguese on anything it does not know. */
 export function parseConviteArgs(argv: string[]): ConviteCommand {

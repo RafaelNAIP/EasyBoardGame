@@ -7,6 +7,7 @@ import {
   inviteLink,
   inviteWarning,
   listInvites,
+  checkNpmKeptFlags,
   parseConviteArgs,
   renewInvite,
   rotateInvite,
@@ -220,5 +221,33 @@ describe("parseConviteArgs", () => {
     [["listar", "extra"], /sobrando|argumento/i],
   ])("argumentos ruins %j: erro em português", (argv, re) => {
     expect(() => parseConviteArgs(argv as string[])).toThrow(re);
+  });
+});
+
+// Without "--", npm keeps the options for itself (they reach the script only as npm_config_*), so
+// "--mostrar-nome" would be dropped in silence.
+describe("checkNpmKeptFlags", () => {
+  it.each([
+    ["--mostrar-nome", { npm_config_mostrar_nome: "true" }],
+    ["--dias", { npm_config_dias: "true" }],
+    ["--dias", { npm_config_dias: "60" }],
+    ["--url", { npm_config_url: "true" }],
+  ])("o npm ficou com %s: para e mostra como escrever", (flag, env) => {
+    expect(() => checkNpmKeptFlags(env)).toThrow(flag);
+    expect(() => checkNpmKeptFlags(env)).toThrow("npm run convite -- criar");
+  });
+  it("sem opção engolida, segue", () => {
+    expect(() => checkNpmKeptFlags({ npm_config_cache: "x", PATH: "y" })).not.toThrow();
+  });
+  it("as instruções de uso trazem o -- em todo comando com opção", () => {
+    let usage = "";
+    try {
+      parseConviteArgs([]);
+    } catch (err) {
+      usage = (err as Error).message;
+    }
+    const withOptions = usage.split("\n").filter((l) => l.includes("[--"));
+    expect(withOptions).toHaveLength(3);
+    for (const line of withOptions) expect(line).toContain("npm run convite -- ");
   });
 });

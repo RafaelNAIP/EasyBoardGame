@@ -25,6 +25,10 @@ describe("generateInviteId", () => {
     expect(id).toMatch(/^[A-Za-z0-9_-]{22}$/);
     expect(id).not.toBe(generateInviteId());
   });
+  it("nunca começa com hífen: na linha de comando ele viraria uma opção e o convite não daria para desligar", () => {
+    const ids = Array.from({ length: 5000 }, generateInviteId);
+    expect(ids.filter((id) => id.startsWith("-"))).toEqual([]);
+  });
 });
 
 describe("hashInviteCode", () => {

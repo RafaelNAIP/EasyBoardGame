@@ -56,9 +56,9 @@ ou desligado leva ao catálogo com o mesmo aviso, sem dizer o motivo. Com `--mos
 (e a `FREE_TIER_SECRET`, só para o gasto aparecer no `listar`):
 
 ```
-npm run convite criar "Nome do grupo" [--dias 30] [--mostrar-nome] [--url https://...]
+npm run convite -- criar "Nome do grupo" [--dias 30] [--mostrar-nome] [--url https://...]
 npm run convite listar
-npm run convite renovar <id> [--dias 30]
+npm run convite -- renovar <id> [--dias 30]
 npm run convite trocar <id>      # código novo; o link antigo para de valer
 npm run convite desligar <id>
 npm run convite ligar <id>

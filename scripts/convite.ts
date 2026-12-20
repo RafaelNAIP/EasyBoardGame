@@ -8,8 +8,15 @@ import { neonSql } from "../lib/infra/db/neon";
 import { PgInviteStore } from "../lib/infra/pg-invite-store";
 import { PgUsageStore } from "../lib/infra/pg-usage-store";
 import { freeKeys } from "../lib/server/free-person";
-import { DEFAULT_SITE_URL } from "../lib/server/invite-admin";
+import { checkNpmKeptFlags, DEFAULT_SITE_URL } from "../lib/server/invite-admin";
 import { runConvite } from "../lib/server/invite-cli";
+
+try {
+  checkNpmKeptFlags(process.env);
+} catch (err) {
+  console.error(err instanceof Error ? err.message : "Falhou.");
+  process.exit(1);
+}
 
 // @next/env is CommonJS: under tsx's ESM loader only the default export exists.
 nextEnv.loadEnvConfig(process.cwd());

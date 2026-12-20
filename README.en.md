@@ -60,9 +60,9 @@ screen says "Acesso oferecido por Loja X" ("Access offered by Shop X"). Whoever 
 with `DATABASE_URL` in `.env.local` (and `FREE_TIER_SECRET`, only so `listar` can show the spend):
 
 ```
-npm run convite criar "Group name" [--dias 30] [--mostrar-nome] [--url https://...]
+npm run convite -- criar "Group name" [--dias 30] [--mostrar-nome] [--url https://...]
 npm run convite listar
-npm run convite renovar <id> [--dias 30]
+npm run convite -- renovar <id> [--dias 30]
 npm run convite trocar <id>      # new code; the old link stops working
 npm run convite desligar <id>
 npm run convite ligar <id>
