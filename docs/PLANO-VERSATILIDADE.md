@@ -94,8 +94,9 @@ Cada etapa segue o TDD do projeto. Uma mudança por vez, para saber qual delas a
 
 ## Ordem sugerida
 
-E1 e E2 antes do piloto do teste grátis (G5): a primeira impressão numa loja depende disso. O FAQ vem
-depois, para o que o manual realmente não cobre. G3 e G4 não dependem deste plano.
+Depois da Fase G (decisão do usuário em 2026-12-20). O FAQ vem em seguida, para o que o manual
+realmente não cobre. O piloto do teste grátis (G5) começa com o prompt atual: anotar as perguntas com
+outros nomes que aparecerem nele, porque servem para o E1.
 
 ## Decisões do usuário
 

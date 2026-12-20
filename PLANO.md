@@ -405,7 +405,7 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
    da estrela já nascerem no visual novo; V3 a V5 depois do C5
 8. **Fase G** · teste grátis com limite de gasto (pedida e aprovada em 2026-12-19). **É a atual**
 9. **Fase E** · respostas mais versáteis (pedida em 2026-12-20, [proposta](docs/PLANO-VERSATILIDADE.md),
-   **espera aprovação**). E1 e E2 antes do piloto do teste grátis (G5)
+   **depois da Fase G**, decisão do usuário em 2026-12-20)
 10. Depois: o resto da Fase A e, se aprovado, o FAQ oficial ([proposta](docs/PLANO-FAQ.md))
 
 **Regras que valem para todas essas fases**
@@ -1288,7 +1288,7 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 **Só o usuário pode fazer, antes do G5:** criar o workspace com limite de US$ 5 e a chave dele no
 Console da Anthropic, conferir a recarga automática, pôr a `FREE_API_KEY` na Vercel e falar com a loja.
 
-## Fase E · Respostas mais versáteis (pedida em 2026-12-20, espera aprovação)
+## Fase E · Respostas mais versáteis (pedida em 2026-12-20, depois da Fase G)
 Origem: "O que é stamina?" no 6: Siege voltou como "não encontrei", e o manual responde com o nome
 Resistência (p. 11). Objetivo: o bot fica **livre para entender a pergunta e preso ao manual para
 afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md](docs/PLANO-VERSATILIDADE.md).
