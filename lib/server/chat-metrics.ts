@@ -36,6 +36,8 @@ export interface AnswerMetrics {
    * has today, for the screen. Absent = their own key: nothing changes for them.
    */
   free?: { questionsLeft: number };
+  /** Present only when the answer hit the output cap and stops mid-text: the screen says so (G5). */
+  cut?: true;
 }
 
 /** What is fixed for the whole answer: the fields of AnswerMetrics that aren't measured. */
@@ -67,6 +69,7 @@ export function answerMetadata(
       retrievalMode: ctx.retrievalMode,
       answerStyle: ctx.answerStyle,
       ...(ctx.free ? { free: ctx.free } : {}),
+      ...(part.finishReason === "length" ? { cut: true as const } : {}),
     };
   };
 }

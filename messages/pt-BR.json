@@ -111,6 +111,7 @@
       "user": "Sua pergunta",
       "assistant": "Resposta do EasyBoardGame",
       "pending": "Consultando o manual…",
+      "cut": "Esta resposta ficou longa demais e parou aqui. Para ver o resto, pergunte sobre uma parte específica.",
       "feedback": {
         "label": "Avalie a resposta",
         "up": "Resposta útil",

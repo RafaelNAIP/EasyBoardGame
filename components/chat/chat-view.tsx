@@ -25,6 +25,8 @@ export interface ChatViewMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
+  /** The answer stopped at the output cap (G5). */
+  cut?: boolean;
 }
 
 /**
@@ -244,6 +246,7 @@ export function ChatView(props: ChatViewProps) {
                       role="assistant"
                       text={answer.text}
                       pending={busy && answer === last}
+                      cut={answer.cut}
                       feedback={props.feedback?.[answer.id] ?? null}
                       // ChatBubble itself hides the rating while the answer is pending.
                       onFeedback={onFeedback ? (value) => onFeedback(answer.id, value) : undefined}

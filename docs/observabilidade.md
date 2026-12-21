@@ -26,7 +26,8 @@ ou com erro do provedor:
 
 **Teste grátis (G2).** O mesmo vale para o `AnswerMetrics` que o servidor manda no fim do stream: o
 campo `free` (`{ questionsLeft }`) só existe nas respostas do grátis, e é o que o G3 mostra na tela.
-Quem usa a própria chave recebe exatamente o que recebia. Para o custo do grátis, filtre os
+Quem usa a própria chave recebe exatamente o que recebia. Nos dois casos, `cut: true` aparece só quando
+a resposta parou no limite de tamanho (`$ai_stop_reason` = `length`), e a tela avisa. Para o custo do grátis, filtre os
 `$ai_generation` com `free_tier = true`.
 
 **Nunca vão:** a pergunta, a resposta, o texto do manual, a chave, a mensagem do provedor (pode

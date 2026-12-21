@@ -23,3 +23,10 @@ export const ComAvaliacaoEmIngles: Story = { ...ComAvaliacao, parameters: { loca
 // V3 "Fichas de regra": inside the rule card the bubble drops its own frame.
 export const PerguntaNaFicha: Story = { args: { ...Usuario.args, inCard: true } };
 export const RespostaNaFicha: Story = { args: { inCard: true } };
+
+/** The answer hit the output cap: the text stops mid-sentence and the note says so. */
+export const Cortada: Story = {
+  args: { text: "**Preparação.** Cada jogador compra 5 cartas (Fonte: 2. Preparação, p. 2).\n\nDepois, o jogador mais novo", cut: true, onFeedback: fn() },
+};
+export const CortadaEmIngles: Story = { ...Cortada, parameters: { locale: "en" } };
+export const CortadaNaFicha: Story = { args: { ...Cortada.args, inCard: true } };

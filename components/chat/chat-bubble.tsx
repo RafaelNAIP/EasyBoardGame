@@ -8,6 +8,8 @@ export interface ChatBubbleProps {
   text: string;
   /** Answer still being generated with no text yet: shows "checking the manual". */
   pending?: boolean;
+  /** The finished answer hit the output cap: a note under the text says it stopped there (G5). */
+  cut?: boolean;
   /** Phase M: rating already given to this answer (null = none yet). */
   feedback?: FeedbackValue | null;
   /** Phase M: shows 👍/👎 under a finished answer. Absent = no rating (questions, old answers). */
@@ -22,7 +24,7 @@ export type FeedbackValue = "up" | "down";
 const RATE_BUTTON =
   "inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60 aria-pressed:text-accent";
 
-export function ChatBubble({ role, text, pending = false, feedback = null, onFeedback, inCard = false }: ChatBubbleProps) {
+export function ChatBubble({ role, text, pending = false, cut = false, feedback = null, onFeedback, inCard = false }: ChatBubbleProps) {
   const t = useTranslations("chat.bubble");
   const isUser = role === "user";
   const showFeedback = !isUser && !pending && onFeedback !== undefined;
@@ -59,6 +61,11 @@ export function ChatBubble({ role, text, pending = false, feedback = null, onFee
         </span>
       ) : (
         <Markdown text={text} />
+      )}
+      {cut && !isUser && !pending && (
+        <p className="mt-3 border-t border-border/60 pt-3 text-sm text-muted-foreground">
+          {t("cut")}
+        </p>
       )}
       {showFeedback && (
         <div role="group" aria-label={t("feedback.label")} className="-mb-2 mt-1 flex justify-end gap-1">

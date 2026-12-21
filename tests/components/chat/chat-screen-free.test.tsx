@@ -45,14 +45,14 @@ const ON = (questionsLeft: number, extra: Free = {}): Free => ({ enabled: true, 
 const PERSON_BLOCK = { code: "free_person_limit", error: "limite", resetsAt: "2026-12-21T03:00:00.000Z" };
 
 /** A finished answer in the AI SDK's UI message stream, with the free metadata the route sends. */
-function answer(questionsLeft: number): Response {
+function answer(questionsLeft: number, extra: Record<string, unknown> = {}, messageId = "a1"): Response {
   const part = (p: object) => `data: ${JSON.stringify(p)}\n\n`;
   const body =
-    part({ type: "start", messageId: "a1", messageMetadata: {} }) +
+    part({ type: "start", messageId, messageMetadata: {} }) +
     part({ type: "text-start", id: "t1" }) +
     part({ type: "text-delta", id: "t1", delta: "Vence quem tiver mais." }) +
     part({ type: "text-end", id: "t1" }) +
-    part({ type: "finish", messageMetadata: { free: { questionsLeft } } }) +
+    part({ type: "finish", messageMetadata: { free: { questionsLeft }, ...extra } }) +
     "data: [DONE]\n\n";
   return new Response(body, { headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" } });
 }
@@ -366,5 +366,41 @@ describe("ChatScreen · medição do bloqueio (G5)", () => {
     await screen.findByText("3 perguntas grátis hoje");
     await ask("como vence?");
     await waitFor(() => expect(errors()).toEqual([{ kind: "generic", provider: "anthropic" }]));
+  });
+});
+
+describe("ChatScreen · resposta cortada", () => {
+  const NOTE = /^Esta resposta ficou longa demais e parou aqui\./;
+
+  it("o servidor diz que cortou: o aviso aparece na resposta e o campo continua aberto", async () => {
+    chat = () => answer(2, { cut: true });
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("Me ensina tudo");
+    expect(await screen.findByText(NOTE)).toBeInTheDocument();
+    expect(field()).toBeInTheDocument();
+  });
+
+  it("resposta completa: sem aviso", async () => {
+    chat = () => answer(2);
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("Como vence?");
+    expect(await screen.findByText("2 perguntas grátis hoje")).toBeInTheDocument();
+    expect(screen.getByText("Vence quem tiver mais.")).toBeInTheDocument();
+    expect(screen.queryByText(NOTE)).toBeNull();
+  });
+
+  it("duas respostas: só a cortada leva o aviso", async () => {
+    chat = () => answer(2, { cut: true });
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("Me ensina tudo");
+    await screen.findByText(NOTE);
+    chat = () => answer(1, {}, "a2");
+    await ask("Como vence?");
+    expect(await screen.findByText("1 pergunta grátis hoje")).toBeInTheDocument();
+    expect(screen.getAllByText("Vence quem tiver mais.")).toHaveLength(2);
+    expect(screen.getAllByText(NOTE)).toHaveLength(1);
   });
 });

@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
+import { answerWasCut } from "@/lib/ui/answer-cut";
 import { chatErrorKind, chatErrorMessage, chatErrorOffersKey, freeBlockOf, freeCodeOf } from "@/lib/ui/chat-error";
 import {
   fetchFreeBalance,
@@ -49,7 +50,7 @@ interface ChatScreenProps {
 }
 
 function toViewMessage(m: UIMessage): ChatViewMessage {
-  return { id: m.id, role: m.role === "user" ? "user" : "assistant", text: textOfParts(m) };
+  return { id: m.id, role: m.role === "user" ? "user" : "assistant", text: textOfParts(m), cut: answerWasCut(m.metadata) };
 }
 
 /** Wires useChat (AI SDK) to ChatView. All presentation lives in ChatView (tested via stories). */

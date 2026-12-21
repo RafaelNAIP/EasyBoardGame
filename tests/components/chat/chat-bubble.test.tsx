@@ -61,3 +61,37 @@ describe("ChatBubble · dentro da ficha (V3)", () => {
     expect(a.className).not.toMatch(/\b(bg-card|self-start|max-w-)/);
   });
 });
+
+// G5: the evals found a long lesson that stopped mid-sentence at the output cap, with no word about it.
+describe("ChatBubble · resposta cortada pelo limite de tamanho", () => {
+  const NOTE = "Esta resposta ficou longa demais e parou aqui. Para ver o resto, pergunte sobre uma parte específica.";
+
+  it("cortada: o aviso vem depois do texto, e a avaliação continua", async () => {
+    await renderStory(S.Cortada, meta);
+    const note = screen.getByText(NOTE);
+    const text = screen.getByText(/o jogador mais novo/);
+    expect(text.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Avalie a resposta" })).toBeInTheDocument();
+  });
+
+  it("dentro da ficha também avisa", async () => {
+    await renderStory(S.CortadaNaFicha, meta);
+    expect(screen.getByText(NOTE)).toBeInTheDocument();
+  });
+
+  it("em inglês", async () => {
+    await renderStory(S.CortadaEmIngles, meta);
+    expect(screen.getByText("This answer got too long and stopped here. To see the rest, ask about a specific part.")).toBeInTheDocument();
+  });
+
+  it("resposta completa, resposta chegando e pergunta: sem aviso", async () => {
+    const whole = await renderStory(S.Assistente, meta);
+    expect(screen.queryByText(NOTE)).toBeNull();
+    whole.unmount();
+    const pending = await renderStory(S.Cortada, meta, { pending: true });
+    expect(screen.queryByText(NOTE)).toBeNull();
+    pending.unmount();
+    await renderStory(S.Usuario, meta, { cut: true });
+    expect(screen.queryByText(NOTE)).toBeNull();
+  });
+});

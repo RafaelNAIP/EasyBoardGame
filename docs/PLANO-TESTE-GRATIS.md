@@ -185,7 +185,11 @@ só um redirecionamento 303, e por isso não chega ao `Referer` nem ao `$current
 - [x] Faixa discreta na tela: "Acesso oferecido por Loja X", só com autorização da loja
 
 ### G5 · Piloto e ajuste
-- [ ] Rodar os evals com os limites do grátis
+- [x] Rodar os evals com os limites do grátis (2026-12-21): **139/139** nos 5 jogos com resposta de até
+      6.000 tokens, US$ 0,07. Mais 7 aulas do zero: as normais usaram de 2.292 a 4.955 tokens; uma do
+      6: Siege pedida "com todos os detalhes" chegou aos 6.000 e saiu cortada, sem aviso
+- [x] Aviso na resposta cortada (2026-12-21): o servidor manda `cut` no fim do stream e a tela diz que ela
+      parou ali. Vale também para a chave própria (8.000 tokens)
 - [ ] Publicar com **1 loja e 1 comunidade** por 30 dias
 - [x] Textos que mencionam a chave revistos (privacidade e README): ela é opcional
 - [ ] Medir no PostHog, só com números: perguntas por grupo, custo real, cache frio ou quente,

@@ -111,6 +111,7 @@
       "user": "Your question",
       "assistant": "EasyBoardGame's answer",
       "pending": "Checking the manual…",
+      "cut": "This answer got too long and stopped here. To see the rest, ask about a specific part.",
       "feedback": {
         "label": "Rate this answer",
         "up": "Helpful answer",
