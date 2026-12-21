@@ -34,7 +34,7 @@ servidor do `LLM_PROVIDER` (`ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` 
 padrão é `false`) nem as chaves: se a flag for ligada num deploy da Vercel (production ou
 preview), o servidor recusa a configuração e ninguém usa a chave do servidor.
 
-**Teste grátis (Fase G, ainda não publicado).** A rota já sabe atender quem não manda chave, com um
+**Teste grátis (Fase G, no ar desde 2026-12-21).** A rota atende quem não manda chave, com um
 teto de US$ 5 por mês (plano em [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md)), mas ele só
 liga com `FREE_API_KEY` (chave de um workspace só do teste, com limite mensal), `FREE_TIER_SECRET`
 (32 caracteres ou mais; assina o cookie da pessoa e esconde pessoa e IP no banco) e `DATABASE_URL`

@@ -1279,19 +1279,20 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
       aplicada e trava provada no Neon com 60 pedidos ao mesmo tempo em 2026-12-20 (detalhe no
       docs/PLANO-TESTE-GRATIS.md)
 - [x] G2 · Rota do chat com a chave separada do grátis (`FREE_API_KEY`, `FREE_TIER`) — feito em
-      2026-12-20, **não publicado** (sem as variáveis o site é o de hoje). Detalhe no docs/PLANO-TESTE-GRATIS.md
+      2026-12-20, publicado em 2026-12-21. Detalhe no docs/PLANO-TESTE-GRATIS.md
 - [x] G3 · Tela: contador "Fichas na mesa", cartão de limite e privacidade — feito em 2026-12-20,
-      **não publicado** (`GET /api/free`; detalhe no docs/PLANO-TESTE-GRATIS.md)
-- [x] G4 · Convites por link e QR code (`npm run convite`) — feito em 2026-12-20, **não publicado**
+      publicado em 2026-12-21 (`GET /api/free`; detalhe no docs/PLANO-TESTE-GRATIS.md)
+- [x] G4 · Convites por link e QR code (`npm run convite`) — feito em 2026-12-20, publicado em 2026-12-21
       (migração `0006_invite_show_name.sql` aplicada no Neon em 2026-12-20; detalhe no docs/PLANO-TESTE-GRATIS.md)
 - [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade
       (2026-12-21: textos revistos, medição do gasto e dos bloqueios prontas e evals com 6.000 tokens de
-      resposta em 139/139; aviso na tela quando a resposta é cortada pelo limite. Faltam a publicação e os
-      alertas de 50% e 80% no PostHog)
+      resposta em 139/139; aviso na tela quando a resposta é cortada pelo limite. **No ar desde
+      2026-12-21**, conferido com uma pergunta grátis no site. Faltam os alertas de 50% e 80% no PostHog, o
+      primeiro convite e os 30 dias do piloto)
 - [ ] G6 · App Android (depois do piloto)
 
-**Só o usuário pode fazer, antes do G5:** criar o workspace com limite de US$ 5 e a chave dele no
-Console da Anthropic, conferir a recarga automática, pôr a `FREE_API_KEY` na Vercel e falar com a loja.
+**Só o usuário pode fazer:** conferir no Console da Anthropic o limite de US$ 5 do workspace e a recarga
+automática, criar os dois alertas no PostHog e falar com a loja. A chave já está na Vercel (2026-12-21).
 
 ## Fase E · Respostas mais versáteis (pedida em 2026-12-20, depois da Fase G)
 Origem: "O que é stamina?" no 6: Siege voltou como "não encontrei", e o manual responde com o nome

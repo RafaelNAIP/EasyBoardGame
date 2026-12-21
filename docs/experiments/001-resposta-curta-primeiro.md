@@ -112,6 +112,11 @@ acima foi mudado.
 - **Relatórios:** `2026-12-08T17-40-22-825Z` (`short_first`), `2026-12-08T17-42-40-209Z`
   (`control`, exemplo) e `2026-12-08T14-29-57-977Z` (`control`, Siege).
 
+## Teste grátis entrou no ar (2026-12-21)
+
+O teste grátis (Fase G) foi publicado em 2026-12-21, com o experimento rodando. Ele traz mais gente e vale
+igual para as duas variantes, então não favorece nenhuma, mas o público muda a partir dessa data.
+
 ## Resultado
 
 (Preencher depois que o experimento parar: datas, respostas por variante, taxas, intervalo de

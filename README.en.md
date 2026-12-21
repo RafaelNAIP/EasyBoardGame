@@ -37,7 +37,7 @@ use and evals). **In production (Vercel) do not set `ALLOW_SERVER_KEY`** (it def
 nor the keys: if the flag is turned on in a Vercel deploy (production or preview), the server rejects
 the configuration and nobody can use the server key.
 
-**Free test (Phase G, not published yet).** The route can already serve people who send no key, with a
+**Free test (Phase G, live since 2026-12-21).** The route serves people who send no key, with a
 US$ 5 monthly cap (plan in [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md), in Portuguese),
 but it only turns on with `FREE_API_KEY` (the key of a workspace made for the test, with a monthly
 limit), `FREE_TIER_SECRET` (32 characters or more; signs the person's cookie and hides person and IP in

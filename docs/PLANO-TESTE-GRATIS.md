@@ -143,7 +143,7 @@ Contador escolhido pelo usuário em 2026-12-20: **"Fichas na mesa"**. Cinco fich
 principal acima do campo, uma se esvazia a cada pergunta, com o texto "3 perguntas grátis hoje". No
 limite, um cartão ocupa o lugar do campo: "Suas fichas de hoje acabaram / Amanhã você ganha mais 5. /
 Continuar com minha chave". Com convite (15 perguntas), uma ficha só e o número ao lado.
-Implementado (2026-12-20), **ainda não publicado** (o grátis só liga com as variáveis do G2). Módulos:
+Implementado (2026-12-20), publicado em 2026-12-21 (o grátis só liga com as variáveis do G2). Módulos:
 `GET /api/free` (`app/api/free/route.ts`, lógica em `lib/server/free-balance.ts`, regra em `freeBalance`
 no `lib/core/free-tier.ts`), `lib/ui/free-balance.ts` e `lib/ui/chat-error.ts` (estado da tela e erros),
 `components/chat/free-tokens.tsx` e `free-limit-card.tsx`, ligação no `chat-view.tsx` e `chat-screen.tsx`.
@@ -161,7 +161,7 @@ painel da chave rola até ficar visível numa conversa longa. O teto por pessoa 
       a ligação do `ChatScreen` com rotas simuladas está em `tests/components/chat/chat-screen-free.test.tsx`)
 
 ### G4 · Convites
-Implementado (2026-12-20), **não publicado**. Migração 0006 aplicada no Neon em 2026-12-20
+Implementado (2026-12-20), publicado em 2026-12-21. Migração 0006 aplicada no Neon em 2026-12-20
 (`npm run convite listar` já lê o banco; nenhum convite criado ainda). Módulos: `lib/core/invite.ts` (regras), porta `InviteStore` e
 `UsageQuestionCounter` (`lib/core/ports.ts`), `lib/infra/pg-invite-store.ts`, `db/migrations/0006_invite_show_name.sql`
 (`show_name`), `lib/server/invite-{code,cookie,session,link,admin,cli}.ts`, `lib/server/qr.ts` (QR local, `uqr`),
@@ -190,7 +190,10 @@ só um redirecionamento 303, e por isso não chega ao `Referer` nem ao `$current
       6: Siege pedida "com todos os detalhes" chegou aos 6.000 e saiu cortada, sem aviso
 - [x] Aviso na resposta cortada (2026-12-21): o servidor manda `cut` no fim do stream e a tela diz que ela
       parou ali. Vale também para a chave própria (8.000 tokens)
-- [ ] Publicar com **1 loja e 1 comunidade** por 30 dias
+- [x] Publicar (2026-12-21). Uma pergunta grátis neste computador (US$ 0,0004, exemplo) e outra no site
+      (US$ 0,0011, Splendor): resposta com fonte, contador de 5 para 4 e, no banco, o custo real no lugar
+      do pior caso reservado
+- [ ] Piloto com **1 loja e 1 comunidade** por 30 dias
 - [x] Textos que mencionam a chave revistos (privacidade e README): ela é opcional
 - [ ] Medir no PostHog, só com números: perguntas por grupo, custo real, cache frio ou quente,
       bloqueios, 👍/👎. **Código pronto (2026-12-21):** `free_group`, `free_questions_left` e
