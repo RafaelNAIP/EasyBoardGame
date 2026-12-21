@@ -1301,9 +1301,9 @@ afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md]
 - **Decisões de 2026-12-21:** anda junto com o piloto da Fase G; o experimento 001 termina antes do prazo,
   como inconclusivo, quando o prompt novo for publicado; o bot pode concluir juntando regras, marcando
   que é conclusão e citando todas elas
-- [ ] E1 · Medir como está hoje: perguntas com outros nomes, de conclusão, vagas e armadilhas novas
-      (53 casos preparados, 33 do 6: Siege e 5 de cada outro jogo; `npm run eval -- --e1` prepara
-      três rodadas, 159 chamadas. Revisão do gabarito e medição real aguardam o usuário.)
+- [x] E1 · Medir como está hoje: perguntas com outros nomes, de conclusão, vagas e armadilhas novas
+      (53 casos, `npm run eval -- --e1`. Ponto de partida em 2026-12-21, 3 rodadas: 143 de 159; outros
+      nomes 29 de 42, conclusões 36 de 36, vagas 24 de 24, armadilhas 54 de 57, nenhuma com regra inventada)
 - [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
 - [ ] E3 · Lista "outros nomes" por jogo (só se o E2 não bastar)
 - [ ] E4 · Comparar effort low e medium (só se ainda faltar)

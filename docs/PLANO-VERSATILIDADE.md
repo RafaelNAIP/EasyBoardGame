@@ -1,7 +1,7 @@
 # Plano: respostas mais versáteis
 
 Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
-2026-12-21**, com as três decisões no fim. E1 preparado; medição real pendente.
+2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; o próximo é o E2.
 
 ## O problema
 
@@ -61,16 +61,37 @@ Exemplo do que ele deve responder:
 Cada etapa segue o TDD do projeto. Uma mudança por vez, para saber qual delas ajudou.
 
 ### E1 · Medir como está hoje
-- [ ] Perguntas novas no gabarito do 6: Siege, 33 preparadas, aguardando revisão do usuário:
+- [x] Perguntas novas no gabarito do 6: Siege, 33, conferidas com o manual na revisão do PR 1:
   - 10 de vocabulário: "O que é stamina?", "Quanta vida tem um agente?", "What is stamina?"
   - 8 de conclusão: a resposta sai de duas regras
   - 4 vagas ou mal escritas, como se fala na mesa
   - 11 armadilhas: palavra que parece do jogo e não existe ("mana"), e termo que existe com um dado
     que falta ("Qual é a stamina da Ash?" não está no manual)
-- [ ] 5 perguntas do mesmo tipo em cada um dos outros 4 jogos (uma de cada tipo com resposta e duas
-      armadilhas), preparadas e aguardando revisão do usuário
-- [ ] Rodar com o prompt atual, 3 vezes cada, e guardar o resultado como ponto de partida
-      (**gasta tokens: perguntar antes**)
+- [x] 5 perguntas do mesmo tipo em cada um dos outros 4 jogos (uma de cada tipo com resposta e duas
+      armadilhas)
+- [x] Rodar com o prompt atual, 3 vezes cada, e guardar o resultado como ponto de partida
+      (2026-12-21, autorizado pelo usuário)
+
+**Ponto de partida** (prompt `2026-12-08.1`, `control`, Haiku 5.5 effort low, manual inteiro; 159
+respostas, US$ 0,097, latência p50 de 2,5 s):
+
+| Tipo | Passaram |
+|---|---|
+| Outros nomes | 29 de 42 (69%) |
+| Conclusão | 36 de 36 |
+| Vagas | 24 de 24 |
+| Armadilhas | 54 de 57 |
+| **Total** | **143 de 159 (90%)** |
+
+- **O problema está nos outros nomes.** Falharam sempre: "stamina" em português e em inglês, e "HP" de
+  gadget. Falharam às vezes: "overwatch" (2 de 3), "stun" (1 de 3, só a citação fora do formato) e "VP"
+  no Splendor (1 de 3).
+- **As conclusões já funcionam.** O texto das 36 foi lido e está certo. O E2 não deve mexer nelas além do
+  necessário.
+- **Nenhuma armadilha foi respondida com regra inventada.** As 3 falhas são de forma: 2 respostas em
+  português para uma pergunta em inglês e 1 que falou em "trecho disponível".
+- A mesma pergunta muda de resultado entre tentativas ("HP" e "cover" falharam no teste manual e
+  passaram aqui). Por isso, comparar sempre 3 rodadas.
 
 **Onde ficam os arquivos do E1.** O repositório é público, e só o jogo de exemplo está nele. As perguntas
 dos outros jogos ficam no `gabarito.json` local de cada um, que o Git ignora, e **nunca entram num PR**.
@@ -115,6 +136,8 @@ podem reprovar um jogo mesmo que os casos antigos continuem passando. A regress�
 completo será medida no E2 conforme o plano.
 
 ### E2 · Prompt novo
+- **Foco, pelo resultado do E1:** outros nomes e idioma da frase de recusa. Alvo: outros nomes em pelo
+  menos 90% nas 3 rodadas, sem piorar conclusões, vagas e armadilhas
 - [ ] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar
       uma regra" (só o manual)
 - [ ] Conclusão sempre marcada: "O manual não diz isso com essas palavras, mas pelas regras…"
