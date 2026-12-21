@@ -147,6 +147,26 @@ completo será medida no E2 conforme o plano.
       prompt só
 - [ ] Rodar E1 de novo e o gabarito completo de todos os jogos
 
+**Primeira medição** (2026-12-21, prompt `2026-12-21.1` do PR 2, mesma configuração do E1; US$ 0,185):
+
+| Tipo | E1 | PR 2 |
+|---|---|---|
+| Outros nomes | 29 de 42 (69%) | 33 de 42 (79%) |
+| Conclusão | 36 de 36 | 36 de 36 |
+| Vagas | 24 de 24 | 23 de 24 |
+| Armadilhas | 54 de 57 | 57 de 57 |
+| **Total** | **143 de 159** | **149 de 159** |
+
+No gabarito completo (192 casos, uma vez), coup, dixit, exemplo e splendor passaram em tudo. O 6: Siege
+reprovou: 7 falhas, entre elas a armadilha "torneio", respondida com uma regra real de assunto parecido.
+
+- **A meta de 90% não foi atingida.** As 9 falhas são sempre as mesmas 3 perguntas: "stamina" em
+  português e em inglês, e "HP" de gadget.
+- **"stamina" não se resolve só com o prompt:** sem ajuda, o modelo a liga a movimento (Correr), não a
+  Resistência. É o caso da lista por jogo (E3).
+- **Falta no prompt:** não abrir com a recusa quando a resposta vem logo abaixo, e não recusar quando a
+  regra geral cobre a situação perguntada.
+
 ### E3 · Lista "outros nomes" por jogo (só se o E2 não bastar)
 - [ ] Lista curta e opcional por jogo: termo do manual → como as pessoas chamam e o nome na edição em
       inglês. Ex.: Resistência → stamina, vida, HP
