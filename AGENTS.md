@@ -13,6 +13,9 @@ entregar o trabalho. Roadmap: [PLANO.md](PLANO.md). Comandos: [README.md](README
 - Branch `codex/<tema>`, criada do `origin/main` atualizado. Uma tarefa por PR.
 - Nunca commit ou push direto no `main`, nem `push --force` numa branch em revisão.
 - Não mexer nas branches e worktrees `claude/*`.
+- Os manuais das editoras e os gabaritos deles só existem na pasta principal (`manuais/`, ignorados pelo
+  Git). Se a tarefa precisar, copiar para a sua pasta, só para uso local. Mudança neles é entregue como
+  arquivo local, nunca no PR, e o PR não leva trechos desses manuais.
 
 ## Só com o "sim" do dono (cada "sim" vale uma vez)
 - `git push` (o pedido pode cobrir também a abertura do PR), merge e deploy.

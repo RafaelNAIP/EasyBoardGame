@@ -403,9 +403,9 @@ passa a medir o que entrega, e as decisões técnicas saem de números. Ordem:
    favoritos no app. **C1 a C4 prontos em 2026-12-09; o C5 (telas) espera o V0 a V2**
 7. **Fase V** · visual (oficializada em 2026-12-09): V0 a V2 antes do C5, para as telas do login e
    da estrela já nascerem no visual novo; V3 a V5 depois do C5
-8. **Fase G** · teste grátis com limite de gasto (pedida e aprovada em 2026-12-19). **É a atual**
-9. **Fase E** · respostas mais versáteis (pedida em 2026-12-20, [proposta](docs/PLANO-VERSATILIDADE.md),
-   **depois da Fase G**, decisão do usuário em 2026-12-20)
+8. **Fase G** · teste grátis com limite de gasto (pedida e aprovada em 2026-12-19). No ar; falta o piloto
+9. **Fase E** · respostas mais versáteis (pedida em 2026-12-20, [plano](docs/PLANO-VERSATILIDADE.md)
+   aprovado em 2026-12-21). **É a atual**, junto com o piloto da Fase G
 10. Depois: o resto da Fase A e, se aprovado, o FAQ oficial ([proposta](docs/PLANO-FAQ.md))
 
 **Regras que valem para todas essas fases**
@@ -1294,10 +1294,13 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 **Só o usuário pode fazer:** conferir no Console da Anthropic o limite de US$ 5 do workspace e a recarga
 automática, criar os dois alertas no PostHog e falar com a loja. A chave já está na Vercel (2026-12-21).
 
-## Fase E · Respostas mais versáteis (pedida em 2026-12-20, depois da Fase G)
+## Fase E · Respostas mais versáteis (aprovada em 2026-12-21)
 Origem: "O que é stamina?" no 6: Siege voltou como "não encontrei", e o manual responde com o nome
 Resistência (p. 11). Objetivo: o bot fica **livre para entender a pergunta e preso ao manual para
 afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md](docs/PLANO-VERSATILIDADE.md).
+- **Decisões de 2026-12-21:** anda junto com o piloto da Fase G; o experimento 001 termina antes do prazo,
+  como inconclusivo, quando o prompt novo for publicado; o bot pode concluir juntando regras, marcando
+  que é conclusão e citando todas elas
 - [ ] E1 · Medir como está hoje: perguntas com outros nomes, de conclusão, vagas e armadilhas novas
 - [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
 - [ ] E3 · Lista "outros nomes" por jogo (só se o E2 não bastar)

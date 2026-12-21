@@ -1,6 +1,7 @@
 # Plano: respostas mais versáteis
 
-Escrito em 2026-12-20, sobre o commit `9191374`. **Proposta, só o plano:** nada mudou no código.
+Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
+2026-12-21**, com as três decisões no fim. Nada mudou no código ainda.
 
 ## O problema
 
@@ -57,6 +58,12 @@ Cada etapa segue o TDD do projeto. Uma mudança por vez, para saber qual delas a
 - [ ] Rodar com o prompt atual, 3 vezes cada, e guardar o resultado como ponto de partida
       (**gasta tokens: perguntar antes**)
 
+**Onde ficam os arquivos do E1.** O repositório é público, e só o jogo de exemplo está nele. As perguntas
+dos outros jogos ficam no `gabarito.json` local de cada um, que o Git ignora, e **nunca entram num PR**.
+Quem trabalha em outra pasta copia de `rulebot/manuais/` só o que precisa, para uso local, e entrega as
+perguntas novas como arquivo local. O PR leva só as perguntas do exemplo e o código, sem trechos dos
+manuais de editoras na descrição.
+
 ### E2 · Prompt novo
 - [ ] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar
       uma regra" (só o manual)
@@ -88,7 +95,8 @@ Cada etapa segue o TDD do projeto. Uma mudança por vez, para saber qual delas a
   prompt novo, e uma armadilha respondida já reprova.
 - **Ligar a palavra errada.** No 6: Siege, "Resistência" é a do agente (p. 11) e também o nível de
   resistência de gadgets e murais (p. 23). O E1 tem pergunta para os dois.
-- **Experimento 001.** Vai até 2027-01-20, e mudar o prompt no meio invalida a comparação.
+- **Experimento 001.** Mudar o prompt no meio invalida a comparação. Por isso ele é encerrado antes de
+  publicar o E2 (decisão 1).
 - **Custo.** O prompt cresce pouco e continua em cache. As respostas de "não encontrei" ficam um pouco
   mais longas.
 
@@ -100,12 +108,16 @@ outros nomes que aparecerem nele, porque servem para o E1.
 
 ## Decisões do usuário
 
-1. **Encerrar o experimento 001 antes do prazo?** Recomendação: sim, como inconclusivo e sem olhar a
-   métrica principal. Ele precisava de cerca de 300 respostas avaliadas por variante, e o próprio
-   documento já previa que o tráfego não chegaria lá. A alternativa é fazer E1 e E2 agora e publicar
-   só depois de 2027-01-20.
-2. **Aceita a resposta por conclusão, marcada como tal?** Recomendação: sim. Sem ela, ele continua
-   recusando o que um jogador experiente deduziria do livro.
+Tomadas em 2026-12-21:
+
+1. **O experimento 001 termina antes do prazo,** como inconclusivo e sem olhar a métrica principal. Ele
+   precisava de cerca de 300 respostas avaliadas por variante, e o próprio documento já previa que o
+   tráfego não chegaria lá. Fica no ar até a publicação do prompt novo (E5); aí todos passam para
+   `control`. O E1 e o E2 não precisam esperar.
+2. **O bot pode responder por conclusão,** sempre marcada como tal e citando todas as regras usadas, com
+   a página. Se as regras não bastarem, continua "Não encontrei isso no manual".
+3. **A Fase E anda junto com o piloto da Fase G.** O piloto mede uso e custo. Anotar a data em que o
+   prompt novo for ao ar, para separar o antes e o depois. O teto de US$ 5 por mês continua valendo.
 
 ## Pronto quando
 

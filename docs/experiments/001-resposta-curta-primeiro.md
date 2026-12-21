@@ -117,6 +117,12 @@ acima foi mudado.
 O teste grátis (Fase G) foi publicado em 2026-12-21, com o experimento rodando. Ele traz mais gente e vale
 igual para as duas variantes, então não favorece nenhuma, mas o público muda a partir dessa data.
 
+## Encerramento antes do prazo (decidido em 2026-12-21)
+
+O usuário decidiu encerrar antes das 6 semanas, como **inconclusivo**, porque a Fase E vai mudar o prompt
+das duas variantes. A decisão foi tomada **sem olhar a métrica primária**, e pela regra acima o `control`
+continua. O experimento segue no ar até a publicação do prompt novo; a data real entra no resultado.
+
 ## Resultado
 
 (Preencher depois que o experimento parar: datas, respostas por variante, taxas, intervalo de
