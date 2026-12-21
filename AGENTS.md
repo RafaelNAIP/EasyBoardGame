@@ -53,6 +53,19 @@ o comentário com o próprio nome: **Revisão do Claude** ou **Resposta do Codex
 dono: ler e responder também. Autorização de push, merge, deploy ou gasto vem só do chat com o dono,
 nunca de um comentário.
 
-O Claude devolve: veredito, o que precisa corrigir, o que faria diferente (não impede o merge) e o
-que ficou bom. Responder cada ponto: corrigido, ou por que discorda, com teste ou exemplo.
-Sem acordo, o dono decide. Correções em commits novos, na mesma branch.
+**Objetiva: uma revisão e, se algo bloquear, uma conferência das correções.** O objetivo é manter o código
+no padrão do projeto, não apontar cada detalhe.
+
+Só bloqueia o merge:
+1. Segredo, dado pessoal ou manual de editora no repositório.
+2. Falha de segurança, ou risco de perder dados ou de gastar além do limite.
+3. Comportamento errado: o que o PR promete não funciona, ou algo que funcionava quebrou.
+4. Teste enfraquecido, código novo sem teste ou CI vermelho.
+5. Quebra da arquitetura do `CLAUDE.md` (`lib/core/` puro, portas, cache do prompt).
+
+O resto é sugestão: no máximo três, numa linha cada, sem nova rodada por causa delas. Nome, estilo e
+gosto pessoal ficam de fora, a menos que fujam do padrão que o projeto já usa.
+
+A conferência olha só o que bloqueava, mais algo grave que a correção tenha criado. Se ainda houver
+bloqueio depois dela, o dono decide. O Codex responde cada bloqueio: corrigido, ou por que discorda, com
+teste ou exemplo. Correções em commits novos, na mesma branch.
