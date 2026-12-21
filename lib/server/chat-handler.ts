@@ -14,7 +14,7 @@ import { FREE_EFFORT, freeWorstCase, historyBytes } from "../core/free-input";
 import { FREE_MAX_OUTPUT_TOKENS } from "../core/limits";
 import { answerCostMicros } from "../core/micro-usd";
 import { usageMetrics } from "../llm/usage";
-import type { GenerationRecord } from "./llm-telemetry";
+import type { FreeUse, GenerationRecord } from "./llm-telemetry";
 import { parseChatRequest, questionOf, type ChatRequest } from "./chat-request";
 import { buildModelMessages } from "./chat-messages";
 import { answerMetadata, errorOutcome, finishOutcome, safeRecord, type GenerationOutcome } from "./chat-metrics";
@@ -102,7 +102,7 @@ export async function answerChat(
   const { gameId, apiKey, model, provider, locale, history } = request;
   const free = request.free === true;
   // The reservation of the free test, once made: closed by settle or release (or left as is).
-  let reservation: { end: ReservationEnd; questionsLeft: number } | undefined;
+  let reservation: { end: ReservationEnd; questionsLeft: number; use: FreeUse } | undefined;
 
   // Wiring bug guard: never serve on the free key without the means to count it.
   if (free && (!deps.free || !freeAsk)) return freeUnavailableResponse(locale);
@@ -147,7 +147,12 @@ export async function answerChat(
         apiKey,
       });
       if (!reserved.ok) return reserved.response;
-      reservation = { end: reservationEnd(deps.free!.usage, reserved.reservationId, apiKey), questionsLeft: reserved.questionsLeft };
+      const { questionsLeft, monthPercent } = reserved;
+      reservation = {
+        end: reservationEnd(deps.free!.usage, reserved.reservationId, apiKey),
+        questionsLeft,
+        use: { group: freeAsk!.invite ? "invite" : "open", questionsLeft, monthPercent },
+      };
     }
 
     // 5. Streaming generation
@@ -165,6 +170,7 @@ export async function answerChat(
         answerStyle,
         chunkIds: chunks.map((c) => c.id),
         ...(free ? { free: true as const } : {}),
+        ...(reservation ? { freeUse: reservation.use } : {}),
         ...outcome,
       });
     let contentSeen = false;

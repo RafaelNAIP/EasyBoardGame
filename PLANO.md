@@ -1285,6 +1285,8 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 - [x] G4 · Convites por link e QR code (`npm run convite`) — feito em 2026-12-20, **não publicado**
       (migração `0006_invite_show_name.sql` aplicada no Neon em 2026-12-20; detalhe no docs/PLANO-TESTE-GRATIS.md)
 - [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade
+      (2026-12-21: textos revistos e medição do gasto e dos bloqueios prontas; faltam evals, publicação e
+      os alertas de 50% e 80% no PostHog)
 - [ ] G6 · App Android (depois do piloto)
 
 **Só o usuário pode fazer, antes do G5:** criar o workspace com limite de US$ 5 e a chave dele no

@@ -18,6 +18,12 @@ vi.mock("@/lib/ui/key-storage", async (orig) => ({
   },
 }));
 
+const analytics = vi.hoisted(() => ({ sent: [] as Array<[string, Record<string, unknown>]> }));
+vi.mock("@/lib/analytics/posthog", async (orig) => ({
+  ...(await orig<typeof import("@/lib/analytics/posthog")>()),
+  analyticsClient: () => ({ capture: (event: string, props: Record<string, unknown>) => void analytics.sent.push([event, props]) }),
+}));
+
 // Phase G3: ChatScreen with the real useChat and a fake network. Only fetch is replaced: the balance
 // route and the chat route answer what the real ones would (see tests/lib/server/free-balance.test.ts).
 
@@ -53,6 +59,7 @@ function answer(questionsLeft: number): Response {
 
 beforeEach(() => {
   stored.key = null;
+  analytics.sent = [];
   calls = [];
   chatHeaders = [];
   free = ON(3);
@@ -340,5 +347,24 @@ describe("ChatScreen · convite (G4)", () => {
     expect(screen.queryByText(/Acesso oferecido por/)).toBeNull();
     expect(screen.queryByRole("region", { name: "Este convite não está disponível" })).toBeNull();
     expect(screen.getByText("Este convite não vale mais.")).toBeInTheDocument();
+  });
+});
+
+describe("ChatScreen · medição do bloqueio (G5)", () => {
+  const errors = () => analytics.sent.filter(([name]) => name === "chat_error").map(([, props]) => props);
+
+  it("429 do grátis: chat_error leva o código do bloqueio", async () => {
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("como vence?");
+    await waitFor(() => expect(errors()).toEqual([{ kind: "generic", provider: "anthropic", freeBlock: "free_person_limit" }]));
+  });
+
+  it("erro comum: sem o campo, para não parecer limite", async () => {
+    chat = () => json({ code: "manual_unavailable", error: "x" }, 500);
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("como vence?");
+    await waitFor(() => expect(errors()).toEqual([{ kind: "generic", provider: "anthropic" }]));
   });
 });

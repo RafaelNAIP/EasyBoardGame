@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { chatErrorKind, chatErrorMessage, chatErrorOffersKey, freeBlockOf } from "@/lib/ui/chat-error";
+import { chatErrorKind, chatErrorMessage, chatErrorOffersKey, freeBlockOf, freeCodeOf } from "@/lib/ui/chat-error";
 import {
   fetchFreeBalance,
   freeAfterAnswer,
@@ -159,7 +159,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
       const block = freeBlockOf(err);
       if (block) setFree((prev) => freeAfterBlock(prev, block));
       refreshFree({ keepBlock: true });
-      track(analyticsClient(), "chat_error", { kind: chatErrorKind(err), provider: providerRef.current });
+      const freeBlock = freeCodeOf(err);
+      track(analyticsClient(), "chat_error", { kind: chatErrorKind(err), provider: providerRef.current, ...(freeBlock ? { freeBlock } : {}) });
     },
   });
 

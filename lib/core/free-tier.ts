@@ -129,6 +129,18 @@ export function questionsLeft(counters: FreeCounter[], used: number[]): number {
   return Math.max(0, counters[i]!.limit - used[i]!);
 }
 
+/**
+ * How much of the site's month cap was already used before this question, in percent, from the use
+ * after its reservation. Rounded down to one decimal. This question's worst case is left out: it is a
+ * reservation, not money spent, and it would fire the 50% and 80% alerts early (Phase G5).
+ */
+export function siteMonthPercent(counters: FreeCounter[], used: number[]): number {
+  const i = counters.findIndex((c) => c.reason === "site_month");
+  if (i < 0) throw new Error("plan has no site month counter");
+  const c = counters[i]!;
+  return Math.floor((Math.max(0, used[i]! - c.amount) * 1000) / c.limit) / 10;
+}
+
 export interface FreeBalanceRead {
   /** Questions the person gets per day (5 open, 15 with an invite). */
   limit: number;

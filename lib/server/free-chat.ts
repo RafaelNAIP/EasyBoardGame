@@ -1,5 +1,5 @@
 import type { FreeBlockCode } from "../core/api";
-import { decideFreeTier, planFreeTier, type FreeAsker, type FreeCounterReason } from "../core/free-tier";
+import { decideFreeTier, planFreeTier, siteMonthPercent, type FreeAsker, type FreeCounterReason } from "../core/free-tier";
 import type { UsageStore } from "../core/ports";
 import type { Retriever } from "../core/retriever";
 import { FREE_RESERVE_TIMEOUT_MS } from "../core/limits";
@@ -51,7 +51,7 @@ function tooLargeResponse(locale: unknown): Response {
 }
 
 export type FreeReservation =
-  | { ok: true; reservationId: string; questionsLeft: number }
+  | { ok: true; reservationId: string; questionsLeft: number; monthPercent: number }
   | { ok: false; response: Response };
 
 /** Rejects after `ms` (and frees the timer when the work finishes first). */
@@ -96,7 +96,7 @@ export async function reserveFreeQuestion(input: ReserveInput): Promise<FreeRese
       return { ok: false, response: blocked(locale, reason, decision.resetsAt, now) };
     }
     if (!result.ok) throw new Error("reserve answer does not match its decision");
-    return { ok: true, reservationId: result.reservationId, questionsLeft: decision.questionsLeft };
+    return { ok: true, reservationId: result.reservationId, questionsLeft: decision.questionsLeft, monthPercent: siteMonthPercent(plan.counters, result.used) };
   } catch (err) {
     console.error("[api/chat] teste grátis: reserva falhou", loggableError(err, apiKey));
     return { ok: false, response: freeUnavailableResponse(locale) };

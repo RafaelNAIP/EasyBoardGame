@@ -24,11 +24,11 @@ Abra `.env.local` e preencha **`ANTHROPIC_API_KEY`** com a sua chave do Claude
 (gere em https://console.anthropic.com → *API Keys*) e deixe **`ALLOW_SERVER_KEY=true`**.
 O `.env.local` está no `.gitignore`; nunca commite a chave.
 
-**Traga sua chave.** O site não paga as perguntas de ninguém: cada pessoa manda a própria
-chave no header `x-llm-key`. Vale chave da Anthropic (Claude), do Google (Gemini) ou da OpenAI
+**Traga sua chave.** Fora do teste grátis (abaixo), o site não paga as perguntas de ninguém: cada
+pessoa manda a própria chave no header `x-llm-key`. Vale chave da Anthropic (Claude), do Google (Gemini) ou da OpenAI
 (GPT): o provedor sai do nome do modelo (`claude-…`, `gemini-…`, `gpt-…`), e o painel
-"Chave e modelo" guarda uma chave por provedor, só no navegador. Sem chave, a rota responde 401
-e o modelo nem é chamado. Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a chave do
+"Chave e modelo" guarda uma chave por provedor, só no navegador. Sem chave e sem o teste
+grátis, a rota responde 401 e o modelo nem é chamado. Com `ALLOW_SERVER_KEY=true`, quem não manda chave usa a chave do
 servidor do `LLM_PROVIDER` (`ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` ou
 `OPENAI_API_KEY`; uso local e evals). **Em produção (Vercel) não defina `ALLOW_SERVER_KEY`** (o
 padrão é `false`) nem as chaves: se a flag for ligada num deploy da Vercel (production ou

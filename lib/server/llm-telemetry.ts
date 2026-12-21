@@ -28,6 +28,17 @@ export interface GenerationRecord {
   error: { kind: string; httpStatus: number | null } | null;
   /** true = served by the free test (Phase G2). Absent = the person's own key. Never who asked. */
   free?: true;
+  /** Use of the free test when this answer was reserved (Phase G5): numbers and an enum, never who. */
+  freeUse?: FreeUse;
+}
+
+export interface FreeUse {
+  /** The open test or an invite; which invite is never told. */
+  group: "open" | "invite";
+  /** Questions the person still has today; 0 = this answer used the last one. */
+  questionsLeft: number;
+  /** Percent of the site's month cap used before this question (the 50% and 80% alerts read it). */
+  monthPercent: number;
 }
 
 export interface CaptureEvent {
@@ -74,6 +85,9 @@ export function posthogGenerationEvent(r: GenerationRecord, distinctId: string):
       chunk_ids: r.chunkIds,
       chunk_count: r.chunkIds.length,
       ...(r.free ? { free_tier: true } : {}),
+      ...(r.freeUse
+        ? { free_group: r.freeUse.group, free_questions_left: r.freeUse.questionsLeft, free_month_percent: r.freeUse.monthPercent }
+        : {}),
     },
   };
 }

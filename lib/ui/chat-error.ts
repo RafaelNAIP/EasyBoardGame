@@ -79,6 +79,12 @@ export function freeBlockOf(error: unknown): { code: FreeBlockCode; resetsAt?: s
   return { code, ...(valid ? { resetsAt } : {}) };
 }
 
+/** The free test's block code of a useChat error, any of them, for the analytics; undefined for other errors. */
+export function freeCodeOf(error: unknown): FreeBlockCode | undefined {
+  const code = jsonField(error instanceof Error ? error.message.trim() : "", "code");
+  return typeof code === "string" && isFreeBlockCode(code) ? code : undefined;
+}
+
 /** Free-test errors that are not the limit card but still lead to the person's own key. */
 const FREE_KEY_CODES: ReadonlySet<string> = new Set(["free_ip_unknown", "free_invite_unavailable", "free_unavailable", "free_input_too_large"]);
 const FREE_KEY_KINDS: ReadonlySet<FriendlyErrorKey> = new Set<FriendlyErrorKey>(["freeUnavailable", "freeTooLarge"]);

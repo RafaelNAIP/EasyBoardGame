@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
+import { FREE_BLOCK_CODES } from "@/lib/core/api";
 import { GameIdSchema } from "@/lib/core/schemas";
 import { LLM_PROVIDERS, isModelName } from "@/lib/core/providers";
 import { ANSWER_STYLES } from "@/lib/core/prompt";
@@ -38,7 +39,8 @@ export const ANALYTICS_EVENTS = {
   answer_feedback: z.object({ game: Game, model: Model, value: z.enum(["up", "down"]), variant: Variant }).strict(),
   model_switched: z.object({ from: Model, to: Model }).strict(),
   byok_key_added: z.object({ provider: Provider }).strict(),
-  chat_error: z.object({ kind: ErrorKind, provider: Provider }).strict(),
+  /** `freeBlock` (Phase G5): the free test said no; without it, a limit would look like a "generic" error. */
+  chat_error: z.object({ kind: ErrorKind, provider: Provider, freeBlock: z.enum(FREE_BLOCK_CODES).optional() }).strict(),
 } as const;
 
 export type AnalyticsEventName = keyof typeof ANALYTICS_EVENTS;

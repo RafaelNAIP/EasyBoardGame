@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chatErrorKind, chatErrorMessage, chatErrorOffersKey, freeBlockOf } from "@/lib/ui/chat-error";
+import { FREE_BLOCK_CODES } from "@/lib/core/api";
+import { chatErrorKind, chatErrorMessage, chatErrorOffersKey, freeBlockOf, freeCodeOf } from "@/lib/ui/chat-error";
 import { FRIENDLY_ERRORS, freeBlockMessage, friendlyErrors } from "@/lib/llm/friendly-errors";
 
 // Phase G3: the 429/422/503 of the free test reach useChat as the raw JSON body in the error's message.
@@ -98,5 +99,21 @@ describe("chatErrorKind · teste grátis", () => {
   it("503 e 422 viram o tipo do aviso; o resto, genérico", () => {
     expect(chatErrorKind(http({ code: "free_unavailable", error: FRIENDLY_ERRORS.freeUnavailable }))).toBe("freeUnavailable");
     expect(chatErrorKind(http(blockBody("free_person_limit", "person")))).toBe("generic");
+  });
+});
+
+// Phase G5: the analytics need to tell a block of the free test from a real error. Only the code leaves.
+describe("freeCodeOf", () => {
+  const withBody = (b: unknown) => new Error(JSON.stringify(b));
+  it.each(FREE_BLOCK_CODES)("%s → o próprio código", (code) => {
+    expect(freeCodeOf(withBody({ code, error: "texto" }))).toBe(code);
+  });
+  it.each([
+    ["erro comum", new Error("boom")],
+    ["código de outra coisa", withBody({ code: "game_not_found", error: "x" })],
+    ["código que não é texto", withBody({ code: 5 })],
+    ["não é um erro", null],
+  ])("%s → undefined", (_n, err) => {
+    expect(freeCodeOf(err)).toBeUndefined();
   });
 });

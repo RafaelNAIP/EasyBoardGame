@@ -27,11 +27,11 @@ Open `.env.local`, fill in **`ANTHROPIC_API_KEY`** with your Claude API key
 (create one at https://console.anthropic.com → *API Keys*) and keep **`ALLOW_SERVER_KEY=true`**.
 `.env.local` is in `.gitignore`; never commit the key.
 
-**Bring your own key.** The site pays for nobody's questions: each person sends their own
-key in the `x-llm-key` header. An Anthropic (Claude), Google (Gemini) or OpenAI (GPT) key works:
+**Bring your own key.** Outside the free test (below), the site pays for nobody's questions: each
+person sends their own key in the `x-llm-key` header. An Anthropic (Claude), Google (Gemini) or OpenAI (GPT) key works:
 the provider comes from the model name (`claude-…`, `gemini-…`, `gpt-…`), and the "Key and model"
-panel keeps one key per provider, only in the browser. Without a key, the route answers 401 and
-the model is never called. With `ALLOW_SERVER_KEY=true`, requests without a key use the server key
+panel keeps one key per provider, only in the browser. Without a key
+and without the free test, the route answers 401 and the model is never called. With `ALLOW_SERVER_KEY=true`, requests without a key use the server key
 of `LLM_PROVIDER` (`ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` or `OPENAI_API_KEY`; local
 use and evals). **In production (Vercel) do not set `ALLOW_SERVER_KEY`** (it defaults to `false`)
 nor the keys: if the flag is turned on in a Vercel deploy (production or preview), the server rejects

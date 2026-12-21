@@ -520,6 +520,28 @@ describe("grátis · metadata e medição", () => {
     for (const secret of [ASK.personId, IP, FREE_KEY]) expect(dump).not.toContain(secret);
   });
 
+  it("o trace leva o grupo, as perguntas que restam e quanto do mês o site já gastou antes desta (G5)", async () => {
+    const s = setup();
+    const plan = planFreeTier({ personId: ASK.personId, ip: IP, invite: null }, new Date(T0), 1);
+    if (!plan.ok) throw new Error("plano deveria existir");
+    const month = plan.counters.find((c) => c.reason === "site_month")!;
+    s.usage.used.set(`${month.scope}|${month.subject ?? ""}|${month.period}`, 2_500_000);
+    await (await ask(s)).text();
+    await flush();
+    expect(s.records[0]!.freeUse).toEqual({ group: "open", questionsLeft: 4, monthPercent: 50 });
+  });
+
+  it("com convite, o grupo é só \"invite\": nunca o id nem o nome", async () => {
+    const s = setup();
+    const invite = { id: "convite-secreto-1", enabled: true, expiresAt: new Date(T0 + 86_400_000) };
+    const parsed = parseChatRequest(body(), null, { llm: s.deps.llm, freeApiKey: FREE_KEY });
+    if (!parsed.ok) throw new Error("pedido deveria valer");
+    await (await answerChat(s.deps, parsed.request, IP, { personId: ASK.personId, invite })).text();
+    await flush();
+    expect(s.records[0]!.freeUse).toEqual({ group: "invite", questionsLeft: 14, monthPercent: 0 });
+    expect(JSON.stringify(s.records)).not.toContain(invite.id);
+  });
+
   it("o trace do erro antes do conteúdo também é marcado, com o tipo real do erro", async () => {
     const s = setup({ model: new MockLanguageModelV2({ doStream: async () => { throw new APICallError({ message: "m", url: "u", requestBodyValues: {}, statusCode: 402, responseBody: "{}" }); } }) });
     await (await ask(s)).text();
@@ -547,6 +569,7 @@ describe("chave própria · nada muda e os contadores não são tocados", () => 
     expect(meta).not.toHaveProperty("free");
     await flush();
     expect(s.records[0]).not.toHaveProperty("free");
+    expect(s.records[0]).not.toHaveProperty("freeUse");
     // The model and the limits are the person's: the server's 1234 output cap and no 6000 override.
     expect(s.model.doStreamCalls[0]!.maxOutputTokens).toBe(1234);
   });

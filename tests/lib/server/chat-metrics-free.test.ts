@@ -53,3 +53,20 @@ describe("posthogGenerationEvent · grátis", () => {
     expect(posthogGenerationEvent(RECORD, "anon_x").properties).not.toHaveProperty("free_tier");
   });
 });
+
+describe("posthogGenerationEvent · uso do grátis (G5)", () => {
+  it("grupo, perguntas que restam e % do mês viram propriedades (0 continua presente)", () => {
+    const p = posthogGenerationEvent({ ...RECORD, free: true, freeUse: { group: "open", questionsLeft: 0, monthPercent: 0 } }, "anon_x").properties;
+    expect(p).toMatchObject({ free_group: "open", free_questions_left: 0, free_month_percent: 0 });
+  });
+
+  it("os números saem como vieram, também com convite", () => {
+    const p = posthogGenerationEvent({ ...RECORD, free: true, freeUse: { group: "invite", questionsLeft: 14, monthPercent: 80.3 } }, "anon_x").properties;
+    expect(p).toMatchObject({ free_group: "invite", free_questions_left: 14, free_month_percent: 80.3 });
+  });
+
+  it("chave própria: nenhuma das três existe", () => {
+    const p = posthogGenerationEvent(RECORD, "anon_x").properties;
+    for (const name of ["free_group", "free_questions_left", "free_month_percent"]) expect(p).not.toHaveProperty(name);
+  });
+});

@@ -83,3 +83,14 @@ describe("PrivacyView · convites (G4)", () => {
     expect(q).toHaveTextContent(/checks the invite on every question/);
   });
 });
+
+describe("PrivacyView · chave própria é opcional (G5)", () => {
+  it("fala da chave só para quem usa a própria", async () => {
+    await renderStory(S.Padrao, meta);
+    expect(section("Sua chave de API")).toHaveTextContent(/^Sua chave de API\s*Se você usa a sua própria chave, ela fica salva só neste navegador/);
+  });
+  it("as métricas dizem que contam os limites atingidos no teste grátis", async () => {
+    await renderStory(S.Padrao, meta);
+    expect(section("Métricas de uso")).toHaveTextContent(/limites atingidos no teste grátis/);
+  });
+});

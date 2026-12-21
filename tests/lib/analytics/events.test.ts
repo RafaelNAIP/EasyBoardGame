@@ -143,3 +143,18 @@ describe("eventos de resposta · variante do experimento 001 (Fase X)", () => {
     expect(sent).toEqual([]);
   });
 });
+
+describe("chat_error · bloqueio do teste grátis (G5)", () => {
+  const send = (props: Record<string, unknown>) => {
+    const sent: unknown[] = [];
+    const ok = track({ capture: (event, p) => void sent.push([event, p]) }, "chat_error", props as never);
+    return { ok, sent };
+  };
+  it("leva o código do bloqueio", () => {
+    const props = { kind: "generic", provider: "anthropic", freeBlock: "free_person_limit" };
+    expect(send(props)).toEqual({ ok: true, sent: [["chat_error", props]] });
+  });
+  it("código desconhecido (texto livre) → o evento não sai", () => {
+    expect(send({ kind: "generic", provider: "anthropic", freeBlock: "qualquer texto" })).toEqual({ ok: false, sent: [] });
+  });
+});

@@ -187,9 +187,13 @@ só um redirecionamento 303, e por isso não chega ao `Referer` nem ao `$current
 ### G5 · Piloto e ajuste
 - [ ] Rodar os evals com os limites do grátis
 - [ ] Publicar com **1 loja e 1 comunidade** por 30 dias
+- [x] Textos que mencionam a chave revistos (privacidade e README): ela é opcional
 - [ ] Medir no PostHog, só com números: perguntas por grupo, custo real, cache frio ou quente,
-      bloqueios, 👍/👎
-- [ ] Avisos de gasto em 50% e 80% do mês
+      bloqueios, 👍/👎. **Código pronto (2026-12-21):** `free_group`, `free_questions_left` e
+      `free_month_percent` no `$ai_generation`; `freeBlock` no `chat_error` (antes o bloqueio saía como
+      erro "generic"). Falta ler os números no piloto
+- [ ] Avisos de gasto em 50% e 80% do mês. **Código pronto (2026-12-21);** falta criar os dois alertas no
+      PostHog, com o site publicado (passos em docs/observabilidade.md)
 - [ ] Com os números, decidir: limites, cache de 1 hora e mais convites
 
 ### G6 · App Android (depois)
