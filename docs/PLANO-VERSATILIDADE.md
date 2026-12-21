@@ -10,12 +10,25 @@ encontrei". O manual em português tem a resposta, com outro nome:
 
 > **Resistência:** o número de ferimentos que precisa ser infligido a um agente para eliminá-lo. (p. 11)
 
-Causa provável, lida no prompt (falta reproduzir, é o E1):
+Causa, lida no prompt e reproduzida pelo usuário no site local em 2026-12-21:
 
 - "stamina" não aparece em nenhum lugar do `clean.md`;
 - o prompt proíbe conhecimento prévio **até para entender a palavra** ("Se o manual não diz, você
   não sabe"). A proibição foi feita para ele não inventar regra, mas pegou o vocabulário junto;
 - quando não acha, o prompt o proíbe de explicar o assunto vizinho. A conversa morre ali.
+
+**O que o teste mostrou** (6: Siege, prompt `control`, uma tentativa de cada):
+
+| Pergunta | O que ele fez |
+|---|---|
+| "stamina", "HP", "cover leve" | Começou com "Não encontrei" e, **logo depois, citou o termo certo** (Resistência, proteção leve) |
+| "vida", "spotado" | Acertou |
+| "mana" (armadilha) | "Não encontrei", certo |
+
+Ou seja, o modelo já faz a ligação entre o inglês e o manual em português. O que o atrapalha é a ordem
+do prompt de recusar quando a palavra não está escrita. Não é preciso um segundo manual em inglês. O E2
+precisa separar dois casos: **equivalente claro** (responder direto, dizendo o nome no manual) e **só um
+assunto parecido** (continuar em "Não encontrei", como em "mana").
 
 O FAQ oficial sozinho não resolve: ele só ajudaria se alguém tivesse perguntado isso à editora.
 
