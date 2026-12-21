@@ -1,7 +1,7 @@
 # Plano: respostas mais versáteis
 
 Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
-2026-12-21**, com as três decisões no fim. Nada mudou no código ainda.
+2026-12-21**, com as três decisões no fim. E1 preparado; medição real pendente.
 
 ## O problema
 
@@ -48,13 +48,14 @@ Exemplo do que ele deve responder:
 Cada etapa segue o TDD do projeto. Uma mudança por vez, para saber qual delas ajudou.
 
 ### E1 · Medir como está hoje
-- [ ] Perguntas novas no gabarito do 6: Siege, cerca de 30, revisadas pelo usuário:
+- [ ] Perguntas novas no gabarito do 6: Siege, 33 preparadas, aguardando revisão do usuário:
   - 10 de vocabulário: "O que é stamina?", "Quanta vida tem um agente?", "What is stamina?"
   - 8 de conclusão: a resposta sai de duas regras
   - 4 vagas ou mal escritas, como se fala na mesa
-  - 8 armadilhas: palavra que parece do jogo e não existe ("mana"), e termo que existe com um dado
+  - 11 armadilhas: palavra que parece do jogo e não existe ("mana"), e termo que existe com um dado
     que falta ("Qual é a stamina da Ash?" não está no manual)
-- [ ] 5 perguntas do mesmo tipo em cada um dos outros jogos
+- [ ] 5 perguntas do mesmo tipo em cada um dos outros 4 jogos (uma de cada tipo com resposta e duas
+      armadilhas), preparadas e aguardando revisão do usuário
 - [ ] Rodar com o prompt atual, 3 vezes cada, e guardar o resultado como ponto de partida
       (**gasta tokens: perguntar antes**)
 
@@ -63,6 +64,42 @@ dos outros jogos ficam no `gabarito.json` local de cada um, que o Git ignora, e 
 Quem trabalha em outra pasta copia de `rulebot/manuais/` só o que precisa, para uso local, e entrega as
 perguntas novas como arquivo local. O PR leva só as perguntas do exemplo e o código, sem trechos dos
 manuais de editoras na descrição.
+
+O E1 tem 53 casos novos identificados por `e1-` no gabarito de cada jogo. No 6: Siege, são
+10 de vocabulário, 8 de conclusão, 4 vagas e 11 armadilhas. Foram necessárias 11 armadilhas
+para preservar o mínimo de 1/3 no gabarito completo. As perguntas antigas e o corretor continuam
+com os critérios de sempre. Se a revisão do usuário mudar a quantidade de casos, atualizar também
+as contagens em `CASE_COUNTS` de `evals/e1.ts`, os testes, o total de chamadas e este plano antes de
+rodar a medição.
+
+**Preparação da medição (sem chamar o modelo nesta etapa).** Depois da revisão das perguntas e da
+autorização de gasto, iniciar o servidor **local**, com a chave autorizada pelo dono, e fixar a
+configuração no processo do servidor: `LLM_PROVIDER=anthropic`, `LLM_MODEL=claude-haiku-5-5`,
+`LLM_EFFORT=low`, `RETRIEVER=full-text`, `RETRIEVAL_MODE=full_context`,
+`ANSWER_STYLE=control`, `ALLOW_SERVER_KEY=true` e `FREE_TIER=off`. O experimento em produção
+continua como está. Usar os mesmos valores ao repetir a comparação depois da mudança de prompt.
+
+No terminal dos evals, apontar `EVAL_BASE_URL` para esse servidor (localhost, porta do servidor)
+e rodar, somente com autorização:
+
+```bash
+npm run eval -- --e1
+```
+
+O comando seleciona só as 53 perguntas novas, confere a presença dos cinco gabaritos e executa
+três rodadas consecutivas (159 chamadas no total). Cada rodada salva um JSON distinto em
+`evals/results/`, com o sufixo `-e1-rodada-N.json`, inclusive quando há reprovação.
+Os resultados ficam locais. Conferir, em cada relatório, versão do prompt, modelo, modo, variante,
+acerto por jogo e por categoria (indicada no id), armadilhas, páginas inválidas, tokens, latência e
+custo. Para conclusões, a conferência humana verifica todas as regras e páginas usadas, pois o
+corretor atual aceita uma das fontes esperadas e não consegue avaliar por si só a dedução nem se
+a resposta apresentou uma regra inexistente depois da frase de recusa. Se houver erro de
+infraestrutura, registrar a falha e pedir autorização antes de repetir chamadas.
+
+A medição de base pode reprovar; isso é o ponto de partida, não motivo para alterar o gabarito.
+Os casos novos também entram no `npm run eval` normal e no `npm run revisar`. Antes do E2, eles
+podem reprovar um jogo mesmo que os casos antigos continuem passando. A regressão do gabarito
+completo será medida no E2 conforme o plano.
 
 ### E2 · Prompt novo
 - [ ] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar

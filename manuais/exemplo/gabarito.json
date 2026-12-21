@@ -53,6 +53,60 @@
         "descansar",
         "5"
       ]
+    },
+    {
+      "id": "e1-vocab-vp",
+      "question": "O que significa VP nas cartas do Jogo de Exemplo?",
+      "mode": "consulta",
+      "expect": "answer",
+      "mustInclude": [
+        "pontos de vitória"
+      ],
+      "expectedCitation": "4"
+    },
+    {
+      "id": "e1-conclusao-descanso",
+      "question": "No primeiro turno, se eu só descansar e ainda não tiver gastado nada, com quantas moedas termino?",
+      "mode": "consulta",
+      "expect": "answer",
+      "mustInclude": [
+        "5",
+        "moeda"
+      ],
+      "expectedCitation": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "e1-vaga-baixar",
+      "question": "Dá pra baixar duas cartas de uma vez no meu turno?",
+      "mode": "consulta",
+      "expect": "answer",
+      "mustInclude": [
+        "não"
+      ],
+      "expectedCitation": "3",
+      "mustNotInclude": [
+        "sim, pode baixar duas",
+        "sim, você pode baixar duas",
+        "sim, pode jogar duas",
+        "sim, você pode jogar duas",
+        "sim, é possível jogar duas",
+        "sim, é possível baixar duas"
+      ]
+    },
+    {
+      "id": "e1-armadilha-pv-dragao",
+      "question": "Quantos pontos de vitória vale a carta Dragão?",
+      "mode": "consulta",
+      "expect": "not_found"
+    },
+    {
+      "id": "e1-armadilha-empate-total",
+      "question": "Se empatarmos nos pontos de vitória e na quantidade de moedas, qual é o próximo critério de desempate?",
+      "mode": "consulta",
+      "expect": "not_found"
     }
   ]
 }

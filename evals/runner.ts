@@ -15,6 +15,8 @@ import path from "node:path";
 import { askBotMeasured } from "./ask-bot";
 import { approve } from "./approval";
 import { loadCases } from "./gabarito";
+import { parseEvalArgs, runE1Rounds, selectE1Cases } from "./e1";
+import type { EvalCase } from "./types";
 import { grade } from "./grade";
 import {
   buildReport,
@@ -31,10 +33,9 @@ const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
 // metadata the server sends with each answer (the server may run with other variables).
 const CONCURRENCY = parseConcurrency(process.env.EVAL_CONCURRENCY);
 
-async function main(): Promise<void> {
+async function runRound(cases: EvalCase[], knownPages: Record<string, number[]>, round?: number): Promise<boolean> {
   const startedAt = new Date();
-  // `npm run eval -- <id> …` runs only those games; with no argument, all of manuais/.
-  const { cases, knownPages } = loadCases(process.argv.slice(2));
+  if (round !== undefined) console.log(`\nE1 · rodada ${round}/3`);
   console.log(`Rodando ${cases.length} casos contra ${BASE_URL}…\n`);
 
   const results = await runCases(
@@ -59,7 +60,8 @@ async function main(): Promise<void> {
   });
   const dir = path.join(process.cwd(), "evals", "results");
   await mkdir(dir, { recursive: true });
-  const file = path.join(dir, reportFileName(startedAt));
+  const name = reportFileName(startedAt);
+  const file = path.join(dir, round === undefined ? name : name.replace(".json", `-e1-rodada-${round}.json`));
   await writeFile(file, `${JSON.stringify(report, null, 2)}\n`, "utf8");
 
   console.log(formatTable(results));
@@ -69,7 +71,7 @@ ${formatPerformance(report.performance)}`);
 
   // Per-game approval (A3): 100% of the traps, no made-up page, ≥ 90% of the rest.
   let allApproved = true;
-  for (const gameId of Object.keys(knownPages)) {
+  for (const gameId of new Set(cases.map((c) => c.gameId))) {
     const a = approve(
       cases.filter((c) => c.gameId === gameId),
       results,
@@ -81,7 +83,18 @@ ${formatPerformance(report.performance)}`);
     );
     for (const r of a.reasons) console.log(`  - ${r}`);
   }
-  process.exitCode = allApproved ? 0 : 1;
+  return allApproved;
+}
+
+async function main(): Promise<void> {
+  // `npm run eval -- <id> …` runs only those games; with no argument, all of manuais/.
+  const { gameIds, e1 } = parseEvalArgs(process.argv.slice(2));
+  const { cases, knownPages } = loadCases(gameIds);
+  const selected = e1 ? selectE1Cases(cases) : cases;
+  const approved = e1
+    ? await runE1Rounds((round) => runRound(selected, knownPages, round))
+    : await runRound(selected, knownPages);
+  process.exitCode = approved ? 0 : 1;
 }
 
 main().catch((err: unknown) => {

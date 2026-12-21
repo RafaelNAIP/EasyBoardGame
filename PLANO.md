@@ -1302,6 +1302,8 @@ afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md]
   como inconclusivo, quando o prompt novo for publicado; o bot pode concluir juntando regras, marcando
   que é conclusão e citando todas elas
 - [ ] E1 · Medir como está hoje: perguntas com outros nomes, de conclusão, vagas e armadilhas novas
+      (53 casos preparados, 33 do 6: Siege e 5 de cada outro jogo; `npm run eval -- --e1` prepara
+      três rodadas, 159 chamadas. Revisão do gabarito e medição real aguardam o usuário.)
 - [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
 - [ ] E3 · Lista "outros nomes" por jogo (só se o E2 não bastar)
 - [ ] E4 · Comparar effort low e medium (só se ainda faltar)
