@@ -84,10 +84,17 @@
       "mode": "consulta",
       "expect": "answer",
       "mustInclude": [
-        "não",
-        "1"
+        "não"
       ],
-      "expectedCitation": "3"
+      "expectedCitation": "3",
+      "mustNotInclude": [
+        "sim, pode baixar duas",
+        "sim, você pode baixar duas",
+        "sim, pode jogar duas",
+        "sim, você pode jogar duas",
+        "sim, é possível jogar duas",
+        "sim, é possível baixar duas"
+      ]
     },
     {
       "id": "e1-armadilha-pv-dragao",

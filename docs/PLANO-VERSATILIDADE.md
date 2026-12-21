@@ -54,7 +54,8 @@ Cada etapa segue o TDD do projeto. Uma mudança por vez, para saber qual delas a
   - 4 vagas ou mal escritas, como se fala na mesa
   - 11 armadilhas: palavra que parece do jogo e não existe ("mana"), e termo que existe com um dado
     que falta ("Qual é a stamina da Ash?" não está no manual)
-- [x] 5 perguntas do mesmo tipo em cada um dos outros 4 jogos (uma de cada tipo com resposta e duas armadilhas)
+- [ ] 5 perguntas do mesmo tipo em cada um dos outros 4 jogos (uma de cada tipo com resposta e duas
+      armadilhas), preparadas e aguardando revisão do usuário
 - [ ] Rodar com o prompt atual, 3 vezes cada, e guardar o resultado como ponto de partida
       (**gasta tokens: perguntar antes**)
 
@@ -67,7 +68,9 @@ manuais de editoras na descrição.
 O E1 tem 53 casos novos identificados por `e1-` no gabarito de cada jogo. No 6: Siege, são
 10 de vocabulário, 8 de conclusão, 4 vagas e 11 armadilhas. Foram necessárias 11 armadilhas
 para preservar o mínimo de 1/3 no gabarito completo. As perguntas antigas e o corretor continuam
-com os critérios de sempre.
+com os critérios de sempre. Se a revisão do usuário mudar a quantidade de casos, atualizar também
+as contagens em `CASE_COUNTS` de `evals/e1.ts`, os testes, o total de chamadas e este plano antes de
+rodar a medição.
 
 **Preparação da medição (sem chamar o modelo nesta etapa).** Depois da revisão das perguntas e da
 autorização de gasto, iniciar o servidor **local**, com a chave autorizada pelo dono, e fixar a
@@ -94,7 +97,9 @@ a resposta apresentou uma regra inexistente depois da frase de recusa. Se houver
 infraestrutura, registrar a falha e pedir autorização antes de repetir chamadas.
 
 A medição de base pode reprovar; isso é o ponto de partida, não motivo para alterar o gabarito.
-A regressão do gabarito completo será medida no E2 conforme o plano.
+Os casos novos também entram no `npm run eval` normal e no `npm run revisar`. Antes do E2, eles
+podem reprovar um jogo mesmo que os casos antigos continuem passando. A regressão do gabarito
+completo será medida no E2 conforme o plano.
 
 ### E2 · Prompt novo
 - [ ] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar
