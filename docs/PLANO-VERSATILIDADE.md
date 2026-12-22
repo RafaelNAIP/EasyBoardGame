@@ -167,11 +167,30 @@ reprovou: 7 falhas, entre elas a armadilha "torneio", respondida com uma regra r
 - **Falta no prompt:** não abrir com a recusa quando a resposta vem logo abaixo, e não recusar quando a
   regra geral cobre a situação perguntada.
 
-### E3 · Lista "outros nomes" por jogo (só se o E2 não bastar)
-- [ ] Lista curta e opcional por jogo: termo do manual → como as pessoas chamam e o nome na edição em
-      inglês. Ex.: Resistência → stamina, vida, HP
-- [ ] Fica fora do `clean.md`, que é transcrição fiel, e entra no contexto junto com o FAQ
-- [ ] Os nomes em inglês vêm do livro em inglês do usuário, conferidos por ele
+### E3 · Lista "outros nomes" por jogo
+
+Aprovada pelo usuário em 2026-12-22, porque a primeira medição do E2 mostrou que o prompt sozinho não
+resolve "stamina". O código começa **depois** que o PR 2 estiver no `main`, em um PR próprio.
+
+- [ ] O usuário confere o rascunho da lista (arquivo local) e, no 6: Siege, os nomes do livro em inglês
+- [ ] Arquivo opcional `manuais/<id>/outros-nomes.json`, fora do `clean.md`, que é transcrição fiel:
+
+```json
+[{ "termo": "Tesouro Central", "nomes": ["banco", "treasury"] }]
+```
+
+- [ ] Validador (`npm run validar`): `termo` tem de existir no `clean.md`; nome repetido em dois termos,
+      lista vazia ou campo desconhecido é erro
+- [ ] A lista entra no fim do bloco do manual, como texto fixo, nos modos `full_context` e `rag`. Diz só
+      que os nomes se referem ao mesmo termo e que a lista **não é fonte de regra nem de citação**
+- [ ] Jogo sem o arquivo: o bloco enviado continua igual, byte a byte (cache e jogos atuais)
+- [ ] Lista de exemplo versionada em `manuais/exemplo/`. As dos outros jogos ficam locais, como o manual
+- [ ] Perguntas de controle novas, escritas antes de medir: nomes que **não** estão na lista, para ver se o
+      bot continua entendendo sozinho, e armadilhas com um nome da lista e um dado que falta
+- [ ] Repetir a medição do E1 e o gabarito completo (gasta tokens: perguntar antes)
+
+**Cuidado ao ler o resultado:** com a lista, "stamina" passa a ter a resposta no contexto. Ela prova que a
+lista funciona, não que o bot entende qualquer nome. Quem mostra isso são as perguntas de controle.
 
 ### E4 · Modelo com mais raciocínio (só se ainda faltar)
 - [ ] Comparar o Haiku 5.5 em effort low e medium nas perguntas de conclusão: acerto, custo e demora
