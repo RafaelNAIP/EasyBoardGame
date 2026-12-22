@@ -12,7 +12,7 @@ In the UI the product is called **EasyBoardGame**; the code and the technical do
 > and a tested evals runner. See [PLANO.md](PLANO.md) (roadmap, in Portuguese).
 >
 > The site and the bot currently answer in Portuguese. English support is planned
-> (see "Localização" in PLANO.md).
+> (see "Localização" in docs/PLANO-HISTORICO.md).
 
 ## Running it
 

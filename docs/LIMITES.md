@@ -1,6 +1,6 @@
 # Limite de uso e custos (desenho)
 
-> **Substituído em 2026-12-01** pelo "traga sua chave" (F10 no PLANO.md): cada pessoa usa a própria
+> **Substituído em 2026-12-01** pelo "traga sua chave" (F10 no PLANO-HISTORICO.md): cada pessoa usa a própria
 > chave, então cota grátis, créditos e pagamento saíram do plano. As **medições de custo** e a
 > **comparação de modelos** abaixo continuam valendo (servem para o seletor de modelo).
 
