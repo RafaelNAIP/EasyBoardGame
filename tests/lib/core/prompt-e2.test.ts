@@ -21,7 +21,11 @@ describe.each(ANSWER_STYLES)("prompt E2 · %s", (style) => {
   });
 
   it("corrige premissas e abre pela resposta com fonte quando o manual permite responder", () => {
-    expect(prompt).toContain("corrigindo uma premissa incorreta, comece pela resposta direta e cite a fonte. Não use a frase de recusa nesse caso.");
+    expect(prompt).toContain("corrigindo uma premissa incorreta sobre algo que o manual define, comece pela resposta direta e cite a fonte. Não use a frase de recusa nesse caso.");
+  });
+
+  it("recusa mecanismo inexistente mesmo quando pode dizer que não existe", () => {
+    expect(prompt).toContain("Se a pergunta pressupõe uma regra, ação ou mecanismo que o manual não define, comece pela frase de recusa, mesmo que seja possível dizer que isso não existe.");
   });
 
   it("escolhe a frase exata de recusa pelo idioma da pergunta completa", () => {
@@ -33,5 +37,6 @@ describe.each(ANSWER_STYLES)("prompt E2 · %s", (style) => {
   it("identifica o prompt novo nos resultados da comparação com o E1", () => {
     expect(promptVersion(style)).not.toMatch(/^2026-12-08\.1(?:\+|$)/);
     expect(promptVersion(style)).not.toMatch(/^2026-12-21\.1(?:\+|$)/);
+    expect(promptVersion(style)).not.toMatch(/^2026-12-21\.2(?:\+|$)/);
   });
 });
