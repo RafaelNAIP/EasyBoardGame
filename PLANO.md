@@ -1293,8 +1293,9 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
       primeiro convite e os 30 dias do piloto)
 - [ ] G6 · App Android (depois do piloto)
 
-**Só o usuário pode fazer:** conferir no Console da Anthropic o limite de US$ 5 do workspace e a recarga
-automática, criar os dois alertas no PostHog e falar com a loja. A chave já está na Vercel (2026-12-21).
+**Só o usuário pode fazer:** criar os dois alertas no PostHog e falar com a loja. A chave já está na Vercel
+(2026-12-21). O limite de US$ 5 do workspace e a recarga automática desligada foram conferidos pelo usuário em
+2026-12-22.
 
 ## Fase E · Respostas mais versáteis (aprovada em 2026-12-21)
 Origem: "O que é stamina?" no 6: Siege voltou como "não encontrei", e o manual responde com o nome

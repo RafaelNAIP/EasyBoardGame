@@ -225,8 +225,8 @@ só um redirecionamento 303, e por isso não chega ao `Referer` nem ao `$current
 ## O que só o dono pode fazer
 
 1. Criar no Console da Anthropic o workspace "EasyBoardGame grátis", com limite mensal de US$ 5 e uma
-   chave só dele.
-2. Conferir na página de cobrança se a recarga automática está desligada, se ela existir na conta.
+   chave só dele. (Limite conferido em 2026-12-22.)
+2. Conferir na página de cobrança se a recarga automática está desligada. (Desligada, 2026-12-22.)
 3. Pôr na Vercel a chave como `FREE_API_KEY` e um segredo aleatório de 32 caracteres ou mais como
    `FREE_TIER_SECRET`. Nunca no chat.
 4. Conversar com a loja e a comunidade do piloto.
