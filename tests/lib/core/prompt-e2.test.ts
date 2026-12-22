@@ -11,7 +11,17 @@ describe.each(ANSWER_STYLES)("prompt E2 · %s", (style) => {
 
   it("recusa equivalências incertas, assuntos próximos e informações ausentes", () => {
     expect(prompt).toMatch(/Não use conhecimento prévio sobre as regras do jogo/);
-    expect(prompt).toMatch(/Se a equivalência for incerta, houver apenas um assunto parecido ou faltar a informação pedida no manual, siga a regra de "Quando não estiver no manual"/);
+    expect(prompt).toContain('Se a equivalência for incerta ou houver apenas um assunto parecido, siga a regra de "Quando não estiver no manual".');
+    expect(prompt).toContain("Uma regra de outro assunto, modo ou variante não serve como resposta à pergunta.");
+    expect(prompt).toContain("Se não for possível responder com as regras do manual, ou seja, se a informação necessária não estiver no bloco <manual>, mesmo que ele traga só trechos, comece a resposta exatamente com a frase do idioma da pergunta.");
+  });
+
+  it("aplica regra geral mesmo sem uma descrição literal do caso", () => {
+    expect(prompt).toContain("aplicando uma regra geral a uma situação que ele não descreve literalmente");
+  });
+
+  it("corrige premissas e abre pela resposta com fonte quando o manual permite responder", () => {
+    expect(prompt).toContain("corrigindo uma premissa incorreta, comece pela resposta direta e cite a fonte. Não use a frase de recusa nesse caso.");
   });
 
   it("escolhe a frase exata de recusa pelo idioma da pergunta completa", () => {
@@ -22,5 +32,6 @@ describe.each(ANSWER_STYLES)("prompt E2 · %s", (style) => {
 
   it("identifica o prompt novo nos resultados da comparação com o E1", () => {
     expect(promptVersion(style)).not.toMatch(/^2026-12-08\.1(?:\+|$)/);
+    expect(promptVersion(style)).not.toMatch(/^2026-12-21\.1(?:\+|$)/);
   });
 });
