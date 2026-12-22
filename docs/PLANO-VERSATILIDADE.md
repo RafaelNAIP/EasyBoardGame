@@ -1,7 +1,7 @@
 # Plano: respostas mais versáteis
 
 Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
-2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` em 2026-12-22; o próximo é o E3.
+2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` e E3 medido em 2026-12-22; falta o bot parar de citar a lista.
 
 ## O problema
 
@@ -147,7 +147,7 @@ completo será medida no E2 conforme o plano.
 - [ ] Se a ligação entre as palavras for incerta, dizer como entendeu em vez de afirmar
 - [x] Vale nos dois estilos de resposta (`control` e `short_first`) e em qualquer idioma, com um
       prompt só
-- [ ] Rodar E1 de novo e o gabarito completo de todos os jogos
+- [x] Rodar E1 de novo e o gabarito completo de todos os jogos (completo com o prompt final: medição do E3)
 
 **Primeira medição** (2026-12-21, prompt `2026-12-21.1` do PR 2, mesma configuração do E1; US$ 0,185):
 
@@ -197,6 +197,7 @@ Aprovada pelo usuário em 2026-12-22, porque a primeira medição do E2 mostrou 
 resolve "stamina". O código começa **depois** que o PR 2 estiver no `main`, em um PR próprio.
 
 - [ ] O usuário confere o rascunho da lista (arquivo local) e, no 6: Siege, os nomes do livro em inglês
+      (conferidos em 2026-12-22: stamina, overwatch, riposte, hatch. Os que faltam ficam fora da lista)
 - [x] Arquivo opcional `manuais/<id>/outros-nomes.json`, fora do `clean.md`, que é transcrição fiel:
 
 ```json
@@ -213,12 +214,35 @@ resolve "stamina". O código começa **depois** que o PR 2 estiver no `main`, em
   normalizados. Nomes associados a termos diferentes também são comparados sem acentos.
   Um arquivo presente e inválido bloqueia o chat antes da recuperação e a preparação dos evals.
   A estimativa de tokens do validador inclui o bloco opcional.
-- [ ] Perguntas de controle novas, escritas antes de medir: nomes que **não** estão na lista, para ver se o
+- [x] Perguntas de controle novas, escritas antes de medir (12, em quatro jogos): nomes que **não** estão na lista, para ver se o
       bot continua entendendo sozinho, e armadilhas com um nome da lista e um dado que falta
-- [ ] Repetir a medição do E1 e o gabarito completo (gasta tokens: perguntar antes)
+- [x] Repetir a medição do E1 e o gabarito completo (gasta tokens: perguntar antes)
+- [ ] O bot não pode falar da lista para a pessoa, e o corretor dos evals tem de reprovar quando falar
+- [ ] Trocar a armadilha de controle do Splendor, que foi mal escrita (depende da aprovação do usuário)
 
 **Cuidado ao ler o resultado:** com a lista, "stamina" passa a ter a resposta no contexto. Ela prova que a
 lista funciona, não que o bot entende qualquer nome. Quem mostra isso são as perguntas de controle.
+
+**Medição do E3** (2026-12-22, prompt `2026-12-22.1`, commit `9f03efd`, Haiku 5.5 em effort low; gabarito
+completo de 204 casos, 3 vezes; US$ 0,28): **601 de 612**, nenhuma página inventada.
+
+| Tipo (casos do E1) | E1 | PR 2 | E3 |
+|---|---|---|---|
+| Outros nomes | 29 de 42 | 36 de 42 | 40 de 42 |
+| Conclusão | 36 de 36 | 36 de 36 | 35 de 36 |
+| Vagas | 24 de 24 | 24 de 24 | 24 de 24 |
+| Armadilhas | 54 de 57 | 57 de 57 | 56 de 57 |
+| **Total** | **143 de 159** | **153 de 159** | **155 de 159** |
+
+- **"stamina" virou Resistência em 6 de 6**, nas duas línguas. Uma delas reprovou só por citar a seção sem a página.
+- Coup, dixit e exemplo aprovados nas 3 rodadas; 6: Siege em 2 de 3 (na outra, uma recusa certa disse
+  "trecho disponível"). Splendor reprovou nas 3, sempre na mesma armadilha de controle.
+- **Essa armadilha foi mal escrita:** "Quantos VP eu perco se devolver um joker?" teve a resposta "nenhum",
+  com a regra de devolução citada. Está certo pelo manual; a pergunta não servia para testar recusa.
+- **Os nomes fora da lista foram entendidos** nas 15 respostas de controle; 2 reprovaram pela forma (página
+  que faltou e "trechos do manual que tenho").
+- **Problema novo:** em 5 das 612 respostas o bot citou a lista para a pessoa ("segundo a lista de
+  equivalências deste manual"). O manual não tem essa lista, e o corretor não pega. Corrigir antes do E5.
 
 ### E4 · Modelo com mais raciocínio (só se ainda faltar)
 - [ ] Comparar o Haiku 5.5 em effort low e medium nas perguntas de conclusão: acerto, custo e demora
