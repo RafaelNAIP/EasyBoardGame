@@ -167,6 +167,19 @@ reprovou: 7 falhas, entre elas a armadilha "torneio", respondida com uma regra r
 - **Falta no prompt:** não abrir com a recusa quando a resposta vem logo abaixo, e não recusar quando a
   regra geral cobre a situação perguntada.
 
+**Segunda medição** (2026-12-22, prompt `2026-12-21.2`, commit `072f642`; US$ 0,19): **151 de 159**.
+Outros nomes 34 de 42, conclusões 36 de 36, vagas 24 de 24, armadilhas 57 de 57.
+
+- **Só "stamina" falha de verdade** (6 de 6, nas duas línguas), e fica para o E3. As outras 2 falhas são do
+  corretor: no Coup, a resposta certa dizia "contestar" e ele exige "contestação". Sem "stamina", outros
+  nomes ficam em 34 de 36 (94%).
+- "HP" de gadget e o boneco na linha de visão passaram nas 3 rodadas. A armadilha "torneio" voltou a recusar.
+- **Gabarito completo (191 casos), uma vez:** 6: Siege, coup e dixit aprovados. Splendor reprovou em uma
+  armadilha (respondeu "não há leilão…" sem abrir com a frase de recusa) e o exemplo em outra (disse
+  "trechos disponíveis"). Nenhuma inventou regra. Uma pergunta deu erro HTTP 500, sem causa identificada.
+- **Falta antes do merge:** corrigir premissa só vale para algo que o manual define; algo que não existe
+  nele continua abrindo com a recusa. Depois, repetir só o Splendor e o exemplo.
+
 ### E3 · Lista "outros nomes" por jogo
 
 Aprovada pelo usuário em 2026-12-22, porque a primeira medição do E2 mostrou que o prompt sozinho não
