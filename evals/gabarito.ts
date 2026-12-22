@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { buildGameCases } from "./game-cases";
+import { MANUAL_FILES } from "../lib/core/ports";
 import type { EvalCase } from "./types";
 
 /**
@@ -27,11 +28,13 @@ export function loadCases(
       if (!existsSync(path.join(dir, file))) throw new Error(`falta manuais/${gameId}/${file}`);
     }
     const gabaritoFile = path.join(dir, "gabarito.json");
+    const otherNamesFile = path.join(dir, MANUAL_FILES.otherNames);
     const built = buildGameCases({
       gameId,
       metaJson: readFileSync(path.join(dir, "meta.json"), "utf8"),
       cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"),
       ...(existsSync(gabaritoFile) && { gabaritoJson: readFileSync(gabaritoFile, "utf8") }),
+      ...(existsSync(otherNamesFile) && { otherNamesJson: readFileSync(otherNamesFile, "utf8") }),
       english,
     });
     cases.push(...built.cases);

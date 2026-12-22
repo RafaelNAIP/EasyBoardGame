@@ -20,11 +20,12 @@ export function buildGameCases(input: {
   metaJson: string;
   cleanMd: string;
   gabaritoJson?: string;
+  otherNamesJson?: string;
   /** Also the standard questions in English (Phase L, `npm run revisar <id> --en`). */
   english?: boolean;
 }): GameCases {
-  const { gameId, metaJson, cleanMd, gabaritoJson, english = false } = input;
-  const report = lintManual({ dir: gameId, metaJson, cleanMd });
+  const { gameId, metaJson, cleanMd, gabaritoJson, otherNamesJson, english = false } = input;
+  const report = lintManual({ dir: gameId, metaJson, cleanMd, otherNamesJson });
   if (!report.ok) {
     const errors = report.issues
       .filter((i) => i.level === "error")

@@ -120,6 +120,7 @@ manuais/<game-id>/
   meta.json      # catalog metadata (validated with Zod)
   clean.md       # the whole manual, in Markdown, in the format described below
   gabarito.json  # the game's test questions (optional, recommended)
+  outros-nomes.json  # equivalent names for the manual's terms (optional)
 ```
 
 The step-by-step guide with a ready-made AI prompt is also on the site's `/en/tutorial` page, and
@@ -138,7 +139,9 @@ the contribution flow is in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
    - every `[marker]` defined in the glossary;
    - no stray symbols or notes inside brackets;
    - pages in order;
-   - a valid `meta.json`.
+   - a valid `meta.json`;
+   - a valid `outros-nomes.json`, if present (a non-empty list of objects with a manual term
+     `termo` and equivalent `nomes`, no names shared by different terms or extra fields).
 
    It also shows the estimated size and the cache cost. `npm test` runs the same validator on
    every game.

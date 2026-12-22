@@ -108,7 +108,7 @@ deploy da Vercel (o build falha). O E2E também cobre as telas de erro (sem chav
 
 ## Adicionar um board game
 
-Cada jogo é uma pasta em `manuais/` com dois arquivos. Não há upload nem banco: o jogo
+Cada jogo é uma pasta em `manuais/` com dois arquivos obrigatórios e arquivos opcionais. Não há upload nem banco: o jogo
 entra no catálogo assim que a pasta é commitada e o app é publicado de novo.
 
 ```
@@ -116,6 +116,7 @@ manuais/<game-id>/
   meta.json   # metadados do catálogo (validados com Zod)
   clean.md    # o manual inteiro, em Markdown, no formato descrito abaixo
   gabarito.json  # perguntas de teste do jogo (opcional, recomendado)
+  outros-nomes.json  # equivalentes dos termos do manual (opcional)
 ```
 
 ### Passo a passo
@@ -130,7 +131,9 @@ manuais/<game-id>/
    - todo `[marcador]` definido no glossário;
    - nenhum símbolo solto nem nota entre colchetes;
    - páginas em ordem;
-   - `meta.json` válido.
+   - `meta.json` válido;
+   - `outros-nomes.json` válido, se existir (lista não vazia de objetos com `termo` do manual e
+     `nomes` equivalentes, sem nomes ambíguos entre termos nem campos extras).
 
    Mostra também o tamanho estimado e o custo do cache. O `npm test` roda o mesmo validador
    em todos os jogos.

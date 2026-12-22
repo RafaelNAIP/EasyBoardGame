@@ -1,12 +1,14 @@
 import { convertToModelMessages, type ModelMessage, type UIMessage } from "ai";
 import type { ContextChunk, GameMeta, LlmProviderId } from "../core/types";
 import { PARTIAL_MANUAL_NOTE, formatManualBlock } from "../core/context";
+import type { OtherName } from "../core/other-names";
 import { buildSystemPrompt, type AnswerStyle } from "../core/prompt";
 import { cacheableSystemMessage } from "../llm/provider";
 
 export interface ModelMessagesInput {
   game: GameMeta;
   chunks: ContextChunk[];
+  otherNames?: readonly OtherName[];
   /** Answer style of experiment 001 (Phase X). Default: control. */
   answerStyle?: AnswerStyle;
   provider: LlmProviderId;
@@ -29,9 +31,9 @@ export interface ModelMessagesInput {
  * The breakpoint moves to the system prompt, the block stays uncached and a fixed note follows it.
  */
 export function buildModelMessages(input: ModelMessagesInput): ModelMessage[] {
-  const { game, chunks, answerStyle, provider, stableManual, history } = input;
+  const { game, chunks, otherNames, answerStyle, provider, stableManual, history } = input;
   const systemPrompt = buildSystemPrompt(answerStyle);
-  const manualBlock = formatManualBlock(game, chunks);
+  const manualBlock = formatManualBlock(game, chunks, otherNames);
   return [
     stableManual ? { role: "system", content: systemPrompt } : cacheableSystemMessage(systemPrompt, provider),
     stableManual ? cacheableSystemMessage(manualBlock, provider) : { role: "system", content: manualBlock },

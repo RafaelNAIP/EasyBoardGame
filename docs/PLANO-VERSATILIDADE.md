@@ -197,18 +197,22 @@ Aprovada pelo usuário em 2026-12-22, porque a primeira medição do E2 mostrou 
 resolve "stamina". O código começa **depois** que o PR 2 estiver no `main`, em um PR próprio.
 
 - [ ] O usuário confere o rascunho da lista (arquivo local) e, no 6: Siege, os nomes do livro em inglês
-- [ ] Arquivo opcional `manuais/<id>/outros-nomes.json`, fora do `clean.md`, que é transcrição fiel:
+- [x] Arquivo opcional `manuais/<id>/outros-nomes.json`, fora do `clean.md`, que é transcrição fiel:
 
 ```json
 [{ "termo": "Tesouro Central", "nomes": ["banco", "treasury"] }]
 ```
 
-- [ ] Validador (`npm run validar`): `termo` tem de existir no `clean.md`; nome repetido em dois termos,
+- [x] Validador (`npm run validar`): `termo` tem de existir no `clean.md`; nome repetido em dois termos,
       lista vazia ou campo desconhecido é erro
-- [ ] A lista entra no fim do bloco do manual, como texto fixo, nos modos `full_context` e `rag`. Diz só
+- [x] A lista entra no fim do bloco do manual, como texto fixo, nos modos `full_context` e `rag`. Diz só
       que os nomes se referem ao mesmo termo e que a lista **não é fonte de regra nem de citação**
-- [ ] Jogo sem o arquivo: o bloco enviado continua igual, byte a byte (cache e jogos atuais)
-- [ ] Lista de exemplo versionada em `manuais/exemplo/`. As dos outros jogos ficam locais, como o manual
+- [x] Jogo sem o arquivo: o bloco enviado continua igual, byte a byte (cache e jogos atuais)
+- [x] Lista de exemplo versionada em `manuais/exemplo/`. As dos outros jogos ficam locais, como o manual
+  O validador confere os termos no texto do manual, sem distinguir maiúsculas e com espaços
+  normalizados. Nomes associados a termos diferentes também são comparados sem acentos.
+  Um arquivo presente e inválido bloqueia o chat antes da recuperação e a preparação dos evals.
+  A estimativa de tokens do validador inclui o bloco opcional.
 - [ ] Perguntas de controle novas, escritas antes de medir: nomes que **não** estão na lista, para ver se o
       bot continua entendendo sozinho, e armadilhas com um nome da lista e um dado que falta
 - [ ] Repetir a medição do E1 e o gabarito completo (gasta tokens: perguntar antes)

@@ -1,6 +1,6 @@
 /**
  * npm run validar [id ...] [--publicar]
- * Checks the meta.json and clean.md of every game in manuais/ (or only the given ids),
+ * Checks the meta.json, clean.md and optional outros-nomes.json of every game in manuais/ (or only the given ids),
  * without spending tokens. Exits with code 1 if any game has an error.
  * --publicar: Pull Request rules (publisher and license required, "local" license rejected).
  * This is what GitHub Actions runs.
@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { lintManual, type LintReport } from "../lib/core/manual-lint";
+import { MANUAL_FILES } from "../lib/core/ports";
 
 const ROOT = path.resolve(process.env.MANUALS_DIR ?? "manuais");
 // Cost of writing the manual to the cache, per million tokens (docs/LIMITES.md, 2026-11).
@@ -23,10 +24,12 @@ function validate(id: string): LintReport | string {
   for (const file of ["meta.json", "clean.md"]) {
     if (!existsSync(path.join(dir, file))) return `falta manuais/${id}/${file}`;
   }
+  const otherNamesFile = path.join(dir, MANUAL_FILES.otherNames);
   return lintManual({
     dir: id,
     metaJson: readFileSync(path.join(dir, "meta.json"), "utf8"),
     cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"),
+    ...(existsSync(otherNamesFile) && { otherNamesJson: readFileSync(otherNamesFile, "utf8") }),
     publishing,
   });
 }

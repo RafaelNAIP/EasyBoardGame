@@ -13,6 +13,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { lintManual } from "../lib/core/manual-lint";
+import { MANUAL_FILES } from "../lib/core/ports";
 import { GameMetaSchema } from "../lib/core/schemas";
 import { PROMPT_VERSION } from "../lib/core/prompt";
 import { askBot } from "../evals/ask-bot";
@@ -55,7 +56,14 @@ async function main(): Promise<number> {
     }
   }
   const metaJson = readFileSync(path.join(dir, "meta.json"), "utf8");
-  const lint = lintManual({ dir: gameId, metaJson, cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8") });
+  const otherNamesFile = path.join(dir, MANUAL_FILES.otherNames);
+  const lintInput = {
+    dir: gameId,
+    metaJson,
+    cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"),
+    ...(existsSync(otherNamesFile) && { otherNamesJson: readFileSync(otherNamesFile, "utf8") }),
+  };
+  const lint = lintManual(lintInput);
   const errors = lint.issues.filter((i) => i.level === "error");
   if (!lint.ok) {
     console.error(`✗ O manual não passa no validador (${errors.length} erro(s)). Rode: npm run validar ${gameId}`);
@@ -64,7 +72,7 @@ async function main(): Promise<number> {
   const warnings = lint.issues.length - errors.length;
   console.log(`✓ Validador: 0 erros, ${warnings} aviso(s).`);
   // Only warns: the review also works for local games. GitHub Actions blocks it on the PR.
-  const forPr = lintManual({ dir: gameId, metaJson, cleanMd: readFileSync(path.join(dir, "clean.md"), "utf8"), publishing: true });
+  const forPr = lintManual({ ...lintInput, publishing: true });
   for (const i of forPr.issues.filter((x) => x.code.startsWith("meta_") && x.level === "error")) {
     console.log(`  ! Para o Pull Request: ${i.message}`);
   }
