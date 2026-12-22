@@ -1,8 +1,8 @@
 # Experimento 001 · Resposta curta primeiro
 
 **Estado:** escrito antes de rodar (2026-12-08). **No ar desde 2026-12-09** (flag `answer_style`
-no PostHog, `control` e `short_first` 50/50, 100% das pessoas). O prazo de 6 semanas termina em
-**2027-01-20**.
+no PostHog, `control` e `short_first` 50/50, 100% das pessoas). O prazo de 6 semanas terminaria em
+2027-01-20. **Encerrado em 2026-12-22, inconclusivo.**
 **Fase:** X (feature flags e experimento A/B).
 
 Tudo o que está aqui foi decidido **antes** de ver qualquer dado: a hipótese, as variantes, as
@@ -125,5 +125,12 @@ continua. O experimento segue no ar até a publicação do prompt novo; a data r
 
 ## Resultado
 
-(Preencher depois que o experimento parar: datas, respostas por variante, taxas, intervalo de
-confiança, guardrails, decisão.)
+**Inconclusivo. O `control` continua.**
+
+- **Período:** de 2026-12-09 a 2026-12-22, 13 dias dos 42 previstos. O usuário desligou a flag `answer_style`
+  logo antes de o prompt da Fase E (`2026-12-22.1`) ir ao ar, e todos passaram para o `control`.
+- **Motivo:** o prompt novo muda as duas variantes, e misturar as duas coisas invalidaria a comparação. A
+  parada não veio da regra de parada nem de um guardrail.
+- **Números:** a métrica primária não foi consultada para decidir. Respostas por variante, taxas e intervalo
+  de confiança não foram levantados, então este registro não diz nada sobre qual variante é melhor.
+- **Próximo passo:** testar a resposta curta de novo pede um experimento 002, com o prompt atual e mais tráfego.

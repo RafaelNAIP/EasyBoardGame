@@ -593,7 +593,8 @@ RAG. O modo padrão só muda se os números mandarem.
         `rainbow-six-siege-padrao-jogadores` (cita Multijogador e não diz "2"). O `full_context`
         do mesmo dia: 56/58. **Decisão do usuário (2026-12-11):**
         o `rag` espera o experimento 001 terminar (2027-01-20 ou 300 respostas avaliadas numa
-        variante), para não misturar os dois efeitos; até lá, `full_context`
+        variante), para não misturar os dois efeitos; até lá, `full_context`. O experimento terminou em
+        2026-12-22; antes de ligar, falta medir o `rag` com o prompt novo e as listas da Fase E
 - [x] No relatório de aprovação, separar "falou da busca" de "respondeu em vez de não encontrei"
       (2026-12-08): armadilha que só falou da busca ganha motivo próprio; as duas continuam
       reprovando. 3 testes; mutações 5 de 5
@@ -689,7 +690,8 @@ RAG. O modo padrão só muda se os números mandarem.
       - Conferido num pedido real: o fim da resposta trouxe `answerStyle: "control"`.
       - 11 testes novos; 1 de 1 mutação pega
 - [x] **No ar desde 2026-12-09** (flag `answer_style` criada pelo usuário, 50/50, 100% das pessoas;
-      as 6 semanas terminam em 2027-01-20). Passos que eram do usuário. O código está pronto
+      as 6 semanas terminariam em 2027-01-20; **encerrado em 2026-12-22**, inconclusivo, `control`
+      continua). Passos que eram do usuário. O código está pronto
       desde 2026-12-08 (commit 60221ab):
       1. Pôr `NEXT_PUBLIC_POSTHOG_KEY` (e `NEXT_PUBLIC_POSTHOG_HOST`, se não for o padrão EU) na
          Vercel, em Production. Sem isso, o site publicado não lê as flags nem manda eventos.
@@ -1307,14 +1309,15 @@ afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md]
 - [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
       (prompt `2026-12-22.1` no `main` desde 2026-12-22, PR 2: 153 de 159, outros nomes 36 de 42, armadilhas
       57 de 57; só "stamina" falha. O aviso de conclusão está no PR 4, que piorou o resultado (592 de 612) e ficou
-      para depois, sem verba para medir de novo (decisão do usuário, 2026-12-22). Falta decidir se a recusa mostra as regras próximas. **Não fazer deploy do `main` antes do E5:** o prompt novo iria junto)
+      para depois, sem verba para medir de novo (decisão do usuário, 2026-12-22). Falta decidir se a recusa mostra as regras próximas. **No ar desde 2026-12-22**)
 - [ ] E3 · Lista "outros nomes" por jogo (arquivo opcional, validador, bloco do manual e lista de
       exemplo implementados. Medido em 2026-12-22 com as listas locais: 601 de 612; no E1, 155 de 159 e
       outros nomes 40 de 42; "stamina" entendida em 6 de 6. O bot às vezes cita a lista para a pessoa: correção no PR 4, adiada)
 - [ ] E4 · Comparar effort low e medium (só se ainda faltar)
-- [ ] E5 · Publicar e acompanhar a taxa de "não encontrei" (**próximo**, com o prompt `2026-12-22.1`; na tela, convite
+- [ ] E5 · Publicar e acompanhar a taxa de "não encontrei" (**no ar desde 2026-12-22**, com o prompt `2026-12-22.1`,
+      conferido no site com "Como funciona a stamina?": respondeu com Resistência, p. 11; na tela, convite
       discreto abaixo da última resposta concluída que começa com a frase de recusa, sem nova chamada ao modelo;
-      resultados dos evals em `docs/RESULTADOS.md`, publicação e medição no PostHog pendentes)
+      resultados dos evals em `docs/RESULTADOS.md`. Falta comparar no PostHog as taxas de "não encontrei" e de 👎)
 
 ## ~~v2 · RAG~~
 Virou a Fase R (2026-12-07).

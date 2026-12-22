@@ -1,7 +1,7 @@
 # Plano: respostas mais versáteis
 
 Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
-2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` e E3 medido em 2026-12-22; o próximo é o E5, com o prompt do `main`. O PR 4 ficou para depois.
+2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` e E3 medido em 2026-12-22; E5 publicado em 2026-12-22, com o prompt do `main`; falta acompanhar no PostHog. O PR 4 ficou para depois.
 
 ## O problema
 
@@ -259,12 +259,14 @@ Defeito conhecido que vai ao ar: citar a lista, em 5 de 612 respostas.
 - [ ] Mudar o padrão só se o ganho compensar. O teste grátis continua em low até refazer a conta dele
 
 ### E5 · Publicar e acompanhar
-- [ ] O usuário desliga a flag `answer_style` no PostHog logo antes do deploy (todos passam para `control`), e a data
+- [x] (2026-12-22) O usuário desliga a flag `answer_style` no PostHog logo antes do deploy (todos passam para `control`), e a data
       entra no resultado do experimento 001
-- [ ] Publicar e olhar no PostHog a taxa de "não encontrei" e de 👎, antes e depois
+- [x] Publicar (2026-12-22, por volta de 14h48; conferido no site com "Como funciona a stamina?": respondeu com
+      Resistência, p. 11, sem citar a lista)
+- [ ] Olhar no PostHog a taxa de "não encontrei" e de 👎, antes e depois de 2026-12-22
 - [x] Na tela, depois de um "não encontrei", convidar a pessoa a tentar com outras palavras (texto discreto abaixo
       da última ficha, quando a resposta terminou normalmente, sem enviar outra pergunta)
-- [x] Registrar a medição dos evals e o defeito conhecido em `docs/RESULTADOS.md` (publicação e dados do PostHog pendentes)
+- [x] Registrar a medição dos evals e o defeito conhecido em `docs/RESULTADOS.md` (dados do PostHog pendentes)
 
 ## Riscos
 

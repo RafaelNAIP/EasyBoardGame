@@ -166,6 +166,7 @@ corretor. O prompt `2026-12-22.2` obteve 592/612, deixou de abrir com a frase de
 armadilhas e ainda citou a lista em quatro respostas. Sem verba para novos evals, o usuário decidiu
 manter o PR 4 aberto e adiado e publicar o prompt `2026-12-22.1`, já medido.
 
-**Parcial.** Data de publicação pendente. Taxas de "não encontrei" e de 👎 antes e depois, no PostHog,
-pendentes. A publicação precede a medição em produção. Detalhes em
+**Publicado em 2026-12-22.** No site, "Como funciona a stamina?" no 6: Siege foi respondida com
+Resistência (p. 11). **Parcial:** faltam as taxas de "não encontrei" e de 👎 antes e depois, no PostHog.
+Detalhes em
 [PLANO-VERSATILIDADE.md](PLANO-VERSATILIDADE.md).
