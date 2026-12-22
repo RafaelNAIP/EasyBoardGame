@@ -1,5 +1,6 @@
 import { GameMetaSchema } from "./schemas";
 import { MANUAL_LICENSES } from "./types";
+import { formatOtherNamesBlock, OtherNamesError, parseOtherNames } from "./other-names";
 
 /**
  * Validator for a game's manual (`meta.json` + `clean.md`), no tokens and no I/O.
@@ -16,6 +17,7 @@ export type LintCode =
   | "meta_publisher_missing"
   | "meta_license_missing"
   | "meta_license_local"
+  | "other_names_invalid"
   | "glossary_missing"
   | "glossary_not_first"
   | "glossary_entry_malformed"
@@ -50,7 +52,7 @@ export interface LintReport {
     entries: Array<{ names: string[]; pages: number[] }>;
     /** Printed pages found, in text order, without repeats. */
     pages: number[];
-    /** Estimated manual size in tokens (~2.3 characters per token, measured on 6: Siege). */
+    /** Estimated manual and optional names size in tokens (~2.3 characters per token, measured on 6: Siege). */
     tokensEstimate: number;
   };
 }
@@ -60,6 +62,7 @@ export interface LintInput {
   dir: string;
   metaJson: string;
   cleanMd: string;
+  otherNamesJson?: string;
   /** Publishing mode (PR to the repository): publisher and license required, "local" rejected. */
   publishing?: boolean;
 }
@@ -89,7 +92,7 @@ interface Entry {
   pages: number[];
 }
 
-export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintInput): LintReport {
+export function lintManual({ dir, metaJson, cleanMd, otherNamesJson, publishing = false }: LintInput): LintReport {
   const issues: LintIssue[] = [];
   const error = (code: LintCode, message: string, line?: number) =>
     issues.push({ level: "error", code, message, ...(line && { line }) });
@@ -97,6 +100,16 @@ export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintI
     issues.push({ level: "warning", code, message, ...(line && { line }) });
 
   lintMeta(dir, metaJson, publishing, error);
+  let otherNamesChars = 0;
+  if (otherNamesJson !== undefined) {
+    try {
+      const entries = parseOtherNames(otherNamesJson, cleanMd);
+      otherNamesChars = 1 + formatOtherNamesBlock(entries).length;
+    } catch (err) {
+      if (!(err instanceof OtherNamesError)) throw err;
+      error("other_names_invalid", err.message);
+    }
+  }
 
   const lines = toLines(cleanMd);
   const pages = collectPages(lines, error, warning);
@@ -224,7 +237,7 @@ export function lintManual({ dir, metaJson, cleanMd, publishing = false }: LintI
       glossaryEntries: defined.size,
       entries: entries.map((e) => ({ names: e.names, pages: e.pages })),
       pages,
-      tokensEstimate: Math.ceil((cleanMd.length * 10) / 23),
+      tokensEstimate: Math.ceil(((cleanMd.length + otherNamesChars) * 10) / 23),
     },
   };
 }

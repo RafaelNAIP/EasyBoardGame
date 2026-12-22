@@ -5,6 +5,7 @@ import type { ManualStore, RateLimiter } from "../core/ports";
 import type { Retriever } from "../core/retriever";
 import type { Config } from "../core/types";
 import { getGame } from "../core/catalog";
+import { loadOtherNames } from "../core/other-names";
 import type { AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { generationProviderOptions } from "../llm/provider";
@@ -124,6 +125,8 @@ export async function answerChat(
     const game = await getGame(deps.store, gameId);
     if (!game) throw new GameNotFoundError(gameId);
 
+    const otherNames = await loadOtherNames(deps.store, gameId);
+
     // 3. Context. Full-context mode ignores the question and returns the whole manual; RAG searches with it.
     //    The free test always gets the whole manual, never RAG.
     const retriever = free ? deps.free!.retriever : deps.retriever;
@@ -131,7 +134,7 @@ export async function answerChat(
 
     // 4. Messages (order and cache breakpoint: see buildModelMessages).
     const stableManual = retriever.stablePerGame !== false;
-    const messages = buildModelMessages({ game, chunks, answerStyle: deps.answerStyle, provider, stableManual, history });
+    const messages = buildModelMessages({ game, chunks, otherNames, answerStyle: deps.answerStyle, provider, stableManual, history });
 
     // 4b. Free test: reserve the worst case BEFORE the model. Invalid requests, unknown games and
     //     unreadable manuals never got here, so they never spend a question.

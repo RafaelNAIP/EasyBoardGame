@@ -1,4 +1,5 @@
 import type { ContextChunk, GameMeta } from "./types";
+import { formatOtherNamesBlock, type OtherName } from "./other-names";
 
 const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
 
@@ -27,7 +28,7 @@ export const PARTIAL_MANUAL_NOTE =
  * language, source and text go in: nothing volatile (score, ids, dates).
  * Attributes are escaped; the manual text goes in untouched.
  */
-export function formatManualBlock(game: GameMeta, chunks: ContextChunk[]): string {
+export function formatManualBlock(game: GameMeta, chunks: ContextChunk[], otherNames?: readonly OtherName[]): string {
   const open =
     `<manual jogo="${escapeAttr(game.name)}" versao="${escapeAttr(game.manualVersion)}"` +
     ` idioma="${escapeAttr(game.language)}">`;
@@ -37,7 +38,8 @@ export function formatManualBlock(game: GameMeta, chunks: ContextChunk[]): strin
       : chunks
           .map((c) => `<trecho origem="${escapeAttr(c.source)}">\n${c.text}\n</trecho>`)
           .join("\n");
-  return `${open}\n${body}\n</manual>`;
+  const names = otherNames?.length ? `\n${formatOtherNamesBlock(otherNames)}` : "";
+  return `${open}\n${body}${names}\n</manual>`;
 }
 
 function escapeAttr(value: string): string {

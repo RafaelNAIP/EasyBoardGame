@@ -39,6 +39,7 @@ export interface ChunkIndex {
 export const MANUAL_FILES = {
   meta: "meta.json",
   clean: "clean.md",
+  otherNames: "outros-nomes.json",
 } as const;
 
 /** Result of counting one request against a limit. */

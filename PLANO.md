@@ -1308,7 +1308,8 @@ afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md]
       (prompt `2026-12-22.1` no `main` desde 2026-12-22, PR 2: 153 de 159, outros nomes 36 de 42, armadilhas
       57 de 57; só "stamina" falha. Falta avisar quando a resposta é uma conclusão (confirmado pelo usuário
       em 2026-12-22, em PR próprio depois do E3) e decidir se a recusa mostra as regras próximas. **Não fazer deploy do `main` antes do E5:** o prompt novo iria junto)
-- [ ] E3 · Lista "outros nomes" por jogo (aprovada em 2026-12-22; rascunho em conferência pelo usuário)
+- [ ] E3 · Lista "outros nomes" por jogo (arquivo opcional, validador, bloco do manual e lista de
+      exemplo implementados; conferência das listas locais, perguntas de controle e medição pendentes)
 - [ ] E4 · Comparar effort low e medium (só se ainda faltar)
 - [ ] E5 · Publicar e acompanhar a taxa de "não encontrei"
 
