@@ -141,6 +141,8 @@ completo será medida no E2 conforme o plano.
 - [x] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar
       uma regra" (só o manual)
 - [ ] Conclusão sempre marcada: "O manual não diz isso com essas palavras, mas pelas regras…"
+      (confirmado pelo usuário em 2026-12-22; PR próprio **depois do E3** e antes do E5, com medição. O aviso
+      é uma frase curta, só quando a resposta junta regras. Regra escrita no manual não leva aviso)
 - [ ] Quando não achar: a frase de hoje, depois no máximo duas regras próximas, com a página
 - [ ] Se a ligação entre as palavras for incerta, dizer como entendeu em vez de afirmar
 - [x] Vale nos dois estilos de resposta (`control` e `short_first`) e em qualquer idioma, com um
