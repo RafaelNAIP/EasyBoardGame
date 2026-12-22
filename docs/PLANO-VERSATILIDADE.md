@@ -217,8 +217,10 @@ resolve "stamina". O código começa **depois** que o PR 2 estiver no `main`, em
 - [x] Perguntas de controle novas, escritas antes de medir (12, em quatro jogos): nomes que **não** estão na lista, para ver se o
       bot continua entendendo sozinho, e armadilhas com um nome da lista e um dado que falta
 - [x] Repetir a medição do E1 e o gabarito completo (gasta tokens: perguntar antes)
-- [ ] O bot não pode falar da lista para a pessoa, e o corretor dos evals tem de reprovar quando falar
-- [ ] Trocar a armadilha de controle do Splendor, que foi mal escrita (depende da aprovação do usuário)
+- [ ] O bot não pode falar da lista para a pessoa ("lista de equivalências", "outros-nomes"), e o corretor dos
+      evals tem de reprovar quando falar. Sugestão: no mesmo PR do aviso de conclusão, para medir uma vez só
+- [x] Armadilha de controle do Splendor ("Quantos VP eu perco se devolver um joker?"): o usuário decidiu em
+      2026-12-22 deixar como está. Enquanto o bot responder "nenhum", o Splendor aparece reprovado por ela
 
 **Cuidado ao ler o resultado:** com a lista, "stamina" passa a ter a resposta no contexto. Ela prova que a
 lista funciona, não que o bot entende qualquer nome. Quem mostra isso são as perguntas de controle.
