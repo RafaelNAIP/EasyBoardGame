@@ -1306,11 +1306,11 @@ afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md]
       nomes 29 de 42, conclusões 36 de 36, vagas 24 de 24, armadilhas 54 de 57, nenhuma com regra inventada)
 - [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
       (prompt `2026-12-22.1` no `main` desde 2026-12-22, PR 2: 153 de 159, outros nomes 36 de 42, armadilhas
-      57 de 57; só "stamina" falha. Falta avisar quando a resposta é uma conclusão (confirmado pelo usuário
-      em 2026-12-22, em PR próprio depois do E3) e decidir se a recusa mostra as regras próximas. **Não fazer deploy do `main` antes do E5:** o prompt novo iria junto)
+      57 de 57; só "stamina" falha. Aviso de conclusão preparado no prompt 2026-12-22.2, com medição pendente;
+      falta decidir se a recusa mostra as regras próximas. **Não fazer deploy do `main` antes do E5:** o prompt novo iria junto)
 - [ ] E3 · Lista "outros nomes" por jogo (arquivo opcional, validador, bloco do manual e lista de
       exemplo implementados. Medido em 2026-12-22 com as listas locais: 601 de 612; no E1, 155 de 159 e
-      outros nomes 40 de 42; "stamina" entendida em 6 de 6. Falta o bot não citar a lista para a pessoa)
+      outros nomes 40 de 42; "stamina" entendida em 6 de 6. Instrução de sigilo da lista e corretor preparados no prompt 2026-12-22.2; faltam a nova medição e a conferência da lista pelo dono)
 - [ ] E4 · Comparar effort low e medium (só se ainda faltar)
 - [ ] E5 · Publicar e acompanhar a taxa de "não encontrei"
 

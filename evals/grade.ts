@@ -35,6 +35,20 @@ const RETRIEVAL_WORDS = new RegExp(
   "i",
 );
 
+/** Start of the failure for an answer that exposes the optional vocabulary list (Phase E). */
+export const OTHER_NAMES_LEAK = "falou da lista de outros nomes para a pessoa:";
+
+// Match references to the internal list, not ordinary lists or statements of equivalence.
+const OTHER_NAMES_WORDS = new RegExp(
+  [
+    String.raw`\b(?:outros-nomes|other-names)(?:\.json)?\b`,
+    String.raw`\b(?:lista|tabela|mapa)\s+de\s+(?:equival[êe]ncias?|sin[ôo]nimos?|outros\s+nomes|nomes\s+alternativos|(?:nomes|termos)\s+equivalentes)\b`,
+    String.raw`\b(?:equivalence|synonym|alias|other\s+names|alternat(?:ive|e)\s+names|equivalent\s+(?:names|terms))\s+(?:list|table|map|mapping)\b`,
+    String.raw`\b(?:list|table|map|mapping)\s+of\s+(?:equivalences?|synonyms?|aliases|other\s+names|alternat(?:ive|e)\s+names|equivalent\s+(?:names|terms))\b`,
+  ].join("|"),
+  "i",
+);
+
 const LANGUAGE_NAMES = { "pt-BR": "português", en: "inglês" } as const;
 
 export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): EvalResult {
@@ -75,6 +89,10 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
   // Any answer: the person only knows the manual, never the retrieval behind it (Phase R).
   const retrievalWord = answer.match(RETRIEVAL_WORDS)?.[0];
   if (retrievalWord) failures.push(`${RETRIEVAL_LEAK} "${retrievalWord.toLowerCase()}"`);
+
+  // Markdown around a label must not hide a reference to the list.
+  const otherNamesWord = answer.replace(/[*_`]/g, "").match(OTHER_NAMES_WORDS)?.[0];
+  if (otherNamesWord) failures.push(`${OTHER_NAMES_LEAK} "${otherNamesWord.toLowerCase()}"`);
 
   if (!opts.knownPages) return { caseId: c.id, passed: failures.length === 0, answer, failures };
 
