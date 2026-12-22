@@ -181,6 +181,14 @@ Outros nomes 34 de 42, conclusões 36 de 36, vagas 24 de 24, armadilhas 57 de 57
 - **Falta antes do merge:** corrigir premissa só vale para algo que o manual define; algo que não existe
   nele continua abrindo com a recusa. Depois, repetir só o Splendor e o exemplo.
 
+**Medição final do PR 2** (2026-12-22, prompt `2026-12-22.1`, commit `8403afe`; US$ 0,14): **153 de 159**, e
+os cinco jogos aprovados nas 3 rodadas do E1. Outros nomes 36 de 42, conclusões 36 de 36, vagas 24 de 24,
+armadilhas 57 de 57. As 6 falhas são todas de "stamina", que fica para o E3.
+
+- Splendor e exemplo completos, 3 vezes: 183 de 183. A armadilha do leilão voltou a abrir com a recusa.
+- O gabarito completo de 6: Siege, coup e dixit foi medido só com a versão anterior (`2026-12-21.2`), e
+  passou. Repetir com a versão final junto com a medição do E3, antes de publicar.
+
 ### E3 · Lista "outros nomes" por jogo
 
 Aprovada pelo usuário em 2026-12-22, porque a primeira medição do E2 mostrou que o prompt sozinho não
