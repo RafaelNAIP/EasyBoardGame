@@ -48,6 +48,23 @@ export const SemChave: Story = {
   args: { keySettings: { ...meta.args.keySettings, savedKey: null } },
 };
 export const Conversa: Story = { args: { messages: CONVERSA } };
+export const Recusa: Story = {
+  args: {
+    messages: [
+      { id: "u1", role: "user", text: "Posso trocar pontos por cartas?" },
+      { id: "a1", role: "assistant", text: "Não encontrei isso no manual." },
+    ],
+  },
+};
+export const RecusaEmIngles: Story = {
+  args: {
+    messages: [
+      { id: "u1", role: "user", text: "Can I trade points for cards?" },
+      { id: "a1", role: "assistant", text: "I couldn't find this in the rulebook." },
+    ],
+  },
+  parameters: { locale: "en" },
+};
 export const Consultando: Story = {
   args: { messages: [CONVERSA[0]!], status: "submitted" },
 };
@@ -138,6 +155,9 @@ export const GratisCincoFichas: Story = {
 };
 export const GratisTresFichas: Story = {
   args: { keySettings: SEM_CHAVE, messages: CONVERSA, free: { state: "ready", limit: 5, questionsLeft: 3 } },
+};
+export const GratisRecusa: Story = {
+  args: { ...Recusa.args, keySettings: SEM_CHAVE, free: { state: "ready", limit: 5, questionsLeft: 3 } },
 };
 export const GratisUmaFicha: Story = {
   args: { keySettings: SEM_CHAVE, messages: CONVERSA, free: { state: "ready", limit: 5, questionsLeft: 1 } },

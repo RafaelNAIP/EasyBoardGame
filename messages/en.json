@@ -93,6 +93,7 @@
     "emptyDescription": "I answer only with what is in the rulebook and show the section and page I took it from.",
     "errorTitle": "I couldn’t answer",
     "noAnswer": "No answer.",
+    "refusalInvitation": "Try asking in other words or using the name in the rulebook.",
     "openKeySettings": "Open key and model",
     "placeholder": "Ask about a rule…",
     "suggestionsLabel": "Question suggestions",

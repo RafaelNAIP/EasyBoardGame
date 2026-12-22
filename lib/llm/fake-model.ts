@@ -1,6 +1,7 @@
 import "server-only";
 import { simulateReadableStream, type LanguageModel } from "ai";
 import { MockLanguageModelV2 } from "ai/test";
+import { NOT_FOUND_ANSWERS } from "../core/prompt";
 
 /**
  * Canned answer of the fake model, split in the pieces it streams. It cites a page of the
@@ -24,22 +25,30 @@ export function fakeLanguageModel(modelId: string, chunkDelayMs = 150): Language
   return new MockLanguageModelV2({
     provider: "e2e-fake",
     modelId,
-    doStream: async () => ({
-      stream: simulateReadableStream({
-        initialDelayInMs: chunkDelayMs,
-        chunkDelayInMs: chunkDelayMs,
-        chunks: [
-          { type: "stream-start", warnings: [] },
-          { type: "text-start", id: "fake" },
-          ...FAKE_ANSWER_PIECES.map((delta) => ({ type: "text-delta" as const, id: "fake", delta })),
-          { type: "text-end", id: "fake" },
-          {
-            type: "finish",
-            finishReason: "stop",
-            usage: { inputTokens: 100, outputTokens: FAKE_ANSWER_PIECES.length, totalTokens: 100 + FAKE_ANSWER_PIECES.length },
-          },
-        ],
-      }),
-    }),
+    doStream: async ({ prompt }) => {
+      const last = prompt.at(-1);
+      const question = last?.role === "user" ? last.content.find((part) => part.type === "text")?.text : undefined;
+      let refusal: string | undefined;
+      if (question === "Posso trocar pontos por cartas?") refusal = NOT_FOUND_ANSWERS["pt-BR"];
+      if (question === "Can I trade points for cards?") refusal = NOT_FOUND_ANSWERS.en;
+      const pieces = refusal ? [refusal, "."] : FAKE_ANSWER_PIECES;
+      return {
+        stream: simulateReadableStream({
+          initialDelayInMs: chunkDelayMs,
+          chunkDelayInMs: chunkDelayMs,
+          chunks: [
+            { type: "stream-start", warnings: [] },
+            { type: "text-start", id: "fake" },
+            ...pieces.map((delta) => ({ type: "text-delta" as const, id: "fake", delta })),
+            { type: "text-end", id: "fake" },
+            {
+              type: "finish",
+              finishReason: "stop",
+              usage: { inputTokens: 100, outputTokens: pieces.length, totalTokens: 100 + pieces.length },
+            },
+          ],
+        }),
+      };
+    },
   });
 }

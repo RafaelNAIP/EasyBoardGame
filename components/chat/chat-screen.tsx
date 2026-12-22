@@ -49,8 +49,14 @@ interface ChatScreenProps {
   game: ChatGame;
 }
 
-function toViewMessage(m: UIMessage): ChatViewMessage {
-  return { id: m.id, role: m.role === "user" ? "user" : "assistant", text: textOfParts(m), cut: answerWasCut(m.metadata) };
+function toViewMessage(m: UIMessage, completedAnswerId: string | null): ChatViewMessage {
+  return {
+    id: m.id,
+    role: m.role === "user" ? "user" : "assistant",
+    text: textOfParts(m),
+    cut: answerWasCut(m.metadata),
+    interrupted: m.role === "assistant" && m.id !== completedAnswerId,
+  };
 }
 
 /** Wires useChat (AI SDK) to ChatView. All presentation lives in ChatView (tested via stories). */
@@ -134,6 +140,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
 
   // Phase M: ratings given in this conversation, by message id.
   const [feedback, setFeedback] = useState<Record<string, FeedbackValue>>({});
+  const [completedAnswerId, setCompletedAnswerId] = useState<string | null>(null);
   const providerRef = useRef(provider);
   providerRef.current = provider;
 
@@ -142,7 +149,8 @@ export function ChatScreen({ game }: ChatScreenProps) {
     id: `game-${game.id}`,
     transport,
     // Phase M: the answer's numbers come from the server in the metadata; none on abort or error.
-    onFinish: ({ message, isAbort, isError }) => {
+    onFinish: ({ message, isAbort, isError, isDisconnect, finishReason }) => {
+      setCompletedAnswerId(!isAbort && !isError && !isDisconnect && finishReason === "stop" ? message.id : null);
       // A stopped answer brings no metadata, but its question was spent.
       if (isAbort) refreshFree();
       if (isAbort || isError) return;
@@ -168,6 +176,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
   function send(text: string) {
     const t = text.trim();
     if (!t || status === "submitted" || status === "streaming") return;
+    setCompletedAnswerId(null);
     void sendMessage({ text: t });
     setInput("");
     track(analyticsClient(), "question_asked", {
@@ -212,7 +221,7 @@ export function ChatScreen({ game }: ChatScreenProps) {
   return (
     <ChatView
       game={game}
-      messages={messages.map(toViewMessage)}
+      messages={messages.map((message) => toViewMessage(message, completedAnswerId))}
       status={status}
       errorMessage={error ? chatErrorMessage(error, locale) : undefined}
       errorKind={error ? chatErrorKind(error) : undefined}
@@ -223,7 +232,10 @@ export function ChatScreen({ game }: ChatScreenProps) {
       onSubmit={() => send(input)}
       onPick={send}
       onStop={() => void stop()}
-      onRetry={() => void regenerate()}
+      onRetry={() => {
+        setCompletedAnswerId(null);
+        void regenerate();
+      }}
       feedback={feedback}
       onFeedback={rate}
       keySettings={{

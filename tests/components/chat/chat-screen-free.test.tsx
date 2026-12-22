@@ -249,6 +249,67 @@ describe("ChatScreen · teste grátis", () => {
     expect(await screen.findByText("2 perguntas grátis hoje")).toBeInTheDocument();
   });
 
+  it("recusa completa convida a reformular sem gastar outra ficha", async () => {
+    const parts = [
+      { type: "start", messageId: "a1" },
+      { type: "text-start", id: "t1" },
+      { type: "text-delta", id: "t1", delta: "Não encontrei isso no manual." },
+      { type: "text-end", id: "t1" },
+      { type: "finish", finishReason: "stop", messageMetadata: { free: { questionsLeft: 2 } } },
+    ];
+    chat = () => new Response(parts.map((part) => `data: ${JSON.stringify(part)}\n\n`).join("") + "data: [DONE]\n\n", {
+      headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" },
+    });
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("como troca pontos?");
+    expect(await screen.findByText("Tente perguntar com outras palavras ou usar o nome que aparece no manual.")).toBeInTheDocument();
+    expect(screen.getByText("2 perguntas grátis hoje")).toBeInTheDocument();
+    expect(calls).toEqual(["GET free", "POST chat"]);
+  });
+
+  it("recusa interrompida pelo botão Parar não convida a reformular", async () => {
+    chat = () => new Response(new ReadableStream({
+      start(c) {
+        for (const part of [
+          { type: "start", messageId: "a1" },
+          { type: "text-start", id: "t1" },
+          { type: "text-delta", id: "t1", delta: "Não encontrei isso no manual." },
+        ]) c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(part)}\n\n`));
+      },
+    }), { headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" } });
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    free = ON(2);
+    await ask("como troca pontos?");
+    await screen.findByText("Não encontrei isso no manual.");
+    const invitation = "Tente perguntar com outras palavras ou usar o nome que aparece no manual.";
+    expect(screen.queryByText(invitation)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /parar/i }));
+    expect(await screen.findByText("2 perguntas grátis hoje")).toBeInTheDocument();
+    expect(screen.getByText("Não encontrei isso no manual.")).toBeInTheDocument();
+    expect(screen.queryByText(invitation)).toBeNull();
+    expect(calls.filter((c) => c === "POST chat")).toHaveLength(1);
+  });
+
+  it("stream que termina sem o evento final não convida a reformular", async () => {
+    const parts = [
+      { type: "start", messageId: "a1" },
+      { type: "text-start", id: "t1" },
+      { type: "text-delta", id: "t1", delta: "Não encontrei isso no manual." },
+      { type: "text-end", id: "t1" },
+    ];
+    chat = () => new Response(parts.map((part) => `data: ${JSON.stringify(part)}\n\n`).join(""), {
+      headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" },
+    });
+    await mount();
+    await screen.findByText("3 perguntas grátis hoje");
+    await ask("como troca pontos?");
+    await screen.findByText("Não encontrei isso no manual.");
+    await waitFor(() => expect(screen.queryByRole("button", { name: /parar/i })).toBeNull());
+    expect(screen.queryByText("Tente perguntar com outras palavras ou usar o nome que aparece no manual.")).toBeNull();
+  });
+
   it("voltar à aba no dia seguinte: o limite que já venceu é lido de novo e as fichas voltam", async () => {
     free = ON(0, { code: "free_person_limit", resetsAt: "2020-01-02T03:00:00.000Z" });
     await mount();
