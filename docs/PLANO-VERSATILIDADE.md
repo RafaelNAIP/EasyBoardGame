@@ -1,7 +1,7 @@
 # Plano: respostas mais versáteis
 
 Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
-2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` e E3 medido em 2026-12-22; falta o bot parar de citar a lista.
+2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` e E3 medido em 2026-12-22; aviso de conclusão e proteção da lista preparados no prompt 2026-12-22.2, com nova medição pendente.
 
 ## O problema
 
@@ -140,9 +140,10 @@ completo será medida no E2 conforme o plano.
   menos 90% nas 3 rodadas, sem piorar conclusões, vagas e armadilhas
 - [x] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar
       uma regra" (só o manual)
-- [ ] Conclusão sempre marcada: "O manual não diz isso com essas palavras, mas pelas regras…"
-      (confirmado pelo usuário em 2026-12-22; PR próprio **depois do E3** e antes do E5, com medição. O aviso
-      é uma frase curta, só quando a resposta junta regras. Regra escrita no manual não leva aviso)
+- [x] Instrução no prompt para marcar a conclusão com uma frase curta no idioma da pergunta, como
+      "O manual não diz isso com essas palavras, mas pelas regras…", e citar todas as regras usadas com
+      suas páginas. Vale nos dois estilos; regra escrita no manual não leva aviso.
+- [ ] Medir o aviso de conclusão junto com a proteção da lista do E3, antes do E5 (prompt 2026-12-22.2).
 - [ ] Quando não achar: a frase de hoje, depois no máximo duas regras próximas, com a página
 - [ ] Se a ligação entre as palavras for incerta, dizer como entendeu em vez de afirmar
 - [x] Vale nos dois estilos de resposta (`control` e `short_first`) e em qualquer idioma, com um
@@ -217,8 +218,10 @@ resolve "stamina". O código começa **depois** que o PR 2 estiver no `main`, em
 - [x] Perguntas de controle novas, escritas antes de medir (12, em quatro jogos): nomes que **não** estão na lista, para ver se o
       bot continua entendendo sozinho, e armadilhas com um nome da lista e um dado que falta
 - [x] Repetir a medição do E1 e o gabarito completo (gasta tokens: perguntar antes)
-- [ ] O bot não pode falar da lista para a pessoa ("lista de equivalências", "outros-nomes"), e o corretor dos
-      evals tem de reprovar quando falar. Sugestão: no mesmo PR do aviso de conclusão, para medir uma vez só
+- [x] Instrução para usar a lista apenas para entender a pergunta e nunca falar dela para a pessoa;
+      o corretor dos evals reprova referências à lista em português e inglês, inclusive em recusas.
+      Alteração junto com o aviso de conclusão, no prompt 2026-12-22.2.
+- [ ] Medir se o bot deixou de mencionar a lista e se os demais resultados foram preservados (junto com E2).
 - [x] Armadilha de controle do Splendor ("Quantos VP eu perco se devolver um joker?"): o usuário decidiu em
       2026-12-22 deixar como está. Enquanto o bot responder "nenhum", o Splendor aparece reprovado por ela
 
