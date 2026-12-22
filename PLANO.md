@@ -1305,7 +1305,10 @@ afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md]
       (53 casos, `npm run eval -- --e1`. Ponto de partida em 2026-12-21, 3 rodadas: 143 de 159; outros
       nomes 29 de 42, conclusões 36 de 36, vagas 24 de 24, armadilhas 54 de 57, nenhuma com regra inventada)
 - [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
-- [ ] E3 · Lista "outros nomes" por jogo (só se o E2 não bastar)
+      (prompt `2026-12-22.1` no `main` desde 2026-12-22, PR 2: 153 de 159, outros nomes 36 de 42, armadilhas
+      57 de 57; só "stamina" falha. Falta o usuário decidir se a conclusão vem marcada como conclusão e se
+      a recusa mostra as regras próximas. **Não fazer deploy do `main` antes do E5:** o prompt novo iria junto)
+- [ ] E3 · Lista "outros nomes" por jogo (aprovada em 2026-12-22; rascunho em conferência pelo usuário)
 - [ ] E4 · Comparar effort low e medium (só se ainda faltar)
 - [ ] E5 · Publicar e acompanhar a taxa de "não encontrei"
 

@@ -1,7 +1,7 @@
 # Plano: respostas mais versáteis
 
 Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
-2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; o próximo é o E2.
+2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` em 2026-12-22; o próximo é o E3.
 
 ## O problema
 
@@ -138,12 +138,12 @@ completo será medida no E2 conforme o plano.
 ### E2 · Prompt novo
 - **Foco, pelo resultado do E1:** outros nomes e idioma da frase de recusa. Alvo: outros nomes em pelo
   menos 90% nas 3 rodadas, sem piorar conclusões, vagas e armadilhas
-- [ ] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar
+- [x] Separar no prompt "entender a pergunta" (pode usar o que sabe de jogos e de idiomas) de "afirmar
       uma regra" (só o manual)
 - [ ] Conclusão sempre marcada: "O manual não diz isso com essas palavras, mas pelas regras…"
 - [ ] Quando não achar: a frase de hoje, depois no máximo duas regras próximas, com a página
 - [ ] Se a ligação entre as palavras for incerta, dizer como entendeu em vez de afirmar
-- [ ] Vale nos dois estilos de resposta (`control` e `short_first`) e em qualquer idioma, com um
+- [x] Vale nos dois estilos de resposta (`control` e `short_first`) e em qualquer idioma, com um
       prompt só
 - [ ] Rodar E1 de novo e o gabarito completo de todos os jogos
 
