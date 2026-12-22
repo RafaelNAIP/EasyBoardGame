@@ -199,8 +199,8 @@ só um redirecionamento 303, e por isso não chega ao `Referer` nem ao `$current
       bloqueios, 👍/👎. **Código pronto (2026-12-21):** `free_group`, `free_questions_left` e
       `free_month_percent` no `$ai_generation`; `freeBlock` no `chat_error` (antes o bloqueio saía como
       erro "generic"). Falta ler os números no piloto
-- [ ] Avisos de gasto em 50% e 80% do mês. **Código pronto (2026-12-21);** falta criar os dois alertas no
-      PostHog, com o site publicado (passos em docs/observabilidade.md)
+- [x] Avisos de gasto em 50% e 80% do mês. **Código pronto (2026-12-21);** alertas criados em 2026-12-22 no
+      PostHog, de hora em hora; os eventos do site chegam lá (passos em docs/observabilidade.md)
 - [ ] Com os números, decidir: limites, cache de 1 hora e mais convites
 
 ### G6 · App Android (depois)

@@ -1289,11 +1289,11 @@ máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
 - [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade
       (2026-12-21: textos revistos, medição do gasto e dos bloqueios prontas e evals com 6.000 tokens de
       resposta em 139/139; aviso na tela quando a resposta é cortada pelo limite. **No ar desde
-      2026-12-21**, conferido com uma pergunta grátis no site. Faltam os alertas de 50% e 80% no PostHog, o
+      2026-12-21**, conferido com uma pergunta grátis no site. Alertas de 50% e 80% criados no PostHog em 2026-12-22. Faltam o
       primeiro convite e os 30 dias do piloto)
 - [ ] G6 · App Android (depois do piloto)
 
-**Só o usuário pode fazer:** criar os dois alertas no PostHog e falar com a loja. A chave já está na Vercel
+**Só o usuário pode fazer:** falar com a loja e a comunidade do piloto. A chave já está na Vercel
 (2026-12-21). O limite de US$ 5 do workspace e a recarga automática desligada foram conferidos pelo usuário em
 2026-12-22.
 
