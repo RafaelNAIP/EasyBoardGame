@@ -1,7 +1,7 @@
 # Plano: respostas mais versáteis
 
 Escrito em 2026-12-20, sobre o commit `9191374`. **Aprovado em
-2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` e E3 medido em 2026-12-22; falta o bot parar de citar a lista.
+2026-12-21**, com as três decisões no fim. E1 medido em 2026-12-21; prompt do E2 no `main` e E3 medido em 2026-12-22; o próximo é o E5, com o prompt do `main`. O PR 4 ficou para depois.
 
 ## O problema
 
@@ -246,11 +246,21 @@ completo de 204 casos, 3 vezes; US$ 0,28): **601 de 612**, nenhuma página inven
 - **Problema novo:** em 5 das 612 respostas o bot citou a lista para a pessoa ("segundo a lista de
   equivalências deste manual"). O manual não tem essa lista, e o corretor não pega. Corrigir antes do E5.
 
+**Medição do PR 4** (2026-12-22, prompt `2026-12-22.2`, commit `f0a0ecd`; US$ 0,28): **592 de 612**, pior que os
+601 do `main`. O aviso de conclusão apareceu onde devia, mas o bot deixou de abrir com a frase de recusa em 4
+armadilhas e ainda citou a lista em 4 respostas. Nenhuma página inventada.
+
+**Decisão do usuário (2026-12-22):** sem verba para novos evals, o E5 segue com o prompt `2026-12-22.1`, já medido.
+O PR 4 (aviso de conclusão, bot sem citar a lista e corretor) fica aberto, sem merge, até dar para medir a correção.
+Defeito conhecido que vai ao ar: citar a lista, em 5 de 612 respostas.
+
 ### E4 · Modelo com mais raciocínio (só se ainda faltar)
 - [ ] Comparar o Haiku 5.5 em effort low e medium nas perguntas de conclusão: acerto, custo e demora
 - [ ] Mudar o padrão só se o ganho compensar. O teste grátis continua em low até refazer a conta dele
 
 ### E5 · Publicar e acompanhar
+- [ ] O usuário desliga a flag `answer_style` no PostHog logo antes do deploy (todos passam para `control`), e a data
+      entra no resultado do experimento 001
 - [ ] Publicar e olhar no PostHog a taxa de "não encontrei" e de 👎, antes e depois
 - [ ] Na tela, depois de um "não encontrei", convidar a pessoa a tentar com outras palavras
 - [ ] Registrar o resultado em `docs/RESULTADOS.md`
