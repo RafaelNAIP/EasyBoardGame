@@ -1313,7 +1313,8 @@ afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md]
       outros nomes 40 de 42; "stamina" entendida em 6 de 6. O bot às vezes cita a lista para a pessoa: correção no PR 4, adiada)
 - [ ] E4 · Comparar effort low e medium (só se ainda faltar)
 - [ ] E5 · Publicar e acompanhar a taxa de "não encontrei" (**próximo**, com o prompt `2026-12-22.1`; na tela, convite
-      para tentar com outras palavras depois de uma recusa)
+      discreto abaixo da última resposta concluída que começa com a frase de recusa, sem nova chamada ao modelo;
+      resultados dos evals em `docs/RESULTADOS.md`, publicação e medição no PostHog pendentes)
 
 ## ~~v2 · RAG~~
 Virou a Fase R (2026-12-07).

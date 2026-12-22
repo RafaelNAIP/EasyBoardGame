@@ -64,6 +64,26 @@ for (const { locale, messages } of LOCALES) {
   });
 }
 
+for (const { locale, messages } of LOCALES) {
+  test(`recusa ${locale}: convite aparece após o stream e não envia outra pergunta`, async ({ page }) => {
+    await page.goto(`/${locale}/jogo/${exemplo.id}`);
+    let requests = 0;
+    page.on("request", (request) => {
+      if (request.url().endsWith("/api/chat") && request.method() === "POST") requests++;
+    });
+    const question = locale === "en" ? "Can I trade points for cards?" : "Posso trocar pontos por cartas?";
+    const refusal = locale === "en" ? "I couldn't find this in the rulebook." : "Não encontrei isso no manual.";
+    const hint = messages.chat.refusalInvitation;
+    const input = page.getByRole("textbox", { name: messages.chat.input.label });
+    await input.fill(question);
+    await page.getByRole("button", { name: messages.chat.input.send }).click();
+    await expect(page.getByRole("article", { name: messages.chat.bubble.assistant })).toContainText(refusal);
+    await expect(page.getByText(hint, { exact: true })).toBeVisible();
+    await expect(input).toHaveValue("");
+    expect(requests).toEqual(1);
+  });
+}
+
 // V3 "Gaveta": on the phone, "Adicionar um jogo" and the language live in the header's drawer;
 // on the computer they stay in the bar. Runs in both projects (desktop and Pixel 7).
 for (const { locale, messages } of LOCALES) {

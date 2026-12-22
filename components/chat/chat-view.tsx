@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
 import type { FriendlyErrorKey } from "@/lib/llm/friendly-errors";
 import type { FreeBlockCode } from "@/lib/core/api";
+import { notFoundLanguage } from "@/lib/core/prompt";
 import { isKeyErrorKind } from "@/lib/ui/chat-error";
 import { freeCardKind } from "@/lib/ui/free-balance";
 import { FreeLimitCard } from "./free-limit-card";
@@ -27,6 +28,8 @@ export interface ChatViewMessage {
   text: string;
   /** The answer stopped at the output cap (G5). */
   cut?: boolean;
+  /** The answer did not finish normally (E5). */
+  interrupted?: boolean;
 }
 
 /**
@@ -125,6 +128,8 @@ export function ChatView(props: ChatViewProps) {
   const suggestions = [t("suggestions.learn"), t("suggestions.turn"), t("suggestions.win")];
   const busy = status === "submitted" || status === "streaming";
   const last = messages.at(-1);
+  const showRefusalInvitation = status === "ready" && last?.role === "assistant" &&
+    !last.cut && !last.interrupted && notFoundLanguage(last.text) !== null;
   const waitingFirstToken = status === "submitted" || (status === "streaming" && last?.role !== "assistant");
   const turns = toTurns(messages);
 
@@ -257,6 +262,9 @@ export function ChatView(props: ChatViewProps) {
                 </div>
               );
             })
+          )}
+          {showRefusalInvitation && (
+            <p className="px-1 text-sm leading-relaxed text-muted-foreground">{t("refusalInvitation")}</p>
           )}
         </div>
       </div>

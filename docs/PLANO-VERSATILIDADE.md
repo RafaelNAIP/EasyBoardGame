@@ -262,8 +262,9 @@ Defeito conhecido que vai ao ar: citar a lista, em 5 de 612 respostas.
 - [ ] O usuário desliga a flag `answer_style` no PostHog logo antes do deploy (todos passam para `control`), e a data
       entra no resultado do experimento 001
 - [ ] Publicar e olhar no PostHog a taxa de "não encontrei" e de 👎, antes e depois
-- [ ] Na tela, depois de um "não encontrei", convidar a pessoa a tentar com outras palavras
-- [ ] Registrar o resultado em `docs/RESULTADOS.md`
+- [x] Na tela, depois de um "não encontrei", convidar a pessoa a tentar com outras palavras (texto discreto abaixo
+      da última ficha, quando a resposta terminou normalmente, sem enviar outra pergunta)
+- [x] Registrar a medição dos evals e o defeito conhecido em `docs/RESULTADOS.md` (publicação e dados do PostHog pendentes)
 
 ## Riscos
 

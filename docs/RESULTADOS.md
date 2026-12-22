@@ -139,3 +139,33 @@ custo médio, p95) estão definidos em `docs/observabilidade.md` e precisam ser 
 `$ai_generation` per answer with tokens, cache hits, cost, latency, retrieval mode, A/B variant and
 retrieved chunk ids, keyed by the same anonymous id as the feature flags. Prompts, answers and API
 keys never leave the server, enforced by tests; telemetry failures never affect the answer.
+
+## Fase E · Respostas mais versáteis (medida em 2026-12-21 e 2026-12-22)
+
+**O que mudou.** O prompt passou a interpretar sinônimos e perguntas em outros idiomas e a permitir
+conclusões que juntam regras com fontes do próprio manual. Cada jogo pode ter uma lista opcional de
+outros nomes, validada contra o manual e incluída no bloco estático de contexto. O chat ganha um
+convite para reformular a pergunta após uma recusa, sem gastar outra pergunta do teste grátis.
+
+**Números (Haiku 5.5, effort low).** Os mesmos 53 casos do E1, em três rodadas cada:
+
+| Tipo | E1 (base) | E2 (prompt) | E3 (lista) |
+|---|---:|---:|---:|
+| Outros nomes | 29/42 | 36/42 | 40/42 |
+| Conclusão | 36/36 | 36/36 | 35/36 |
+| Vagas | 24/24 | 24/24 | 24/24 |
+| Armadilhas | 54/57 | 57/57 | 56/57 |
+| **Total** | **143/159** | **153/159** | **155/159** |
+
+No gabarito completo, o prompt `2026-12-22.1` com as listas obteve **601/612** (204 casos × 3 rodadas,
+US$ 0,28), sem páginas inventadas. O defeito conhecido é que o bot citou a lista interna de outros
+nomes em 5 das 612 respostas, como se ela fizesse parte do manual. O corretor não detectava isso.
+
+**Decisão.** O PR 4 tentou marcar as conclusões, impedir referências à lista e detectá-las no
+corretor. O prompt `2026-12-22.2` obteve 592/612, deixou de abrir com a frase de recusa em quatro
+armadilhas e ainda citou a lista em quatro respostas. Sem verba para novos evals, o usuário decidiu
+manter o PR 4 aberto e adiado e publicar o prompt `2026-12-22.1`, já medido.
+
+**Parcial.** Data de publicação pendente. Taxas de "não encontrei" e de 👎 antes e depois, no PostHog,
+pendentes. A publicação precede a medição em produção. Detalhes em
+[PLANO-VERSATILIDADE.md](PLANO-VERSATILIDADE.md).
