@@ -45,6 +45,10 @@ const OTHER_NAMES_WORDS = new RegExp(
     String.raw`\b(?:lista|tabela|mapa)\s+de\s+(?:equival[êe]ncias?|sin[ôo]nimos?|outros\s+nomes|nomes\s+alternativos|(?:nomes|termos)\s+equivalentes)\b`,
     String.raw`\b(?:equivalence|synonym|alias|other\s+names|alternat(?:ive|e)\s+names|equivalent\s+(?:names|terms))\s+(?:list|table|map|mapping)\b`,
     String.raw`\b(?:list|table|map|mapping)\s+of\s+(?:equivalences?|synonyms?|aliases|other\s+names|alternat(?:ive|e)\s+names|equivalent\s+(?:names|terms))\b`,
+    String.raw`\b(?:lista\s+de\s+termos|list\s+of\s+terms)\b`,
+    // A reference to this/that list must link terms in the same clause, without a qualified list or numeric conversion.
+    String.raw`\b(?:nesta|nessa)\s+lista\b(?!\s+d(?:e|[oa]s?)\b)[^.!?;\r\n]*?(?:\b(?:correspondem?|equivalem?)\b(?!\s+(?:a|ao|aos|as|à|às)\s+\d)|\s+é\s+outro\s+nome\b)`,
+    String.raw`\bin\s+(?:this|that)\s+list\b(?!\s+of\b)[^.!?;\r\n]*?\b(?:corresponds?\s+to|equates?\s+to|(?:is|are)\s+equivalent\s+to|is\s+another\s+name)\b(?!\s+\d)`,
   ].join("|"),
   "i",
 );

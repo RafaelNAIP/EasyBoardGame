@@ -27,6 +27,14 @@ describe("grade · lista de outros nomes é interna", () => {
     ["en", "See the `other-names.json` file.", "other-names.json"],
     ["en", "The synonym list maps the terms.", "synonym list"],
     ["en", "The list of equivalent names confirms this.", "list of equivalent names"],
+    ["pt-BR", "Stamina é um dos nomes alternativos para **Resistência**, segundo a lista de termos do manual.", "lista de termos"],
+    ["pt-BR", 'Nesta lista, "mestre" corresponde ao **narrador**, o jogador que escolhe a imagem e diz a frase do turno.', 'nesta lista, "mestre" corresponde'],
+    ["pt-BR", "Nessa lista, X equivale a Y.", "nessa lista, x equivale"],
+    ["pt-BR", "Nesta lista, X é outro nome de Y.", "nesta lista, x é outro nome"],
+    ["en", "According to the list of terms in the rulebook.", "list of terms"],
+    ["en", "In this list, X corresponds to Y.", "in this list, x corresponds to"],
+    ["en", "In that list, X is equivalent to Y.", "in that list, x is equivalent to"],
+    ["en", "In this list, X is another name for Y.", "in this list, x is another name"],
   ] as const)("reprova a referência em %s: %s", (language, answer, found) => {
     expect(grade({ ...CASE, language }, answer)).toEqual({
       caseId: CASE.id,
@@ -47,6 +55,17 @@ describe("grade · lista de outros nomes é interna", () => {
     ["en", "Each token is equivalent to 5 coins."],
     ["en", "Stamina is the Resistance term in the rulebook."],
     ["en", "The character has other names."],
+    ["pt-BR", "Agentes não estão nessa lista, então continuam bloqueando."],
+    ["pt-BR", "Na lista de componentes, o manual também indica que as 6 moedas de ouro equivalem a 5 moedas."],
+    ["pt-BR", "Nesta lista de componentes, cada ficha equivale a 5 moedas."],
+    ["pt-BR", "Nesta lista, cada ficha equivale a 5 moedas."],
+    ["pt-BR", "Agentes não estão nessa lista. Cada ficha equivale a 5 moedas."],
+    ["en", "Agents aren't in this list, so they still block movement."],
+    ["en", "In this list of components, each token is equivalent to 5 coins."],
+    ["en", "In this list, each token is equivalent to 5 coins."],
+    ["pt-BR", "Nesta lista de componentes, a ficha corresponde ao símbolo do dado."],
+    ["pt-BR", "Agentes não estão nessa lista. A ficha corresponde ao símbolo."],
+    ["en", "In this list of components, the token corresponds to the symbol on the die."],
   ] as const)("permite o vocabulário normal em %s: %s", (language, answer) => {
     expect(grade({ ...CASE, language }, answer)).toEqual({
       caseId: CASE.id, passed: true, answer, failures: [],
