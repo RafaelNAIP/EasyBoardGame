@@ -171,8 +171,9 @@ reprovou: 7 falhas, entre elas a armadilha "torneio", respondida com uma regra r
 Outros nomes 34 de 42, conclusões 36 de 36, vagas 24 de 24, armadilhas 57 de 57.
 
 - **Só "stamina" falha de verdade** (6 de 6, nas duas línguas), e fica para o E3. As outras 2 falhas são do
-  corretor: no Coup, a resposta certa dizia "contestar" e ele exige "contestação". Sem "stamina", outros
-  nomes ficam em 34 de 36 (94%).
+  corretor: no Coup, a resposta certa dizia "contestar" e ele exigia "contestação". O usuário aprovou
+  aceitar as duas formas em 2026-12-22; recorrigido sem tokens, fica **153 de 159**, com outros nomes em
+  36 de 42 (36 de 36 sem "stamina").
 - "HP" de gadget e o boneco na linha de visão passaram nas 3 rodadas. A armadilha "torneio" voltou a recusar.
 - **Gabarito completo (191 casos), uma vez:** 6: Siege, coup e dixit aprovados. Splendor reprovou em uma
   armadilha (respondeu "não há leilão…" sem abrir com a frase de recusa) e o exemplo em outra (disse
