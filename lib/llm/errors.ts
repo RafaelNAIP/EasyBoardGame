@@ -74,15 +74,15 @@ const FREE_HIDDEN_KINDS: ReadonlySet<FriendlyErrorKey> = new Set<FriendlyErrorKe
   "modelNotFound",
 ]);
 
-/** The 400 Anthropic sends when the workspace's monthly spend limit was reached. */
-const WORKSPACE_LIMIT = /workspace API usage limits/i;
+/** The 400 Anthropic sends when a monthly spend limit was reached: the workspace's or the whole account's. */
+const SPEND_LIMIT = /specified (?:workspace )?API usage limits/i;
 
-function hitWorkspaceLimit(error: unknown): boolean {
+function hitSpendLimit(error: unknown): boolean {
   const err = RetryError.isInstance(error) ? error.lastError : error;
-  if (APICallError.isInstance(err)) return WORKSPACE_LIMIT.test(err.responseBody ?? "") || WORKSPACE_LIMIT.test(err.message);
+  if (APICallError.isInstance(err)) return SPEND_LIMIT.test(err.responseBody ?? "") || SPEND_LIMIT.test(err.message);
   if (typeof err === "object" && err !== null) {
     try {
-      return WORKSPACE_LIMIT.test(JSON.stringify(err));
+      return SPEND_LIMIT.test(JSON.stringify(err));
     } catch {
       return false;
     }
@@ -92,12 +92,12 @@ function hitWorkspaceLimit(error: unknown): boolean {
 
 /**
  * Like friendlyErrorKind, for an answer served by the free test (Phase G2). A rejected key, no
- * credit, no permission, a missing model and the workspace spend limit are all the owner's problem:
+ * credit, no permission, a missing model and a monthly spend limit are all the owner's problem:
  * the person only hears "the free test is unavailable now". The rest keeps its own text.
  */
 export function freeErrorKind(error: unknown): FriendlyErrorKey {
   const kind = friendlyErrorKind(error);
-  return FREE_HIDDEN_KINDS.has(kind) || hitWorkspaceLimit(error) ? "freeUnavailable" : kind;
+  return FREE_HIDDEN_KINDS.has(kind) || hitSpendLimit(error) ? "freeUnavailable" : kind;
 }
 
 /** The message of a provider error on the free test, in the site language. */

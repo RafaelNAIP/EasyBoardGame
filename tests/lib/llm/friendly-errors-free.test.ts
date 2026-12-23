@@ -95,6 +95,9 @@ describe("erros do provedor no grátis", () => {
       "400 limite do workspace",
       apiError(400, '{"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."}}'),
     ],
+    // Real message of 2026-12-23: the limit of the whole account, without the word "workspace".
+    ["limite da conta inteira", apiError(400, "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.")],
+    ["limite da conta no meio do stream", { type: "error", error: { type: "invalid_request_error", message: "You have reached your specified API usage limits." } }],
     ["limite do workspace depois das tentativas", new RetryError({ message: "x", reason: "maxRetriesExceeded", errors: [apiError(400, "You have reached your specified workspace API usage limits.")] })],
     ["erro no meio do stream (permission_error)", { type: "permission_error" }],
     ["erro no meio do stream (billing_error)", { type: "billing_error" }],
