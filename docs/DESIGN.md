@@ -62,6 +62,8 @@ em `docs/design/v3/`, `v4/` e `v5/`.
 | Painel da chave | Ficha compacta | Um card só, com a mesma lombada das respostas e a explicação sempre à vista. Os modelos aparecem como tabela de preços, com rádios de verdade sobre a barra de provedores |
 | Erros | Aviso na mesa | O erro do chat aparece acima do campo, e os erros de chave abrem o painel. A página "não encontrado" mostra os jogos do catálogo |
 | Cabeçalho | Gaveta no celular | No celular: marca, conta e "Mais opções" ("Adicionar um jogo" e idioma ficam na gaveta). No computador, a barra inteira |
+| Favoritos | Estrela no canto da capa | O rótulo é sempre "Favoritar <jogo>", e `aria-pressed` diz se está marcado. "Seus favoritos" fica no topo do catálogo e já chega com a página. Sem conta, a estrela abre a escolha de como entrar |
+| Sua conta | Fichas, uma por assunto | Mostra o que o site guarda (nome, e-mail, se há foto e quantos favoritos), "Sair" e "Excluir minha conta". A exclusão pede confirmação, com o foco na opção segura. No cabeçalho aparece só a inicial do nome, nunca a foto nem o e-mail |
 | Ícone do site | Dado (versão 1) | Dado laranja (ícone "Dices" do lucide) |
 | Carregamento | Versão 2, com o dado | O dado pula com "Abrindo o manual…" ou "Arrumando a mesa…". Fica parado com movimento reduzido |
 | Compartilhamento | Versão 2, com o dado | Uma ficha de regra com a página citada, no idioma da página (1200×630) |

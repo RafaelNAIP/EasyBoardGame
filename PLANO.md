@@ -21,7 +21,8 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
 - RAG no ar, conferido com uma pergunta e uma continuação (Etapa 2 concluída)
-- **Próximo passo: o piloto com jogadores reais** (Etapa 4). O ajuste de respostas parou aqui (decisão do usuário): o próximo sai do feedback das pessoas
+- **Agora: esperando a resposta** de uma loja e de uma comunidade, contatadas em 2026-12-23 (Etapa 4). O ajuste de respostas parou aqui
+  (decisão do usuário): o próximo sai do feedback das pessoas
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -71,8 +72,8 @@ Começa com a versão final no ar, para não mudar o bot no meio. Regras do grá
 [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md).
 - [x] Tirar o Jogo de Exemplo da página inicial e da página 404 do site publicado, para não parecer inacabado. A página
       dele continua abrindo pelo endereço (2026-12-23)
-- [ ] Usuário: escolher 1 loja e 1 comunidade (pode falar com elas desde já; é o passo mais demorado)
-- [ ] Criar os 2 convites com link e QR code (grava no banco: pedir antes) e a mensagem de apresentação
+- [x] Usuário: escolher 1 loja e 1 comunidade e mandar a mensagem de apresentação (2026-12-23, com o link comum do site)
+- [ ] Quando responderem: criar os 2 convites com link e QR code (grava no banco: pedir antes)
 - [ ] Roteiro curto de conversa com quem usou: o que perguntou, se confiou na resposta, o que faltou. O site não guarda
       perguntas, então o feedback bom vem da conversa, não do painel
 - [ ] Meta: conversar com pelo menos 5 pessoas e anotar as frases com autorização e sem nome
@@ -81,12 +82,14 @@ Começa com a versão final no ar, para não mudar o bot no meio. Regras do grá
 
 ### Etapa 5 · Estudo de caso e encerramento
 Não espera os 30 dias: sai com o que já foi medido e ganha o feedback depois.
-- [ ] README (pt e en) contando o caso: problema, decisões, números, o que deu errado e o que ficou de fora. Tirar a lista
-      velha de "Próximos passos"
-- [ ] Post do LinkedIn em pt e en, com 1 ou 2 imagens (publicar é do usuário)
-- [ ] Atualizar o estudo de caso do portfólio, que hoje diz que o RAG não está ligado no site
-- [ ] Atualizar Especificações e Arquitetura no Notion, que são de 2026-12-09
-- [ ] Registrar as telas de conta e favoritos no `docs/DESIGN.md`
+- [x] README (pt e en) contando o caso: problema, decisões, números, o que deu errado e o que ficou de fora (2026-12-23)
+- [x] Imagem de compartilhamento: o exemplo respondia "Não" a uma pergunta que o manual de exemplo responde "Sim". Trocada a
+      pergunta, com teste (2026-12-23). Só vale no site depois do próximo deploy
+- [ ] Post do LinkedIn em pt e en: textos prontos no Notion, na página "Portfólio"; publicar é do usuário
+- [ ] Atualizar o estudo de caso do portfólio, que hoje diz que o RAG não está ligado no site. Muda testes do outro repositório:
+      precisa do "sim" do usuário
+- [x] Atualizar Especificações e Arquitetura no Notion (2026-12-23)
+- [x] Registrar as telas de conta e favoritos no `docs/DESIGN.md` (2026-12-23)
 - [ ] Backup privado de `manuais/`, que não está no GitHub (usuário escolhe onde)
 - [ ] Marcar o projeto como encerrado: o que continua no ar, quanto custa por mês e como desligar
 

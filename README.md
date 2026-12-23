@@ -1,15 +1,87 @@
 **Português** | [English](README.en.md)
 
-# RuleBot
+# EasyBoardGame
 
-Chat que tira dúvidas de regras de board games usando **só** o manual oficial do jogo.
-Os manuais são pré-carregados no repositório (`manuais/`). O usuário abre o catálogo,
-escolhe um jogo e conversa com um bot que já tem o manual inteiro no contexto.
+Um chat que tira dúvidas de regras de jogos de tabuleiro usando **só o manual oficial** e mostra a seção e a página de
+cada resposta, para você conferir.
 
-> **Status:** MVP funcional: backend testado (catálogo, manuais, contexto, rota com cache e erros
-> amigáveis), UI EasyBoardGame (tema escuro, responsiva, Markdown e selos de citação) e
-> runner de evals testado. Próximo: primeira rodada real dos evals e manuais reais (F8).
-> Ver [PLANO.md](PLANO.md).
+**[Abrir o site](https://easyboardgamevercelapp.vercel.app/pt-BR)**: dá para perguntar de graça, sem cadastro, em português ou inglês.
+Projeto de estudo e portfólio, de código aberto e sem fins lucrativos. No código, ele se chama RuleBot.
+
+![Catálogo do site com quatro jogos: 6: Siege, Coup, Dixit e Splendor](docs/img/catalogo-pt.webp)
+
+## O caso
+
+### O problema
+
+Todo mundo já parou uma partida para procurar uma regra no manual. Perguntar a um chatbot comum é rápido, mas ele pode misturar
+edições, inventar uma regra e soar seguro do mesmo jeito. Aqui, o bot só afirma o que está no manual, diz de que página tirou e,
+quando a regra não está lá, abre a resposta com "Não encontrei isso no manual".
+
+![Uma resposta no chat, com o selo da seção e da página ao lado de cada regra](docs/img/resposta-pt.webp)
+
+*A tela do chat com o jogo fictício que acompanha o código.*
+
+### Como eu decido se está bom
+
+Por testes de resposta (evals), não por impressão. São **204 perguntas com gabarito**, e uma parte são armadilhas: perguntas que o
+manual não responde. Um jogo só entra com 100% das armadilhas, nenhuma página inventada e pelo menos 90% do resto. As regras de
+decisão são escritas antes de medir.
+
+| Decisão | O que os números mostraram |
+|---|---|
+| Modelo | Haiku 5.5 e Sonnet 5.5 empataram em 72 de 73. As 73 perguntas custaram cerca de US$ 0,05 no Haiku e US$ 0,96 no Sonnet. Ficou o Haiku |
+| Entender outros nomes ("stamina" para Resistência) | O prompt novo e uma lista de nomes por jogo levaram de 143 para 155 acertos em 159 |
+| RAG ou manual inteiro | Acerto parecido em perguntas soltas; o RAG foi pior em conversas. Cada um ficou onde é melhor (abaixo) |
+
+### RAG ou manual inteiro?
+
+Os manuais pequenos vão inteiros no prompt, com cache. O maior deles tem cerca de 48 mil tokens, e nele comparei os dois caminhos,
+com 83 perguntas soltas e o mesmo modelo:
+
+| | RAG (4 rodadas) | Manual inteiro (3 rodadas) |
+|---|---|---|
+| Respostas certas | 320 de 332 (96,4%) | 238 de 249 (95,6%) |
+| Armadilhas certas | 87 de 88 | 64 de 66 |
+| Mediana de tempo | 3,4 s | **1,8 s** |
+| Custo por pergunta, cache quente | US$ 0,0010 | **US$ 0,0008** |
+| Custo por pergunta, cache frio (calculado) | **US$ 0,0012** | US$ 0,0064 |
+
+A diferença de acerto é pequena e pode ser sorte. O ganho do RAG é o custo quando o cache está frio, o caso comum num site com
+pouco movimento. Por isso ele responde **só a primeira pergunta** da conversa, e só no manual grande. Se a busca falhar, o manual
+inteiro responde. A medição completa, com os limites dela, está em
+[docs/decisions/rag-vs-full-context.md](docs/decisions/rag-vs-full-context.md).
+
+### O que deu errado
+
+- **O RAG desmentia respostas certas.** Na segunda pergunta de uma conversa, se a regra anterior não vinha na busca, o bot dizia que ela
+  não estava no manual: 5 de 11 conversas. Melhorar a busca baixou para 1 de 11, mas não resolveu. A saída foi mandar o manual
+  inteiro da segunda pergunta em diante.
+- **Um ajuste no prompt piorou outra coisa.** Um reforço contra o bot falar em "trechos" derrubou o manual inteiro de 44 para 41 acertos em
+  44. Os evals pegaram antes de ir ao ar, e o ajuste foi desfeito.
+- **O experimento A/B terminou inconclusivo.** Foi encerrado antes do prazo, porque o prompt novo mudaria as duas versões. A métrica
+  principal não foi consultada.
+- **Defeito conhecido:** em 5 de 612 respostas, o bot citou a lista interna de outros nomes como se fosse parte do manual. Duas
+  tentativas de corrigir erraram mais armadilhas, e nenhuma entrou.
+
+### Quanto custa manter
+
+O teste grátis tem um teto de **US$ 5 por mês**, com limites por pessoa, por rede e por dia, e também na conta da Anthropic. Se o banco que
+conta as perguntas falhar, o grátis para, em vez de gastar sem controle. Depois do limite, a pessoa pode usar a própria chave, que
+fica só no navegador dela.
+
+### O que ficou de fora
+
+- **Uso real:** o teste com jogadores está começando. Ainda não há número de uso que signifique alguma coisa.
+- **Gemini e GPT:** funcionam com a chave da pessoa, mas ainda não passaram pelos evals.
+- **App Android:** [catálogo e chat prontos](https://github.com/RafaelNAIP/EasyBoardGame-Android), mas ainda não testado num celular de verdade.
+
+### Como foi feito
+
+Next.js 15, TypeScript, AI SDK 5, Claude, Postgres com pgvector (Neon), Better Auth, next-intl, PostHog e ingestão em Python. Os testes vêm
+antes do código: são mais de 2.600 testes de unidade e de componente, 38 de ponta a ponta e 43 em Python. O código foi escrito com
+assistentes de IA (Claude Code e Codex); as decisões de produto, de gasto e de publicação são minhas. Os números de cada fase
+estão em [docs/RESULTADOS.md](docs/RESULTADOS.md), e o que falta, no [PLANO.md](PLANO.md).
 
 ## Como rodar
 
@@ -181,7 +253,7 @@ manuais/<game-id>/
 | `id` | sim | igual ao nome da pasta |
 | `name` | sim | nome exibido no catálogo |
 | `manualVersion` | sim | edição/revisão do manual; regras mudam entre edições |
-| `language` | sim | idioma do manual (`pt-BR`, `en`…). O bot responde em português mesmo se o manual for em outro idioma |
+| `language` | sim | idioma do manual (`pt-BR`, `en`…). O bot responde no idioma da pergunta, mesmo se o manual for em outro |
 | `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | não | aparecem no card do catálogo |
 | `coverColors` | não | 1 a 3 cores `#rrggbb` tiradas do manual (caixa, equipes, peças) para a capa gerada do card; sem elas, a capa usa as cores do tema |
 | `theme` | não | cores do jogo na página do chat, por token do tema (`{"background": "#0f2a1d", "card": "#1a3d2b"}`; tokens em `lib/core/theme.ts`), só `#rrggbb`. Se a mistura com o tema base não passar no contraste AA, o jogo usa o tema base e o log diz quais pares falharam |
@@ -272,7 +344,6 @@ components/                  UI (marca EasyBoardGame); cada componente tem *.sto
   chat/chat-screen.tsx       liga o useChat ao ChatView (envia gameId no body)
   chat/chat-view.tsx         tela do chat (apresentação pura, testada pelas stories)
   chat/markdown.tsx          Markdown das respostas + selos de citação
-  api/chat/route.ts          adaptador do Next: lê o JSON, valida uma vez (parseChatRequest) e chama answerChat
 lib/
   core/                      DOMÍNIO PURO (sem React, Next ou SDK de LLM)
     types.ts                 GameMeta, ContextChunk, Message, Config, AnswerMode...
@@ -280,8 +351,8 @@ lib/
     ports.ts                 ManualStore (porta de leitura dos manuais) + nomes de arquivo
     errors.ts                GameNotFoundError, ManualInvalidError
     retriever.ts             interface Retriever
-    retrievers/full-text.ts  MVP: devolve o clean.md inteiro (ignora a pergunta)
-    retrievers/vector.ts     v2 (RAG): stub com TODOs
+    retrievers/full-text.ts  devolve o clean.md inteiro (ignora a pergunta)
+    retrievers/vector.ts     RAG: glossário + trechos mais próximos da pergunta
     catalog.ts               listGames / getGame a partir de meta.json
     context.ts               formatManualBlock (chunks → <manual>) e lastUserQuestion
     prompt.ts                SYSTEM_PROMPT, NOT_FOUND_ANSWER, PROMPT_VERSION
@@ -363,7 +434,7 @@ id de request ou score dentro de `SYSTEM_PROMPT` ou de `formatManualBlock`.
 Para conferir, cada resposta loga no terminal do `npm run dev`:
 
 ```
-[api/chat] uso { gameId: 'exemplo', model: 'claude-opus-5-5', inputTokens: 25,
+[api/chat] uso { gameId: 'exemplo', model: 'claude-haiku-5-5', inputTokens: 25,
   outputTokens: 180, cacheReadTokens: 0, cacheWriteTokens: 1900 }
 ```
 
@@ -541,21 +612,17 @@ o idioma vem de `?locale=en`.
 - **Prompt neutro:** o system prompt não usa sintaxe específica de um modelo, e os
   evals chamam a rota HTTP. Dá para comparar provedores com o mesmo gabarito.
 
-### (b) Migrar para RAG sem reescrever o app
+### (b) Dois modos de contexto sem reescrever o app
 
-- **`Retriever` é a costura:** a rota só chama `retriever.getContext(question, gameId)`
-  e recebe `ContextChunk[]`. Hoje é 1 chunk com o manual inteiro; no RAG serão N
-  chunks com `score` e `source` (seção), o mesmo tipo.
-- **`formatManualBlock` já aceita N chunks**, cada um com `origem`. As citações
-  continuam funcionando porque a seção viaja em `ContextChunk.source`.
-- **Composition root:** `lib/server/container.ts` escolhe a implementação por
-  `RETRIEVER=full-text|vector`. Migrar é implementar `VectorRetriever` (com portas
-  `Embedder`/`VectorIndex` injetadas) e mudar a env var.
-- **Ajuste de cache no RAG:** com chunks variando a cada pergunta, o bloco do manual
-  deixa de ser estável. O breakpoint vai para o `SYSTEM_PROMPT`, e os chunks entram
-  junto da pergunta. A mudança fica restrita ao `handleChat` (há uma nota no código).
-- **Domínio puro e testável:** `lib/core/` não depende de Node, Next nem SDK. O acesso
-  a disco entra pela porta `ManualStore`, e os testes usam um fake em memória.
+- **`Retriever` é a costura:** o servidor só chama `retriever.getContext(question, gameId)` e recebe
+  `ContextChunk[]`. No manual inteiro vem 1 trecho; no RAG vêm o glossário e os 8 trechos mais próximos,
+  com a seção em `ContextChunk.source`. As citações funcionam igual nos dois.
+- **Composition root:** só `lib/server/container.ts` escolhe as implementações. O `VectorRetriever` recebe as
+  portas `Embedder` e `ChunkIndex` pelo construtor.
+- **Cache no RAG:** como os trechos mudam a cada pergunta, o ponto de cache vai para o system prompt, e eles
+  entram depois dele.
+- **Domínio puro e testável:** `lib/core/` não depende de Node, Next nem SDK. O acesso a disco entra pela porta
+  `ManualStore`, e os testes usam um fake em memória.
 
 ## Deploy (Vercel, pela CLI)
 
@@ -600,13 +667,3 @@ o site está em português e inglês (`/pt-BR/…` e `/en/…`): todo texto da t
 ## Licença
 
 Código: [MIT](LICENSE). Os manuais em `manuais/` seguem a licença de cada um, indicada no `meta.json`.
-
-## Próximos passos (TODOs principais)
-
-Roadmap completo e status em [PLANO.md](PLANO.md). Em resumo:
-
-1. Rodar os evals contra o modelo real e escrever o gabarito dos manuais reais.
-4. Avaliar `effort` (o default do `claude-opus-5-5` é `medium`; `low` pode bastar para
-   consultas pontuais) e o fallback de recusa do lado do servidor, conferindo se a
-   versão instalada do `@ai-sdk/anthropic` expõe essas opções.
-5. Renderizar Markdown nas respostas e aplicar o design final.

@@ -1,18 +1,87 @@
 [Português](README.md) | **English**
 
-# RuleBot
+# EasyBoardGame
 
-A chat that answers board game rules questions using **only** the game's official manual.
-The manuals are preloaded in the repository (`manuais/`). The user opens the catalog,
-picks a game and talks to a bot that already has the whole manual in its context.
-In the UI the product is called **EasyBoardGame**; the code and the technical docs call it RuleBot.
+A chat that answers board game rules questions using **only the official rulebook**, and shows the section and page behind
+each answer so you can check it.
 
-> **Status:** working MVP: tested backend (catalog, manuals, context, route with cache and
-> friendly errors), EasyBoardGame UI (dark theme, responsive, Markdown and citation badges)
-> and a tested evals runner. See [PLANO.md](PLANO.md) (roadmap, in Portuguese).
->
-> The site and the bot currently answer in Portuguese. English support is planned
-> (see "Localização" in docs/PLANO-HISTORICO.md).
+**[Open the site](https://easyboardgamevercelapp.vercel.app/en)**: you can ask for free, with no sign-up, in English or Portuguese.
+A study and portfolio project, open source and non-profit. In the code it is called RuleBot.
+
+![The site's catalog with four games: 6: Siege, Coup, Dixit and Splendor](docs/img/catalogo-en.webp)
+
+## The case
+
+### The problem
+
+Everyone has stopped a game to look up a rule. Asking a general chatbot is quick, but it can mix up editions, make up a rule and
+sound just as confident. Here the bot only states what is in the rulebook, says which page it came from and, when the rule isn't
+there, opens with "I couldn't find this in the rulebook".
+
+![An answer in the chat, with a section and page badge next to each rule](docs/img/resposta-pt.webp)
+
+*The chat screen, in Portuguese, with the fictional game that ships with the code.*
+
+### How I decide whether it is good
+
+With answer tests (evals), not impressions. There are **204 questions with an answer key**, and some of them are traps: questions
+the rulebook does not answer. A game only goes in with 100% of the traps, no made-up pages and at least 90% of the rest. Decision
+rules are written before measuring.
+
+| Decision | What the numbers showed |
+|---|---|
+| Model | Haiku 5.5 and Sonnet 5.5 tied at 72 of 73. The 73 questions cost about US$ 0.05 on Haiku and US$ 0.96 on Sonnet. Haiku stayed |
+| Understanding other names (such as "stamina" for the rulebook's own term) | The new prompt plus a per-game list of names went from 143 to 155 correct out of 159 |
+| RAG or full rulebook | Similar accuracy on single questions; RAG was worse in conversations. Each one stayed where it works best (below) |
+
+### RAG or the full rulebook?
+
+Small rulebooks go into the prompt whole, with caching. The largest one is about 48 thousand tokens, and that is where I compared both
+approaches, on 83 single questions with the same model:
+
+| | RAG (4 rounds) | Full rulebook (3 rounds) |
+|---|---|---|
+| Correct answers | 320 of 332 (96.4%) | 238 of 249 (95.6%) |
+| Traps handled | 87 of 88 | 64 of 66 |
+| Median time | 3.4 s | **1.8 s** |
+| Cost per question, warm cache | US$ 0.0010 | **US$ 0.0008** |
+| Cost per question, cold cache (calculated) | **US$ 0.0012** | US$ 0.0064 |
+
+The accuracy gap is small and may be luck. What RAG buys is cost when the cache is cold, the usual case on a low-traffic site. So it
+answers **only the first question** of a conversation, and only for the large rulebook. If the search fails, the full rulebook
+answers. The full measurement and its limits are in
+[docs/decisions/rag-vs-full-context.md](docs/decisions/rag-vs-full-context.md) (in Portuguese).
+
+### What went wrong
+
+- **RAG took back correct answers.** On the second question of a conversation, if the earlier rule wasn't in the search results, the bot
+  said it wasn't in the rulebook: 5 of 11 conversations. A better search brought that down to 1 of 11 but didn't fix it. The way out
+  was sending the full rulebook from the second question on.
+- **A prompt tweak broke something else.** An instruction to stop the bot from mentioning "excerpts" dropped the full-rulebook mode from
+  44 to 41 correct out of 44. The evals caught it before release, and it was reverted.
+- **The A/B experiment ended inconclusive.** It was closed early because the new prompt would change both versions. The main metric was
+  never looked at.
+- **Known defect:** in 5 of 612 answers, the bot quoted its internal list of other names as if it were part of the rulebook. Two attempts
+  to fix it got more traps wrong, and neither shipped.
+
+### What it costs to run
+
+The free trial is capped at **US$ 5 a month**, with limits per person, per network and per day, plus a limit on the Anthropic account. If
+the database that counts questions fails, the free trial stops instead of spending without control. Past the limit, people can use
+their own key, which stays in their browser.
+
+### What was left out
+
+- **Real usage:** the test with players is just starting. There is no usage number that means anything yet.
+- **Gemini and GPT:** they work with your own key, but haven't been through the evals yet.
+- **Android app:** [catalog and chat are done](https://github.com/RafaelNAIP/EasyBoardGame-Android), but it hasn't been tested on a real phone.
+
+### How it was built
+
+Next.js 15, TypeScript, AI SDK 5, Claude, Postgres with pgvector (Neon), Better Auth, next-intl, PostHog and a Python ingestion pipeline.
+Tests come before code: over 2,600 unit and component tests, 38 end-to-end and 43 in Python. The code was written with AI assistants
+(Claude Code and Codex); product, spending and release decisions are mine. The numbers for each phase are in
+[docs/RESULTADOS.md](docs/RESULTADOS.md), and what is left is in [PLANO.md](PLANO.md) (both in Portuguese).
 
 ## Running it
 
@@ -189,7 +258,7 @@ the contribution flow is in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 | `id` | yes | equal to the folder name |
 | `name` | yes | name shown in the catalog |
 | `manualVersion` | yes | edition/revision of the manual; rules change between editions |
-| `language` | yes | language of the manual (`pt-BR`, `en`…). The bot currently answers in Portuguese even if the manual is in another language |
+| `language` | yes | language of the manual (`pt-BR`, `en`…). The bot answers in the language of the question, even if the manual is in another one |
 | `publisher`, `license` | to publish | required by `npm run validar -- --publicar` (and by CI) |
 | `description`, `minPlayers`, `maxPlayers`, `playTimeMinutes`, `coverImage` | no | shown on the catalog card |
 | `coverColors` | no | 1 to 3 `#rrggbb` colors taken from the manual (box, teams, pieces) for the card's generated cover; without them the cover uses the theme colors |
@@ -289,8 +358,8 @@ lib/
     ports.ts                 ManualStore (port for reading manuals) + file names
     errors.ts                GameNotFoundError, ManualInvalidError
     retriever.ts             Retriever interface
-    retrievers/full-text.ts  MVP: returns the whole clean.md (ignores the question)
-    retrievers/vector.ts     v2 (RAG): stub with TODOs
+    retrievers/full-text.ts  returns the whole clean.md (ignores the question)
+    retrievers/vector.ts     RAG: glossary + the chunks closest to the question
     catalog.ts               listGames / getGame from meta.json
     context.ts               formatManualBlock (chunks → <manual>) and lastUserQuestion
     prompt.ts                SYSTEM_PROMPT, NOT_FOUND_ANSWER, PROMPT_VERSION
@@ -555,21 +624,17 @@ the language comes from `?locale=en`.
 - **Neutral prompt:** the system prompt uses no model-specific syntax, and the evals call the
   HTTP route. Providers can be compared with the same test questions.
 
-### (b) Moving to RAG without rewriting the app
+### (b) Two context modes without rewriting the app
 
-- **`Retriever` is the seam:** the route only calls `retriever.getContext(question, gameId)`
-  and gets `ContextChunk[]`. Today it is 1 chunk with the whole manual; with RAG it will be N
-  chunks with `score` and `source` (section), the same type.
-- **`formatManualBlock` already accepts N chunks**, each with an `origem` (origin). Citations
-  keep working because the section travels in `ContextChunk.source`.
-- **Composition root:** `lib/server/container.ts` picks the implementation from
-  `RETRIEVER=full-text|vector`. Migrating means implementing `VectorRetriever` (with injected
-  `Embedder`/`VectorIndex` ports) and changing the env var.
-- **Cache adjustment for RAG:** with chunks changing on every question, the manual block is no
-  longer stable. The breakpoint moves to `SYSTEM_PROMPT`, and the chunks go in with the
-  question. The change stays inside `handleChat` (there is a note in the code).
-- **Pure, testable domain:** `lib/core/` depends on neither Node, Next nor any SDK. Disk access
-  goes through the `ManualStore` port, and the tests use an in-memory fake.
+- **`Retriever` is the seam:** the server only calls `retriever.getContext(question, gameId)` and gets
+  `ContextChunk[]`. With the full manual that is 1 chunk; with RAG it is the glossary plus the 8 closest
+  chunks, with the section in `ContextChunk.source`. Citations work the same way in both.
+- **Composition root:** only `lib/server/container.ts` picks the implementations. `VectorRetriever` takes the
+  `Embedder` and `ChunkIndex` ports through its constructor.
+- **Caching with RAG:** the chunks change on every question, so the cache breakpoint sits on the system prompt
+  and they go in after it.
+- **Pure, testable domain:** `lib/core/` depends on neither Node, Next nor any SDK. Disk access goes through the
+  `ManualStore` port, and the tests use an in-memory fake.
 
 ## Deploy (Vercel, from the CLI)
 
