@@ -267,6 +267,25 @@ ganhou "lista de equivalentes", que escapava. As duas versões agora são medida
 - **O que o PR 4 piorou foi a recusa.** Suspeito: o aviso "O manual não diz isso com essas palavras" disputa lugar com a
   frase de recusa. Falta medir separado.
 
+**Tentativa de 2026-12-23** (só o texto que acompanha a lista, versão `2026-12-23.1`, manual inteiro, Haiku 5.5 low, 3
+rodadas, US$ 0,27). Critério escrito antes: superar 597 sem errar mais armadilhas.
+
+| Gabarito completo, 3 rodadas | No ar | Tentativa |
+|---|---|---|
+| Total | 597 de 612 | 597 de 612 |
+| Outros nomes (E1) | 37 de 42 | 39 de 42 |
+| Conclusão | 35 de 36 | 36 de 36 |
+| Armadilhas | 194 de 198 | 191 de 198 |
+| Demais | 331 de 336 | 331 de 336 |
+
+- **Não entrou.** O defeito mirado quase sumiu: o corretor não achou nenhuma citação da lista, e a leitura manual achou um
+  caso duvidoso ("pelo vocabulário do manual").
+- **Das 7 armadilhas erradas, 3 falaram em "trechos disponíveis"** com a recusa certa, 2 são a do Splendor mal escrita, 1
+  escreveu a frase com maiúscula trocada e 1 não abriu com ela. Nenhuma inventou regra. A diferença de 3 pode ser sorte.
+- **Efeito novo:** "challenge" no Coup foi respondida em inglês em 2 de 3 rodadas.
+- **Suspeita sobre os "trechos":** o manual inteiro também vai dentro de uma etiqueta `<trecho>`, então o bot lê essa palavra
+  em toda pergunta. Vale para o `rag`, onde esse é o erro mais comum.
+
 ### E4 · Modelo com mais raciocínio (só se ainda faltar)
 - [ ] Comparar o Haiku 5.5 em effort low e medium nas perguntas de conclusão: acerto, custo e demora
 - [ ] Mudar o padrão só se o ganho compensar. O teste grátis continua em low até refazer a conta dele

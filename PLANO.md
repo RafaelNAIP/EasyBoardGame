@@ -19,7 +19,7 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 ## Onde estamos (2026-12-23)
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
-- **Próximo passo: Etapa 1**, ajuste do prompt (o corretor está pronto)
+- **Próximo passo: Etapa 1**, segunda tentativa do ajuste (a primeira empatou e não entrou)
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -34,11 +34,14 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
       do Codex no `main`, mais "lista de equivalentes", que escapava)
 - [x] Recorrigir as rodadas salvas de 2026-12-22, sem gastar tokens. **Número de partida: 597 de 612, armadilhas 194 de
       198.** O PR 4 fica em 591 e 187
-- [ ] Ajustar o prompt. **1ª tentativa:** mudar só o texto que acompanha a lista. Hoje ela vai dentro de `<manual>` e se
-      apresenta como "a lista", o que pode levar o bot a tratá-la como parte do livro (hipótese). O system prompt não
-      muda. **O aviso de conclusão fica separado**, porque é o suspeito de ter derrubado a recusa. Medir o gabarito completo
-      3 vezes. **Entra se superar o número de partida recorrigido, sem errar mais armadilhas.** Se não passar em duas
-      tentativas, fica o prompt de hoje, com o defeito registrado
+- [ ] Ajustar o texto que vai para o modelo. **Entra se superar 597 de 612, sem errar mais armadilhas (194 de 198).**
+      Máximo de duas tentativas; se não passar, fica a versão de hoje, com o defeito registrado
+      - **1ª tentativa (2026-12-23, US$ 0,27): não entrou.** Só o texto que acompanha a lista mudou. O bot quase parou de
+        citar a lista (de 5 para 1 caso duvidoso), mas o total empatou em 597 e as armadilhas caíram para 191. Guardada no
+        branch local `claude/e-texto-da-lista`
+      - **2ª tentativa:** o mesmo texto, mais curto e pedindo o idioma da pergunta; e trocar a etiqueta `<trecho>`, que
+        envolve até o manual inteiro e pode ser a origem de "os trechos disponíveis"
+      - O aviso de conclusão do PR 4 continua separado: é o suspeito de ter derrubado a recusa
 - [ ] Decidir se a recusa mostra até duas regras próximas (usuário). Recomendação: não; foi mexer na recusa que
       derrubou o PR 4
 - [ ] Se a ligação entre as palavras for incerta, dizer como entendeu (só se couber no mesmo ajuste)
