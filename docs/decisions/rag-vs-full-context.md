@@ -256,5 +256,23 @@ depende de quantas perguntas chegam com cache frio. É uma conta com os preços 
 **Conversas (2026-12-23):** a busca usava só a última pergunta, e "e se ele estiver ferido?" procurava sem saber de quem se
 fala. Agora ela leva também a pergunta anterior (só as palavras da pessoa, nunca as respostas do bot). O risco é o contrário:
 quando a pessoa muda de assunto, a anterior pode atrapalhar. O gabarito do 6: Siege ganhou 11 casos de conversa para medir os
-dois lados: 5 continuações, 2 mudanças de assunto e 4 armadilhas. **Ainda não medido.** Continuação de continuação ("e depois
-disso?") só enxerga um passo atrás.
+dois lados: 5 continuações, 2 mudanças de assunto e 4 armadilhas. Continuação de continuação ("e depois disso?") só enxerga um
+passo atrás.
+
+**Medição das conversas (2026-12-23): a busca nova ajuda, mas o RAG não foi aprovado.** Duas rodadas com os 94 casos, e as 11
+conversas duas vezes com a busca antiga:
+
+| | Busca com a pergunta anterior | Busca só com a última |
+|---|---|---|
+| Conversas certas | 10 e 11 de 11 | 8 e 8 de 11 |
+| Continuações certas | 5 e 5 de 5 | 2 e 2 de 5 |
+| O bot voltou atrás de uma resposta certa | 1 e 1 de 11 | 5 e 5 de 11 |
+
+- **Rodada 1 reprovada:** 90 de 94, armadilhas 24 de 26. As duas recusaram certo, mas uma disse "informações que tenho" e a
+  outra citou a "lista de nomes alternativos".
+- **Rodada 2 aprovada:** 90 de 94, armadilhas 26 de 26. O critério pede duas seguidas.
+- **O que o corretor não pega:** quando a regra da resposta anterior não vem na busca, o bot diz que ela "não está no manual" e
+  pede para desconsiderar, mesmo estando certa. Aconteceu no caso do Thermite nas duas rodadas, que contaram como certas. Numa
+  conversa longa o risco é maior, porque a busca só olha um passo atrás. **Resolver antes de ligar.** Não foi medido se o manual
+  inteiro faz o mesmo.
+- **Custo:** US$ 0,00096 por pergunta, mediana de 3,2 s. A medição toda custou cerca de US$ 0,20.

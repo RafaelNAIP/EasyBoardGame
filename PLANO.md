@@ -19,8 +19,8 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 ## Onde estamos (2026-12-23)
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
-- **Próximo passo: ligar o RAG** (Etapa 2). Ele foi aprovado nos evals e a escolha por tamanho está pronta, também no
-  teste grátis; falta medir de novo com os casos de conversa, conferir a Vercel e publicar. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
+- **Próximo passo: o bot parar de voltar atrás em conversas no RAG** (Etapa 2). O RAG passou nas perguntas soltas, mas não
+  nas duas rodadas com conversas, e segue desligado. Depois: medir de novo, conferir a Vercel e publicar. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -78,9 +78,13 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
 - [x] Privacidade em pt e en (2026-12-23): nos manuais grandes, a pergunta também pode ir para a OpenAI
 - [x] **Perguntas de continuação** ("e se ele estiver ferido?") (2026-12-23): a busca leva também a pergunta anterior, e a
       página de privacidade diz isso. O eval passou a aceitar casos de conversa (`before`)
-- [ ] Medir de novo o Siege em `rag`, agora com 94 casos (11 de conversa, 26 armadilhas): 2 rodadas seguidas aprovadas antes
-      de ligar
-- [x] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas (cumprida em 2026-12-23)
+- [x] Medir de novo o Siege em `rag` com 94 casos (2026-12-23): **uma rodada reprovada e uma aprovada**. A busca nova ajudou
+      (conversas: de 8 para 10 e 11 de 11), mas o RAG segue desligado
+- [ ] **O bot volta atrás de respostas certas** em conversas: se a regra anterior não vem na busca, ele diz que ela não está
+      no manual. O corretor ainda não pega isso. Resolver no texto que só o RAG recebe e fazer o corretor reprovar
+- [ ] Depois, medir de novo: 2 rodadas seguidas aprovadas antes de ligar
+- [x] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas (cumprida em
+      2026-12-23 com as 83 perguntas soltas; com os 94 casos, ainda não)
 - [ ] Usuário: conferir na Vercel `RETRIEVER=vector`, `DATABASE_URL` e `EMBEDDINGS_API_KEY`, renovar a chave e criar a flag
 - [ ] Publicar e conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
 
