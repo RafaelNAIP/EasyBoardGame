@@ -185,3 +185,33 @@ depois de "não encontrei"). Relatórios `2026-12-08T19-00-42-175Z` e `2026-12-0
 - **Estado:** ainda não são 2 rodadas seguidas aprovadas. O `full_context` continua o padrão e o
   `rag` continua fora do ar. O vazamento ficou raro, mas não zerou: o próximo passo seria um filtro
   na saída ou um modelo mais forte no `rag`, não mais texto na nota.
+
+## Medição com o prompt no ar e a busca que entende outros nomes (2026-12-23)
+
+Haiku 5.5 low, prompt `2026-12-22.1`, 6: Siege com 83 perguntas (22 armadilhas), 8 trechos por pergunta mais o glossário. O
+`rag` rodou 2 vezes em 2026-12-23 (US$ 0,16). O manual inteiro são as 3 rodadas de 2026-12-22, recorrigidas com o corretor
+de hoje. A comparação no mesmo dia fica para a Etapa 3 do PLANO.
+
+| | Manual inteiro | `rag` |
+|---|---|---|
+| Passaram | 239 de 249 (96,0%) | 158 de 166 (95,2%) |
+| Armadilhas | 65 de 66 | 42 de 44 |
+| Outros nomes (E1) | 25 de 30 | 18 de 20 |
+| Conclusão (E1) | 24 de 24 | 14 de 16 |
+| Demais | 125 de 129 | 84 de 86 |
+| Tokens de entrada por pergunta | 50.016 | 8.965 (-82%) |
+| Custo por pergunta, cache quente | US$ 0,00078 | US$ 0,00099 |
+| Latência p50 / p95 | 1,8 s / 5,7 s | 3,5 s / 6,3 s |
+
+**O `rag` foi reprovado nas duas rodadas** (79 de 83 em cada), por uma armadilha em cada. Nenhuma inventou regra: o bot
+recusou certo e depois falou em "trechos que tenho".
+
+- **Erros que se repetiram nas duas rodadas:** 3 perguntas. Em duas ("vida" e "tanka") a busca trouxe a seção certa, e o bot
+  abriu com a recusa mesmo assim. Só em uma (a câmera depois que o Defensor é eliminado) faltou o trecho: "Agente
+  eliminado/em jogo" não apareceu nem entre os 24 primeiros.
+- **Outros nomes:** "O que é stamina?" passou nas duas rodadas. "Perfil Agente" veio só em 9º lugar na busca avulsa, mas o
+  glossário, que vai sempre junto, também explica a Resistência.
+- **Custo depende do cache, não do modo.** Com cache frio, o manual inteiro custa cerca de US$ 0,0065 por pergunta, e o `rag`
+  quase não muda. Pela conta, o `rag` só compensa se mais de umas 4% das perguntas chegarem com cache frio. Com pouco
+  tráfego isso é provável; com várias perguntas seguidas, o manual inteiro sai mais barato.
+- **Latência** medida do computador local, com a busca indo até o banco e a OpenAI. No site pode ser outra.
