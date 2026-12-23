@@ -254,6 +254,19 @@ armadilhas e ainda citou a lista em 4 respostas. Nenhuma página inventada.
 O PR 4 (aviso de conclusão, bot sem citar a lista e corretor) fica aberto, sem merge, até dar para medir a correção.
 Defeito conhecido que vai ao ar: citar a lista, em 5 de 612 respostas.
 
+**Recorreção** (2026-12-23, as mesmas respostas salvas, sem gastar tokens). O corretor do PR 4 foi para o `main` sozinho e
+ganhou "lista de equivalentes", que escapava. As duas versões agora são medidas com a mesma régua:
+
+| Gabarito completo, 3 rodadas | No ar (`2026-12-22.1`) | PR 4 (`2026-12-22.2`) |
+|---|---|---|
+| Total | 597 de 612 | 591 de 612 |
+| Armadilhas | 194 de 198 | 187 de 198 |
+| Respostas que citam a lista | 5 | 5 |
+
+- **A regra nova no system prompt não reduziu o defeito:** foram 5 respostas antes e 5 depois.
+- **O que o PR 4 piorou foi a recusa.** Suspeito: o aviso "O manual não diz isso com essas palavras" disputa lugar com a
+  frase de recusa. Falta medir separado.
+
 ### E4 · Modelo com mais raciocínio (só se ainda faltar)
 - [ ] Comparar o Haiku 5.5 em effort low e medium nas perguntas de conclusão: acerto, custo e demora
 - [ ] Mudar o padrão só se o ganho compensar. O teste grátis continua em low até refazer a conta dele

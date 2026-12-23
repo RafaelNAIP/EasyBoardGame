@@ -159,7 +159,8 @@ convite para reformular a pergunta após uma recusa, sem gastar outra pergunta d
 
 No gabarito completo, o prompt `2026-12-22.1` com as listas obteve **601/612** (204 casos × 3 rodadas,
 US$ 0,28), sem páginas inventadas. O defeito conhecido é que o bot citou a lista interna de outros
-nomes em 5 das 612 respostas, como se ela fizesse parte do manual. O corretor não detectava isso.
+nomes em 5 das 612 respostas, como se ela fizesse parte do manual. O corretor não detectava isso. Em 2026-12-23 ele passou a
+detectar, e as mesmas respostas, recorrigidas, ficaram em **597/612** (PR 4: 591/612).
 
 **Decisão.** O PR 4 tentou marcar as conclusões, impedir referências à lista e detectá-las no
 corretor. O prompt `2026-12-22.2` obteve 592/612, deixou de abrir com a frase de recusa em quatro

@@ -17,9 +17,9 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
   em Python
 
 ## Onde estamos (2026-12-23)
-- No ar: prompt `2026-12-22.1` com as listas de outros nomes (601 de 612 nos evals)
+- No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
-- **Próximo passo: Etapa 1**
+- **Próximo passo: Etapa 1**, ajuste do prompt (o corretor está pronto)
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -30,9 +30,13 @@ Problema no ar: em 5 de 612 respostas o bot cita a lista interna de outros nomes
 [PR 4](https://github.com/RafaelNAIP/EasyBoardGame/pull/4) tentou corrigir isso e marcar as conclusões, mas piorou o
 total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detalhes em
 [docs/PLANO-VERSATILIDADE.md](docs/PLANO-VERSATILIDADE.md).
-- [ ] Separar o PR 4 em dois: primeiro o corretor, que reprova quem cita a lista (não gasta tokens), depois o prompt
-- [ ] Recorrigir com ele as rodadas salvas de 2026-12-22, sem gastar tokens, para ter o número de partida certo
-- [ ] Ajustar o prompt: não citar a lista e marcar conclusão, sem mexer na frase de recusa. Medir o gabarito completo
+- [x] Separar o PR 4 em dois: primeiro o corretor, que reprova quem cita a lista, depois o prompt (2026-12-23: corretor
+      do Codex no `main`, mais "lista de equivalentes", que escapava)
+- [x] Recorrigir as rodadas salvas de 2026-12-22, sem gastar tokens. **Número de partida: 597 de 612, armadilhas 194 de
+      198.** O PR 4 fica em 591 e 187
+- [ ] Ajustar o prompt. **1ª tentativa:** mudar só o texto que acompanha a lista. Hoje ela vai dentro de `<manual>` e se
+      apresenta como "a lista", o que pode levar o bot a tratá-la como parte do livro (hipótese). O system prompt não
+      muda. **O aviso de conclusão fica separado**, porque é o suspeito de ter derrubado a recusa. Medir o gabarito completo
       3 vezes. **Entra se superar o número de partida recorrigido, sem errar mais armadilhas.** Se não passar em duas
       tentativas, fica o prompt de hoje, com o defeito registrado
 - [ ] Decidir se a recusa mostra até duas regras próximas (usuário). Recomendação: não; foi mexer na recusa que

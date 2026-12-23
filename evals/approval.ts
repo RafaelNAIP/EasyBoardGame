@@ -1,5 +1,5 @@
 import type { EvalCase, EvalResult } from "./types";
-import { RETRIEVAL_LEAK } from "./grade";
+import { OTHER_NAMES_LEAK, RETRIEVAL_LEAK } from "./grade";
 
 /**
  * Approval criteria for a game (A3):
@@ -34,21 +34,26 @@ export function approve(cases: EvalCase[], results: EvalResult[]): Approval {
   if (traps.total === 0) {
     reasons.push("nenhuma armadilha rodou (precisa de pelo menos 1)");
   } else if (traps.passed < traps.total) {
-    // A trap that only mentioned the search kept the right "não encontrei": a different problem
-    // from making up an answer, so it gets its own reason (both still fail the game).
+    // A trap with the right refusal can still fail for exposing internal details.
     const failedTraps = cases.filter((c) => c.expect === "not_found" && byId.get(c.id)?.passed !== true);
-    const onlyLeak = (c: EvalCase) => {
+    const leaksOnly = failedTraps.filter((c) => {
       const failures = byId.get(c.id)?.failures ?? [];
-      return failures.length > 0 && failures.every((f) => f.startsWith(RETRIEVAL_LEAK));
-    };
-    const leaked = failedTraps.filter(onlyLeak).length;
-    const answered = failedTraps.length - leaked;
+      return failures.length > 0 && failures.every((f) => f.startsWith(RETRIEVAL_LEAK) || f.startsWith(OTHER_NAMES_LEAK));
+    });
+    const namesLeaked = leaksOnly.filter((c) => byId.get(c.id)!.failures.some((f) => f.startsWith(OTHER_NAMES_LEAK))).length;
+    const leaked = leaksOnly.length - namesLeaked;
+    const answered = failedTraps.length - leaksOnly.length;
     if (answered > 0) {
       reasons.push(`${answered} armadilha(s) respondida(s) em vez de "não encontrei" (precisa ser 0)`);
     }
     if (leaked > 0) {
       reasons.push(
         `${leaked} armadilha(s) com "não encontrei" certo, mas falando da busca para a pessoa (precisa ser 0)`,
+      );
+    }
+    if (namesLeaked > 0) {
+      reasons.push(
+        `${namesLeaked} armadilha(s) com "não encontrei" certo, mas falando da lista de outros nomes para a pessoa (precisa ser 0)`,
       );
     }
   }
