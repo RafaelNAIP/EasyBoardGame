@@ -16,6 +16,11 @@ const CaseSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use só a-z, 0-9 e hífen"),
     question: z.string().trim().min(1, "pergunta vazia"),
+    /** Conversation case: the earlier questions and answers, oldest first. */
+    before: z
+      .array(z.object({ question: z.string().trim().min(1, "pergunta vazia"), answer: z.string().trim().min(1, "resposta vazia") }).strict())
+      .min(1, "sem perguntas anteriores, tire o campo")
+      .optional(),
     mode: z.enum(["consulta", "ensino"]),
     expect: z.enum(["answer", "not_found"]),
     mustInclude: z.array(z.string().min(1)).optional(),

@@ -121,3 +121,20 @@ describe("parseGabarito · idioma do caso (Fase L)", () => {
     expect(() => parseGabarito("azul", file("fr"))).toThrow(GabaritoError);
   });
 });
+
+describe("parseGabarito · caso de conversa", () => {
+  const before = [{ question: "Como vence com 2?", answer: "Com 40 pontos." }];
+
+  it("aceita as perguntas e respostas anteriores em before", () => {
+    expect(parse({ casos: [{ ...answer("c1"), before }, notFound("n1")] })[0]!.before).toEqual(before);
+  });
+
+  it.each([
+    ["lista vazia", []],
+    ["sem resposta", [{ question: "Como vence?" }]],
+    ["pergunta em branco", [{ question: " ", answer: "x" }]],
+    ["campo a mais", [{ question: "a", answer: "b", extra: 1 }]],
+  ])("before com %s → erro que cita o campo", (_name, bad) => {
+    expect(() => parse({ casos: [{ ...answer("c1"), before: bad }, notFound("n1")] })).toThrow(/casos\.0\.before/);
+  });
+});

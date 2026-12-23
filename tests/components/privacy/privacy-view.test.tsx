@@ -125,3 +125,16 @@ describe("PrivacyView · busca no manual (RAG)", () => {
     expect(q).toHaveTextContent(/60 searches per hour/);
   });
 });
+
+// The search also gets the previous question (conversationSearchText), so the page says so.
+describe("PrivacyView · busca numa conversa", () => {
+  it("diz que vai também a pergunta anterior, nos dois idiomas", async () => {
+    await renderStory(S.Padrao, meta);
+    expect(section("Suas perguntas")).toHaveTextContent(/só essa pergunta e a anterior/);
+  });
+
+  it("em inglês", async () => {
+    await renderStory(S.EmIngles, meta);
+    expect(section("Your questions")).toHaveTextContent(/only that question and the one before it/i);
+  });
+});

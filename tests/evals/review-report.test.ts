@@ -133,3 +133,11 @@ describe("formatReviewMarkdown · perguntas", () => {
     expect(formatReviewMarkdown(input(ALL_OK)).endsWith("\n")).toBe(true);
   });
 });
+
+describe("formatReviewMarkdown · caso de conversa", () => {
+  it("a falha mostra a pergunta anterior, para dar para entender a continuação", () => {
+    const base = input([ok("azul-a"), fail("azul-b", "Não.", ["faltou x"]), ok("azul-t")]);
+    const cases = CASES.map((c) => (c.id === "azul-b" ? { ...c, question: "E com 3?", before: [{ question: "Como vence com 2?", answer: "x" }] } : c));
+    expect(formatReviewMarkdown({ ...base, cases })).toContain("**Antes:** Como vence com 2?\n\n**Pergunta:** E com 3?");
+  });
+});

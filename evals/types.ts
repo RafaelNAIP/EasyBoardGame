@@ -1,10 +1,18 @@
 import type { AnswerMode, GameId } from "../lib/core/types";
 
+/** One earlier question of a conversation case, with the answer the bot is taken to have given. */
+export interface EvalTurn {
+  question: string;
+  answer: string;
+}
+
 /** A gabarito question used to evaluate the bot. */
 export interface EvalCase {
   id: string;
   gameId: GameId;
   question: string;
+  /** Earlier turns of the conversation, oldest first, written in the gabarito (never asked to the bot). */
+  before?: EvalTurn[];
   mode: AnswerMode;
   /** "answer" = the rule is in the manual; "not_found" = must answer with the exact phrase. */
   expect: "answer" | "not_found";

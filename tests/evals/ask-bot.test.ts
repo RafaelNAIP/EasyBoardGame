@@ -186,3 +186,17 @@ describe("askBotMeasured", () => {
     expect(r.server).toBeNull();
   });
 });
+
+// Stage 2: conversation cases. The earlier turns come written in the gabarito, so the run asks once.
+describe("askBotMeasured · caso de conversa", () => {
+  it("manda as perguntas e respostas anteriores antes da pergunta do caso", async () => {
+    const { f, calls } = routeFetch(deps(model([["ok"]])));
+    await askBotMeasured("azul", "E com 3?", { baseUrl: "http://x", fetch: f, before: [{ question: "Como vence com 2?", answer: "Com 40 pontos." }] });
+    const text = (t: string) => [{ type: "text", text: t }];
+    expect(JSON.parse(String(calls[0]!.init.body)).messages).toEqual([
+      { id: "1", role: "user", parts: text("Como vence com 2?") },
+      { id: "2", role: "assistant", parts: text("Com 40 pontos.") },
+      { id: "3", role: "user", parts: text("E com 3?") },
+    ]);
+  });
+});

@@ -1,4 +1,5 @@
 import type { ContextChunk, GameMeta } from "./types";
+import { isTeachingRequest } from "./answer-mode";
 import { formatOtherNamesBlock, type OtherName } from "./other-names";
 
 const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
@@ -55,6 +56,17 @@ function escapeAttr(value: string): string {
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+}
+
+/**
+ * What the RAG search compares in a conversation: the current question, then the one before it, because
+ * "e se ele estiver ferido?" alone doesn't say who "ele" is. Only the user's words, and only one step
+ * back: older turns would pull the search away. A lesson from scratch before it names no topic.
+ */
+export function conversationSearchText(messages: { role: string; content: string }[]): string {
+  const [question = "", previous = ""] = messages.filter((m) => m.role === "user").reverse().map((m) => m.content);
+  const useful = previous.trim() !== "" && previous !== question && !isTeachingRequest(previous);
+  return useful ? `${question}\n${previous}` : question;
 }
 
 /** Extracts the text of the user's last message (input for the Retriever). */

@@ -253,5 +253,8 @@ depende de quantas perguntas chegam com cache frio. É uma conta com os preços 
 | **20 mil tokens (45 mil letras)** | US$ 0,0030 | US$ 0,0004 | US$ 0,0012 | 23% |
 | 6: Siege (47 mil tokens) | US$ 0,0064 | US$ 0,0007 | US$ 0,0012 | 5% |
 
-**Limite conhecido:** a busca usa só a última pergunta. Numa conversa, "e se ele estiver ferido?" procura sem saber de quem se
-fala, embora o modelo receba a conversa inteira. Os evals não medem isso: cada caso tem uma pergunta só.
+**Conversas (2026-12-23):** a busca usava só a última pergunta, e "e se ele estiver ferido?" procurava sem saber de quem se
+fala. Agora ela leva também a pergunta anterior (só as palavras da pessoa, nunca as respostas do bot). O risco é o contrário:
+quando a pessoa muda de assunto, a anterior pode atrapalhar. O gabarito do 6: Siege ganhou 11 casos de conversa para medir os
+dois lados: 5 continuações, 2 mudanças de assunto e 4 armadilhas. **Ainda não medido.** Continuação de continuação ("e depois
+disso?") só enxerga um passo atrás.

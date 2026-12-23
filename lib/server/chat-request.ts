@@ -5,7 +5,7 @@ import { ChatRequestSchema } from "../core/schemas";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
 import { FREE_MODEL, freeHistory } from "../core/free-input";
 import { isModelName, providerOfModel, type LlmProviderId } from "../core/providers";
-import { lastUserQuestion } from "../core/context";
+import { conversationSearchText, lastUserQuestion } from "../core/context";
 import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 
 /** What the parse needs from the server: its key (local mode only) and its default model. */
@@ -104,6 +104,11 @@ function recentHistory(messages: UIMessage[]): UIMessage[] {
 /** Text of the last user message, as the retriever and the retrieval-mode flag read it. */
 export function questionOf(messages: UIMessage[]): string {
   return lastUserQuestion(messages.map(toDomainMessage));
+}
+
+/** What the RAG search gets: the last question plus the one before it (conversationSearchText). */
+export function searchTextOf(messages: UIMessage[]): string {
+  return conversationSearchText(messages.map(toDomainMessage));
 }
 
 function toDomainMessage(m: UIMessage): Message {

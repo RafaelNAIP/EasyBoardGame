@@ -419,6 +419,10 @@ Vale também no teste grátis. Se a busca falhar, o manual inteiro responde. `RE
 **Manual grande novo:** ingerir (abaixo), passar em 2 rodadas seguidas do eval com `RETRIEVAL_MODE=rag` e só
 então entrar em `RAG_APPROVED_GAMES`. Até lá, ele responde com o manual inteiro.
 
+**Conversas.** A busca leva a pergunta atual e a anterior, porque "e se ele estiver ferido?" sozinha não diz de quem se
+fala. Para medir isso, um caso do `gabarito.json` pode trazer `before`, com as perguntas e respostas anteriores já
+escritas: `"before": [{ "question": "O que faz a granada flash?", "answer": "…" }]`.
+
 1. No `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e `EMBEDDINGS_API_KEY` (ver `.env.example`).
 2. Criar as tabelas (uma vez, e de novo quando surgir migração nova em `db/migrations/`):
    `npm run db:migrate`.

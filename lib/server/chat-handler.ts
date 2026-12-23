@@ -16,7 +16,7 @@ import { FREE_MAX_OUTPUT_TOKENS, RAG_SEARCH_TIMEOUT_MS } from "../core/limits";
 import { answerCostMicros } from "../core/micro-usd";
 import { usageMetrics } from "../llm/usage";
 import type { FreeUse, GenerationRecord } from "./llm-telemetry";
-import { parseChatRequest, questionOf, type ChatRequest } from "./chat-request";
+import { parseChatRequest, questionOf, searchTextOf, type ChatRequest } from "./chat-request";
 import { buildModelMessages } from "./chat-messages";
 import { answerMetadata, errorOutcome, finishOutcome, safeRecord, type GenerationOutcome } from "./chat-metrics";
 import { loggableError } from "./log";
@@ -152,8 +152,9 @@ export async function answerChat(
     const otherNames = await loadOtherNames(deps.store, gameId);
 
     // 3. Context. Full-context mode ignores the question and returns the whole manual; RAG searches with
-    //    it, plus the manual's terms for the other names the person used.
-    const question = searchQuestion(questionOf(history), otherNames);
+    //    it and the previous question, plus the manual's terms for the other names the person used.
+    const asked = retriever.stablePerGame === false ? searchTextOf(history) : questionOf(history);
+    const question = searchQuestion(asked, otherNames);
     let chunks: ContextChunk[];
     if (fallback && retriever !== fallback) {
       try {

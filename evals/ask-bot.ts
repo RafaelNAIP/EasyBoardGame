@@ -1,7 +1,10 @@
 import type { GameId } from "../lib/core/types";
+import type { EvalTurn } from "./types";
 
 export interface AskBotOptions {
   baseUrl: string;
+  /** Earlier turns sent before the question (conversation cases). */
+  before?: EvalTurn[];
   /** Injectable for tests (default: global fetch). */
   fetch?: typeof fetch;
   /** Clock in ms for the latency (default: performance.now). */
@@ -35,14 +38,20 @@ export async function askBotMeasured(gameId: GameId, question: string, opts: Ask
   const doFetch = opts.fetch ?? fetch;
   const now = opts.now ?? (() => performance.now());
   const startedAt = now();
+  const turns = (opts.before ?? []).flatMap((t) => [
+    { role: "user", text: t.question },
+    { role: "assistant", text: t.answer },
+  ]);
+  const messages = [...turns, { role: "user", text: question }].map((m, i) => ({
+    id: String(i + 1),
+    role: m.role,
+    parts: [{ type: "text", text: m.text }],
+  }));
   const url = `${opts.baseUrl.replace(/\/+$/, "")}/api/chat`;
   const res = await doFetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      gameId,
-      messages: [{ id: "1", role: "user", parts: [{ type: "text", text: question }] }],
-    }),
+    body: JSON.stringify({ gameId, messages }),
   });
 
   if (!res.ok) throw new Error(`HTTP ${res.status}${await errorDetail(res)}`);

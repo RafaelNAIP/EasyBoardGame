@@ -116,7 +116,7 @@ async function main(): Promise<number> {
   console.log(`\nPerguntando a ${BASE_URL}…\n`);
   const results = await runCases(
     cases,
-    (c) => askBot(c.gameId, c.question, { baseUrl: BASE_URL }),
+    (c) => askBot(c.gameId, c.question, { baseUrl: BASE_URL, before: c.before }),
     (c, answer) => grade(c, answer, { knownPages: knownPages[gameId] }),
     { concurrency: CONCURRENCY },
   );

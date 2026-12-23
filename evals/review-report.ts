@@ -61,6 +61,7 @@ export function formatReviewMarkdown(input: ReviewInput): string {
     out.push(
       `### \`${c.id}\``,
       "",
+      ...(c.before ?? []).flatMap((t) => [`**Antes:** ${t.question}`, ""]),
       `**Pergunta:** ${c.question}`,
       "",
       `**Motivo:** ${r.failures.join("; ")}`,

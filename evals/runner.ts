@@ -41,7 +41,7 @@ async function runRound(cases: EvalCase[], knownPages: Record<string, number[]>,
   const results = await runCases(
     cases,
     async (c) => {
-      const r = await askBotMeasured(c.gameId, c.question, { baseUrl: BASE_URL });
+      const r = await askBotMeasured(c.gameId, c.question, { baseUrl: BASE_URL, before: c.before });
       return {
         text: r.text,
         metrics: { ...toMetrics(r.latencyMs, r.server), model: r.model, provider: r.provider, answerStyle: r.answerStyle },

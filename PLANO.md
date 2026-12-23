@@ -20,7 +20,7 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
 - **Próximo passo: ligar o RAG** (Etapa 2). Ele foi aprovado nos evals e a escolha por tamanho está pronta, também no
-  teste grátis; falta resolver as perguntas de continuação, conferir a Vercel e publicar. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
+  teste grátis; falta medir de novo com os casos de conversa, conferir a Vercel e publicar. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -76,8 +76,10 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
 - [x] Teste grátis também com `rag` (decisão do usuário, 2026-12-23), com a mesma regra. Com cache frio, uma pergunta do
       Siege cai de cerca de US$ 0,0065 para perto de US$ 0,001
 - [x] Privacidade em pt e en (2026-12-23): nos manuais grandes, a pergunta também pode ir para a OpenAI
-- [ ] **Perguntas de continuação** ("e se ele estiver ferido?"): a busca usa só a última pergunta e não sabe de quem se fala.
-      Os evals não pegam, porque cada caso tem uma pergunta só. Resolver e medir antes de ligar
+- [x] **Perguntas de continuação** ("e se ele estiver ferido?") (2026-12-23): a busca leva também a pergunta anterior, e a
+      página de privacidade diz isso. O eval passou a aceitar casos de conversa (`before`)
+- [ ] Medir de novo o Siege em `rag`, agora com 94 casos (11 de conversa, 26 armadilhas): 2 rodadas seguidas aprovadas antes
+      de ligar
 - [x] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas (cumprida em 2026-12-23)
 - [ ] Usuário: conferir na Vercel `RETRIEVER=vector`, `DATABASE_URL` e `EMBEDDINGS_API_KEY`, renovar a chave e criar a flag
 - [ ] Publicar e conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
