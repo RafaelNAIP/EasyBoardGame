@@ -1,7 +1,7 @@
 import { getContainer } from "@/lib/server/container";
 import { API_KEY_HEADER } from "@/lib/core/api";
 import { answerChat } from "@/lib/server/chat-handler";
-import { parseChatRequest } from "@/lib/server/chat-request";
+import { isFollowUp, parseChatRequest } from "@/lib/server/chat-request";
 import { clientIp } from "@/lib/server/client-ip";
 import { chooseRetrieval } from "@/lib/server/retrieval-mode";
 import { chooseAnswerStyle } from "@/lib/server/answer-style";
@@ -59,9 +59,9 @@ export async function POST(req: Request): Promise<Response> {
     }
   }
   // Whole manual or RAG (Phase R): only large manuals approved in RAG, then the retrieval_mode flag, per
-  // conversation; a lesson from scratch always gets the whole manual. Never throws. Same for the free test.
+  // conversation; a lesson from scratch and follow-ups always get the whole manual. Never throws. Same for the free test.
   const [{ retriever, embeddingLimiter }, answerStyle] = await Promise.all([
-    chooseRetrieval(retrieval, visitor, request.question, request.gameId),
+    chooseRetrieval(retrieval, visitor, request.question, request.gameId, isFollowUp(request.history)),
     // answer_style flag (Phase X, experiment 001): same anonymous visitor; control on any failure.
     chooseAnswerStyle(styleOptions, visitor),
   ]);

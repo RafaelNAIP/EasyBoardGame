@@ -19,8 +19,8 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 ## Onde estamos (2026-12-23)
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
-- **Próximo passo: o bot parar de voltar atrás em conversas no RAG** (Etapa 2). O RAG passou nas perguntas soltas, mas não
-  nas duas rodadas com conversas, e segue desligado. Depois: medir de novo, conferir a Vercel e publicar. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
+- **Próximo passo: ligar o RAG só na primeira pergunta** (Etapa 2). O código está pronto; faltam a Vercel, a publicação e a
+  flag. O ajuste de respostas parou aqui (decisão do usuário): o próximo sai do feedback das pessoas
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -76,29 +76,28 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
 - [x] Teste grátis também com `rag` (decisão do usuário, 2026-12-23), com a mesma regra. Com cache frio, uma pergunta do
       Siege cai de cerca de US$ 0,0065 para perto de US$ 0,001
 - [x] Privacidade em pt e en (2026-12-23): nos manuais grandes, a pergunta também pode ir para a OpenAI
-- [x] **Perguntas de continuação** ("e se ele estiver ferido?") (2026-12-23): a busca leva também a pergunta anterior, e a
-      página de privacidade diz isso. O eval passou a aceitar casos de conversa (`before`)
-- [x] Medir de novo o Siege em `rag` com 94 casos (2026-12-23): **uma rodada reprovada e uma aprovada**. A busca nova ajudou
-      (conversas: de 8 para 10 e 11 de 11), mas o RAG segue desligado
-- [ ] **O bot volta atrás de respostas certas** em conversas: se a regra anterior não vem na busca, ele diz que ela não está
-      no manual. O corretor ainda não pega isso. Resolver no texto que só o RAG recebe e fazer o corretor reprovar
-- [ ] Depois, medir de novo: 2 rodadas seguidas aprovadas antes de ligar
-- [x] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas (cumprida em
-      2026-12-23 com as 83 perguntas soltas; com os 94 casos, ainda não)
-- [ ] Usuário: conferir na Vercel `RETRIEVER=vector`, `DATABASE_URL` e `EMBEDDINGS_API_KEY`, renovar a chave e criar a flag
+- [x] Eval com casos de conversa (`before`) e 11 conversas no gabarito do Siege (2026-12-23)
+- [x] Medir o Siege em `rag` com conversas (2026-12-23): uma rodada reprovada e uma aprovada. O bot desmentia respostas
+      certas quando a regra anterior não vinha na busca
+- [x] **Decisão (2026-12-23): `rag` só na primeira pergunta.** Da segunda em diante, manual inteiro, como já é no site. Nas
+      perguntas soltas, em 4 rodadas, o `rag` fez 320 de 332 (87 de 88 armadilhas); o manual inteiro, em 3, fez 238 de 249
+      (64 de 66)
+- [ ] Criar `RETRIEVER=vector` na Vercel (as outras duas variáveis já existem) e publicar
+- [x] **Aprovação: 2 rodadas seguidas aprovadas nas 83 perguntas soltas do Siege** (2026-12-23). Das 4 rodadas, 3 passaram
+- [ ] Usuário: criar a flag `retrieval_mode` no PostHog. A chave de embeddings vence no começo de fevereiro de 2027
 - [ ] Publicar e conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
 
 **Se não passar:** o manual inteiro continua, e o resultado documentado é a entrega. Não baixar o critério para ligar.
 
 ### Etapa 3 · Comparação documentada
-- [ ] Mesmas perguntas, mesmo dia, 3 rodadas por configuração: manual inteiro e `rag`, no Haiku low
-- [ ] Haiku medium nas 53 perguntas do E1 (era o E4). Só vira padrão se o ganho compensar o custo
-- [ ] Custo com cache quente e com cache frio, que é o comum com pouco tráfego
-- [ ] Uma tabela só (acerto, armadilhas, página certa, tokens, custo, p50 e p95) com os limites da medição, em
-      `docs/decisions/rag-vs-full-context.md`, e o resumo em `docs/RESULTADOS.md`
+**Sem novas rodadas agora** (decisão do usuário, 2026-12-23): sai com o que já foi medido. Resta uma última rodada de evals
+liberada, guardada para depois do feedback das pessoas.
+- [x] Tabela com acerto, armadilhas, tempo e custo, com os limites da medição, em `docs/decisions/rag-vs-full-context.md`
+- [ ] Resumo em `docs/RESULTADOS.md`
 - [ ] Corrigir nos documentos o número de trechos do `rag`: eles dizem 4, e o código usa 8 desde o primeiro commit
       (`DEFAULT_TOP_K`)
-- [ ] Opcional: uma rodada do Sonnet 5.5, por cerca de US$ 1,60
+- Ficam para depois do feedback: 3 rodadas de cada modo no mesmo dia, Haiku medium nas 53 perguntas do E1 (era o E4) e
+  Sonnet 5.5
 
 ### Etapa 4 · Jogadores reais (piloto da Fase G)
 Começa com a versão final no ar, para não mudar o bot no meio. Regras do grátis em
@@ -122,17 +121,10 @@ Não espera os 30 dias: sai com o que já foi medido e ganha o feedback depois.
 - [ ] Backup privado de `manuais/`, que não está no GitHub (usuário escolhe onde)
 - [ ] Marcar o projeto como encerrado: o que continua no ar, quanto custa por mês e como desligar
 
-### Orçamento de evals (estimativa pelas rodadas de 2026-12-22)
-O gabarito completo, uma vez, custa cerca de US$ 0,10 no Haiku; só o Siege, US$ 0,07.
+### Gasto com evals
+Em 2026-12-23 foram cerca de US$ 1,22. Resta uma rodada liberada; o Siege inteiro custa cerca de US$ 0,09.
 
-| Etapa | Até |
-|---|---:|
-| 1 · Prompt, duas tentativas com 3 rodadas | US$ 0,60 |
-| 2 · RAG, até 6 rodadas do Siege | US$ 0,50 |
-| 3 · Comparação e Haiku medium | US$ 0,90 |
-| **Total sem o Sonnet** | **US$ 2,00** |
-
-Se o crédito for da mesma conta do teste grátis, sobram uns US$ 5, o teto de um mês. A recarga automática está
+Se o crédito for da mesma conta do teste grátis, sobram uns US$ 5,70, pouco mais que o teto de um mês. A recarga automática está
 desligada: quando o saldo acabar, o grátis para. **Cada gasto continua precisando do "sim" do usuário.**
 
 ## Decisões esperando o usuário

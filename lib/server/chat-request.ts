@@ -5,7 +5,7 @@ import { ChatRequestSchema } from "../core/schemas";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "../core/limits";
 import { FREE_MODEL, freeHistory } from "../core/free-input";
 import { isModelName, providerOfModel, type LlmProviderId } from "../core/providers";
-import { conversationSearchText, lastUserQuestion } from "../core/context";
+import { lastUserQuestion } from "../core/context";
 import { friendlyErrors, type FriendlyErrorSet } from "../llm/friendly-errors";
 
 /** What the parse needs from the server: its key (local mode only) and its default model. */
@@ -106,9 +106,9 @@ export function questionOf(messages: UIMessage[]): string {
   return lastUserQuestion(messages.map(toDomainMessage));
 }
 
-/** What the RAG search gets: the last question plus the one before it (conversationSearchText). */
-export function searchTextOf(messages: UIMessage[]): string {
-  return conversationSearchText(messages.map(toDomainMessage));
+/** Not the first question of the conversation the model will read: always the whole manual (chooseRetrieval). */
+export function isFollowUp(history: UIMessage[]): boolean {
+  return history.filter((m) => m.role === "user").length > 1;
 }
 
 function toDomainMessage(m: UIMessage): Message {

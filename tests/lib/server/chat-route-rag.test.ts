@@ -108,7 +108,7 @@ describe("POST /api/chat · quem usa o RAG com a flag ligada", () => {
     };
   }
 
-  async function ask(gameId: string, opts: { key?: string; text?: string } = {}) {
+  async function ask(gameId: string, opts: { key?: string; text?: string; before?: string[] } = {}) {
     const res = await POST(
       new Request(`${ORIGIN}/api/chat`, {
         method: "POST",
@@ -119,7 +119,14 @@ describe("POST /api/chat · quem usa o RAG com a flag ligada", () => {
           "x-forwarded-for": "203.0.113.9",
           ...(opts.key ? { "x-llm-key": opts.key } : {}),
         },
-        body: JSON.stringify({ gameId, messages: [{ id: "u1", role: "user", parts: [{ type: "text", text: opts.text ?? "Como vence?" }] }] }),
+        body: JSON.stringify({
+          gameId,
+          messages: [...(opts.before ?? []), opts.text ?? "Como vence?"].map((text, i) => ({
+            id: `u${i + 1}`,
+            role: i % 2 ? "assistant" : "user",
+            parts: [{ type: "text", text }],
+          })),
+        }),
       }),
     );
     expect(res.status).toBe(200);
@@ -160,6 +167,18 @@ describe("POST /api/chat · quem usa o RAG com a flag ligada", () => {
   it("a regra é a do tamanho: o mesmo jogo com manual curto volta para o manual inteiro", async () => {
     site({ siegeChars: 1000 });
     expect(await ask(SIEGE)).toEqual({ mode: "full_context", free: true, part: false, whole: true });
+  });
+
+  it.each([
+    ["chave própria", USER_KEY],
+    ["teste grátis", undefined],
+  ])("%s: da segunda pergunta em diante → manual inteiro, sem busca", async (_name, key) => {
+    site();
+    const before = ["O que faz a granada flash?", "Deixa os agentes Atordoados."];
+    expect(await ask(SIEGE, { key, before, text: "E se ele atirar assim?" })).toEqual({
+      mode: "full_context", free: key === undefined, part: false, whole: true,
+    });
+    expect(searches).toEqual([]);
   });
 
   it("teste grátis com a flag desligada, ou pedindo uma aula do zero → manual inteiro", async () => {

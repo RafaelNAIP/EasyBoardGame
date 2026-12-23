@@ -191,27 +191,3 @@ describe("RAG com outros nomes · a busca recebe o termo do manual", () => {
     expect(s.questions).toEqual(["Qual é a meta?"]);
   });
 });
-
-describe("RAG numa conversa · a busca leva também a pergunta anterior", () => {
-  const talk = (deps: ChatDeps, ...texts: string[]) =>
-    handleChat(
-      deps,
-      { gameId: "azul", messages: texts.map((text, i) => ({ id: `m${i}`, role: i % 2 ? "assistant" : "user", parts: [{ type: "text", text }] })) },
-      null,
-      "203.0.113.7",
-    );
-
-  it("a busca recebe as duas perguntas, sem a resposta; o modelo recebe a conversa como foi escrita", async () => {
-    const s = setup({});
-    await (await talk(s.deps, "O que o Mute faz?", "RESPOSTA DO BOT", "E se ele estiver ferido?")).text();
-    expect(s.questions).toEqual(["E se ele estiver ferido?\nO que o Mute faz?"]);
-    const said = s.model.doStreamCalls[0]!.prompt.filter((m) => m.role !== "system");
-    expect(said.map((m) => (m.content as { text: string }[])[0]!.text)).toEqual(["O que o Mute faz?", "RESPOSTA DO BOT", "E se ele estiver ferido?"]);
-  });
-
-  it("nome da lista na pergunta anterior → o termo do manual também vai", async () => {
-    const s = setup({ files: { "outros-nomes.json": '[{"termo":"Objetivo","nomes":["meta"]}]' } });
-    await (await talk(s.deps, "Qual é a meta?", "x", "E com 2 jogadores?")).text();
-    expect(s.questions).toEqual(["E com 2 jogadores?\nQual é a meta?\nObjetivo"]);
-  });
-});

@@ -432,9 +432,9 @@ tests, never on Vercel.
 **A new large manual:** ingest it (below), pass 2 eval rounds in a row with `RETRIEVAL_MODE=rag`, and only then add
 it to `RAG_APPROVED_GAMES`. Until then, it answers with the whole manual.
 
-**Conversations.** The search takes the current question and the one before it, because "what if he is wounded?" alone
-doesn't say who "he" is. To measure that, a `gabarito.json` case may carry `before`, with the earlier questions and
-answers already written: `"before": [{ "question": "What does the flash grenade do?", "answer": "…" }]`.
+**Conversations.** Only the first question uses `rag`; from the second one on, the whole manual goes. In the evals, when the
+rule behind an earlier answer wasn't among the parts found, the bot said it wasn't in the manual. To measure conversations,
+a `gabarito.json` case may carry `before`, with the earlier questions and answers already written: `"before": [{ "question": "What does the flash grenade do?", "answer": "…" }]`.
 
 1. In `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `EMBEDDINGS_API_KEY` (see `.env.example`).
 2. Create the tables (once, and again whenever a new migration shows up in `db/migrations/`):

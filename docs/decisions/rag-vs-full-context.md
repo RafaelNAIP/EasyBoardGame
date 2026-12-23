@@ -276,3 +276,23 @@ conversas duas vezes com a busca antiga:
   conversa longa o risco é maior, porque a busca só olha um passo atrás. **Resolver antes de ligar.** Não foi medido se o manual
   inteiro faz o mesmo.
 - **Custo:** US$ 0,00096 por pergunta, mediana de 3,2 s. A medição toda custou cerca de US$ 0,20.
+
+### Decisão final: `rag` só na primeira pergunta (2026-12-23)
+
+As 83 perguntas soltas do 6: Siege, com o mesmo prompt e o corretor atual:
+
+| | `rag` (4 rodadas) | Manual inteiro (3 rodadas) |
+|---|---|---|
+| Certas | 320 de 332 (96,4%) | 238 de 249 (95,6%) |
+| Armadilhas | 87 de 88 | 64 de 66 |
+| Mediana de tempo | 3,4 s | 1,8 s |
+| Custo por pergunta, cache quente | cerca de US$ 0,0010 | cerca de US$ 0,0008 |
+| Custo por pergunta, cache frio (conta) | US$ 0,0012 | US$ 0,0064 |
+
+- **O que valeu a pena:** nas perguntas soltas, o acerto é parecido e o custo com cache frio cai cerca de 80%.
+- **O que não valeu:** conversas. O bot desmentiu respostas certas quando a regra delas não veio na busca.
+- **Por isso:** a primeira pergunta usa `rag`; da segunda em diante vai o manual inteiro, que sempre tem a regra. A busca com
+  duas perguntas, medida acima, saiu do código (está no commit `598c721`).
+- **Conta:** uma conversa de uma pergunta só economiza cerca de US$ 0,0052; uma com mais perguntas custa uns US$ 0,0005 a mais.
+  Compensa se mais de 9% das conversas tiverem uma pergunta só. Não foi medido no site.
+- **Limites:** a primeira resposta demora mais. As 11 conversas não foram medidas com o manual inteiro. Rodadas de dias seguidos.

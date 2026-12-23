@@ -217,3 +217,22 @@ describe("chooseRetrieval · regra do jogo (tamanho e aprovação)", () => {
     expect(await chooseRetrieval(setup(true).opts, VISITOR, "Me ensina a jogar", "rainbow-six-siege")).toEqual(FULL);
   });
 });
+
+// Stage 2: in a conversation, RAG took back right answers when their rule wasn't among the parts found
+// (2026-12-23). The first question goes to RAG; the next ones get the whole manual.
+describe("chooseRetrieval · continuação de conversa vai sempre com o manual inteiro", () => {
+  const FULL = { mode: "full_context", retriever: full };
+
+  it("continuação → manual inteiro, sem perguntar ao PostHog; a primeira pergunta → RAG", async () => {
+    const r = recordingFlag("rag");
+    const opts = { full, rag: { retriever: rag, limiter }, flag: r.flag, ragAllowed: async () => true };
+    expect(await chooseRetrieval(opts, VISITOR, "E se ele atirar?", "rainbow-six-siege", true)).toEqual(FULL);
+    expect(r.ids).toEqual([]);
+    expect((await chooseRetrieval(opts, VISITOR, "E se ele atirar?", "rainbow-six-siege", false)).mode).toBe("rag");
+  });
+
+  it("vale também com RETRIEVAL_MODE=rag: o eval mede o que o site faz", async () => {
+    const opts = { full, rag: { retriever: rag, limiter }, forced: "rag" as const };
+    expect(await chooseRetrieval(opts, VISITOR, "E se ele atirar?", "rainbow-six-siege", true)).toEqual(FULL);
+  });
+});
