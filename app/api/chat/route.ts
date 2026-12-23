@@ -72,6 +72,8 @@ export async function POST(req: Request): Promise<Response> {
       llm: config.llm,
       // The RAG limit, or the E2E one (E2E_QUESTION_LIMIT).
       embeddingLimiter: embeddingLimiter ?? questionLimiter,
+      // Only the RAG choice brings its own limiter: then the whole manual answers if the search fails.
+      ...(embeddingLimiter ? { fallbackRetriever: retrieval.full } : {}),
       answerStyle,
       // Phase O: one trace per answer in PostHog (numbers and ids only), when it is configured.
       recordGeneration: traces?.(visitor),

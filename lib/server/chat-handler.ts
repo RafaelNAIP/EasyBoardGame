@@ -3,16 +3,16 @@ import { randomUUID } from "node:crypto";
 import { streamText, type LanguageModel } from "ai";
 import type { ManualStore, RateLimiter } from "../core/ports";
 import type { Retriever } from "../core/retriever";
-import type { Config } from "../core/types";
+import type { Config, ContextChunk } from "../core/types";
 import { getGame } from "../core/catalog";
-import { loadOtherNames } from "../core/other-names";
+import { loadOtherNames, searchQuestion } from "../core/other-names";
 import type { AnswerStyle } from "../core/prompt";
 import { GameNotFoundError, ManualInvalidError } from "../core/errors";
 import { generationProviderOptions } from "../llm/provider";
 import { AnswerRefusedError, freeFriendlyErrorMessage, friendlyErrorMessage } from "../llm/errors";
 import { friendlyErrors } from "../llm/friendly-errors";
 import { FREE_EFFORT, freeWorstCase, historyBytes } from "../core/free-input";
-import { FREE_MAX_OUTPUT_TOKENS } from "../core/limits";
+import { FREE_MAX_OUTPUT_TOKENS, RAG_SEARCH_TIMEOUT_MS } from "../core/limits";
 import { answerCostMicros } from "../core/micro-usd";
 import { usageMetrics } from "../llm/usage";
 import type { FreeUse, GenerationRecord } from "./llm-telemetry";
@@ -20,7 +20,7 @@ import { parseChatRequest, questionOf, type ChatRequest } from "./chat-request";
 import { buildModelMessages } from "./chat-messages";
 import { answerMetadata, errorOutcome, finishOutcome, safeRecord, type GenerationOutcome } from "./chat-metrics";
 import { loggableError } from "./log";
-import { freeUnavailableResponse, reservationEnd, reserveFreeQuestion, type FreeAsk, type FreeDeps, type ReservationEnd } from "./free-chat";
+import { freeUnavailableResponse, reservationEnd, reserveFreeQuestion, withTimeout, type FreeAsk, type FreeDeps, type ReservationEnd } from "./free-chat";
 
 /** Chat dependencies: injected by the route (production) or by the tests (fakes + model mock). */
 export interface ChatDeps {
@@ -36,6 +36,13 @@ export interface ChatDeps {
    * limit (full-manual mode spends nothing of the server's).
    */
   embeddingLimiter?: RateLimiter;
+  /**
+   * RAG only: the whole-manual retriever that answers when the search, the database or the hourly
+   * limit fails. Absent = the failure reaches the person (429 or 500).
+   */
+  fallbackRetriever?: Retriever;
+  /** How long the search (and its counter) may take before the fallback. Default: RAG_SEARCH_TIMEOUT_MS. */
+  searchTimeoutMs?: number;
   /** Answer style of this conversation (Phase X, experiment 001). Default: control. */
   answerStyle?: AnswerStyle;
   /** Clock in ms for the answer latency (Phase M). Default: Date.now. */
@@ -83,9 +90,9 @@ export async function handleChat(
 
 /**
  * Answers a request that already passed parseChatRequest:
- *   1. per-IP limit (RAG only)     → 429
+ *   1. per-IP limit (RAG only)     → 429, or the whole manual when there is a fallback
  *   2. resolve the game (catalog)  → 404
- *   3. Retriever.getContext        → manual chunks (ManualInvalidError → 500)
+ *   3. Retriever.getContext        → manual chunks (ManualInvalidError → 500; a failed search → fallback)
  *   4. build the messages (buildModelMessages: system → manual → history, cache breakpoint)
  *   4b. free test only (Phase G2): reserve the worst case of this question → 429 / 422 / 503
  *   5. streamText → stream to useChat; provider errors become a friendly message
@@ -108,12 +115,28 @@ export async function answerChat(
   // Wiring bug guard: never serve on the free key without the means to count it.
   if (free && (!deps.free || !freeAsk)) return freeUnavailableResponse(locale);
 
+  // The free test always gets the whole manual, never RAG, so it has no fallback.
+  const fallback = free ? undefined : deps.fallbackRetriever;
+  const searchTimeoutMs = deps.searchTimeoutMs ?? RAG_SEARCH_TIMEOUT_MS;
+  const logFallback = (reason: unknown) =>
+    console.error("[api/chat] busca indisponível, usando o manual inteiro", loggableError(reason, apiKey));
+
   try {
+    let retriever = free ? deps.free!.retriever : deps.retriever;
+
     // 1. Per-IP limit (Phase R): after the cheap checks, so invalid requests don't spend the
     //    quota; before the retriever, so nothing over the limit reaches the embeddings.
     if (deps.embeddingLimiter && !free) {
-      const limit = await deps.embeddingLimiter.hit(clientIp || "unknown");
-      if (!limit.allowed) {
+      const hit = deps.embeddingLimiter.hit(clientIp || "unknown");
+      const limit = fallback
+        ? await withTimeout(hit, searchTimeoutMs).catch((err: unknown) => {
+            logFallback(err);
+            return null;
+          })
+        : await hit;
+      // No embedding is spent: the counter is down or the limit was reached.
+      if (fallback && !limit?.allowed) retriever = fallback;
+      else if (limit && !limit.allowed) {
         return Response.json(
           { code: "too_many_questions", error: friendlyErrors(locale, provider).tooManyQuestions },
           { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
@@ -127,10 +150,21 @@ export async function answerChat(
 
     const otherNames = await loadOtherNames(deps.store, gameId);
 
-    // 3. Context. Full-context mode ignores the question and returns the whole manual; RAG searches with it.
-    //    The free test always gets the whole manual, never RAG.
-    const retriever = free ? deps.free!.retriever : deps.retriever;
-    const chunks = await retriever.getContext(questionOf(history), gameId);
+    // 3. Context. Full-context mode ignores the question and returns the whole manual; RAG searches with
+    //    it, plus the manual's terms for the other names the person used.
+    const question = searchQuestion(questionOf(history), otherNames);
+    let chunks: ContextChunk[];
+    if (fallback && retriever !== fallback) {
+      try {
+        chunks = await withTimeout(retriever.getContext(question, gameId), searchTimeoutMs);
+      } catch (err) {
+        logFallback(err);
+        retriever = fallback;
+        chunks = await fallback.getContext(question, gameId);
+      }
+    } else {
+      chunks = await retriever.getContext(question, gameId);
+    }
 
     // 4. Messages (order and cache breakpoint: see buildModelMessages).
     const stableManual = retriever.stablePerGame !== false;

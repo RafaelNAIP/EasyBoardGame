@@ -87,6 +87,7 @@ const EnvSchema = z
     ),
     // Phase 12 · Playwright E2E: questions allowed per IP per hour (in-memory counter), so the E2E reaches
     // the "too many questions" screen with a few requests. Blank = no limit. Never on a Vercel deploy.
+    // With RETRIEVER=vector it also replaces the RAG counter kept in the database (local evals).
     E2E_QUESTION_LIMIT: z.preprocess(
       emptyToUndefined,
       z.coerce

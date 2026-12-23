@@ -59,11 +59,14 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
 - A chave de embeddings foi criada para 60 dias, por volta de 2026-12-07: vence no começo de fevereiro de 2027
 
 **Tarefas**
-- [ ] Medir o Siege em `rag` como está, com o prompt de hoje e um limite maior só no servidor local de eval
-- [ ] Busca com os outros nomes: a pergunta leva junto o termo do manual quando usa um nome da lista
+- [x] Busca com os outros nomes (2026-12-23): a pergunta leva junto o termo do manual quando usa um nome da lista
+      (`searchQuestion`). Só a busca vê isso; o modelo recebe a pergunta como foi escrita
+- [ ] Medir o Siege em `rag`, manual inteiro contra busca, com o prompt de hoje. No servidor local, `E2E_QUESTION_LIMIT` já
+      troca o contador do banco por um na memória, então uma rodada não para em 60 perguntas nem grava em produção
 - [ ] Escolher o modo pelo tamanho: manual acima de cerca de 10 mil tokens usa `rag`; os menores e a aula do zero
       continuam com o manual inteiro. A flag `retrieval_mode` fica como botão de desligar
-- [ ] Falha na busca, no banco ou no limite: responder com o manual inteiro, não com erro
+- [x] Falha na busca, no banco ou no limite por hora: responde com o manual inteiro, não com erro (2026-12-23). A busca
+      tem 5 segundos; passou disso, conta como falha. Quem usa a própria chave paga o manual inteiro nessa resposta
 - [ ] Teste grátis também com `rag` (**decisão do usuário**, muda a regra da Fase G). Com cache frio, uma pergunta do Siege
       cairia de cerca de US$ 0,0065 para perto de US$ 0,001
 - [ ] Privacidade em pt e en: a pergunta passa pela OpenAI nos jogos com busca

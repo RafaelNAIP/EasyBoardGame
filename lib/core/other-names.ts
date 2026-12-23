@@ -65,6 +65,18 @@ export function parseOtherNames(json: string, cleanMd: string): OtherName[] {
   return parsed.data;
 }
 
+/**
+ * What the RAG search receives: the question plus the manual's term for every listed name it uses, so
+ * "stamina" also finds "Resistência". Only the search sees it; the model gets the question as written.
+ */
+export function searchQuestion(question: string, entries?: readonly OtherName[]): string {
+  const asked = aliasKey(question);
+  const terms = (entries ?? [])
+    .filter(({ termo, nomes }) => !containsTerm(asked, aliasKey(termo)) && nomes.some((n) => containsTerm(asked, aliasKey(n))))
+    .map((entry) => entry.termo);
+  return terms.length > 0 ? `${question}\n${[...new Set(terms)].join(", ")}` : question;
+}
+
 /** No file is the ordinary case. A present, invalid list must never reach retrieval or generation. */
 export async function loadOtherNames(store: ManualStore, gameId: GameId): Promise<OtherName[] | undefined> {
   if (!(await store.exists(gameId, MANUAL_FILES.otherNames))) return undefined;

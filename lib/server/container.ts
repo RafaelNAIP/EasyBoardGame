@@ -200,7 +200,12 @@ function retrievalOptions(
         index: new PgChunkIndex(sql),
         topK: config.retriever.topK ?? DEFAULT_TOP_K,
       }),
-      limiter: new PgRateLimiter(sql, { limit: EMBEDDING_QUESTIONS_PER_HOUR, windowSeconds: 3600, secret }),
+      // E2E_QUESTION_LIMIT (refused on Vercel) also serves the local evals: a full round has more questions
+      // than the hourly limit, and an in-memory counter writes nothing to the production database.
+      limiter:
+        env.E2E_QUESTION_LIMIT === undefined
+          ? new PgRateLimiter(sql, { limit: EMBEDDING_QUESTIONS_PER_HOUR, windowSeconds: 3600, secret })
+          : new MemoryRateLimiter({ limit: env.E2E_QUESTION_LIMIT, windowSeconds: 3600 }),
     },
     forced: env.RETRIEVAL_MODE,
     ...(flags ? { flag: async (id: string) => retrievalModeOf(await flags(id)) } : {}),
