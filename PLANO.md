@@ -1,127 +1,171 @@
-# PLANO — Roadmap do RuleBot
+# PLANO: o que falta no EasyBoardGame
 
-Cada item = uma feature = um ciclo **testes (vermelho) → implementação (verde) → refatorar**
-(regras completas em [CLAUDE.md](CLAUDE.md)).
-Marcar `[x]` só quando os testes passarem e o `npm run typecheck` estiver limpo.
-Detalhar os itens aqui à medida que as features forem sendo feitas.
+Só o que está aberto e o contexto para continuar. O que já foi feito está resumido no Notion (página "O que já foi
+feito") e completo em [docs/PLANO-HISTORICO.md](docs/PLANO-HISTORICO.md); **não é preciso ler para uma tarefa nova**.
+Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](README.md).
 
-## Onde estamos (2026-12-22)
-- **No ar:** o site com a Fase G (teste grátis, desde 2026-12-21) e a Fase E (respostas mais versáteis, desde 2026-12-22)
-- **Agora:** o piloto da Fase G (falta o usuário escolher a loja e a comunidade) e o acompanhamento da Fase E no PostHog
-- **Parado por falta de verba para evals:** o PR 4 da Fase E, o modo `rag` e os modelos novos na lista
-- **Depois:** o resto da Fase A e, se aprovado, o FAQ oficial ([proposta](docs/PLANO-FAQ.md))
-- **Concluído:** F0 a F11 e as fases L, P, M, R, Py, X, O, C, D, A e V, com a refatoração. O registro completo de
-  cada uma está em [docs/PLANO-HISTORICO.md](docs/PLANO-HISTORICO.md); **não é preciso ler para uma tarefa nova**.
-  O que sobrou delas está em "Itens abertos das fases anteriores", aqui embaixo
+## O projeto em um minuto
+- **O que é:** um site em que a pessoa pergunta sobre as regras de um board game e o bot responde **só pelo manual**,
+  citando a página. No ar em https://easyboardgamevercelapp.vercel.app, em português e inglês
+- **Jogos:** Exemplo, Coup, Dixit, Splendor (manuais pequenos) e 6: Siege (cerca de 48 mil tokens)
+- **Como responde:** o manual inteiro vai no prompt, com cache (`full_context`). Modelo padrão: Haiku 5.5, effort low
+- **Quem paga:** teste grátis com teto de US$ 5 por mês, ou a chave da própria pessoa
+- **Como se decide:** por evals. 204 perguntas com gabarito, incluindo armadilhas que o manual não responde. Um jogo é
+  aprovado com 100% das armadilhas, nenhuma página inventada e pelo menos 90% do resto
+- **RAG:** construído e testado (busca híbrida no Neon), mas desligado. No ar, todos usam o manual inteiro
+- **Stack:** Next.js 15, TypeScript, AI SDK 5, Neon (Postgres + pgvector), Better Auth, next-intl, PostHog; ingestão
+  em Python
 
-## Regras que valem para todas as fases
-- TDD e suíte verde, como sempre (CLAUDE.md)
-- Nunca mandar a chave BYOK, o texto da pergunta, o texto do manual ou dados pessoais para
-  analytics, logs ou traces. Só números, ids de jogo, modelo e provedor
-- Texto de tela em pt e en
-- Mudou o comportamento do chat → evals antes do commit, comparando com a rodada anterior (gastam
-  tokens: perguntar antes, como sempre)
-- Ao fechar cada fase: um parágrafo de **resultado** em `docs/RESULTADOS.md` (o que mudou, os
-  números reais e o que ficou parcial). É a fonte do currículo: nada ali além do que existe
+## Onde estamos (2026-12-23)
+- No ar: prompt `2026-12-22.1` com as listas de outros nomes (601 de 612 nos evals)
+- O usuário colocou US$ 7 de crédito para fechar o que depende de evals
+- **Próximo passo: Etapa 1**
 
-## Fase G · Teste grátis com limite de gasto (aprovada em 2026-12-19)
-Objetivo: alguém numa loja ou comunidade pergunta **sem chave e sem cadastro**, e o dono gasta no
-máximo **US$ 5 por mês**. Custos, travas, riscos e itens de cada etapa em
+## Fase final: quatro entregas para encerrar
+Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
+latência; feedback de jogadores reais; estudo de caso no GitHub e no LinkedIn.
+
+### Etapa 1 · Fechar as respostas (Fase E)
+Problema no ar: em 5 de 612 respostas o bot cita a lista interna de outros nomes, como se fosse parte do manual. O
+[PR 4](https://github.com/RafaelNAIP/EasyBoardGame/pull/4) tentou corrigir isso e marcar as conclusões, mas piorou o
+total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detalhes em
+[docs/PLANO-VERSATILIDADE.md](docs/PLANO-VERSATILIDADE.md).
+- [ ] Separar o PR 4 em dois: primeiro o corretor, que reprova quem cita a lista (não gasta tokens), depois o prompt
+- [ ] Recorrigir com ele as rodadas salvas de 2026-12-22, sem gastar tokens, para ter o número de partida certo
+- [ ] Ajustar o prompt: não citar a lista e marcar conclusão, sem mexer na frase de recusa. Medir o gabarito completo
+      3 vezes. **Entra se superar o número de partida recorrigido, sem errar mais armadilhas.** Se não passar em duas
+      tentativas, fica o prompt de hoje, com o defeito registrado
+- [ ] Decidir se a recusa mostra até duas regras próximas (usuário). Recomendação: não; foi mexer na recusa que
+      derrubou o PR 4
+- [ ] Se a ligação entre as palavras for incerta, dizer como entendeu (só se couber no mesmo ajuste)
+- [ ] Anotar no PostHog as taxas de "não encontrei" e de 👎 antes e depois de 2026-12-22, **antes** de ligar o RAG
+- [ ] 6: Siege, usuário: conferir no livro em inglês os nomes que faltam na lista (wound, hit, spotted, stunned,
+      reaction shot, run, hidden, reinforcement, challenge). Não bloqueia a etapa
+
+### Etapa 2 · RAG em produção
+Última medição (2026-12-11, prompt antigo, 58 casos do Siege e do Exemplo): `rag` 55 e 57, `full_context` 56. Histórico em
+[docs/decisions/rag-vs-full-context.md](docs/decisions/rag-vs-full-context.md).
+
+**O que a leitura do código mostrou em 2026-12-23:**
+- O teste grátis usa sempre o manual inteiro (`app/api/chat/route.ts`). Ligar só a flag atingiria apenas quem traz chave
+- Só Exemplo e 6: Siege estão no banco. Os outros são pequenos: o RAG custaria mais e não ajudaria
+- A busca usa a pergunta como foi escrita e não conhece a lista de outros nomes: "stamina" pode não achar Resistência
+- O limite é de 60 perguntas por hora por IP. O Siege tem 77 casos, então uma rodada para no meio; e uma loja, com todos
+  no mesmo Wi-Fi, também bateria nele
+- No `rag`, o texto da pergunta vai para a OpenAI (embeddings), e a página de privacidade precisa dizer isso
+- A chave de embeddings foi criada para 60 dias, por volta de 2026-12-07: vence no começo de fevereiro de 2027
+
+**Tarefas**
+- [ ] Medir o Siege em `rag` como está, com o prompt da Etapa 1 e um limite maior só no servidor local de eval
+- [ ] Busca com os outros nomes: a pergunta leva junto o termo do manual quando usa um nome da lista
+- [ ] Escolher o modo pelo tamanho: manual acima de cerca de 10 mil tokens usa `rag`; os menores e a aula do zero
+      continuam com o manual inteiro. A flag `retrieval_mode` fica como botão de desligar
+- [ ] Falha na busca, no banco ou no limite: responder com o manual inteiro, não com erro
+- [ ] Teste grátis também com `rag` (**decisão do usuário**, muda a regra da Fase G). Com cache frio, uma pergunta do Siege
+      cairia de cerca de US$ 0,0065 para perto de US$ 0,001
+- [ ] Privacidade em pt e en: a pergunta passa pela OpenAI nos jogos com busca
+- [ ] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas
+- [ ] Usuário: conferir na Vercel `RETRIEVER=vector`, `DATABASE_URL` e `EMBEDDINGS_API_KEY`, renovar a chave e criar a flag
+- [ ] Publicar e conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
+
+**Se não passar:** o manual inteiro continua, e o resultado documentado é a entrega. Não baixar o critério para ligar.
+
+### Etapa 3 · Comparação documentada
+- [ ] Mesmas perguntas, mesmo dia, 3 rodadas por configuração: manual inteiro e `rag`, no Haiku low
+- [ ] Haiku medium nas 53 perguntas do E1 (era o E4). Só vira padrão se o ganho compensar o custo
+- [ ] Custo com cache quente e com cache frio, que é o comum com pouco tráfego
+- [ ] Uma tabela só (acerto, armadilhas, página certa, tokens, custo, p50 e p95) com os limites da medição, em
+      `docs/decisions/rag-vs-full-context.md`, e o resumo em `docs/RESULTADOS.md`
+- [ ] Opcional: uma rodada do Sonnet 5.5, por cerca de US$ 1,60
+
+### Etapa 4 · Jogadores reais (piloto da Fase G)
+Começa com a versão final no ar, para não mudar o bot no meio. Regras do grátis em
 [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md).
-- **Limites:** 5 perguntas por dia por pessoa no teste aberto (US$ 2 por mês no total); 15 com convite
-  de loja (US$ 1,50 por mês cada); no site todo, US$ 0,50 por dia e US$ 5 por mês
-- **Só** Haiku 5.5, effort low, com o manual inteiro. Banco fora do ar = grátis desligado
-- [x] G1 · Regra e contagem (`lib/core/free-tier.ts`, porta `UsageStore`, tabelas no Neon) — migração 0005
-      aplicada e trava provada no Neon com 60 pedidos ao mesmo tempo em 2026-12-20 (detalhe no
-      docs/PLANO-TESTE-GRATIS.md)
-- [x] G2 · Rota do chat com a chave separada do grátis (`FREE_API_KEY`, `FREE_TIER`) — feito em
-      2026-12-20, publicado em 2026-12-21. Detalhe no docs/PLANO-TESTE-GRATIS.md
-- [x] G3 · Tela: contador "Fichas na mesa", cartão de limite e privacidade — feito em 2026-12-20,
-      publicado em 2026-12-21 (`GET /api/free`; detalhe no docs/PLANO-TESTE-GRATIS.md)
-- [x] G4 · Convites por link e QR code (`npm run convite`) — feito em 2026-12-20, publicado em 2026-12-21
-      (migração `0006_invite_show_name.sql` aplicada no Neon em 2026-12-20; detalhe no docs/PLANO-TESTE-GRATIS.md)
-- [ ] G5 · Evals com os limites, publicação e piloto de 30 dias com 1 loja e 1 comunidade
-      (2026-12-21: textos revistos, medição do gasto e dos bloqueios prontas e evals com 6.000 tokens de
-      resposta em 139/139; aviso na tela quando a resposta é cortada pelo limite. **No ar desde
-      2026-12-21**, conferido com uma pergunta grátis no site. Alertas de 50% e 80% criados no PostHog em 2026-12-22. Faltam o
-      primeiro convite e os 30 dias do piloto)
-- [ ] G6 · App Android (depois do piloto)
+- [ ] Usuário: escolher 1 loja e 1 comunidade (pode falar com elas desde já; é o passo mais demorado)
+- [ ] Criar os 2 convites com link e QR code (grava no banco: pedir antes) e a mensagem de apresentação
+- [ ] Roteiro curto de conversa com quem usou: o que perguntou, se confiou na resposta, o que faltou. O site não guarda
+      perguntas, então o feedback bom vem da conversa, não do painel
+- [ ] Meta: conversar com pelo menos 5 pessoas e anotar as frases com autorização e sem nome
+- [ ] Durante os 30 dias: perguntas por grupo, custo real, bloqueios, 👍/👎; ver `free_month_percent` sair do zero
+- [ ] No fim: decidir limites, cache de 1 hora e se o grátis continua. Resultado em `docs/RESULTADOS.md`
 
-**Só o usuário pode fazer:** falar com a loja e a comunidade do piloto. A chave já está na Vercel
-(2026-12-21). O limite de US$ 5 do workspace e a recarga automática desligada foram conferidos pelo usuário em
-2026-12-22.
+### Etapa 5 · Estudo de caso e encerramento
+Não espera os 30 dias: sai com o que já foi medido e ganha o feedback depois.
+- [ ] README (pt e en) contando o caso: problema, decisões, números, o que deu errado e o que ficou de fora. Tirar a lista
+      velha de "Próximos passos"
+- [ ] Post do LinkedIn em pt e en, com 1 ou 2 imagens (publicar é do usuário)
+- [ ] Atualizar o estudo de caso do portfólio, que hoje diz que o RAG não está ligado no site
+- [ ] Atualizar Especificações e Arquitetura no Notion, que são de 2026-12-09
+- [ ] Registrar as telas de conta e favoritos no `docs/DESIGN.md`
+- [ ] Backup privado de `manuais/`, que não está no GitHub (usuário escolhe onde)
+- [ ] Marcar o projeto como encerrado: o que continua no ar, quanto custa por mês e como desligar
 
-## Fase E · Respostas mais versáteis (aprovada em 2026-12-21)
-Origem: "O que é stamina?" no 6: Siege voltou como "não encontrei", e o manual responde com o nome
-Resistência (p. 11). Objetivo: o bot fica **livre para entender a pergunta e preso ao manual para
-afirmar a regra**. Detalhes, riscos e decisões em [docs/PLANO-VERSATILIDADE.md](docs/PLANO-VERSATILIDADE.md).
-- **Decisões de 2026-12-21:** anda junto com o piloto da Fase G; o experimento 001 termina antes do prazo,
-  como inconclusivo, quando o prompt novo for publicado; o bot pode concluir juntando regras, marcando
-  que é conclusão e citando todas elas
-- [x] E1 · Medir como está hoje: perguntas com outros nomes, de conclusão, vagas e armadilhas novas
-      (53 casos, `npm run eval -- --e1`. Ponto de partida em 2026-12-21, 3 rodadas: 143 de 159; outros
-      nomes 29 de 42, conclusões 36 de 36, vagas 24 de 24, armadilhas 54 de 57, nenhuma com regra inventada)
-- [ ] E2 · Prompt novo: entende sinônimos e outras línguas, conclui com fonte, mostra a regra mais próxima
-      (prompt `2026-12-22.1` no `main` desde 2026-12-22, PR 2: 153 de 159, outros nomes 36 de 42, armadilhas
-      57 de 57; só "stamina" falha. O aviso de conclusão está no PR 4, que piorou o resultado (592 de 612) e ficou
-      para depois, sem verba para medir de novo (decisão do usuário, 2026-12-22). Falta decidir se a recusa mostra as regras próximas. **No ar desde 2026-12-22**)
-- [ ] E3 · Lista "outros nomes" por jogo (arquivo opcional, validador, bloco do manual e lista de
-      exemplo implementados. Medido em 2026-12-22 com as listas locais: 601 de 612; no E1, 155 de 159 e
-      outros nomes 40 de 42; "stamina" entendida em 6 de 6. O bot às vezes cita a lista para a pessoa: correção no PR 4, adiada)
-- [ ] E4 · Comparar effort low e medium (só se ainda faltar)
-- [ ] E5 · Publicar e acompanhar a taxa de "não encontrei" (**no ar desde 2026-12-22**, com o prompt `2026-12-22.1`,
-      conferido no site com "Como funciona a stamina?": respondeu com Resistência, p. 11; na tela, convite
-      discreto abaixo da última resposta concluída que começa com a frase de recusa, sem nova chamada ao modelo;
-      resultados dos evals em `docs/RESULTADOS.md`. Falta comparar no PostHog as taxas de "não encontrei" e de 👎)
+### Orçamento de evals (estimativa pelas rodadas de 2026-12-22)
+O gabarito completo, uma vez, custa cerca de US$ 0,10 no Haiku; só o Siege, US$ 0,07.
 
-## Itens abertos das fases anteriores
-Só o que falta. O contexto de cada um está na mesma fase do [histórico](docs/PLANO-HISTORICO.md).
+| Etapa | Até |
+|---|---:|
+| 1 · Prompt, duas tentativas com 3 rodadas | US$ 0,60 |
+| 2 · RAG, até 6 rodadas do Siege | US$ 0,50 |
+| 3 · Comparação e Haiku medium | US$ 0,90 |
+| **Total sem o Sonnet** | **US$ 2,00** |
 
-**Evals e modelos (gastam tokens: perguntar antes)**
-- [ ] Fase P · Evals de cada modelo novo **antes de liberar**: responder só pelo manual, citar a página, frase exata de
-      "não encontrado", idioma da pergunta e ícones do glossário. Modelo que não passar não entra na lista. Gemini e
-      GPT esperam as chaves, que o usuário vai providenciar
-- [ ] Fase P · Mesmo system prompt para todos (cache e um texto só); se algum modelo precisar de ajuste, decidir com os
-      evals, sem criar um prompt por provedor
-- [ ] Fase R · Medir o modo `rag` com o prompt novo e as listas da Fase E antes de ligar a flag `retrieval_mode`. Até lá,
-      `full_context`
+Se o crédito for da mesma conta do teste grátis, sobram uns US$ 5, o teto de um mês. A recarga automática está
+desligada: quando o saldo acabar, o grátis para. **Cada gasto continua precisando do "sim" do usuário.**
 
-**App Android** ([EasyBoardGame-Android](https://github.com/RafaelNAIP/EasyBoardGame-Android))
-- [ ] Fase D · **Testar num aparelho de verdade** (precisa do usuário): instalar o APK de debug, conferir o Keystore, o
-      stream e o teclado. Sem isso o app não foi visto rodando
-- [ ] Fase D · **Primeiro APK no GitHub Releases** (publicar: pedir antes). Falta decidir a assinatura do APK de release
-      (chave de assinatura guardada fora do repositório)
-- [ ] Fase D · Escolha de modelo no app (hoje vai sem `model` e o servidor usa o padrão)
-- [ ] Fases C e D · Login com o mesmo provedor do site e favoritos sincronizados. As mudanças exigem `Origin` do site,
-      então o app vai precisar de outro caminho (ex.: token do Better Auth)
+## Decisões esperando o usuário
+1. **RAG só para manual grande, e também no teste grátis?** Recomendação: sim para os dois (Etapa 2)
+2. **Gemini e GPT:** seis modelos estão no painel sem ter passado pelos evals, o que contraria a regra da Fase P. Medir
+   exige chaves e crédito do Google e da OpenAI. Recomendação: tirar da lista até serem medidos; o código fica
+3. **Regras próximas na recusa?** Recomendação: não (Etapa 1)
 
-**Envio de jogos pelo site (A6)**
-- [ ] Decidir antes onde ficam os arquivos enviados e quem responde pelos direitos (perguntar ao usuário)
-- [ ] Upload do `clean.md` + `meta.json` + gabarito por quem está logado; validador no servidor
-- [ ] Fila "em revisão" visível só para o mantenedor; aprovar publica o jogo
+## Fora da fase final
+Fases abertas que não são necessárias para encerrar. Nada foi descartado; cada uma volta se o usuário quiser.
+
+**Fase P · Outros modelos**
+- [ ] Evals de cada modelo novo antes de liberar: só pelo manual, página citada, frase exata de recusa, idioma e ícones
+- [ ] Mesmo system prompt para todos; se um modelo precisar de ajuste, decidir com os evals
+
+**Fase D · App Android** ([repositório](https://github.com/RafaelNAIP/EasyBoardGame-Android))
+- [ ] Testar num aparelho de verdade: instalar o APK, conferir Keystore, stream e teclado (usuário)
+- [ ] Primeiro APK no GitHub Releases; falta decidir a assinatura e onde guardar a chave dela
+- [ ] Escolha de modelo no app
+- [ ] Login e favoritos (Fases C e D): as rotas exigem `Origin` do site, então o app precisa de outro caminho, como token
+- [ ] Teste grátis no app (era o G6): precisa de um id próprio no contrato da API
+
+**Fase A · Envio de jogos pelo site (A6)**
+- [ ] Decidir onde ficam os arquivos e quem responde pelos direitos (usuário)
+- [ ] Upload do `clean.md`, `meta.json` e gabarito por quem está logado, com validador no servidor
+- [ ] Fila "em revisão" só para o mantenedor; aprovar publica o jogo
+
+**FAQ oficial dos jogos:** proposta em [docs/PLANO-FAQ.md](docs/PLANO-FAQ.md), não aprovada
 
 **Outros**
-- [ ] Fase C · Registrar as decisões das telas de conta e favoritos em `docs/DESIGN.md` (o README já descreve a arquitetura)
-- [ ] Refatoração · Fase 11 (opcional, pulada): B2 (prompt montado das partes, com hash fixo) e B5 (miudezas)
+- [ ] Experimento 002 (resposta curta): só com tráfego para medir
+- [ ] Link de doação no rodapé (`DONATE_URL` vazio)
+- [ ] Refatoração, fase 11 (opcional): B2 (prompt montado das partes, com hash fixo) e B5 (miudezas)
 
-## Git e GitHub
-- Repositório: https://github.com/RafaelNAIP/EasyBoardGame
-- **Antes de qualquer `git push`, perguntar ao usuário e esperar o "sim".** Commit local pode;
-  push nunca sem pedir, nem quando o push anterior foi aprovado.
-- O `.gitignore` deixa de fora todo `manuais/*` exceto os liberados (hoje só `manuais/exemplo/`).
-  Jogo novo com licença liberada: adicionar `!manuais/<id>/` no `.gitignore` no mesmo commit.
-- Nunca versionar `.env.local`, chaves ou `evals/results/` (as respostas citam o manual).
+## Regras que valem para tudo
+- TDD: teste vermelho, verde, refatorar. Marcar `[x]` só com os testes e o `npm run typecheck` passando
+- Chave da pessoa, texto da pergunta, texto do manual e dados pessoais nunca vão para analytics, logs ou traces
+- Texto de tela em pt e en
+- Mudou o comportamento do chat: evals antes do commit, comparando com a rodada anterior
+- Fechou uma etapa: um parágrafo em `docs/RESULTADOS.md`, só com o que existe e foi medido
+- **Precisa do "sim" do usuário, a cada vez:** `git push`, merge, deploy, gastar tokens, escrever no banco de produção
+  e mudar um teste ou critério. Commit local pode
 
-## Rumo do projeto e direitos autorais (revisto em 2026-12-01)
-- **Código aberto, portfólio e uso próprio**, sem fins lucrativos. Cada pessoa usa a **própria
-  chave** da Anthropic ("traga sua chave", F10); no máximo um link de doação no rodapé.
-  Em 2026-12-19 o usuário aprovou também um **teste grátis com teto de US$ 5 por mês** (Fase G).
-- O código é do projeto; o **texto, os ícones e as imagens dos manuais são das editoras** (as
-  regras em si não são protegidas, LDA art. 8º, II, mas o `clean.md` é quase cópia literal).
-- **Decisão do usuário:** publicar no Vercel os jogos que ele adicionar (ex.: 6: Siege), ciente do
-  risco. Se chegar qualquer aviso de editora: **tirar o deploy do ar e remover o jogo**.
-- Mesmo assim, os manuais de editoras **não vão para o repositório público** (lá qualquer um baixaria
-  o texto inteiro). Como eles chegam ao deploy é decisão da F11.
-- Nada de logo ou arte do jogo na UI; o nome só para identificar o jogo; crédito à editora.
-- Preferir jogos com manual liberado (domínio público, Creative Commons ou autorização por escrito;
-  "PDF grátis no site" não é licença).
+## Git e publicação
+- Repositório: https://github.com/RafaelNAIP/EasyBoardGame. Push não publica o site: o deploy é
+  `npm run conferir-deploy` e depois `npx vercel --prod`, da pasta principal
+- O `.gitignore` deixa de fora todo `manuais/*`, exceto os liberados (hoje só `manuais/exemplo/`). Jogo com licença livre:
+  adicionar `!manuais/<id>/` no mesmo commit
+- Nunca versionar `.env.local`, chaves ou `evals/results/` (as respostas citam o manual)
+
+## Direitos autorais (ver também o README)
+- Código aberto (MIT), portfólio e uso próprio, sem fins lucrativos; no máximo um link de doação
+- Texto, ícones e imagens dos manuais são das editoras: **não vão para o repositório público**
+- O usuário decidiu publicar no site os jogos que adicionar, ciente do risco. Chegou aviso de editora: **tirar o deploy do
+  ar e remover o jogo**
+- Nada de logo ou arte do jogo na tela; o nome só identifica o jogo; crédito à editora
+- Preferir manual liberado (domínio público, Creative Commons ou autorização por escrito). "PDF grátis no site" não é
+  licença
