@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv, serverApiKey } from "@/lib/env";
+import { isPublicSite, parseEnv, serverApiKey } from "@/lib/env";
 
 // F10 · bring your own key: the server key is only used when ALLOW_SERVER_KEY=true.
 // Off by default: if you forget the variable on deploy, nobody uses your key.
@@ -150,5 +150,21 @@ describe("parseEnv · PostHog", () => {
     expect(parseEnv({ NEXT_PUBLIC_POSTHOG_HOST: "https://us.i.posthog.com" }).NEXT_PUBLIC_POSTHOG_HOST).toBe(
       "https://us.i.posthog.com",
     );
+  });
+});
+
+describe("isPublicSite (deploy da Vercel com endereço público)", () => {
+  it.each([
+    ["production", true],
+    ["preview", true],
+    ["development", false],
+  ])("VERCEL=1 e VERCEL_ENV=%s → %s", (vercelEnv, expected) => {
+    expect(isPublicSite(parseEnv({ VERCEL: "1", VERCEL_ENV: vercelEnv }))).toBe(expected);
+  });
+
+  it("no computador e no CI (sem VERCEL, ou em branco): false", () => {
+    expect(isPublicSite(parseEnv({}))).toBe(false);
+    expect(isPublicSite(parseEnv({ VERCEL: "", VERCEL_ENV: "" }))).toBe(false);
+    expect(isPublicSite(parseEnv({ VERCEL_ENV: "production" }))).toBe(false);
   });
 });

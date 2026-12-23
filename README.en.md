@@ -312,7 +312,7 @@ lib/
   llm/fake-model.ts          the E2E fake model (E2E_FAKE_LLM=1)
   env.ts                     Zod for env vars (fails early on a bad configuration)
   config.ts                  env → domain Config
-manuais/exemplo/             fictional game for development, evals and E2E
+manuais/exemplo/             fictional game for development, evals and E2E (not listed on the public site)
 e2e/
   fixtures.ts                `test` that fails on a console error; texts of both languages
   smoke.spec.ts              home → game → question → answer with citation (npm run test:e2e)

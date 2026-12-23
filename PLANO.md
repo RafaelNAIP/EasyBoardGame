@@ -7,7 +7,8 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 ## O projeto em um minuto
 - **O que é:** um site em que a pessoa pergunta sobre as regras de um board game e o bot responde **só pelo manual**,
   citando a página. No ar em https://easyboardgamevercelapp.vercel.app, em português e inglês
-- **Jogos:** Exemplo, Coup, Dixit, Splendor (manuais pequenos) e 6: Siege (cerca de 48 mil tokens)
+- **Jogos:** Coup, Dixit, Splendor (manuais pequenos) e 6: Siege (cerca de 48 mil tokens). O Jogo de Exemplo só aparece
+  nas listas fora do site publicado (desenvolvimento, evals e testes)
 - **Como responde:** o manual inteiro vai no prompt, com cache (`full_context`); a exceção é o RAG, abaixo. Modelo padrão: Haiku 5.5, effort low
 - **Quem paga:** teste grátis com teto de US$ 5 por mês, ou a chave da própria pessoa
 - **Como se decide:** por evals. 204 perguntas com gabarito, incluindo armadilhas que o manual não responde. Um jogo é
@@ -68,6 +69,8 @@ liberada, guardada para depois do feedback das pessoas.
 ### Etapa 4 · Jogadores reais (piloto da Fase G)
 Começa com a versão final no ar, para não mudar o bot no meio. Regras do grátis em
 [docs/PLANO-TESTE-GRATIS.md](docs/PLANO-TESTE-GRATIS.md).
+- [x] Tirar o Jogo de Exemplo da página inicial e da página 404 do site publicado, para não parecer inacabado. A página
+      dele continua abrindo pelo endereço (2026-12-23)
 - [ ] Usuário: escolher 1 loja e 1 comunidade (pode falar com elas desde já; é o passo mais demorado)
 - [ ] Criar os 2 convites com link e QR code (grava no banco: pedir antes) e a mensagem de apresentação
 - [ ] Roteiro curto de conversa com quem usou: o que perguntou, se confiou na resposta, o que faltou. O site não guarda

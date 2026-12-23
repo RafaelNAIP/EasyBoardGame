@@ -123,7 +123,7 @@ const EnvSchema = z
     // Production lock: no free trial. On a Vercel deploy (production or preview, both
     // with a public URL), the server key never serves visitors, even with the flag on.
     // Only `vercel dev` on your computer (VERCEL_ENV=development) may use the flag.
-    const onVercelDeploy = Boolean(env.VERCEL) && env.VERCEL_ENV !== "development";
+    const onVercelDeploy = isPublicSite(env);
     if (env.ALLOW_SERVER_KEY && onVercelDeploy) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -324,6 +324,11 @@ export function freeTierConfigOf(env: Env): FreeTierConfig | null {
 /** Login on (every auth variable set)? Pages show the account corner and the stars only then. */
 export function isLoginEnabled(env: Env = getEnv()): boolean {
   return authConfigOf(env) !== null;
+}
+
+/** A Vercel deploy with a public URL (production or preview)? false on a computer, in CI and in `vercel dev`. */
+export function isPublicSite(env: Pick<Env, "VERCEL" | "VERCEL_ENV"> = getEnv()): boolean {
+  return Boolean(env.VERCEL) && env.VERCEL_ENV !== "development";
 }
 
 /** Validates a set of variables (exported for the tests). Throws with a clear message. */

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
-import { getGame, listGames } from "@/lib/core/catalog";
+import { EXAMPLE_GAME_ID, getGame, listGames, listShowcaseGames } from "@/lib/core/catalog";
 import type { GameMeta } from "@/lib/core/types";
+import exemplo from "@/manuais/exemplo/meta.json" with { type: "json" };
 import { MemoryManualStore } from "../../helpers/memory-manual-store";
 
 /** Builds the files of a valid game (meta.json + clean.md). */
@@ -107,6 +108,36 @@ describe("listGames", () => {
     const erro = Object.assign(new Error("ENOENT"), { code: "ENOENT" });
     vi.spyOn(store, "listGameDirs").mockRejectedValue(erro);
     await expect(listGames(store)).rejects.toBe(erro);
+  });
+});
+
+// The example is a made-up manual for dev and evals: on the public site it looks like an unfinished page.
+describe("listShowcaseGames (os jogos que a página inicial mostra)", () => {
+  const EXEMPLO: GameMeta = { id: "exemplo", name: "Jogo de Exemplo", manualVersion: "1ª ed.", language: "pt-BR" };
+
+  it("no site público, o Jogo de Exemplo fica de fora e os outros continuam na mesma ordem", async () => {
+    const store = new MemoryManualStore({ zebra: game(ZEBRA), exemplo: game(EXEMPLO), azul: game(AZUL) });
+    expect(await listShowcaseGames(store, { publicSite: true })).toEqual([AZUL, ZEBRA]);
+  });
+
+  it("fora do site público (computador, CI, E2E), o Jogo de Exemplo aparece", async () => {
+    const store = new MemoryManualStore({ zebra: game(ZEBRA), exemplo: game(EXEMPLO), azul: game(AZUL) });
+    expect(await listShowcaseGames(store, { publicSite: false })).toEqual([AZUL, EXEMPLO, ZEBRA]);
+  });
+
+  it("se só existe o Jogo de Exemplo, ele aparece: a página inicial nunca fica vazia por causa disto", async () => {
+    const store = new MemoryManualStore({ exemplo: game(EXEMPLO) });
+    expect(await listShowcaseGames(store, { publicSite: true })).toEqual([EXEMPLO]);
+  });
+
+  it("só tira pelo id exato, não por nome ou id parecido", async () => {
+    const parecido: GameMeta = { ...EXEMPLO, id: "exemplo-2" };
+    const store = new MemoryManualStore({ "exemplo-2": game(parecido), exemplo: game(EXEMPLO) });
+    expect(await listShowcaseGames(store, { publicSite: true })).toEqual([parecido]);
+  });
+
+  it("o id é o do manual de exemplo do projeto", () => {
+    expect(EXAMPLE_GAME_ID).toBe(exemplo.id);
   });
 });
 

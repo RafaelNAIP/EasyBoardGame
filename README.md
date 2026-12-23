@@ -302,7 +302,7 @@ lib/
   llm/fake-model.ts          modelo falso do E2E (E2E_FAKE_LLM=1)
   env.ts                     Zod das env vars (falha cedo sem API key)
   config.ts                  env → Config do domínio
-manuais/exemplo/             jogo fictício para dev, evals e E2E
+manuais/exemplo/             jogo fictício para dev, evals e E2E (fora das listas do site publicado)
 e2e/
   fixtures.ts                `test` que falha com erro no console; textos dos dois idiomas
   smoke.spec.ts              home → jogo → pergunta → resposta com citação (npm run test:e2e)

@@ -1,12 +1,12 @@
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/brand/site-header";
-import { isLoginEnabled } from "@/lib/env";
+import { isLoginEnabled, isPublicSite } from "@/lib/env";
 import { SiteFooter } from "@/components/brand/site-footer";
 import { InviteNotice } from "@/components/catalog/invite-notice";
 import { DONATE_URL } from "@/lib/ui/site";
 import { FavoritesCatalog } from "@/components/catalog/favorites-catalog";
-import { listGames } from "@/lib/core/catalog";
+import { listShowcaseGames } from "@/lib/core/catalog";
 import { getInitialSessionDeps, getStore } from "@/lib/server/container";
 import { loadInitialSession } from "@/lib/server/initial-session";
 import type { Locale } from "@/i18n/routing";
@@ -23,7 +23,7 @@ export default async function CatalogPage({
   const inviteFailed = (await searchParams).convite === "invalido";
   setRequestLocale(locale);
   const t = await getTranslations("catalog");
-  const games = await listGames(getStore());
+  const games = await listShowcaseGames(getStore(), { publicSite: isPublicSite() });
   // Session and favorites read here, so the header and "Seus favoritos" arrive with the page.
   const initial = await loadInitialSession(
     await headers(),

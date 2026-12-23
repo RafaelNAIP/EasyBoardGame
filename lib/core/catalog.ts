@@ -27,6 +27,23 @@ export async function listGames(store: ManualStore): Promise<GameMeta[]> {
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }
 
+/** The made-up game in manuais/exemplo/, for dev, evals and E2E. */
+export const EXAMPLE_GAME_ID: GameId = "exemplo";
+
+/**
+ * The games a page offers to visitors. On the public site the example game stays out: it reads as an
+ * unfinished page. It still opens by its address, and it shows if it is the only game (never an empty catalog).
+ */
+export async function listShowcaseGames(
+  store: ManualStore,
+  { publicSite }: { publicSite: boolean },
+): Promise<GameMeta[]> {
+  const games = await listGames(store);
+  if (!publicSite) return games;
+  const real = games.filter((g) => g.id !== EXAMPLE_GAME_ID);
+  return real.length > 0 ? real : games;
+}
+
 /**
  * Finds a game by id, reading only its folder.
  * Returns null if the id is not a slug (without touching the store), doesn't exist or is invalid.
