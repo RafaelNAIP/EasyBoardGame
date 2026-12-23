@@ -4,7 +4,7 @@
 
 O bot manda o manual inteiro para o modelo a cada pergunta (`full_context`, com prompt cache).
 A Fase R criou a alternativa `rag`: busca híbrida no Postgres (pgvector + full-text, RRF), que
-manda só o glossário de símbolos e os 4 trechos mais parecidos com a pergunta. Vale trocar?
+manda só o glossário de símbolos e os 8 trechos mais parecidos com a pergunta. Vale trocar?
 
 ## Como foi medido
 

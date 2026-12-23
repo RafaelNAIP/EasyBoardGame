@@ -39,7 +39,7 @@ cache (`full_context`). O modo `rag` funciona assim:
 - os manuais viram trechos com embedding (OpenAI `text-embedding-3-small`) no Neon com pgvector;
 - a busca é híbrida, por sentido (cosseno) e por palavra exata (full-text do Postgres), e as duas
   listas se juntam por Reciprocal Rank Fusion;
-- o modelo recebe o glossário de símbolos, que vai sempre, e os 4 trechos mais próximos.
+- o modelo recebe o glossário de símbolos, que vai sempre, e os 8 trechos mais próximos.
 
 O resto da fase:
 - **Escolha do modo:** uma feature flag do PostHog escolhe o modo por visitante, com id anônimo
@@ -174,3 +174,22 @@ manter o PR 4 aberto e adiado e publicar o prompt `2026-12-22.1`, já medido.
 Resistência (p. 11). **Parcial:** faltam as taxas de "não encontrei" e de 👎 antes e depois, no PostHog.
 Detalhes em
 [PLANO-VERSATILIDADE.md](PLANO-VERSATILIDADE.md).
+
+## Fase final · RAG em produção (2026-12-23)
+
+**O que mudou.** O 6: Siege, o único manual grande, passou a responder a primeira pergunta de cada conversa com `rag`, com a
+chave da pessoa e no teste grátis. As continuações, a aula do zero e os jogos pequenos usam o manual inteiro. Se a busca falhar
+ou passar de 5 segundos, o manual inteiro responde. Uma flag desliga o modo sem publicar o site.
+
+**Números.** Em 83 perguntas soltas, o `rag` acertou 320 de 332 em 4 rodadas (96,4%), com 87 de 88 armadilhas; o manual inteiro,
+238 de 249 em 3 rodadas (95,6%), com 64 de 66. No teste do site, uma pergunta de cada: US$ 0,00098 com `rag` e US$ 0,0062 com o
+manual inteiro fora do cache. O `rag` demora mais: mediana de 3,4 s contra 1,8 s nos evals.
+
+**O que deu errado.** Em conversas, o bot desmentia respostas certas quando a regra delas não vinha na busca. Buscar também com
+a pergunta anterior reduziu isso de 5 para 1 em 11 conversas, mas não resolveu. A saída foi usar o manual inteiro nas
+continuações.
+
+**Parcial.** Ainda não há uso real para dizer quanto se economiza. As rodadas de cada modo são de dias seguidos.
+
+**Para o currículo (en).** Shipped a hybrid RAG mode to production behind a server-side flag, scoped by evals to where it
+matched full-context accuracy (96.4% vs 95.6% on 83 questions), with automatic full-context fallback.

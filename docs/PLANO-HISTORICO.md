@@ -1365,3 +1365,49 @@ Só o que falta. O contexto de cada um está na mesma fase do [histórico](PLANO
 - Nada de logo ou arte do jogo na UI; o nome só para identificar o jogo; crédito à editora.
 - Preferir jogos com manual liberado (domínio público, Creative Commons ou autorização por escrito;
   "PDF grátis no site" não é licença).
+
+# Fase final (etapas concluídas, movidas do PLANO.md)
+
+## Etapa 2 · RAG em produção
+Última medição (2026-12-11, prompt antigo, 58 casos do Siege e do Exemplo): `rag` 55 e 57, `full_context` 56. Histórico em
+[docs/decisions/rag-vs-full-context.md](decisions/rag-vs-full-context.md).
+
+**O que a leitura do código mostrou em 2026-12-23:**
+- O teste grátis usa sempre o manual inteiro (`app/api/chat/route.ts`). Ligar só a flag atingiria apenas quem traz chave
+- Só Exemplo e 6: Siege estão no banco. Os outros são pequenos: o RAG custaria mais e não ajudaria
+- A busca usa a pergunta como foi escrita e não conhece a lista de outros nomes: "stamina" pode não achar Resistência
+- O limite é de 60 perguntas por hora por IP. O Siege tem 77 casos, então uma rodada para no meio; e uma loja, com todos
+  no mesmo Wi-Fi, também bateria nele
+- No `rag`, o texto da pergunta vai para a OpenAI (embeddings), e a página de privacidade precisa dizer isso
+- A chave de embeddings foi criada para 60 dias, por volta de 2026-12-07: vence no começo de fevereiro de 2027
+
+**Tarefas**
+- [x] Busca com os outros nomes (2026-12-23): a pergunta leva junto o termo do manual quando usa um nome da lista
+      (`searchQuestion`). Só a busca vê isso; o modelo recebe a pergunta como foi escrita
+- [x] Medir o Siege em `rag` (2026-12-23, 2 rodadas, US$ 0,16): **reprovado, 79 de 83 em cada**. Acerto parecido com o do
+      manual inteiro (95,2% contra 96,0%), sem regra inventada. O que reprova: em uma armadilha por rodada o bot recusa certo
+      e fala em "trechos que tenho". Com cache quente, o `rag` saiu mais caro (US$ 0,00099 contra 0,00078) e mais lento
+      (3,5 s contra 1,8 s, do computador local); ganha com cache frio
+- [x] Uma tentativa só no `rag` (2026-12-23): etiqueta `<secao>`, nota sem a palavra "trechos" e corretor mais rígido.
+      **Aprovado: 80 e 81 de 83, com 22 de 22 armadilhas nas duas rodadas.** O manual inteiro não mudou
+- [x] Escolher o modo pelo tamanho (2026-12-23): `rag` só no manual acima de **45 mil letras** (cerca de 20 mil tokens, umas
+      15 páginas cheias) e aprovado nos evals em `rag`. Hoje, só o 6: Siege. Os menores e a aula do zero continuam com o
+      manual inteiro. A flag `retrieval_mode` fica como botão de desligar
+- [x] Falha na busca, no banco ou no limite por hora: responde com o manual inteiro, não com erro (2026-12-23). A busca
+      tem 5 segundos; passou disso, conta como falha. Quem usa a própria chave paga o manual inteiro nessa resposta
+- [x] Teste grátis também com `rag` (decisão do usuário, 2026-12-23), com a mesma regra. Com cache frio, uma pergunta do
+      Siege cai de cerca de US$ 0,0065 para perto de US$ 0,001
+- [x] Privacidade em pt e en (2026-12-23): nos manuais grandes, a pergunta também pode ir para a OpenAI
+- [x] Eval com casos de conversa (`before`) e 11 conversas no gabarito do Siege (2026-12-23)
+- [x] Medir o Siege em `rag` com conversas (2026-12-23): uma rodada reprovada e uma aprovada. O bot desmentia respostas
+      certas quando a regra anterior não vinha na busca
+- [x] **Decisão (2026-12-23): `rag` só na primeira pergunta.** Da segunda em diante, manual inteiro, como já é no site. Nas
+      perguntas soltas, em 4 rodadas, o `rag` fez 320 de 332 (87 de 88 armadilhas); o manual inteiro, em 3, fez 238 de 249
+      (64 de 66)
+- [x] `RETRIEVER=vector` criada na Vercel e site publicado (2026-12-23). Sem a flag, todos seguem com o manual inteiro
+- [x] **Aprovação: 2 rodadas seguidas aprovadas nas 83 perguntas soltas do Siege** (2026-12-23). Das 4 rodadas, 3 passaram
+- [x] Usuário: flag `retrieval_mode` criada no PostHog (2026-12-23). A chave de embeddings vence no começo de fevereiro de 2027
+- [x] Conferido no site (2026-12-23): 1ª pergunta em `rag` (5,4 s, US$ 0,00098, p. 28 e 9 certas); a continuação em
+      `full_context` (2,7 s, US$ 0,0062). O trace no PostHog não foi aberto
+
+**Se não passar:** o manual inteiro continua, e o resultado documentado é a entrega. Não baixar o critério para ligar.
