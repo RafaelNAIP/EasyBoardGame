@@ -76,6 +76,8 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
 - [ ] Custo com cache quente e com cache frio, que é o comum com pouco tráfego
 - [ ] Uma tabela só (acerto, armadilhas, página certa, tokens, custo, p50 e p95) com os limites da medição, em
       `docs/decisions/rag-vs-full-context.md`, e o resumo em `docs/RESULTADOS.md`
+- [ ] Corrigir nos documentos o número de trechos do `rag`: eles dizem 4, e o código usa 8 desde o primeiro commit
+      (`DEFAULT_TOP_K`)
 - [ ] Opcional: uma rodada do Sonnet 5.5, por cerca de US$ 1,60
 
 ### Etapa 4 · Jogadores reais (piloto da Fase G)
