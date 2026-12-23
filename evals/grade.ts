@@ -31,6 +31,9 @@ const RETRIEVAL_WORDS = new RegExp(
     String.raw`\bcontexto\s+(?:fornecido|dispon[ií]vel|que\s+(?:eu\s+)?(?:tenho|recebi))`,
     String.raw`\bexcerpts?\s+(?:(?:that\s+)?i\s+(?:have|was\s+given|received)|provided|available)\b`,
     String.raw`\b(?:provided|given)\s+(?:context|excerpts?)\b`,
+    // The same leak without "trecho": what the model "has" or what is available "for this question".
+    String.raw`\b(?:textos?|conte[úu]dos?|material|informa(?:ção|ções)|se(?:ção|ções)|partes?)(?:\s+do\s+manual)?\s+(?:que\s+(?:eu\s+)?(?:tenho(?!\s+(?:de|que)\b)|recebi\b)|dispon[ií]ve(?:l|is)\s+(?:aqui|para\s+(?:esta|essa|a\s+sua|sua)\s+pergunta)\b)`,
+    String.raw`\b(?:texts?|sections?|information|material|content|parts?)\s+(?:(?:that\s+)?i\s+(?:have|was\s+given|received)|available\s+(?:here|for\s+(?:this|your)\s+question))\b`,
   ].join("|"),
   "i",
 );

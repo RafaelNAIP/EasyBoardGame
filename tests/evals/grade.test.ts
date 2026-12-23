@@ -314,4 +314,32 @@ describe("grade · resposta não fala da busca (Fase R)", () => {
   ])("'trecho' no sentido comum (parte do manual) não conta: %s", (extra) => {
     expect(grade(ANSWER, `${GOOD} ${extra}`).failures).toEqual([]);
   });
+
+  // Stage 2 (2026-12-23): with other words the same leak passed ("o texto que tenho aqui", seen in saved runs).
+  it.each([
+    ["Isso não faz parte do texto que tenho.", "texto que tenho"],
+    ["Não está no conteúdo que eu recebi.", "conteúdo que eu recebi"],
+    ["As seções do manual que tenho não falam disso.", "seções do manual que tenho"],
+    ["Nas partes que recebi, nada.", "partes que recebi"],
+    ["O valor não está nas informações disponíveis para esta pergunta.", "informações disponíveis para esta pergunta"],
+    ["Não consta no material disponível aqui.", "material disponível aqui"],
+    ["The text I have agrees.", "text i have"],
+    ["The sections I was given do not say.", "sections i was given"],
+    ["Information available for this question: none.", "information available for this question"],
+  ])("a mesma ideia com outras palavras também reprova: %s", (extra, found) => {
+    expect(grade(ANSWER, `${GOOD} ${extra}`).failures).toEqual([`falou da busca para a pessoa: "${found}"`]);
+  });
+
+  it.each([
+    "O manual que tenho é o Livro de Regras do jogo base.",
+    "As ações disponíveis para um agente revelado estão na p. 15.",
+    "O *Guia de missões* não está disponível aqui.",
+    "A seção mais próxima que encontrei é a 4.",
+    "As informações disponíveis no perfil do agente dizem isso.",
+    "As cartas que tenho na mão contam.",
+    "Uma parte que eu tenho de explicar é a pontuação.",
+    "Actions available for this turn: two.",
+  ])("frase comum não conta: %s", (extra) => {
+    expect(grade(ANSWER, `${GOOD} ${extra}`).failures).toEqual([]);
+  });
 });
