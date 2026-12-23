@@ -19,8 +19,8 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 ## Onde estamos (2026-12-23)
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
-- **Próximo passo: ligar o RAG só na primeira pergunta** (Etapa 2). O código está pronto; faltam a Vercel, a publicação e a
-  flag. O ajuste de respostas parou aqui (decisão do usuário): o próximo sai do feedback das pessoas
+- **Próximo passo: ligar o RAG só na primeira pergunta** (Etapa 2). O código está no ar; falta a flag no
+  PostHog. O ajuste de respostas parou aqui (decisão do usuário): o próximo sai do feedback das pessoas
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -82,10 +82,10 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
 - [x] **Decisão (2026-12-23): `rag` só na primeira pergunta.** Da segunda em diante, manual inteiro, como já é no site. Nas
       perguntas soltas, em 4 rodadas, o `rag` fez 320 de 332 (87 de 88 armadilhas); o manual inteiro, em 3, fez 238 de 249
       (64 de 66)
-- [ ] Criar `RETRIEVER=vector` na Vercel (as outras duas variáveis já existem) e publicar
+- [x] `RETRIEVER=vector` criada na Vercel e site publicado (2026-12-23). Sem a flag, todos seguem com o manual inteiro
 - [x] **Aprovação: 2 rodadas seguidas aprovadas nas 83 perguntas soltas do Siege** (2026-12-23). Das 4 rodadas, 3 passaram
 - [ ] Usuário: criar a flag `retrieval_mode` no PostHog. A chave de embeddings vence no começo de fevereiro de 2027
-- [ ] Publicar e conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
+- [ ] Com a flag ligada, conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
 
 **Se não passar:** o manual inteiro continua, e o resultado documentado é a entrega. Não baixar o critério para ligar.
 
