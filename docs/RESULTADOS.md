@@ -162,6 +162,9 @@ US$ 0,28), sem páginas inventadas. O defeito conhecido é que o bot citou a lis
 nomes em 5 das 612 respostas, como se ela fizesse parte do manual. O corretor não detectava isso. Em 2026-12-23 ele passou a
 detectar, e as mesmas respostas, recorrigidas, ficaram em **597/612** (PR 4: 591/612).
 
+Duas tentativas de corrigir isso mudando só o texto de apoio foram medidas em 2026-12-23 (US$ 0,55): 597 e 598 de 612, mas
+com 7 e 5 armadilhas erradas, contra 4. **Nenhuma entrou**, porque a regra escrita antes exigia não errar mais armadilhas.
+
 **Decisão.** O PR 4 tentou marcar as conclusões, impedir referências à lista e detectá-las no
 corretor. O prompt `2026-12-22.2` obteve 592/612, deixou de abrir com a frase de recusa em quatro
 armadilhas e ainda citou a lista em quatro respostas. Sem verba para novos evals, o usuário decidiu

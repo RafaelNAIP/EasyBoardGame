@@ -286,6 +286,28 @@ rodadas, US$ 0,27). Critério escrito antes: superar 597 sem errar mais armadilh
 - **Suspeita sobre os "trechos":** o manual inteiro também vai dentro de uma etiqueta `<trecho>`, então o bot lê essa palavra
   em toda pergunta. Vale para o `rag`, onde esse é o erro mais comum.
 
+**Segunda e última tentativa** (2026-12-23, versão `2026-12-23.2`, mesmas condições, US$ 0,27): o texto da lista mais curto,
+pedindo o idioma da pergunta, e a etiqueta `<trecho>` trocada por `<texto>`.
+
+| Gabarito completo, 3 rodadas | No ar | 1ª tentativa | 2ª tentativa |
+|---|---|---|---|
+| Total | 597 de 612 | 597 de 612 | 598 de 612 |
+| Outros nomes (E1) | 37 de 42 | 39 de 42 | 39 de 42 |
+| Conclusão | 35 de 36 | 36 de 36 | 36 de 36 |
+| Armadilhas | 194 de 198 | 191 de 198 | 193 de 198 |
+| Demais | 331 de 336 | 331 de 336 | 330 de 336 |
+
+- **Não entrou:** passou do total por 1, mas errou 1 armadilha a mais. Fica a versão no ar, com o defeito registrado.
+- **O bot não citou a lista nenhuma vez.** O defeito tem conserto, mas o conserto não melhora o conjunto.
+- **Trocar a etiqueta não resolveu os "trechos".** O bot ainda disse "trecho do manual que tenho" 2 vezes, e "texto" ou
+  "conteúdo que tenho aqui" em outras 3 respostas, que o corretor não detecta. Essa frase já existia na versão no ar (1
+  vez). Então o número da 2ª tentativa está um pouco favorecido.
+- **O idioma no "challenge" do Coup não melhorou:** em inglês em 2 de 3 rodadas, mesmo com o pedido no texto.
+- **Efeito novo nas duas tentativas:** o bot abre com a frase de recusa e depois responde certo ("Não encontrei isso no
+  manual. Não, espera…"). Foram 4 casos na 1ª e 3 na 2ª, contra nenhum no ar.
+- **Leitura geral:** as três versões ficam entre 597 e 598. Diferenças desse tamanho não separam uma da outra; mexer no texto
+  de apoio só troca um erro raro por outro.
+
 ### E4 · Modelo com mais raciocínio (só se ainda faltar)
 - [ ] Comparar o Haiku 5.5 em effort low e medium nas perguntas de conclusão: acerto, custo e demora
 - [ ] Mudar o padrão só se o ganho compensar. O teste grátis continua em low até refazer a conta dele
