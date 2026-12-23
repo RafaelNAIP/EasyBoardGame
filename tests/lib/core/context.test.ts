@@ -85,6 +85,17 @@ describe("formatManualBlock", () => {
     expect(formatManualBlock(GAME, [chunk({ text })])).toContain(`\n${text}\n</trecho>`);
   });
 
+  it("partes do manual (RAG): a etiqueta é <secao>, com os mesmos escapes; o manual inteiro segue com <trecho>", () => {
+    const chunks = [chunk({ source: 'Seção "3"', text: "Turno." }), chunk({ source: "1. Objetivo", text: "Vence." })];
+    expect(formatManualBlock(GAME, chunks, undefined, true)).toBe(
+      formatManualBlock(GAME, []).replace(
+        "(nenhum trecho relevante encontrado)",
+        '<secao origem="Seção &quot;3&quot;">\nTurno.\n</secao>\n<secao origem="1. Objetivo">\nVence.\n</secao>',
+      ),
+    );
+    expect(formatManualBlock(GAME, chunks, undefined, false)).toBe(formatManualBlock(GAME, chunks));
+  });
+
   it("chunks vazios → bloco com aviso de nenhum trecho", () => {
     expect(formatManualBlock(GAME, [])).toBe(
       '<manual jogo="Azul" versao="2ª ed." idioma="pt-BR">\n' +

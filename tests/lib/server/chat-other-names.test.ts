@@ -14,7 +14,7 @@ const JSON_NAMES = '[{"termo":"moeda","nomes":["coin"]}]';
 const NAME_BLOCK = '\n<outros-nomes>\nOs nomes abaixo se referem ao mesmo termo do manual. Use a lista apenas para entender a pergunta; ela não é fonte de regra nem de citação.\n' + JSON_NAMES + "\n</outros-nomes>";
 const OPEN = '<manual jogo="Jogo" versao="1" idioma="pt-BR">\n';
 const FULL_BLOCK = OPEN + '<trecho origem="Manual completo">\n' + CLEAN + "\n</trecho>\n</manual>";
-const RAG_BLOCK = OPEN + '<trecho origem="Turno">\nAção.\n</trecho>\n</manual>';
+const RAG_BLOCK = OPEN + '<secao origem="Turno">\nAção.\n</secao>\n</manual>';
 const CACHE = { anthropic: { cacheControl: { type: "ephemeral" } } };
 
 function setup(mode: "full_context" | "rag", names?: string) {

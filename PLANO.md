@@ -19,7 +19,8 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 ## Onde estamos (2026-12-23)
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
-- **Próximo passo: Etapa 2** (RAG). O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
+- **Próximo passo: ligar o RAG** (Etapa 2). Ele foi aprovado nos evals; falta escolher o modo pelo tamanho, a página
+  de privacidade e a decisão sobre o teste grátis. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -65,9 +66,8 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
       manual inteiro (95,2% contra 96,0%), sem regra inventada. O que reprova: em uma armadilha por rodada o bot recusa certo
       e fala em "trechos que tenho". Com cache quente, o `rag` saiu mais caro (US$ 0,00099 contra 0,00078) e mais lento
       (3,5 s contra 1,8 s, do computador local); ganha com cache frio
-- [ ] Uma tentativa só no `rag`: trocar a etiqueta `<trecho>` e a nota que acompanha os trechos, sem tocar no manual inteiro.
-      Antes, o corretor passa a reprovar também "texto que tenho" e "informações disponíveis para esta pergunta". Mede 2
-      rodadas (cerca de US$ 0,17). Se não passar, o `rag` fica desligado e o resultado documentado é a entrega
+- [x] Uma tentativa só no `rag` (2026-12-23): etiqueta `<secao>`, nota sem a palavra "trechos" e corretor mais rígido.
+      **Aprovado: 80 e 81 de 83, com 22 de 22 armadilhas nas duas rodadas.** O manual inteiro não mudou
 - [ ] Escolher o modo pelo tamanho: manual acima de cerca de 10 mil tokens usa `rag`; os menores e a aula do zero
       continuam com o manual inteiro. A flag `retrieval_mode` fica como botão de desligar
 - [x] Falha na busca, no banco ou no limite por hora: responde com o manual inteiro, não com erro (2026-12-23). A busca
@@ -75,7 +75,7 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
 - [ ] Teste grátis também com `rag` (**decisão do usuário**, muda a regra da Fase G). Com cache frio, uma pergunta do Siege
       cairia de cerca de US$ 0,0065 para perto de US$ 0,001
 - [ ] Privacidade em pt e en: a pergunta passa pela OpenAI nos jogos com busca
-- [ ] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas
+- [x] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas (cumprida em 2026-12-23)
 - [ ] Usuário: conferir na Vercel `RETRIEVER=vector`, `DATABASE_URL` e `EMBEDDINGS_API_KEY`, renovar a chave e criar a flag
 - [ ] Publicar e conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
 

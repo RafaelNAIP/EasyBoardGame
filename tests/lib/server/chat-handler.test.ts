@@ -661,7 +661,7 @@ describe("handleChat · mensagens enviadas ao modelo", () => {
     await (await handleChat(d, body())).text();
     const prompt = d.model.doStreamCalls[0]!.prompt;
     expect(prompt[0]).toEqual({ role: "system", content: SYSTEM_PROMPT, providerOptions: CACHE });
-    expect(prompt[1]).toEqual({ role: "system", content: formatManualBlock(AZUL, [AZUL_CHUNK]) });
+    expect(prompt[1]).toEqual({ role: "system", content: formatManualBlock(AZUL, [AZUL_CHUNK], undefined, true) });
     expect(prompt.filter((m) => m.providerOptions !== undefined)).toEqual([prompt[0]]);
   });
 
@@ -675,7 +675,9 @@ describe("handleChat · mensagens enviadas ao modelo", () => {
     expect(prompt[2]).toEqual({ role: "system", content: PARTIAL_MANUAL_NOTE });
     expect(prompt[3]?.role).toBe("user");
     expect(PARTIAL_MANUAL_NOTE).toMatch(/nunca/i);
-    expect(PARTIAL_MANUAL_NOTE).toMatch(/trechos/);
+    // Eval 2026-12-23: the note and the tags said "trechos", and the bot repeated the word to people.
+    expect(PARTIAL_MANUAL_NOTE).not.toMatch(/trecho|contexto|busca/i);
+    expect(prompt[1]!.content).not.toMatch(/trecho/i);
     // Eval 2026-12-08: the 2 remaining leaks came in the explanation after the not-found phrase.
     expect(PARTIAL_MANUAL_NOTE).toMatch(/depois da frase de "não encontrado"/);
     expect(PARTIAL_MANUAL_NOTE).toMatch(/"o manual não traz/);

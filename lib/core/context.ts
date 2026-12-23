@@ -6,13 +6,13 @@ const NO_CHUNKS_NOTICE = "(nenhum trecho relevante encontrado)";
 /**
  * Sent right after the manual block only when it holds selected parts of the manual (RAG). The
  * rag mode used to tell people about "os trechos que tenho"; this sits next to the parts, outside
- * the shared system prompt, so the full-manual mode and its cache are untouched. Fixed text.
+ * the shared system prompt, so the full-manual mode and its cache are untouched. Fixed text, without
+ * the words it wants to avoid (the bot repeated them).
  */
 export const PARTIAL_MANUAL_NOTE =
-  "As partes do manual acima foram escolhidas para esta pergunta. Responda como quem conhece o " +
-  "manual: nunca diga à pessoa que recebeu trechos, partes, um contexto ou resultados de uma busca. " +
-  'Isso vale também na explicação que vem depois da frase de "não encontrado": fale do manual ' +
-  '("o manual não traz…"), nunca do que você recebeu.';
+  "Para a pessoa, as seções acima são o manual. Responda como quem conhece o livro e nunca comente o que " +
+  "você recebeu, leu ou tem à disposição, nem limite a resposta a isso. Vale também na explicação que vem " +
+  'depois da frase de "não encontrado": diga apenas "o manual não traz isso" ou aponte a seção mais próxima.';
 
 /**
  * Serializes the retrieved chunks into the MANUAL block sent to the model.
@@ -27,8 +27,15 @@ export const PARTIAL_MANUAL_NOTE =
  * Works the same for 1 chunk (full-text) or N chunks (RAG). Only name, version,
  * language, source and text go in: nothing volatile (score, ids, dates).
  * Attributes are escaped; the manual text goes in untouched.
+ * `partial` (RAG) names the tag <secao>, so the bot doesn't read "trecho" around every part.
  */
-export function formatManualBlock(game: GameMeta, chunks: ContextChunk[], otherNames?: readonly OtherName[]): string {
+export function formatManualBlock(
+  game: GameMeta,
+  chunks: ContextChunk[],
+  otherNames?: readonly OtherName[],
+  partial = false,
+): string {
+  const tag = partial ? "secao" : "trecho";
   const open =
     `<manual jogo="${escapeAttr(game.name)}" versao="${escapeAttr(game.manualVersion)}"` +
     ` idioma="${escapeAttr(game.language)}">`;
@@ -36,7 +43,7 @@ export function formatManualBlock(game: GameMeta, chunks: ContextChunk[], otherN
     chunks.length === 0
       ? NO_CHUNKS_NOTICE
       : chunks
-          .map((c) => `<trecho origem="${escapeAttr(c.source)}">\n${c.text}\n</trecho>`)
+          .map((c) => `<${tag} origem="${escapeAttr(c.source)}">\n${c.text}\n</${tag}>`)
           .join("\n");
   const names = otherNames?.length ? `\n${formatOtherNamesBlock(otherNames)}` : "";
   return `${open}\n${body}${names}\n</manual>`;

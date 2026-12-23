@@ -33,7 +33,7 @@ export interface ModelMessagesInput {
 export function buildModelMessages(input: ModelMessagesInput): ModelMessage[] {
   const { game, chunks, otherNames, answerStyle, provider, stableManual, history } = input;
   const systemPrompt = buildSystemPrompt(answerStyle);
-  const manualBlock = formatManualBlock(game, chunks, otherNames);
+  const manualBlock = formatManualBlock(game, chunks, otherNames, !stableManual);
   return [
     stableManual ? { role: "system", content: systemPrompt } : cacheableSystemMessage(systemPrompt, provider),
     stableManual ? cacheableSystemMessage(manualBlock, provider) : { role: "system", content: manualBlock },

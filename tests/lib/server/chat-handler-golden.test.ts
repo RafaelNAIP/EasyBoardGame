@@ -99,19 +99,18 @@ const FULL_MANUAL_BLOCK =
 
 const RAG_MANUAL_BLOCK =
   '<manual jogo="Azul &amp; &quot;Amigos&quot;" versao="2ª ed." idioma="pt-BR">\n' +
-  '<trecho origem="Glossário de símbolos">\n' +
+  '<secao origem="Glossário de símbolos">\n' +
   "- [PV]: hexágono amarelo; ponto de vitória (p. 1).\n" +
-  "</trecho>\n" +
-  '<trecho origem="Seção 1 – &quot;Objetivo&quot; &amp; fim (p. 2)">\n' +
+  "</secao>\n" +
+  '<secao origem="Seção 1 – &quot;Objetivo&quot; &amp; fim (p. 2)">\n' +
   "Vence quem tiver mais [PV].\n" +
-  "</trecho>\n" +
+  "</secao>\n" +
   "</manual>";
 
 const PARTIAL_MANUAL_NOTE_TEXT =
-  "As partes do manual acima foram escolhidas para esta pergunta. Responda como quem conhece o " +
-  "manual: nunca diga à pessoa que recebeu trechos, partes, um contexto ou resultados de uma busca. " +
-  'Isso vale também na explicação que vem depois da frase de "não encontrado": fale do manual ' +
-  '("o manual não traz…"), nunca do que você recebeu.';
+  "Para a pessoa, as seções acima são o manual. Responda como quem conhece o livro e nunca comente o que " +
+  "você recebeu, leu ou tem à disposição, nem limite a resposta a isso. Vale também na explicação que vem " +
+  'depois da frase de "não encontrado": diga apenas "o manual não traz isso" ou aponte a seção mais próxima.';
 
 const HISTORY = [
   { role: "user", content: [{ type: "text", text: "Quantas rodadas?" }] },

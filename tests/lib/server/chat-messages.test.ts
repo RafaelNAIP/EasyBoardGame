@@ -12,6 +12,7 @@ import { AZUL, AZUL_MANUAL } from "../../helpers/chat";
 const CHUNK: ContextChunk = { id: "azul#full", gameId: "azul", text: AZUL_MANUAL, source: "Manual completo" };
 const CACHE = { anthropic: { cacheControl: { type: "ephemeral" } } };
 const MANUAL_BLOCK = formatManualBlock(AZUL, [CHUNK]);
+const PARTIAL_BLOCK = formatManualBlock(AZUL, [CHUNK], undefined, true);
 
 const history: UIMessage[] = [
   { id: "u1", role: "user", parts: [{ type: "text", text: "Primeira?" }] },
@@ -39,7 +40,7 @@ describe("buildModelMessages", () => {
     const messages = buildModelMessages({ game: AZUL, chunks: [CHUNK], provider: "anthropic", stableManual: false, history });
     expect(messages).toEqual([
       { role: "system", content: SYSTEM_PROMPT, providerOptions: CACHE },
-      { role: "system", content: MANUAL_BLOCK },
+      { role: "system", content: PARTIAL_BLOCK },
       { role: "system", content: PARTIAL_MANUAL_NOTE },
       ...HISTORY_AS_MODEL,
     ]);
@@ -50,7 +51,7 @@ describe("buildModelMessages", () => {
       const messages = buildModelMessages({ game: AZUL, chunks: [CHUNK], provider, stableManual, history });
       expect(messages.slice(0, 2)).toEqual([
         { role: "system", content: SYSTEM_PROMPT },
-        { role: "system", content: MANUAL_BLOCK },
+        { role: "system", content: stableManual ? MANUAL_BLOCK : PARTIAL_BLOCK },
       ]);
       expect(messages.every((m) => m.providerOptions === undefined)).toBe(true);
     }

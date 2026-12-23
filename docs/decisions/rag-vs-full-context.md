@@ -216,3 +216,24 @@ recusou certo e depois falou em "trechos que tenho".
   quase não muda. Pela conta, o `rag` só compensa se mais de umas 4% das perguntas chegarem com cache frio. Com pouco
   tráfego isso é provável; com várias perguntas seguidas, o manual inteiro sai mais barato.
 - **Latência** medida do computador local, com a busca indo até o banco e a OpenAI. No site pode ser outra.
+
+### Depois do ajuste só no `rag` (2026-12-23): aprovado
+
+A etiqueta de cada parte passou de `<trecho>` para `<secao>`, e a nota que vem depois delas deixou de usar as palavras que
+queria evitar. No manual inteiro nada mudou: o teste dourado confere que o texto enviado é idêntico. Antes de medir, o corretor
+passou a reprovar também "texto que tenho" e "informações disponíveis para esta pergunta". A tabela usa essa régua nas três
+colunas.
+
+| 6: Siege, 83 perguntas | Manual inteiro (3 rodadas) | `rag` antes (2) | `rag` ajustado (2) |
+|---|---|---|---|
+| Passaram | 238 de 249 (95,6%) | 158 de 166 (95,2%) | **161 de 166 (97,0%)** |
+| Armadilhas | 64 de 66 | 42 de 44 | **44 de 44** |
+| Custo por pergunta | US$ 0,00078 | US$ 0,00099 | US$ 0,00098 |
+| Latência p50 | 1,8 s | 3,5 s | 3,4 s |
+
+- **Critério cumprido:** 2 rodadas seguidas aprovadas (80 e 81 de 83), sem armadilha errada.
+- **Duas rodadas ficaram de fora:** as primeiras pararam no meio, no limite de gasto da conta da Anthropic. Das 147 perguntas
+  respondidas ali, 142 passaram, com 32 de 32 armadilhas, o que combina com o resultado final.
+- **O que ainda erra:** "Quanta vida tem um agente?" e "Quanto dano um agente tanka?" abrem com a recusa e depois respondem
+  certo, nas duas rodadas. A pergunta da câmera falhou em uma.
+- **Limites:** a diferença de acerto para o manual inteiro é pequena e pode ser sorte. As rodadas dele são da véspera.
