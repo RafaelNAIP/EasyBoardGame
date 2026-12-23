@@ -208,9 +208,10 @@ recusou certo e depois falou em "trechos que tenho".
 
 - **Erros que se repetiram nas duas rodadas:** 3 perguntas. Em duas ("vida" e "tanka") a busca trouxe a seção certa, e o bot
   abriu com a recusa mesmo assim. Só em uma (a câmera depois que o Defensor é eliminado) faltou o trecho: "Agente
-  eliminado/em jogo" não apareceu nem entre os 24 primeiros.
-- **Outros nomes:** "O que é stamina?" passou nas duas rodadas. "Perfil Agente" veio só em 9º lugar na busca avulsa, mas o
-  glossário, que vai sempre junto, também explica a Resistência.
+  eliminado/em jogo" não está entre os 8 que a busca traz.
+- **A busca com outros nomes funciona.** Em "O que é stamina?" e "Quanta vida tem um agente?", o trecho que define a
+  Resistência ("Perfil Agente", p. 11) só entra entre os 8 quando o termo do manual vai junto. Em "stamina" ele entra em 8º
+  lugar, no limite.
 - **Custo depende do cache, não do modo.** Com cache frio, o manual inteiro custa cerca de US$ 0,0065 por pergunta, e o `rag`
   quase não muda. Pela conta, o `rag` só compensa se mais de umas 4% das perguntas chegarem com cache frio. Com pouco
   tráfego isso é provável; com várias perguntas seguidas, o manual inteiro sai mais barato.
