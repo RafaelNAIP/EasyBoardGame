@@ -84,7 +84,7 @@ Começa com a versão final no ar, para não mudar o bot no meio. Regras do grá
 Não espera os 30 dias: sai com o que já foi medido e ganha o feedback depois.
 - [x] README (pt e en) contando o caso: problema, decisões, números, o que deu errado e o que ficou de fora (2026-12-23)
 - [x] Imagem de compartilhamento: o exemplo respondia "Não" a uma pergunta que o manual de exemplo responde "Sim". Trocada a
-      pergunta, com teste (2026-12-23). Só vale no site depois do próximo deploy
+      pergunta, com teste. No ar desde 2026-12-23
 - [ ] Post do LinkedIn em pt e en: textos prontos no Notion, na página "Portfólio"; publicar é do usuário
 - [ ] Atualizar o estudo de caso do portfólio, que hoje diz que o RAG não está ligado no site. Muda testes do outro repositório:
       precisa do "sim" do usuário
