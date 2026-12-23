@@ -237,3 +237,21 @@ colunas.
 - **O que ainda erra:** "Quanta vida tem um agente?" e "Quanto dano um agente tanka?" abrem com a recusa e depois respondem
   certo, nas duas rodadas. A pergunta da câmera falhou em uma.
 - **Limites:** a diferença de acerto para o manual inteiro é pequena e pode ser sorte. As rodadas dele são da véspera.
+
+### Quais manuais usam RAG (decisão do usuário, 2026-12-23)
+
+**Só o manual com `clean.md` acima de 45 mil letras** (cerca de 20 mil tokens, ou 15 páginas cheias) **e aprovado nos evals em
+`rag`**. A regra vale também no teste grátis. Hoje só o 6: Siege entra (108 mil letras); Coup, Dixit, Splendor e Exemplo têm
+até 13 mil. Conta letras, e não páginas, porque a página varia muito: 3.400 letras no 6: Siege, 1.600 no Coup.
+
+O `rag` manda cerca de 5.800 tokens do manual por pergunta, o mesmo que o Coup inteiro. Abaixo disso não há o que ganhar. Acima,
+depende de quantas perguntas chegam com cache frio. É uma conta com os preços do Haiku 5.5 e os tokens medidos, não uma medição:
+
+| Tamanho do manual | Inteiro, frio | Inteiro, quente | `rag`, frio | O `rag` compensa se as frias passarem de |
+|---|---|---|---|---|
+| 10 mil tokens (22 mil letras) | US$ 0,0017 | US$ 0,0003 | US$ 0,0012 | 55% |
+| **20 mil tokens (45 mil letras)** | US$ 0,0030 | US$ 0,0004 | US$ 0,0012 | 23% |
+| 6: Siege (47 mil tokens) | US$ 0,0064 | US$ 0,0007 | US$ 0,0012 | 5% |
+
+**Limite conhecido:** a busca usa só a última pergunta. Numa conversa, "e se ele estiver ferido?" procura sem saber de quem se
+fala, embora o modelo receba a conversa inteira. Os evals não medem isso: cada caso tem uma pergunta só.

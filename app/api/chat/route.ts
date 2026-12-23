@@ -58,10 +58,10 @@ export async function POST(req: Request): Promise<Response> {
       clearInvite = true;
     }
   }
-  // retrieval_mode flag (Phase R): whole manual or RAG, per conversation; a lesson from scratch
-  // always gets the whole manual. Never throws. The free test always gets the whole manual (no flag).
+  // Whole manual or RAG (Phase R): only large manuals approved in RAG, then the retrieval_mode flag, per
+  // conversation; a lesson from scratch always gets the whole manual. Never throws. Same for the free test.
   const [{ retriever, embeddingLimiter }, answerStyle] = await Promise.all([
-    request.free ? { retriever: retrieval.full, embeddingLimiter: undefined } : chooseRetrieval(retrieval, visitor, request.question),
+    chooseRetrieval(retrieval, visitor, request.question, request.gameId),
     // answer_style flag (Phase X, experiment 001): same anonymous visitor; control on any failure.
     chooseAnswerStyle(styleOptions, visitor),
   ]);
@@ -79,7 +79,7 @@ export async function POST(req: Request): Promise<Response> {
       recordGeneration: traces?.(visitor),
       // The real provider, or the E2E fake model (E2E_FAKE_LLM): the container picks.
       modelFor,
-      ...(freeOffer ? { free: { usage: freeOffer.usage, retriever: retrieval.full } } : {}),
+      ...(freeOffer ? { free: { usage: freeOffer.usage, retriever, embeddingLimiter } } : {}),
     },
     request,
     ip,

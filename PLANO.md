@@ -19,8 +19,8 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 ## Onde estamos (2026-12-23)
 - No ar: prompt `2026-12-22.1` com as listas de outros nomes (597 de 612 com o corretor de hoje; 601 com o antigo)
 - O usuário colocou US$ 7 de crédito para fechar o que depende de evals
-- **Próximo passo: ligar o RAG** (Etapa 2). Ele foi aprovado nos evals; falta escolher o modo pelo tamanho, a página
-  de privacidade e a decisão sobre o teste grátis. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
+- **Próximo passo: ligar o RAG** (Etapa 2). Ele foi aprovado nos evals e a escolha por tamanho está pronta, também no
+  teste grátis; falta resolver as perguntas de continuação, conferir a Vercel e publicar. O ajuste de texto da Etapa 1 terminou sem mudança no site; dela sobram itens pequenos
 
 ## Fase final: quatro entregas para encerrar
 Aprovada como objetivo pelo usuário em 2026-12-23: RAG validado e em produção; comparação de qualidade, custo e
@@ -68,13 +68,16 @@ total (592 de 612): deixou de abrir com a frase de recusa em 4 armadilhas. Detal
       (3,5 s contra 1,8 s, do computador local); ganha com cache frio
 - [x] Uma tentativa só no `rag` (2026-12-23): etiqueta `<secao>`, nota sem a palavra "trechos" e corretor mais rígido.
       **Aprovado: 80 e 81 de 83, com 22 de 22 armadilhas nas duas rodadas.** O manual inteiro não mudou
-- [ ] Escolher o modo pelo tamanho: manual acima de cerca de 10 mil tokens usa `rag`; os menores e a aula do zero
-      continuam com o manual inteiro. A flag `retrieval_mode` fica como botão de desligar
+- [x] Escolher o modo pelo tamanho (2026-12-23): `rag` só no manual acima de **45 mil letras** (cerca de 20 mil tokens, umas
+      15 páginas cheias) e aprovado nos evals em `rag`. Hoje, só o 6: Siege. Os menores e a aula do zero continuam com o
+      manual inteiro. A flag `retrieval_mode` fica como botão de desligar
 - [x] Falha na busca, no banco ou no limite por hora: responde com o manual inteiro, não com erro (2026-12-23). A busca
       tem 5 segundos; passou disso, conta como falha. Quem usa a própria chave paga o manual inteiro nessa resposta
-- [ ] Teste grátis também com `rag` (**decisão do usuário**, muda a regra da Fase G). Com cache frio, uma pergunta do Siege
-      cairia de cerca de US$ 0,0065 para perto de US$ 0,001
-- [ ] Privacidade em pt e en: a pergunta passa pela OpenAI nos jogos com busca
+- [x] Teste grátis também com `rag` (decisão do usuário, 2026-12-23), com a mesma regra. Com cache frio, uma pergunta do
+      Siege cai de cerca de US$ 0,0065 para perto de US$ 0,001
+- [x] Privacidade em pt e en (2026-12-23): nos manuais grandes, a pergunta também pode ir para a OpenAI
+- [ ] **Perguntas de continuação** ("e se ele estiver ferido?"): a busca usa só a última pergunta e não sabe de quem se fala.
+      Os evals não pegam, porque cada caso tem uma pergunta só. Resolver e medir antes de ligar
 - [x] **Aprovação: 2 rodadas seguidas aprovadas no gabarito completo do Siege**, com zero armadilhas erradas (cumprida em 2026-12-23)
 - [ ] Usuário: conferir na Vercel `RETRIEVER=vector`, `DATABASE_URL` e `EMBEDDINGS_API_KEY`, renovar a chave e criar a flag
 - [ ] Publicar e conferir no site: resposta com página certa e o modo `rag` no trace do PostHog
@@ -127,10 +130,9 @@ Se o crédito for da mesma conta do teste grátis, sobram uns US$ 5, o teto de u
 desligada: quando o saldo acabar, o grátis para. **Cada gasto continua precisando do "sim" do usuário.**
 
 ## Decisões esperando o usuário
-1. **RAG só para manual grande, e também no teste grátis?** Recomendação: sim para os dois (Etapa 2)
-2. **Gemini e GPT:** seis modelos estão no painel sem ter passado pelos evals, o que contraria a regra da Fase P. Medir
+1. **Gemini e GPT:** seis modelos estão no painel sem ter passado pelos evals, o que contraria a regra da Fase P. Medir
    exige chaves e crédito do Google e da OpenAI. Recomendação: tirar da lista até serem medidos; o código fica
-3. **Regras próximas na recusa?** Recomendação: não (Etapa 1)
+2. **Regras próximas na recusa?** Recomendação: não (Etapa 1)
 
 ## Fora da fase final
 Fases abertas que não são necessárias para encerrar. Nada foi descartado; cada uma volta se o usuário quiser.

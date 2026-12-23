@@ -40,7 +40,7 @@ liga com `FREE_API_KEY` (chave de um workspace só do teste, com limite mensal),
 (32 caracteres ou mais; assina o cookie da pessoa e esconde pessoa e IP no banco) e `DATABASE_URL`
 (com as migrações 0005 e 0006 aplicadas). Sem as duas primeiras, o site fica como antes; só uma delas, ou sem o
 banco, o servidor não sobe; `FREE_TIER=off` desliga sem erro. Vale só para pedidos do próprio site
-(cabeçalho `Origin`), sempre com Haiku 5.5, effort low e o manual inteiro. A tela (G3) lê o saldo em
+(cabeçalho `Origin`), sempre com Haiku 5.5 e effort low (o modo, manual inteiro ou RAG, segue a mesma regra de quem traz a chave). A tela (G3) lê o saldo em
 `GET /api/free` (só leitura: não reserva, não chama o modelo, não cria cookie, `Cache-Control: no-store`;
 devolve `{ "enabled": false }` com o grátis desligado ou o banco com erro ou lento, e, ligado, `limit`,
 `questionsLeft` e, se bloqueado, o mesmo `code` e `resetsAt` do POST). Sem chave própria e com o grátis
@@ -408,9 +408,16 @@ O modo padrão manda o manual inteiro (`RETRIEVER=full-text`). Com `RETRIEVER=ve
 busca só os trechos mais próximos num Postgres com pgvector (Neon). A busca junta sentido
 (embeddings) e palavra exata (full-text). O glossário de símbolos vai sempre junto. Como o servidor
 paga os embeddings, cada IP tem até 60 perguntas por hora nesse modo (contadas no Postgres).
-Com `RETRIEVER=vector`, a flag `retrieval_mode` do PostHog escolhe o modo de cada visitante
-(`full_context` ou `rag`; sem PostHog ou sem a flag, fica `full_context`). `RETRIEVAL_MODE=rag`
-ou `full_context` fixa o modo, para os evals e testes locais.
+
+Só usa RAG o jogo com `clean.md` acima de 45 mil letras (`RAG_MIN_MANUAL_CHARS`; umas 15 páginas cheias) **e**
+aprovado nos evals nesse modo (`RAG_APPROVED_GAMES`, em `lib/core/rag-games.ts`; hoje, só o 6: Siege). Os
+outros, e a aula do zero, usam o manual inteiro. Para esses jogos, a flag `retrieval_mode` do PostHog liga ou
+desliga o modo de cada visitante (`full_context` ou `rag`; sem PostHog ou sem a flag, fica `full_context`).
+Vale também no teste grátis. Se a busca falhar, o manual inteiro responde. `RETRIEVAL_MODE=rag` ou
+`full_context` fixa o modo e ignora a regra e a flag: é só para os evals e testes locais, nunca na Vercel.
+
+**Manual grande novo:** ingerir (abaixo), passar em 2 rodadas seguidas do eval com `RETRIEVAL_MODE=rag` e só
+então entrar em `RAG_APPROVED_GAMES`. Até lá, ele responde com o manual inteiro.
 
 1. No `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e `EMBEDDINGS_API_KEY` (ver `.env.example`).
 2. Criar as tabelas (uma vez, e de novo quando surgir migração nova em `db/migrations/`):
@@ -439,7 +446,7 @@ escreve em `evals/results/relatorio/` (fora do Git):
 - três gráficos SVG.
 
 Se o Windows bloquear o `.exe`, use `uv run python -m ingestion.report`. Os números da Fase R e a
-decisão estão em `docs/decisions/rag-vs-full-context.md`: o `full_context` continua o padrão.
+decisão estão em `docs/decisions/rag-vs-full-context.md`: `rag` só nos manuais grandes aprovados, `full_context` no resto.
 
 ## Login com Google e GitHub (Fase C)
 

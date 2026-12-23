@@ -180,3 +180,40 @@ describe("chooseRetrieval · aula do zero vai sempre com o manual inteiro", () =
     expect(r.ids).toEqual([]);
   });
 });
+
+// Stage 2: only large manuals approved in the evals go to RAG (lib/core/rag-games.ts). The flag stays
+// as the off switch for them.
+describe("chooseRetrieval · regra do jogo (tamanho e aprovação)", () => {
+  function setup(allowed: boolean, flagMode: RetrievalMode = "rag") {
+    const asked: string[] = [];
+    const r = recordingFlag(flagMode);
+    const opts = { full, rag: { retriever: rag, limiter }, flag: r.flag, ragAllowed: async (id: string) => (asked.push(id), allowed) };
+    return { opts, asked, flagIds: r.ids };
+  }
+  const FULL = { mode: "full_context", retriever: full };
+  const RAG = { mode: "rag", retriever: rag, embeddingLimiter: limiter };
+
+  it("jogo fora da regra → manual inteiro, sem perguntar ao PostHog", async () => {
+    const s = setup(false);
+    expect(await chooseRetrieval(s.opts, VISITOR, "Posso atirar?", "coup")).toEqual(FULL);
+    expect(s.asked).toEqual(["coup"]);
+    expect(s.flagIds).toEqual([]);
+  });
+
+  it("jogo dentro da regra → quem decide é a flag", async () => {
+    const on = setup(true);
+    expect(await chooseRetrieval(on.opts, VISITOR, "Posso atirar?", "rainbow-six-siege")).toEqual(RAG);
+    const off = setup(true, "full_context");
+    expect(await chooseRetrieval(off.opts, VISITOR, "Posso atirar?", "rainbow-six-siege")).toEqual(FULL);
+    expect(off.flagIds).toEqual([VISITOR]);
+  });
+
+  it("RETRIEVAL_MODE=rag (evals) vale mesmo fora da regra: é assim que um jogo novo é medido", async () => {
+    const s = setup(false);
+    expect(await chooseRetrieval({ ...s.opts, forced: "rag" }, VISITOR, "Posso atirar?", "coup")).toEqual(RAG);
+  });
+
+  it("aula do zero continua com o manual inteiro, mesmo num jogo dentro da regra", async () => {
+    expect(await chooseRetrieval(setup(true).opts, VISITOR, "Me ensina a jogar", "rainbow-six-siege")).toEqual(FULL);
+  });
+});

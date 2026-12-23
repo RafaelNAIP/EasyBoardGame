@@ -97,3 +97,31 @@ describe("PrivacyView", () => {
     expect(section("Usage metrics")).toHaveTextContent(/no cookies/i);
   });
 });
+
+// Stage 2 (RAG): for large manuals the question also goes to OpenAI, through the site's account, to find the
+// parts of the manual. Checked against the code: only questionOf(history) plus the manual's terms goes in
+// (chat-handler.ts), and the hourly counter keeps an HMAC of the IP (pg-rate-limiter.ts).
+describe("PrivacyView · busca no manual (RAG)", () => {
+  it("diz que a pergunta também pode ir para a OpenAI, o que não vai junto e para quem vale", async () => {
+    await renderStory(S.Padrao, meta);
+    const q = section("Suas perguntas");
+    expect(q).toHaveTextContent(/jogos com manual grande/);
+    expect(q).toHaveTextContent(/também pode ir para a OpenAI, pela conta do site/);
+    expect(q).toHaveTextContent(/sem o resto da conversa, sem a sua chave e sem o seu IP/);
+    expect(q).toHaveTextContent(/com a sua chave e no teste grátis/);
+  });
+
+  it("conta o limite de buscas por hora, com o IP só como código", async () => {
+    await renderStory(S.Padrao, meta);
+    expect(section("Suas perguntas")).toHaveTextContent(/60 buscas por hora.*código feito a partir do seu IP/);
+  });
+
+  it("em inglês", async () => {
+    await renderStory(S.EmIngles, meta);
+    const q = section("Your questions");
+    expect(q).toHaveTextContent(/games with a large rulebook/);
+    expect(q).toHaveTextContent(/may also go to OpenAI, through the site's account/);
+    expect(q).toHaveTextContent(/without the rest of the conversation, your key or your IP/);
+    expect(q).toHaveTextContent(/60 searches per hour/);
+  });
+});

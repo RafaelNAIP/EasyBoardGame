@@ -7,6 +7,7 @@ import { freeKeys } from "./free-person";
 import { FsManualStore } from "../infra/fs-manual-store";
 import { FullTextRetriever } from "../core/retrievers/full-text";
 import { VectorRetriever } from "../core/retrievers/vector";
+import { ragGameRule } from "../core/rag-games";
 import { PgChunkIndex } from "../infra/pg-chunk-index";
 import { PgRateLimiter } from "../infra/pg-rate-limiter";
 import { MemoryRateLimiter } from "../infra/memory-rate-limiter";
@@ -207,6 +208,7 @@ function retrievalOptions(
           ? new PgRateLimiter(sql, { limit: EMBEDDING_QUESTIONS_PER_HOUR, windowSeconds: 3600, secret })
           : new MemoryRateLimiter({ limit: env.E2E_QUESTION_LIMIT, windowSeconds: 3600 }),
     },
+    ragAllowed: ragGameRule(store),
     forced: env.RETRIEVAL_MODE,
     ...(flags ? { flag: async (id: string) => retrievalModeOf(await flags(id)) } : {}),
   };

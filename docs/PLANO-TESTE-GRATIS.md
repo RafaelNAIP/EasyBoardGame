@@ -129,7 +129,8 @@ Códigos novos: `free_person_limit`, `free_ip_limit`, `free_ip_unknown`, `free_g
 - [x] Sem chave própria, usa a chave do grátis (`FREE_API_KEY`, variável nova, junto com
       `FREE_TIER_SECRET`, que assina o cookie e esconde pessoa e IP no banco). A trava que proíbe
       `ALLOW_SERVER_KEY` no deploy **continua**
-- [x] Só o Haiku 5.5, só o manual inteiro, com os limites de tamanho acima
+- [x] Só o Haiku 5.5, só o manual inteiro, com os limites de tamanho acima. **Mudou em 2026-12-23** (decisão do usuário):
+      nos manuais grandes aprovados em RAG, o grátis segue a mesma regra de quem traz a chave
 - [x] Só para pedidos vindos do próprio site (`Origin`): outro site não gasta o saldo, e o app Android
       continua recebendo "falta a chave" até o G6
 - [x] `FREE_TIER=off` desliga tudo sem mexer em código (precisa de um deploy novo)

@@ -15,6 +15,12 @@ export const EMBEDDING_QUESTIONS_PER_HOUR = 60;
 /** RAG: past this the search (or its counter) counts as failed and the whole manual answers instead. */
 export const RAG_SEARCH_TIMEOUT_MS = 5000;
 
+/**
+ * RAG only for manuals above this many characters of clean.md (about 20,000 tokens, or 15 full pages).
+ * RAG sends about 5,800 tokens of the manual per question, so a small manual gains nothing from it.
+ */
+export const RAG_MIN_MANUAL_CHARS = 45_000;
+
 /** Chunks the RAG search returns per question (Phase R); config.ts and the container both read it. */
 export const DEFAULT_TOP_K = 8;
 

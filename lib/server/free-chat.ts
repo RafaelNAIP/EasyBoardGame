@@ -1,6 +1,6 @@
 import type { FreeBlockCode } from "../core/api";
 import { decideFreeTier, planFreeTier, siteMonthPercent, type FreeAsker, type FreeCounterReason } from "../core/free-tier";
-import type { UsageStore } from "../core/ports";
+import type { RateLimiter, UsageStore } from "../core/ports";
 import type { Retriever } from "../core/retriever";
 import { FREE_RESERVE_TIMEOUT_MS } from "../core/limits";
 import { freeBlockMessage, friendlyErrors, type FreeBlockReason } from "../llm/friendly-errors";
@@ -9,8 +9,10 @@ import { loggableError } from "./log";
 /** What the free test needs inside the chat handler (Phase G2). The container builds it. */
 export interface FreeDeps {
   usage: UsageStore;
-  /** Always the whole manual: the free test never uses RAG. */
+  /** What this free question reads: the whole manual or RAG, as the route chose (chooseRetrieval). */
   retriever: Retriever;
+  /** Only with RAG: the per-IP limit of searches. Not one of the free test's counters. */
+  embeddingLimiter?: RateLimiter;
   /** Past this the reservation counts as failed (fail closed). Default: FREE_RESERVE_TIMEOUT_MS. */
   reserveTimeoutMs?: number;
 }

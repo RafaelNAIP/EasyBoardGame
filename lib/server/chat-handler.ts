@@ -53,7 +53,8 @@ export interface ChatDeps {
    */
   recordGeneration?: (record: GenerationRecord) => void | Promise<void>;
   /**
-   * The free test (Phase G2): its counters and its whole-manual retriever. Absent = off; a request
+   * The free test (Phase G2): its counters and its own retriever, so `retriever` and
+   * `embeddingLimiter` above never apply to it. Absent = off; a request
    * that came in on the free key without it is refused (503), never served uncounted.
    */
   free?: FreeDeps;
@@ -115,19 +116,19 @@ export async function answerChat(
   // Wiring bug guard: never serve on the free key without the means to count it.
   if (free && (!deps.free || !freeAsk)) return freeUnavailableResponse(locale);
 
-  // The free test always gets the whole manual, never RAG, so it has no fallback.
-  const fallback = free ? undefined : deps.fallbackRetriever;
+  const source = free ? deps.free! : deps;
+  const fallback = deps.fallbackRetriever;
   const searchTimeoutMs = deps.searchTimeoutMs ?? RAG_SEARCH_TIMEOUT_MS;
   const logFallback = (reason: unknown) =>
     console.error("[api/chat] busca indisponível, usando o manual inteiro", loggableError(reason, apiKey));
 
   try {
-    let retriever = free ? deps.free!.retriever : deps.retriever;
+    let retriever = source.retriever;
 
     // 1. Per-IP limit (Phase R): after the cheap checks, so invalid requests don't spend the
     //    quota; before the retriever, so nothing over the limit reaches the embeddings.
-    if (deps.embeddingLimiter && !free) {
-      const hit = deps.embeddingLimiter.hit(clientIp || "unknown");
+    if (source.embeddingLimiter) {
+      const hit = source.embeddingLimiter.hit(clientIp || "unknown");
       const limit = fallback
         ? await withTimeout(hit, searchTimeoutMs).catch((err: unknown) => {
             logFallback(err);

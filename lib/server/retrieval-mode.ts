@@ -22,7 +22,9 @@ export interface RetrievalOptions {
   full: Retriever;
   /** RAG and its per-IP limit; absent unless RETRIEVER=vector. */
   rag?: { retriever: Retriever; limiter: RateLimiter };
-  /** RETRIEVAL_MODE: fixes the mode (evals, local) and skips the flag. */
+  /** Which games may use RAG (lib/core/rag-games.ts). Absent = every game. */
+  ragAllowed?: (gameId: string) => Promise<boolean>;
+  /** RETRIEVAL_MODE: fixes the mode (evals, local) and skips the game rule and the flag. */
   forced?: RetrievalMode;
   /** The flag reader; absent without a PostHog key (then full_context). */
   flag?: (distinctId: string) => Promise<RetrievalMode>;
@@ -37,16 +39,19 @@ export interface RetrievalChoice {
 
 /**
  * Picks this request's retriever. The flag sees the anonymous visitor id the route computed once
- * (anonymousVisitorId: the conversation's session, or the IP without one), never the IP.
+ * (anonymousVisitorId: the conversation's session, or the IP without one), never the IP. Order: a
+ * lesson from scratch, the fixed mode, the game rule (size and approval) and only then the flag.
  */
 export async function chooseRetrieval(
   opts: RetrievalOptions,
   visitorId: string,
   question = "",
+  gameId = "",
 ): Promise<RetrievalChoice> {
   const fullChoice: RetrievalChoice = { mode: "full_context", retriever: opts.full };
   // A lesson from scratch needs almost the whole manual: never RAG, and no flag call.
   if (!opts.rag || isTeachingRequest(question)) return fullChoice;
+  if (!opts.forced && opts.ragAllowed && !(await opts.ragAllowed(gameId))) return fullChoice;
   const mode = opts.forced ?? (opts.flag ? await opts.flag(visitorId) : "full_context");
   return mode === "rag" ? { mode, retriever: opts.rag.retriever, embeddingLimiter: opts.rag.limiter } : fullChoice;
 }

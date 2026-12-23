@@ -44,7 +44,7 @@ limit), `FREE_TIER_SECRET` (32 characters or more; signs the person's cookie and
 the database) and `DATABASE_URL` (migrations 0005 and 0006 applied). Without the first two the site is as before;
 with only one of them, or without the database, the server does not start; `FREE_TIER=off` switches it
 off without an error. It serves only requests from the site itself (`Origin` header), always with Haiku
-5.5, effort low and the whole manual. The screen (G3) reads the balance from `GET /api/free` (read only: it
+5.5 and effort low (the mode, whole manual or RAG, follows the same rule as with your own key). The screen (G3) reads the balance from `GET /api/free` (read only: it
 reserves nothing, calls no model, sets no cookie, `Cache-Control: no-store`; it answers `{ "enabled": false }`
 with the free test off or the database failing or slow, and, when on, `limit`, `questionsLeft` and, if blocked,
 the same `code` and `resetsAt` as the POST). With no key of their own and the free test on, the chat opens
@@ -420,9 +420,17 @@ The default mode sends the whole manual (`RETRIEVER=full-text`). With `RETRIEVER
 question fetches only the closest chunks from a Postgres with pgvector (Neon). The search combines
 meaning (embeddings) and exact words (full-text). The symbol glossary is always included. Since the
 server pays for the embeddings, each IP gets up to 60 questions per hour in this mode (counted in Postgres).
-With `RETRIEVER=vector`, the PostHog flag `retrieval_mode` picks the mode for each visitor
-(`full_context` or `rag`; without PostHog or without the flag, it stays `full_context`).
-`RETRIEVAL_MODE=rag` or `full_context` fixes the mode, for evals and local tests.
+
+A game uses RAG only if its `clean.md` is above 45,000 characters (`RAG_MIN_MANUAL_CHARS`; about 15 full pages)
+**and** it passed the evals in that mode (`RAG_APPROVED_GAMES`, in `lib/core/rag-games.ts`; today, only 6: Siege).
+The others, and a lesson from scratch, use the whole manual. For those games, the PostHog flag `retrieval_mode`
+turns the mode on or off for each visitor (`full_context` or `rag`; without PostHog or without the flag, it stays
+`full_context`). The free test follows the same rule. If the search fails, the whole manual answers.
+`RETRIEVAL_MODE=rag` or `full_context` fixes the mode and skips the rule and the flag: only for evals and local
+tests, never on Vercel.
+
+**A new large manual:** ingest it (below), pass 2 eval rounds in a row with `RETRIEVAL_MODE=rag`, and only then add
+it to `RAG_APPROVED_GAMES`. Until then, it answers with the whole manual.
 
 1. In `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `EMBEDDINGS_API_KEY` (see `.env.example`).
 2. Create the tables (once, and again whenever a new migration shows up in `db/migrations/`):
@@ -450,8 +458,8 @@ and then on `rag`. Then `cd ingestion && uv run relatorio` reads `evals/results/
 - three SVG charts.
 
 If Windows blocks the `.exe`, use `uv run python -m ingestion.report`. The Phase R numbers and the
-decision are in `docs/decisions/rag-vs-full-context.md` (in Portuguese): `full_context` stays the
-default.
+decision are in `docs/decisions/rag-vs-full-context.md` (in Portuguese): `rag`
+only for the approved large manuals, `full_context` for the rest.
 
 ## Sign-in with Google and GitHub (Phase C)
 
