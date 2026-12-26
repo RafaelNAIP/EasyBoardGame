@@ -86,8 +86,7 @@ Não espera os 30 dias: sai com o que já foi medido e ganha o feedback depois.
 - [x] Imagem de compartilhamento: o exemplo respondia "Não" a uma pergunta que o manual de exemplo responde "Sim". Trocada a
       pergunta, com teste. No ar desde 2026-12-23
 - [ ] Post do LinkedIn em pt e en: textos prontos no Notion, na página "Portfólio"; publicar é do usuário
-- [ ] Atualizar o estudo de caso do portfólio, que hoje diz que o RAG não está ligado no site. Muda testes do outro repositório:
-      precisa do "sim" do usuário
+- [x] Atualizar o estudo de caso do portfólio e os dois currículos: RAG no ar e números novos (2026-12-26)
 - [x] Atualizar Especificações e Arquitetura no Notion (2026-12-23)
 - [x] Registrar as telas de conta e favoritos no `docs/DESIGN.md` (2026-12-23)
 - [ ] Backup privado de `manuais/`, que não está no GitHub (usuário escolhe onde)
