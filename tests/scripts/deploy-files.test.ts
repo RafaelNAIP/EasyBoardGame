@@ -116,6 +116,14 @@ describe("o .vercelignore do projeto", () => {
       "manuais/coup/meta.json",
       "manuais/splendor/clean.md",
       "manuais/splendor/meta.json",
+      "manuais/century-rota-das-especiarias/clean.md",
+      "manuais/century-rota-das-especiarias/meta.json",
+      "manuais/carcassonne/clean.md",
+      "manuais/carcassonne/meta.json",
+      "manuais/sushi-go/clean.md",
+      "manuais/sushi-go/meta.json",
+      "manuais/fantasma-blitz/clean.md",
+      "manuais/fantasma-blitz/meta.json",
     ]) {
       expect(up(p), p).toBe(true);
     }
