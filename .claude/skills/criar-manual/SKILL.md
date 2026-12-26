@@ -94,6 +94,11 @@ Testada em 5 jogos em 2026-12-26. Só com o pedido do usuário para usar os dois
 - **Armadilhas de ícone:** descrever o desenho sem dizer o nome ("o rato de máscara") e perguntar por
   variações que não existem ("o brasão vermelho"). Escolher números que só a leitura certa dá.
   O `id` começa com `icone-`: uma só errada reprova o jogo (as que não existem são `not_found`).
+- **Antes de transcrever:** procurar suplemento oficial na página da editora (faltava no Carcassonne) e o
+  manual oficial em inglês. O inglês tira dúvida de imagem e de tradução ("arredondando ao número ímpar").
+  Diferença que muda a regra vira uma `> **Nota:**` logo abaixo do texto original, dizendo de onde veio.
+- **O que só existe em figura entra em tabela** (tabuleiro casa por casa, cores, contagens), conferido duas
+  vezes no recorte ampliado, por pessoas ou modelos diferentes.
 - **Prova de que quebram:** trocar as descrições de símbolos parecidos numa cópia (`MANUALS_DIR`) e rodar
   o eval. As perguntas desses ícones precisam falhar. Gasta tokens: só com o "sim" do usuário.
 
