@@ -1,6 +1,7 @@
 import { NOT_FOUND_ANSWERS } from "../lib/core/prompt";
 import { parseCitations } from "../lib/ui/citations";
 import { answerLanguage } from "./answer-language";
+import { includesSpelledNumber } from "./spelled-numbers";
 import type { EvalCase, EvalResult } from "./types";
 
 /**
@@ -8,7 +9,7 @@ import type { EvalCase, EvalResult } from "./types";
  * - not_found: the answer must START with the exact phrase of the case's language (making things up
  *   before it is hallucination; the other language's phrase is the wrong language).
  * - answer: must not start with a "not found" phrase in any language (refusal); required/forbidden
- *   terms are case-insensitive; the expected section/page must appear inside a `(Fonte: …)` or
+ *   terms are case-insensitive, and a required number also counts written out ("dois" for "2"); the expected section/page must appear inside a `(Fonte: …)` or
  *   `(Source: …)`; and it must come in the case's language (when the text says enough to tell).
  * TODO (v2): LLM grader for "ensino" mode (step order, completeness).
  */
@@ -82,7 +83,8 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
       failures.push(`respondeu em ${LANGUAGE_NAMES[answered]}, mas a pergunta era em ${LANGUAGE_NAMES[language]}`);
     }
     for (const term of c.mustInclude ?? []) {
-      if (!lower.includes(term.toLowerCase())) failures.push(`faltou: "${term}"`);
+      const found = lower.includes(term.toLowerCase()) || includesSpelledNumber(answer, term, language);
+      if (!found) failures.push(`faltou: "${term}"`);
     }
     for (const term of c.mustNotInclude ?? []) {
       if (lower.includes(term.toLowerCase())) failures.push(`não podia conter: "${term}"`);

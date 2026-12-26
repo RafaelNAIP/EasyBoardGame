@@ -12,7 +12,7 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 - **Como responde:** o manual inteiro vai no prompt, com cache (`full_context`); a exceção é o RAG, abaixo. Modelo padrão: Haiku 5.5, effort low
 - **Quem paga:** teste grátis com teto de US$ 5 por mês, ou a chave da própria pessoa
 - **Como se decide:** por evals. 204 perguntas com gabarito, incluindo armadilhas que o manual não responde. Um jogo é
-  aprovado com 100% das armadilhas, nenhuma página inventada e pelo menos 90% do resto
+  aprovado com 100% das armadilhas e das perguntas de ícone, nenhuma página inventada e pelo menos 90% do resto
 - **RAG:** no ar desde 2026-12-23 (busca híbrida no Neon), só na primeira pergunta do 6: Siege. Flag `retrieval_mode`
 - **Stack:** Next.js 15, TypeScript, AI SDK 5, Neon (Postgres + pgvector), Better Auth, next-intl, PostHog; ingestão
   em Python

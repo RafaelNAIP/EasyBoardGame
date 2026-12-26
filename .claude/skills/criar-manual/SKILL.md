@@ -74,6 +74,29 @@ Resposta (2026-12-04): moeda de ouro = 1 crédito. Nome no glossário: `[credito
 - Ao retomar um manual em outra conversa, leia primeiro o `duvidas.md` e o `levantamento.md` e diga
   em que etapa o trabalho parou.
 
+## Divisão Claude + Codex (quando o Codex estiver disponível)
+
+Testada em 5 jogos em 2026-12-26. Só com o pedido do usuário para usar os dois.
+
+| Passo | Quem | Arquivo em `manuais-fonte/<id>/` |
+|---|---|---|
+| 1. Recortar e descrever cada símbolo | GPT-6.2 Sol, high | `recortes/pN-NN.png`, `visual.md` |
+| 2. Transcrever, com `[marcadores]` | Claude | `transcricao.md` |
+| 3. Cruzar recortes com o texto | GPT-6.3 Astra, medium | `glossario.md`, `pendencias.md` |
+| 4. Juntar, conferir, `gabarito.json`, validar | Claude | `manuais/<id>/` |
+
+- **Recorte, nunca a página inteira:** `pdftoppm -r 600 -f N -l N -x X -y Y -W L -H A -singlefile -png`,
+  com o lado menor de 400 px ou mais. Símbolos parecidos ganham também um recorte lado a lado.
+- **`visual.md` só descreve:** formato externo, cor predominante, cor secundária, símbolo central, letras
+  ou números, o que diferencia dos parecidos e a confiança. Sem significado.
+- **O significado vem do texto do manual**, com a página. Se o manual chama de uma cor e a imagem mostra
+  outra, o glossário diz as duas.
+- **Armadilhas de ícone:** descrever o desenho sem dizer o nome ("o rato de máscara") e perguntar por
+  variações que não existem ("o brasão vermelho"). Escolher números que só a leitura certa dá.
+  O `id` começa com `icone-`: uma só errada reprova o jogo (as que não existem são `not_found`).
+- **Prova de que quebram:** trocar as descrições de símbolos parecidos numa cópia (`MANUALS_DIR`) e rodar
+  o eval. As perguntas desses ícones precisam falhar. Gasta tokens: só com o "sim" do usuário.
+
 ## Etapas
 
 Siga as etapas do `docs/PROMPT-CLEAN-MD.md`, com estas adaptações:

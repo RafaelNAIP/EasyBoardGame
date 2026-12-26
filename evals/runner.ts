@@ -69,7 +69,7 @@ async function runRound(cases: EvalCase[], knownPages: Record<string, number[]>,
 ${formatPerformance(report.performance)}`);
   console.log(`\nRelatório: ${path.relative(process.cwd(), file)}`);
 
-  // Per-game approval (A3): 100% of the traps, no made-up page, ≥ 90% of the rest.
+  // Per-game approval (A3): 100% of the traps and icons, no made-up page, ≥ 90% of the rest.
   let allApproved = true;
   for (const gameId of new Set(cases.map((c) => c.gameId))) {
     const a = approve(

@@ -25,7 +25,8 @@ there, opens with "I couldn't find this in the rulebook".
 ### How I decide whether it is good
 
 With answer tests (evals), not impressions. There are **204 questions with an answer key**, and some of them are traps: questions
-the rulebook does not answer. A game only goes in with 100% of the traps, no made-up pages and at least 90% of the rest. Decision
+the rulebook does not answer. A game only goes in with 100% of the traps and of the icon questions, no made-up pages and
+at least 90% of the rest. Decision
 rules are written before measuring.
 
 | Decision | What the numbers showed |
@@ -225,8 +226,9 @@ the contribution flow is in [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
    - one question per glossary icon;
    - traps that must be answered with "not found".
 
-   A game is **approved** with 100% of the traps, no invented page in the cited sources and at
-   least 90% of the other questions.
+   A game is **approved** with 100% of the traps and of the icon questions, no invented page in the
+   cited sources and at least 90% of the other questions. Icon questions are the standard glossary
+   ones and those in `gabarito.json` whose `id` starts with `icone-`.
 7. **To send it to the repository**, `meta.json` needs `publisher` and `license`
    (`CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0` or `autorizacao`, meaning written permission from the
    publisher; `local` is only for use on your own computer). `npm run validar -- <game-id> --publicar`
@@ -404,6 +406,7 @@ evals/
   approval.ts                approval criteria for a game
   grade.ts                   grades one answer ("not found" phrase, terms, citation)
   ask-bot.ts                 POST /api/chat and SSE stream reading
+  spelled-numbers.ts         a number written out counts as the digit ("two" = 2)
   report.ts                  concurrency, summary, table and JSON report
   review-*.ts                npm run revisar: arguments, cost estimate, Markdown report
   runner.ts                  ties it all together: `npm run eval`

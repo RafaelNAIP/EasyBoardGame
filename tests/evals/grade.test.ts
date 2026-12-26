@@ -343,3 +343,56 @@ describe("grade · resposta não fala da busca (Fase R)", () => {
     expect(grade(ANSWER, `${GOOD} ${extra}`).failures).toEqual([]);
   });
 });
+
+// "De dois a cinco jogadores" is right, but the gabarito asks for "2" and "5": a number written out
+// in the case's language counts as the number. Approved by the user on 2026-12-26.
+describe("grade · número por extenso em mustInclude", () => {
+  const failures = (term: string, answer: string, language?: "en") =>
+    grade({ ...ANSWER, mustInclude: [term], mustNotInclude: [], expectedCitation: undefined, language }, answer).failures;
+
+  it.each([
+    ["2", "Podem jogar de **dois** a cinco jogadores."],
+    ["5", "Podem jogar de dois a **cinco** jogadores."],
+    ["2", "Compre duas cartas."],
+    ["3", "Valem TRÊS pontos."],
+    ["10", "O limite é dez."],
+    ["16", "São dezesseis fichas."],
+    ["16", "São dezasseis fichas."],
+    ["22", "Faz vinte e dois pontos."],
+    ["50", "Faz cinquenta pontos."],
+    ["2 pontos", "Vale dois pontos."],
+    ["60 segundos", "Dura sessenta segundos."],
+  ])("pede %j e a resposta diz %j → passa", (term, answer) => {
+    expect(failures(term, answer)).toEqual([]);
+  });
+
+  it.each([
+    ["2", "Podem jogar três pessoas."],
+    ["2", "São doze cartas."],
+    ["2", "Faz vinte e dois pontos."],
+    ["20", "Faz vinte e dois pontos."],
+    ["5", "Faz cento e cinco pontos."],
+    ["2", "São dois mil pontos."],
+    ["2 pontos", "São vinte e dois pontos."],
+    ["7", "A partida é em setembro."],
+    ["6", "Os reis e o resto."],
+  ])("pede %j e a resposta diz %j → outro número, reprova", (term, answer) => {
+    expect(failures(term, answer)).toEqual([`faltou: "${term}"`]);
+  });
+
+  it("'um' e 'uma' não contam como 1: quase sempre são artigo", () => {
+    expect(failures("1", "Compre uma carta de um monte.")).toEqual(['faltou: "1"']);
+  });
+
+  it("em inglês valem as palavras em inglês", () => {
+    expect(failures("2", "The game is for two to five players.", "en")).toEqual([]);
+    expect(failures("22", "You score twenty-two points with this.", "en")).toEqual([]);
+    expect(failures("2", "You score twenty-two points with this.", "en")).toEqual(['faltou: "2"']);
+    expect(failures("1", "You take one card from the deck.", "en")).toEqual(['faltou: "1"']);
+  });
+
+  it("o número em algarismo continua valendo, e termo sem número não muda", () => {
+    expect(failures("2", "Podem jogar 2 pessoas.")).toEqual([]);
+    expect(failures("dois", "Podem jogar 2 pessoas.")).toEqual(['faltou: "dois"']);
+  });
+});

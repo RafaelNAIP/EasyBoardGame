@@ -133,3 +133,52 @@ describe("approve", () => {
     ]);
   });
 });
+
+// A wrong icon used to hide inside the 90% (swapping icon descriptions on purpose still approved
+// 3 of 4 games). Every icon question must pass now. Approved by the user on 2026-12-26.
+describe("approve · perguntas de ícone (100%)", () => {
+  /** 20 ordinary questions + 4 traps, all right, plus one icon question with this id. */
+  function withIcon(id: string, result: EvalResult | null) {
+    const { cases, results } = scenario(20, 0, 4, 0);
+    return approve([...cases, ans(id)], result ? [...results, result] : results);
+  }
+
+  it.each(["azul-padrao-icone-moeda", "azul-padrao-en-icone-moeda", "azul-icone-moeda-no-canto"])(
+    "%s errada → reprovado, mesmo com mais de 90% certas",
+    (id) => {
+      const r = withIcon(id, fail(id));
+      expect(r.approved).toBe(false);
+      expect(r.answers).toEqual({ passed: 20, total: 21 });
+      expect(r.reasons).toEqual([`1 pergunta(s) de ícone errada(s) (precisa ser 0): ${id}`]);
+    },
+  );
+
+  it("pergunta de ícone certa → aprovado", () => {
+    expect(withIcon("azul-icone-moeda", ok("azul-icone-moeda"))).toMatchObject({ approved: true, reasons: [] });
+  });
+
+  it("pergunta de ícone sem resultado conta como errada", () => {
+    expect(withIcon("azul-icone-moeda", null).reasons).toEqual([
+      "1 pergunta(s) de ícone errada(s) (precisa ser 0): azul-icone-moeda",
+    ]);
+  });
+
+  it("várias erradas → conta e lista todas, na ordem dos casos", () => {
+    const { cases, results } = scenario(30, 0, 4, 0);
+    const icons = ["azul-icone-b", "azul-padrao-icone-a"];
+    expect(approve([...cases, ...icons.map(ans)], [...results, ...icons.map(fail)]).reasons).toEqual([
+      "2 pergunta(s) de ícone errada(s) (precisa ser 0): azul-icone-b, azul-padrao-icone-a",
+    ]);
+  });
+
+  it("'icone' no meio do nome não é pergunta de ícone: valem os 90%", () => {
+    expect(withIcon("azul-regra-do-icone-raro", fail("azul-regra-do-icone-raro")).approved).toBe(true);
+  });
+
+  it("armadilha com nome de ícone continua só com o motivo de armadilha", () => {
+    const { cases, results } = scenario(10, 0, 4, 0);
+    expect(approve([...cases, nf("azul-icone-falso")], [...results, fail("azul-icone-falso")]).reasons).toEqual([
+      '1 armadilha(s) respondida(s) em vez de "não encontrei" (precisa ser 0)',
+    ]);
+  });
+});

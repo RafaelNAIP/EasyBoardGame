@@ -228,14 +228,16 @@ Deliver it in this format, which goes to `manuais/<id>/gabarito.json` (the field
 }
 ```
 
-- `id`: only lowercase letters, numbers and hyphens, no repeats;
+- `id`: only lowercase letters, numbers and hyphens, no repeats. A question about an icon starts with
+  `icone-` (e.g. `icone-city-shield`): all of those must pass;
 - `mode`: `consulta` (a one-off question) or `ensino` (e.g. "teach me to play from scratch");
 - `expect`: `answer` (it's in the rulebook) or `not_found` (it isn't);
 - `language`: always `"en"` (the questions are in English);
 - `mustInclude`: short words the right answer MUST have (a number, a name). Few and precise:
   "3", not the whole sentence. One missing word fails the answer, so only use words that EVERY
   right answer would have. "0" is no good, because the answer may be "scores no points"; for a
-  yes-or-no question whose answer is no, use "no";
+  yes-or-no question whose answer is no, use "no". Write numbers as digits: "2" also accepts "two"
+  (except "1", which does not accept "one");
 - `expectedCitation`: the rule's page. If the rule is on more than one page, use a list
   (`["7", "17"]`) and any of them counts. Leave it out when you aren't sure;
 - `not_found` cases don't take `mustInclude` or `expectedCitation`;

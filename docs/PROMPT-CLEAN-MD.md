@@ -214,13 +214,15 @@ Entregue neste formato, que vai para `manuais/<id>/gabarito.json`:
 }
 ```
 
-- `id`: só letras minúsculas, números e hífen, sem repetir;
+- `id`: só letras minúsculas, números e hífen, sem repetir. Pergunta sobre um ícone começa com `icone-`
+  (ex.: `icone-escudo-na-cidade`): essas precisam passar todas;
 - `mode`: `consulta` (dúvida pontual) ou `ensino` (ex.: "me ensina a jogar do zero");
 - `expect`: `answer` (está no manual) ou `not_found` (não está);
 - `mustInclude`: palavras curtas que a resposta certa PRECISA ter (um número, um nome). Poucas
   e certeiras: "3", e não a frase inteira. Basta faltar uma para reprovar, então só use palavras
   que TODA resposta certa teria. "0" não serve, porque a resposta pode ser "não ganha pontos";
-  numa pergunta de sim ou não cuja resposta é não, use "não";
+  numa pergunta de sim ou não cuja resposta é não, use "não". Número vai em algarismo: "2" também
+  aceita "dois" e "duas" (menos o "1", que não aceita "um");
 - `expectedCitation`: a página da regra. Se a regra está em mais de uma página, use uma lista
   (`["7", "17"]`) e qualquer uma vale. Deixe sem quando não tiver certeza;
 - casos `not_found` não levam `mustInclude` nem `expectedCitation`;

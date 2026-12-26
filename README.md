@@ -25,7 +25,8 @@ quando a regra não está lá, abre a resposta com "Não encontrei isso no manua
 ### Como eu decido se está bom
 
 Por testes de resposta (evals), não por impressão. São **204 perguntas com gabarito**, e uma parte são armadilhas: perguntas que o
-manual não responde. Um jogo só entra com 100% das armadilhas, nenhuma página inventada e pelo menos 90% do resto. As regras de
+manual não responde. Um jogo só entra com 100% das armadilhas e das perguntas de ícone, nenhuma página inventada e
+pelo menos 90% do resto. As regras de
 decisão são escritas antes de medir.
 
 | Decisão | O que os números mostraram |
@@ -221,8 +222,9 @@ manuais/<game-id>/
    - uma pergunta por ícone do glossário;
    - armadilhas que precisam dar "não encontrei".
 
-   O jogo é **aprovado** com 100% das armadilhas, nenhuma página inventada nas fontes citadas
-   e pelo menos 90% das demais perguntas.
+   O jogo é **aprovado** com 100% das armadilhas e das perguntas de ícone, nenhuma página inventada
+   nas fontes citadas e pelo menos 90% das demais perguntas. São de ícone as perguntas padrão do
+   glossário e as do `gabarito.json` com `id` começando por `icone-`.
 7. **Para mandar ao repositório**, o `meta.json` precisa de `publisher` (editora) e `license`
    (`CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0` ou `autorizacao`; `local` é só para uso no seu
    computador). `npm run validar -- <game-id> --publicar` confere, e é o que o GitHub roda em todo
@@ -396,6 +398,7 @@ evals/
   approval.ts                critério de aprovação de um jogo
   grade.ts                   corrige uma resposta (frase de not_found, termos, citação)
   ask-bot.ts                 POST /api/chat e leitura do stream SSE
+  spelled-numbers.ts         número por extenso vale como algarismo ("dois" = 2)
   report.ts                  concorrência, resumo, tabela e JSON do relatório
   runner.ts                  liga tudo: `npm run eval`
   regrade.ts                 recorrige uma rodada salva: `npm run eval:regrade`
