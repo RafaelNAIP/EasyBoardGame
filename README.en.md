@@ -405,6 +405,7 @@ evals/
   standard-cases.ts          standard questions (players, winning, icons, traps)
   approval.ts                approval criteria for a game
   grade.ts                   grades one answer ("not found" phrase, terms, citation)
+  sections.ts                manual sections: the right one counts when the source has no page
   ask-bot.ts                 POST /api/chat and SSE stream reading
   spelled-numbers.ts         a number written out counts as the digit ("two" = 2)
   report.ts                  concurrency, summary, table and JSON report

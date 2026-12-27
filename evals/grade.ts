@@ -1,6 +1,8 @@
 import { NOT_FOUND_ANSWERS } from "../lib/core/prompt";
 import { parseCitations } from "../lib/ui/citations";
 import { answerLanguage } from "./answer-language";
+import { isIconQuestion } from "./icon-question";
+import { sectionsNamedWithoutPage, type ManualSection } from "./sections";
 import { includesSpelledNumber } from "./spelled-numbers";
 import type { EvalCase, EvalResult } from "./types";
 
@@ -10,12 +12,14 @@ import type { EvalCase, EvalResult } from "./types";
  *   before it is hallucination; the other language's phrase is the wrong language).
  * - answer: must not start with a "not found" phrase in any language (refusal); required/forbidden
  *   terms are case-insensitive, and a required number also counts written out ("dois" for "2"); the expected section/page must appear inside a `(Fonte: …)` or
- *   `(Source: …)`; and it must come in the case's language (when the text says enough to tell).
+ *   `(Source: …)` (or, with `sections`, the right section named with no page); and it must come in the case's language (when the text says enough to tell).
  * TODO (v2): LLM grader for "ensino" mode (step order, completeness).
  */
 export interface GradeOptions {
   /** Pages that exist in the manual (the validator's stats.pages). With them, a made-up page fails. */
   knownPages?: number[];
+  /** The manual's sections. With them, naming the right section without a page counts as citing it. */
+  sections?: ManualSection[];
 }
 
 /**
@@ -90,7 +94,7 @@ export function grade(c: EvalCase, answer: string, opts: GradeOptions = {}): Eva
       if (lower.includes(term.toLowerCase())) failures.push(`não podia conter: "${term}"`);
     }
     const expected = c.expectedCitation === undefined ? [] : [c.expectedCitation].flat();
-    if (expected.length > 0 && !expected.some((e) => citesSection(answer, e))) {
+    if (expected.length > 0 && !expected.some((e) => citesSection(answer, e)) && !citesSectionName(c, answer, expected, opts.sections)) {
       failures.push(`faltou citar a seção/página ${expected.join(" ou ")} em (Fonte: …)`);
     }
   }
@@ -134,4 +138,18 @@ function citesSection(answer: string, expected: string): boolean {
   const escaped = expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const token = new RegExp(`(?<![\\d.])${escaped}(?!\\d)`);
   return parseCitations(answer).some((s) => s.type === "citation" && token.test(s.source));
+}
+
+/**
+ * Some source names, with no page, a section whose text is on an expected page. The glossary isn't a
+ * printed section, so it only counts for icon questions, which it answers.
+ */
+function citesSectionName(c: EvalCase, answer: string, expected: string[], sections: ManualSection[] = []): boolean {
+  return parseCitations(answer).some(
+    (s) =>
+      s.type === "citation" &&
+      sectionsNamedWithoutPage(s.source, sections).some((n) =>
+        n.glossary ? isIconQuestion(c) : n.pages.some((p) => expected.includes(String(p))),
+      ),
+  );
 }

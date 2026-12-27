@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { buildGameCases } from "./game-cases";
 import { MANUAL_FILES } from "../lib/core/ports";
+import type { ManualSection } from "./sections";
 import type { EvalCase } from "./types";
 
 /**
@@ -14,7 +15,7 @@ export function loadCases(
   root = path.resolve(process.env.MANUALS_DIR ?? "manuais"),
   /** Also the standard questions in English (Phase L). */
   english = false,
-): { cases: EvalCase[]; knownPages: Record<string, number[]> } {
+): { cases: EvalCase[]; knownPages: Record<string, number[]>; sections: Record<string, ManualSection[]> } {
   const games =
     ids && ids.length > 0
       ? ids
@@ -22,6 +23,7 @@ export function loadCases(
 
   const cases: EvalCase[] = [];
   const knownPages: Record<string, number[]> = {};
+  const sections: Record<string, ManualSection[]> = {};
   for (const gameId of games) {
     const dir = path.join(root, gameId);
     for (const file of ["meta.json", "clean.md"]) {
@@ -39,6 +41,7 @@ export function loadCases(
     });
     cases.push(...built.cases);
     knownPages[gameId] = built.knownPages;
+    sections[gameId] = built.sections;
   }
-  return { cases, knownPages };
+  return { cases, knownPages, sections };
 }

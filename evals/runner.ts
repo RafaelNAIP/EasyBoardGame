@@ -17,7 +17,7 @@ import { approve } from "./approval";
 import { loadCases } from "./gabarito";
 import { parseEvalArgs, runE1Rounds, selectE1Cases } from "./e1";
 import type { EvalCase } from "./types";
-import { grade } from "./grade";
+import { grade, type GradeOptions } from "./grade";
 import {
   buildReport,
   formatPerformance,
@@ -33,7 +33,7 @@ const BASE_URL = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
 // metadata the server sends with each answer (the server may run with other variables).
 const CONCURRENCY = parseConcurrency(process.env.EVAL_CONCURRENCY);
 
-async function runRound(cases: EvalCase[], knownPages: Record<string, number[]>, round?: number): Promise<boolean> {
+async function runRound(cases: EvalCase[], manual: (gameId: string) => GradeOptions, round?: number): Promise<boolean> {
   const startedAt = new Date();
   if (round !== undefined) console.log(`\nE1 · rodada ${round}/3`);
   console.log(`Rodando ${cases.length} casos contra ${BASE_URL}…\n`);
@@ -47,7 +47,7 @@ async function runRound(cases: EvalCase[], knownPages: Record<string, number[]>,
         metrics: { ...toMetrics(r.latencyMs, r.server), model: r.model, provider: r.provider, answerStyle: r.answerStyle },
       };
     },
-    (c, answer) => grade(c, answer, { knownPages: knownPages[c.gameId] }),
+    (c, answer) => grade(c, answer, manual(c.gameId)),
     { concurrency: CONCURRENCY },
   );
 
@@ -89,11 +89,12 @@ ${formatPerformance(report.performance)}`);
 async function main(): Promise<void> {
   // `npm run eval -- <id> …` runs only those games; with no argument, all of manuais/.
   const { gameIds, e1 } = parseEvalArgs(process.argv.slice(2));
-  const { cases, knownPages } = loadCases(gameIds);
+  const { cases, knownPages, sections } = loadCases(gameIds);
+  const manual = (gameId: string): GradeOptions => ({ knownPages: knownPages[gameId], sections: sections[gameId] });
   const selected = e1 ? selectE1Cases(cases) : cases;
   const approved = e1
-    ? await runE1Rounds((round) => runRound(selected, knownPages, round))
-    : await runRound(selected, knownPages);
+    ? await runE1Rounds((round) => runRound(selected, manual, round))
+    : await runRound(selected, manual);
   process.exitCode = approved ? 0 : 1;
 }
 

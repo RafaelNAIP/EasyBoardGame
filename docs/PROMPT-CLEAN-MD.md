@@ -224,7 +224,8 @@ Entregue neste formato, que vai para `manuais/<id>/gabarito.json`:
   numa pergunta de sim ou não cuja resposta é não, use "não". Número vai em algarismo: "2" também
   aceita "dois" e "duas" (menos o "1", que não aceita "um");
 - `expectedCitation`: a página da regra. Se a regra está em mais de uma página, use uma lista
-  (`["7", "17"]`) e qualquer uma vale. Deixe sem quando não tiver certeza;
+  (`["7", "17"]`) e qualquer uma vale. Deixe sem quando não tiver certeza. Se o bot citar só a seção,
+  sem página, vale quando a seção é dessa página (o glossário só vale em pergunta de ícone);
 - casos `not_found` não levam `mustInclude` nem `expectedCitation`;
 - pelo menos 1/3 dos casos precisa ser `not_found`.
 ````

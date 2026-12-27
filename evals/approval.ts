@@ -1,4 +1,5 @@
 import type { EvalCase, EvalResult } from "./types";
+import { isIconQuestion } from "./icon-question";
 import { OTHER_NAMES_LEAK, RETRIEVAL_LEAK } from "./grade";
 
 /**
@@ -10,14 +11,6 @@ import { OTHER_NAMES_LEAK, RETRIEVAL_LEAK } from "./grade";
  * A case without a result counts as a failure; a result without a case is ignored.
  */
 const MIN_ANSWER_RATE = 0.9;
-
-/**
- * Icon questions are known by the id: the standard ones ("azul-padrao-icone-moeda", "-padrao-en-icone-")
- * and the gabarito ones, whose id starts with "icone-" ("azul-icone-moeda-no-canto").
- */
-function isIconQuestion(c: EvalCase): boolean {
-  return c.expect === "answer" && /^-(?:padrao-(?:en-)?)?icone-/.test(c.id.slice(c.gameId.length));
-}
 
 export interface Approval {
   approved: boolean;

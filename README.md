@@ -397,6 +397,7 @@ evals/
   standard-cases.ts          perguntas padrão (jogadores, vitória, ícones, armadilhas)
   approval.ts                critério de aprovação de um jogo
   grade.ts                   corrige uma resposta (frase de not_found, termos, citação)
+  sections.ts                seções do manual: a seção certa vale quando a fonte vem sem página
   ask-bot.ts                 POST /api/chat e leitura do stream SSE
   spelled-numbers.ts         número por extenso vale como algarismo ("dois" = 2)
   report.ts                  concorrência, resumo, tabela e JSON do relatório

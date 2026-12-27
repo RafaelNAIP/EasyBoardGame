@@ -1,6 +1,7 @@
 import { lintManual } from "../lib/core/manual-lint";
 import { GameMetaSchema } from "../lib/core/schemas";
 import { GabaritoError, parseGabarito } from "./gabarito-file";
+import { manualSections, type ManualSection } from "./sections";
 import { standardCases } from "./standard-cases";
 import type { EvalCase } from "./types";
 
@@ -8,6 +9,8 @@ export interface GameCases {
   cases: EvalCase[];
   /** Pages that exist in the manual: grade() fails any cited page outside this list. */
   knownPages: number[];
+  /** The manual's sections: grade() accepts the right one cited without a page. */
+  sections: ManualSection[];
 }
 
 /**
@@ -46,5 +49,5 @@ export function buildGameCases(input: {
     if (seen.has(c.id)) throw new GabaritoError(gameId, `id "${c.id}" repetido (já existe nas perguntas padrão)`);
     seen.add(c.id);
   }
-  return { cases, knownPages: report.stats.pages };
+  return { cases, knownPages: report.stats.pages, sections: manualSections(cleanMd) };
 }

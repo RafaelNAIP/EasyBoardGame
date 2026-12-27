@@ -27,9 +27,9 @@ async function main(): Promise<void> {
   const report = JSON.parse(await readFile(file, "utf8")) as Report;
 
   console.log(`Recorrigindo ${path.relative(process.cwd(), file)} (rodada de ${report.startedAt}, prompt ${report.promptVersion})…\n`);
-  const { cases, knownPages } = loadCases();
+  const { cases, knownPages, sections } = loadCases();
   const results = regradeResults(report.results, cases, (c, answer) =>
-    grade(c, answer, { knownPages: knownPages[c.gameId] }),
+    grade(c, answer, { knownPages: knownPages[c.gameId], sections: sections[c.gameId] }),
   );
   console.log(formatTable(results));
   process.exitCode = results.every((r) => r.passed) ? 0 : 1;

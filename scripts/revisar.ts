@@ -77,7 +77,7 @@ async function main(): Promise<number> {
     console.log(`  ! Para o Pull Request: ${i.message}`);
   }
 
-  const { cases, knownPages } = loadCases([gameId], ROOT, english);
+  const { cases, knownPages, sections } = loadCases([gameId], ROOT, english);
   const meta = GameMetaSchema.parse(JSON.parse(metaJson));
   const tokens = lint.stats.tokensEstimate;
 
@@ -117,7 +117,7 @@ async function main(): Promise<number> {
   const results = await runCases(
     cases,
     (c) => askBot(c.gameId, c.question, { baseUrl: BASE_URL, before: c.before }),
-    (c, answer) => grade(c, answer, { knownPages: knownPages[gameId] }),
+    (c, answer) => grade(c, answer, { knownPages: knownPages[gameId], sections: sections[gameId] }),
     { concurrency: CONCURRENCY },
   );
   console.log(formatTable(results));
