@@ -8,7 +8,7 @@ Regras de trabalho: [CLAUDE.md](CLAUDE.md). Comandos e arquitetura: [README.md](
 - **O que é:** um site em que a pessoa pergunta sobre as regras de um board game e o bot responde **só pelo manual**,
   citando a página. No ar em https://easyboardgamevercelapp.vercel.app, em português e inglês
 - **Jogos:** Coup, Dixit, Splendor, Century, Carcassonne, Sushi Go!, Fantasma Blitz, Ratzzia, Azul,
-  Ticket to Ride, Plenus, Salada de Pontos e NMBR 9 (manuais pequenos) e 6: Siege (cerca de 48 mil tokens). O Jogo de Exemplo só aparece
+  Ticket to Ride, Plenus, Salada de Pontos, NMBR 9 e A Ilha Proibida (manuais pequenos) e 6: Siege (cerca de 48 mil tokens). O Jogo de Exemplo só aparece
   nas listas fora do site publicado (desenvolvimento, evals e testes)
 - **Como responde:** o manual inteiro vai no prompt, com cache (`full_context`); a exceção é o RAG, abaixo. Modelo padrão: Haiku 5.5, effort low
 - **Quem paga:** teste grátis com teto de US$ 5 por mês, ou a chave da própria pessoa

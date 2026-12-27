@@ -136,6 +136,8 @@ describe("o .vercelignore do projeto", () => {
       "manuais/salada-de-pontos/meta.json",
       "manuais/nmbr-9/clean.md",
       "manuais/nmbr-9/meta.json",
+      "manuais/a-ilha-proibida/clean.md",
+      "manuais/a-ilha-proibida/meta.json",
     ]) {
       expect(up(p), p).toBe(true);
     }

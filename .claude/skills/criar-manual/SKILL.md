@@ -99,6 +99,11 @@ Testada em 5 jogos em 2026-12-26. Só com o pedido do usuário para usar os dois
   Diferença que muda a regra vira uma `> **Nota:**` logo abaixo do texto original, dizendo de onde veio.
 - **O que só existe em figura entra em tabela** (tabuleiro casa por casa, cores, contagens), conferido duas
   vezes no recorte ampliado, por pessoas ou modelos diferentes.
+- **Armadilha é lacuna de verdade:** se o manual permite responder "isso não existe porque…", vira pergunta normal.
+  Trocar por algo que ele realmente não traz (tamanho das cartas, quem sai no meio da partida).
+- **Revisão antes de gastar:** outro modelo responde às perguntas sem ver o gabarito, depois compara.
+- **Ler as respostas, não só o placar:** o corretor compara texto e já aprovou resposta errada. Texto ambíguo do
+  manual ganha uma `> **Nota:**`, e as rodadas daquele jogo recomeçam.
 - **Prova de que quebram:** trocar as descrições de símbolos parecidos numa cópia (`MANUALS_DIR`) e rodar
   o eval. As perguntas desses ícones precisam falhar. Gasta tokens: só com o "sim" do usuário.
 
